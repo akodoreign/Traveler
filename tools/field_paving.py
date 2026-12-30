@@ -364,7 +364,7 @@ SURFACES = {
     "M101": ("m101_garrison_cut_terrain", [1.51904296875], [62.0, 34.0],
              "ef6dd59800b3ba6b056b558c1a6f52856137bb3de0ef67bc60bef16443814b26"),
     "M102": ("m102_cm_ground", [1.5185546875], 'coast_verge',
-             "91b4d9695fece067a61b11bc17bb050f284559fe1cd3bd5c0821e36fe445343a"),
+             "acf95b549eb39f8d18409e848c8d2f9a8fadd168bb6b366ff926cd4e63e90d70"),
     "M343": ("m343_shiro_kitsuki_exterior", [2.0185546875, 3.0185546875], [76.0, 28.0],
              "a6789740f0424fb825566d0f1d41bf9bb7e02d665f51eeb0fb8881e9de70b458"),
     "M440": ("m440_oracle_shrine_exterior", [2.01904296875], [56.0, 23.0],

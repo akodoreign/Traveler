@@ -51,10 +51,10 @@ def verify(k):
         assert rows==fields
         return
     assert " G1100 H6 Q0 M1 A0 P0 V1 "in fields[0]
-    names=("alone549 alone2571 welcome717 coast1685 north2047 told738 stops362 stops1317 "
+    names=("alone549 alone2571 welcome717 coast1685 north2047 told738 stops362 stops1317 stops1617 "
            "stops2033 blue812 moved537").split()
     if k=="expose":names+=["gone1283"]
-    if k=="stop":names[8:]=["cut"]
+    if k=="stop":names[9:]=["cut"]
     shots=rows[1:-2]
     assert [x.split()[0]for x in shots]==names,shots
     for mark,line in zip(names,shots):
@@ -64,8 +64,8 @@ def verify(k):
             assert " G1100 H6 Q1 M0 "+expect in line,line
             assert (d/(tag+"_"+mark+".png")).stat().st_size>4096
     y=[float(x.split(" Y")[1])for x in shots]
-    assert abs(y[0]-2.365)<.002 and y[1]>2.486 and abs(y[5]-y[6])<.001 and y[7]<y[6]-.02
-    if k!="stop":assert abs(y[8]-2.365)<.001
+    assert abs(y[0]-2.365)<.002 and y[1]>2.486 and abs(y[5]-y[6])<.001 and abs(y[7]-y[6])<.015 and y[8]<y[6]-.02
+    if k!="stop":assert abs(y[9]-2.365)<.001
     print(tag,len(names),fields[-1],flush=True)
 
 

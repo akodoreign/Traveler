@@ -3,7 +3,9 @@ local arg=::arguments.find(@(e)e.startsWith("-rtfalcon_"));
 if(!arg)throw "Missing second lectern";
 local name=arg.slice(3);
 local read=function(q,tag){
-    local doc=m.actor(st,12),live=!!q && !!q.owner;
+    local e=st.getEvent(12),piece=e?e["rp3d"]:null;
+    local doc=piece && piece.visible && e.data.mdlid=="EP215"?piece["item"]:null;
+    local live=!!q && !!q.owner;
     local a=live?q.cast.reader:null,eye=a?a.faceTake:null;
     printf("[FALCON] %S G%d%d R%d T%d Q%d M%d D%d A%S P%d L%d\n",tag,int(!!::rpgvar.G1321),
         int(!!::rpgvar.G423),int(::rpgvar.G421||0),int(::rpgvar.G1227||0),int(live),

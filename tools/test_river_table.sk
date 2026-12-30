@@ -1,0 +1,39 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rttruce_"));
+if(!arg)throw "No treaty selector";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",n=0,p=0,g=::rpgstat.etc["crossGuests"];
+    foreach(m in ::rpgstat.members)if(m)crew+=m.dataid;
+    if(q && q.dir.slot=="river_table"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+    }
+    printf("[TREATY] %S %S G%d%d%d%d%d X%d%d Q%d M%d A%d P%d O%d C%S\n",k,st.mapid,
+        int(!!v.G582),int(!!v.G568),int(!!v.G573),int(!!v.G569),int(!!v.G570),
+        int(!!(g && ("P101" in g))),int(!!(g && ("P104" in g))),
+        int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,int(v.G1227||0),crew);
+};
+if(::rpgstage.mapid!="M903")read("field");
+if(!r["watchTreaty"]){
+    r.watchTreaty<-true;
+    local seen={},shots=[["letters",584],["letters",2489],["crane",774],["lord",933],
+        ["lid",593],["lid",2134],["lid",3538],["evidence",742],["phoenix",835],["peace",971],
+        ["farewell",727],["farewell",2629],["dispatch",721],["dispatch",2258],
+        ["recall",474],["recall",2376],["recall",3552],["smile",845],["part",862]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="river_table")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="letters2489" || tag=="recall3552")){
+                    r.forestRoad("end");read("cut"..tag);break;
+                }
+            }
+        }
+    });
+}

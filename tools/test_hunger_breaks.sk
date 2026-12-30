@@ -1,0 +1,38 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtravine_"));
+if(!arg)throw "No river fight selector";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",n=0,p=0,dark=0;
+    foreach(m in ::rpgstat.members)if(m)crew+=m.dataid;
+    if(q && q.dir.slot=="hunger_breaks"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+        dark=int(!!q["eyes"] && q.eyes.surface.m==q.eyes.mask);
+    }
+    local e=st.mapid=="M276"?st.getEvent(10):null,a=e?e["rp3d"]:null;
+    printf("[HUNGER] %S %S G%d%d%d%d Q%d M%d A%d P%d E%d V%d C%S\n",k,st.mapid,
+        int(!!v.G582),int(!!v.G568),int(!!v.G573),int(!!v.G569),
+        int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,dark,int(!!a && !!a.visible),crew);
+};
+if(::rpgstage.mapid!="M903")read("end");
+if(!r["watchHunger"]){
+    r.watchHunger<-true;
+    local seen={},shots=[["alone",542],["alone",3059],["roar",1365],["knees",1741],["eyes",918],["first",1008],
+        ["firm",836],["sorry",686],["fall",705],["fall",1889],["tears",977],["shore",1248]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="hunger_breaks")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="eyes918" || tag=="fall1889")){
+                    r.forestRoad("end");read("cut"..tag);break;
+                }
+            }
+        }
+    });
+}

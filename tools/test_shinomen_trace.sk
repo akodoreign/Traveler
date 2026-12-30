@@ -1,0 +1,36 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtscratch_"));
+if(!arg)throw "No tent selector";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",n=0,p=0;
+    foreach(m in ::rpgstat.members)if(m)crew+=m.dataid;
+    if(q && q.dir.slot=="shinomen_trace"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+    }
+    printf("[TENT] %S %S G%d%d%d%d O%d A%d P%d Q%d M%d C%S\n",k,st.mapid,
+        int(!!v.G568),int(!!v.G583),int(!!v.G573),int(!!v.G548),int(v.G1227||0),
+        n,p,int(!!q && !!q.owner),int(!!st.player3d.visible),crew);
+};
+if(::rpgstage.mapid!="M903")read("field");
+if(!r["watchTent"]){
+    r.watchTent<-true;
+    local seen={},shots=[["tent",791],["grey",1491],["cut",677],["cut",2199],["north",1142],
+        ["river",1863],["niece",774],["enough",1283]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M277"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="shinomen_trace")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="cut677"){
+                    r.forestRoad("end");read("cutaway");break;
+                }
+            }
+        }
+    });
+}

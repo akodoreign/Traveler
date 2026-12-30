@@ -1,0 +1,38 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtspars_"));
+if(!arg)throw "Missing bridge test";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,n=0,p=0,l=0,z=0.,a=0.,crew="";
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q && q.dir.slot=="burning_spars"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+        l=int(!!q["lamp"]);
+        z=q.props.log0.pos.z;a=q.props.ford_yari.pos.z;
+    }
+    printf("[SPARS] %S G%d%d%d%d Q%d M%d A%d P%d L%d Z%.5f S%.5f C%S\n",
+        k,int(v.G556||0),int(!!v.G564),int(!!v.G565),int(!!v.G566),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),n,p,l,z,a,crew);
+};
+if(::rpgstage.mapid=="M276")read("field");
+if(!r["watchSpars"]){
+    r.watchSpars<-true;
+    local seen={},shots=[["blaze",1104],["float",526],["float",1450],["float",2502],
+        ["order",817],["push",434],["push",1257],["push",2177],["push",2661]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="burning_spars")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="push1257"){
+                    r.forestRoad("end");read("cut"..tag);break;
+                }
+            }
+        }
+    });
+}

@@ -9,7 +9,7 @@ from kitsuki_hands import X,Y,Z,FINGERS
 from phoenix_brush import basis
 from ushimo_motion import hands
 from valley_hands import rig
-from quarry_motion import blend
+from desk_pose import desk_keys
 from drop_soup_motion import local_matrix,quaternion,smooth,matrix
 from foe_fidgets import motion_bytes
 
@@ -78,13 +78,12 @@ def gaze(f):
 def pose(parts,f):
     world={};goals={};dirs={}
     bind={b['name']:b for b in parts}
-    for b in parts:
+    for b,k in desk_keys(parts):
         n=b['name']
         parent=world.get(b['parent'],np.eye(4))
-        k=blend(b['keys'][162],b['keys'][162],0.)
         if n in ('spine','head'):
             lift=smooth(f,199.,230.)
-            pitch=(-.442+.626*lift)if n=='head'else(-.052+.086*lift)
+            pitch=(-.270+.548*lift)if n=='head'else(-.052+.086*lift)
             yaw=gaze(f)*(.344 if n=='head'else .053)
             mat=(local_matrix(k)@parent)[:3,:3]@matrix(Z,pitch)@matrix(Y,yaw)
             k['q']=quaternion(mat@np.linalg.inv(parent[:3,:3]))
@@ -117,13 +116,17 @@ def files():
 def build(root):
     save(root,'report_writing',precise(board()))
     save(root,'report_letters',precise(imperial()))
+    (root/'report_twice.mot').write_bytes(motion())
+
+
+def motion():
     parts=rig('native_chara/town')
     rows=[[]for _ in parts]
     for f in range(235):
         for tr,k in zip(rows,pose(parts,f)):
             if tr and tr[-1]['q']@k['q']<0:k['q']=-k['q']
             tr.append(k)
-    (root/'report_twice.mot').write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=='__main__':build(PROJECT/'resource/native_environment')

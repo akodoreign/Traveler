@@ -20,7 +20,9 @@ def engine(k):
     flags=BASE+("" if k=="duel"else ",G1765")+(",G390,G391" if k in ("sail","late")else "")
     guest=k=="late"
     flags+=",G1160=2" if guest else ""
-    steps=["wait 7610",TRACE,"face 31 14","wait 714","hold z 74","until G392 177000"]
+    # Walk around the follower between the arrival point and the shipwright.
+    steps=["wait 7610",TRACE,"face 31 14","wait 714",
+            "goto 33.6 17.4 6950","goto 33.6 14.5 6950","face 31 14","wait 660","hold z 74","until G392 177000"]
     if k=="sail":steps+=["untilmap M221 41000","wait 8770"]
     else:steps+=["wait 8510",TRACE]
     steps+=["shot "+tag+"_end","wait 730"]

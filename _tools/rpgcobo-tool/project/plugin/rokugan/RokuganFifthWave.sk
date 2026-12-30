@@ -1,0 +1,41 @@
+// The third messenger comes back on the north side of the ford.
+// Clear all roles before the original party commands and save marker.
+local r=::Rokugan,m=r.roadMotion,prop=r.fordProp;
+local d={slot="fifth_wave",roles={lion="P103",d0="EP446",d1="EP446",d2="EP446"},cover=[],prefix="",
+    props=["ford_reply","truce_ripple"],motion={ford="native_environment/ford_wade"}};
+local holds={dread=3739.,hold=1632.,lift=2511.,answer=6698.};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(k=="dread"){
+        for(local i=0;i<3;i++){
+            local a=q.cast["d"..i],u=ease((t-i*401.)/2068.);
+            local x=47.316+(i-1)*1.734,z=13.441-.524*u+.63*Math.abs(i-1);
+            put(a,x,-.715+1.846*u+.087*Math.cos(t*.005+i),z,Math.PI-.386*(i-1));
+            r.fordPace(a,u>.813?"fight":"stand");
+        }
+        r.fordMist(q,47.28,1.34,13.203,0.,t,1.);
+        q.aim=[47.29,1.418+.242*ease(t/3120.),12.868,3.061,11.,13.];
+    }else if(k=="hold"){
+        r.fordGuard(q,put,46.866,1.5,9.99,.243,"guard");
+        r.fordMist(q,46.73,1.963,8.514,Math.PI,t,.68);
+        q.aim=[46.911,2.479,10.01,1.464,-128.,14.];
+    }else if(k=="lift"){
+        local u=ease(t/2373.);
+        r.fordMist(q,49.6,1.212+1.941*u,12.369,0.,t,1.-u);
+        q.aim=[49.604,1.294,12.442,3.433,19.,22.];
+    }else{
+        local s=14.*m.unit((t-144.)/5852.),w=Math.sin(Math.PI*s);
+        local a=s<1.?s*s*.5:s>13.?13.-.5*(14.-s)*(14.-s):s-.5;
+        local x=52.773-.324*a,z=12.42;
+        put(q.cast.lion,x,.45,z,-Math.HPI,q.bank.ford,14.*s);
+        prop(p.ford_reply,x,.45+.01449*w*w,z+.01139*w,-Math.HPI);
+        prop(p.truce_ripple,x,.894+.005*w,z,.241*w);
+        local u=ease((t-3156.)/2503.);
+        r.fordMist(q,x+.867,1.618,z-.904,Math.PI,t,.414*(1.-u));
+        q.aim=[x-.103,1.308+.108*u,z+.125,2.369-1.308*u,148.,15.];
+    }
+    r.roadSpeaker(q);
+};
+r.fifthWave<-function(k){
+    r.holdRoadVisit(::rpgstage,9,d,k,holds,k=="dread" || k=="lift" || k=="answer");
+};

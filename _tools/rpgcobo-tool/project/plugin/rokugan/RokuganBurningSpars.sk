@@ -1,0 +1,66 @@
+// A push from the last strip of stone. The bridge, ford and water are the room's own.
+local r=::Rokugan,m=r.roadMotion,prop=r.fordProp;
+local d={slot="burning_spars",roles={lion="P103"},cover=[],prefix="",
+    motion={brace="native_environment/ford_brace"},
+    props=["ember0","ember1","ember2","ember3","ember4","ember5","ember6","ember7",
+        "log0","log1","log2","ford_yari","truce_ripple"],
+    mesh=@(k)k.startsWith("log")?"ford_beam":k.startsWith("ember")?"field_flame":k};
+local holds={blaze=1871.,float=2780.,order=1477.,push=2782.};
+local fire=function(q,t){
+    if(!q["lamp"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.881;l.color=0xff974aff;l.power=.816;
+        l.spotout=-1.;l.spotsharp=1.;
+        l.setMatrix(Matrix().translate(42.852,2.294,4.388));
+        q.court<-::rpgstage.scn;
+        q.court.addLight(l);q.lamp<-l;
+    }
+    q.lamp.power=.89+.151*Math.sin(.023*t);
+    for(local i=0;i<8;i++){
+        local a=t*.011+i*1.431,o=q.props["ember"..i],s=1.904+.373*Math.cos(a);
+        prop(o,40.967+.493*i,1.503,4.29+.324*Math.sin(i*4.22),.346*a);
+        o.scale(s,2.23+.763*Math.sin(a),s);
+        o.updateMatrix();o.matdirty=true;
+    }
+    r.fordMist(q,42.68,3.242,4.1,Math.PI,t,.713);
+};
+d.releaseCourt<-function(q){
+    if(q["lamp"]){
+        q.lamp.power=0.;q.court.removeLight(q.lamp);
+        q.lamp=null;q.court=null;
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    fire(q,t);
+    local v=k=="blaze"?0.:k=="float"?ease(t/2613.):1.;
+    local f=k=="push"?62.*m.unit((t-263.)/2023.):0.;
+    local u=ease((f-9.)/45.),z=5.236+2.384*v;
+    local w=k=="push"?ease((t-2125.)/632.):0.;
+    prop(p.log0,42.85-.513*(1.-v)-.106*w,.9,z-.161*u-.524*w,.267*(1.-v)-.268*w);
+    prop(p.log1,44.743+.222*v,.888,5.633+1.493*v,.47);
+    prop(p.log2,39.711+.147*v,.898,5.449+1.374*v,-.809);
+    if(k=="blaze")q.aim=[42.561,2.13,4.329,2.512,164.,21.];
+    else if(k=="float")q.aim=[42.546,1.409,5.424+1.948*v,3.006,-151.,39.];
+    else{
+        local a=r.lionPortrait(q,"guard","EP555");
+        if(a){
+            put(a,43.028,1.5,8.302,Math.PI,q.bank.brace,f);
+            prop(p.ford_yari,42.85,.982,7.62-.161*u);
+        }
+        r.fordGuard(q,put,41.841,1.5,8.954,2.671,"guard");
+        if(k=="order")q.aim=[41.913,2.464,8.931,1.421,32.,12.];
+        else{
+            if(u>.063){
+                local o=p.truce_ripple;
+                prop(o,42.85,.893,7.546-.161*u-.524*w);
+                o.scale(.03125*(.56+.753*u));o.updateMatrix();o.matdirty=true;
+            }
+            q.aim=[42.812,1.897-.126*u,8.095,2.412,-43.,23.];
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.burningSpars<-function(k){
+    r.holdRoadVisit(::rpgstage,8,d,k,holds,k=="blaze");
+};

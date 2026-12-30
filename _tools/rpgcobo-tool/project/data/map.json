@@ -795502,11 +795502,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"tent\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A tent at the edge of the Crane lines, abandoned in the night. Inside: a Crane court mask. A pot of white hair-dye. A smooth grey stone carved into the shape of a jade amulet.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"grey\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -795519,12 +795529,22 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"cut\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "rtfx": "17a98d758fda",
                       "text": "Scratched into the back of the stone: an arrow, and the old character for the forest of Shinomen.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"north\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -795535,11 +795555,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"river\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Akodo Hiruto, beside her, looking at the ford.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"niece\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -795551,11 +795581,21 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"enough\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Hiruto",
                       "text": "One is enough today.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shinomenTrace(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1122722,6 +1122762,11 @@
                 "text0": "Pray. (Draw out fresh Taint)",
                 "text1": "Meditate. (Restore MP)",
                 "text2": "Leave."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1123759,6 +1123804,32 @@
                       "op": "=",
                       "rvar": 62
                     }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G553",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G555",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgstage.searchpush = 0;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
                   ]
                 ],
                 "reqs": [
@@ -1124322,6 +1124393,32 @@
                       "lvar": "G1227",
                       "op": "=",
                       "rvar": 62
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G552",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G555",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgstage.searchpush = 0;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ],
@@ -1125500,6 +1125597,16 @@
                 "rvar": true
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fordMorning(\"mist\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fordMorning(\"end\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
@@ -1125553,11 +1125660,26 @@
                       "rvar": false
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fordMorning(\"hold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fordMorning(\"cross\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Akodo Shizue wades into the mist with Lord Hiruto's white fan. Lord Hiruto holds the ford without her; Gusai holds his own men back.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fordMorning(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -1129873,6 +1129995,32 @@
                       "op": "=",
                       "rvar": 62
                     }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G553",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G555",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgstage.searchpush = 0;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
+                    }
                   ]
                 ],
                 "reqs": [
@@ -1130436,6 +1130584,32 @@
                       "lvar": "G1227",
                       "op": "=",
                       "rvar": 62
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G552",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G555",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::rpgstage.searchpush = 0;",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ],
@@ -1200652,11 +1200826,31 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"alone\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"roar\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Matsu Rokuro wades into the middle of the ford alone, roaring, and the thing inside him shows in his eyes - black, wide, hungry. Both armies cower.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"knees\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"eyes\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200666,6 +1200860,11 @@
                       "rtfx": "b32f6044588f",
                       "text": "That isn't Rokuro. It's the thing riding him. A fear-eater.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"first\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200683,6 +1200882,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"firm\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "determined",
                       "key": "message_talk",
@@ -1200690,6 +1200894,11 @@
                       "text": "Of course I'm afraid. Only fools and Matsu aren't.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"sorry\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200700,12 +1200909,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 75,
                       "keeprset": false,
                       "losefunc": 0,
                       "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"fall\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200715,11 +1200934,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"tears\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Matsu Rokuro",
                       "text": "...I was so frightened. All night. I was so frightened, and I couldn't stop walking.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"shore\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200730,11 +1200959,26 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hungerBreaks(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"letters\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "In the middle of the ford, Akodo Hiruto and the Crane general meet, holding the real letters. The armies stand down. Nobody cheers.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"crane\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200744,11 +1200988,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"lord\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Hiruto",
                       "text": "It always did.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1200767,11 +1201021,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"lid\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "A Phoenix rider reaches the truce table at a dead run: Isawa Haruki, a charred crate lid under his arm, three days of road behind him.",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_script",
@@ -1200803,12 +1201067,22 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"evidence\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "General - the Phoenix have been supplying your army. In secret.",
                             "name": "Isawa Haruki",
                             "uiclose": 2,
                             "emo": "worried"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"phoenix\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1200826,11 +1201100,21 @@
                             "emo": "worried"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"peace\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Then we have three clans at this table who'd rather not die here. That's a start.",
                             "name": "Akodo Hiruto",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -1200863,14 +1201147,29 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"farewell\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "(Kakita Rensei bows to the Lion and the river, and goes home to Kyuden Doji.)",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.riverTable(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"dispatch\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200878,6 +1201177,11 @@
                       "name": "",
                       "text": "Shizue's report to Toturi, by messenger.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_choices",
@@ -1200945,6 +1201249,11 @@
                       "text1": "Blame the demon alone."
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"recall\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Miya Yachiko, her letters exposed, is \"recalled to the capital for consultation\". She passes Akodo Shizue on her way to her palanquin and smiles.",
@@ -1200952,11 +1201261,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"smile\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "This won't be the last time, Akodo.",
                       "name": "Miya Yachiko",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"part\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1200967,6 +1201286,11 @@
                       "emo": "determined",
                       "act": "crossarms",
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.riverTable(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -1202428,11 +1202752,26 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"roar\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"advance\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Rokuro roars - and the Matsu vanguard charges, Crane horns answering.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"line\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1202466,11 +1202805,21 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"barrier\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Hold the ford for five waves. Matsu berserkers charging by mistake: knock them down - they yield when beaten. Don't kill your own.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"ours\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1202502,6 +1202851,11 @@
                           "rvar": 3
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1202915,11 +1203269,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"riders\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The Crane answer: riders out of the mist, down the far bank.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"hold\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1202951,6 +1203315,11 @@
                           "rvar": 3
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.mistDefence(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "bgmid": null,
@@ -1203306,11 +1203675,26 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.whiteSignal(\"loose\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.whiteSignal(\"rain\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Arrows out of the mist from the far bank.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.whiteSignal(\"high\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1203344,6 +1203728,11 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.whiteSignal(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 72,
@@ -1203356,11 +1203745,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"spears\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Across the water, a white-clad figure walks through the Crane lines, bowing to every spear.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1203377,11 +1203776,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"whistle\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A Crane scout's whistle across the water: three notes. She's through.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1203398,11 +1203807,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"fan\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "On the far bank, in the mist, a white fan is raised. Shizue is through.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.whiteSignal(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1203760,11 +1204179,26 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.burningSpars(\"blaze\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.burningSpars(\"float\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Upstream, the old bridge is burning. Timbers drift down onto the ford.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.burningSpars(\"order\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1203796,6 +1204230,16 @@
                           "rvar": 3
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.burningSpars(\"push\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.burningSpars(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "bgmid": null,
@@ -1203983,11 +1204427,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fifthWave(\"dread\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A cold comes off the water. Shapes of dread rise out of the mist: the demon's terror wave. (Calming Tea and an Ikoma war-song cure Terror; Death Trance blocks it.)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fifthWave(\"hold\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1204021,12 +1204475,22 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fifthWave(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 74,
                       "keeprset": false,
                       "losefunc": 0,
                       "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fifthWave(\"lift\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1204036,15 +1204500,30 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fifthWave(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fifthWave(\"answer\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Out of the mist, Shizue wades back across the ford, the Crane general's answer in her sleeve.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.fifthWave(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_memberop",
@@ -1233129,6 +1233608,131 @@
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1207",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
+                          "lvar": "G1209",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
+                          "lvar": "G1190",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1195",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1192",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1193",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1194",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1196",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1197",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1198",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1199",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1200",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1201",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1202",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1203",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1204",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1205",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1206",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1208",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1209",
+                            "op": "=",
+                            "rvar": false
+                          }
+                        ]
+                      ]
+                    },
                     {
                       "cmd": "cmd_compute",
                       "lvar": "G1191",

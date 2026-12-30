@@ -1,0 +1,79 @@
+// The real Rokuro still stands at #10 outside these views. The figure in
+// the river borrows only the field costume, not the separate combat model.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="hunger_breaks",prefix="",roles={lion="P103"},cover=[10],props=["truce_ripple"],
+    motion={breaks="native_environment/rokuro_steps",sink="native_environment/sorrow_camp"}};
+local holds={alone=4911.,roar=1888.,knees=2494.,eyes=1635.,first=2163.,
+    firm=1618.,sorry=1574.,fall=2994.,tears=1983.,shore=2372.};
+local ownEyes=function(q,b){
+    if(q["eyes"] || !b.nativeFace || b.nativeFace.mesh.face.len()<3)return;
+    local o=b.nativeFace.mesh.face[2];
+    local old=o.m,black=clone old;
+    black.basecol=0x07040aff;
+    q.eyes<-{surface=o,prior=old,mask=black};
+    o.m=black;
+    if(b.faceTake){
+        q.eyes.take<-b.faceTake;
+        q.eyes.tick<-b.faceTake.next;
+        b.faceTake.next=skGetTime(b.faceTake.started)+60000;
+    }
+};
+d.releaseCourt<-function(q){
+    local o=q["eyes"];
+    if(!o)return;
+    if(o.surface.m==o.mask)o.surface.m=o.prior;
+    if(o["take"])o.take.next=o.tick;
+    q.eyes=null;
+};
+local shore=function(q,put,v){
+    for(local i=0;i<4;i++){
+        local b=r.lionPortrait(q,"army"..i,i<2?"EP555":"EP485");
+        if(b)put(b,i<2?47.584+.667*i:52.781-.789*(i-2),1.502,8.751+.729*(i%2),
+            i<2?2.158:4.104,q.bank.sink,111.+75.*v);
+    }
+};
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key,cast=q.cast;
+    local b=r.lionPortrait(q,"marshal","EP618");
+    if(!b)return;
+    local clear=k=="fall" || k=="tears" || k=="shore";
+    if(clear)d.releaseCourt(q);else ownEyes(q,b);
+    local s=k=="alone"?14.*m.unit((t-107.)/4631.):14.;
+    local a=s<1.?s*s*.5:s>13.?13.-.5*(14.-s)*(14.-s):s-.5;
+    local x=53.861-.286*a,y=.45510,z=6.568,h=-Math.HPI;
+    local f=k=="alone"?12.*s:k=="roar"?168.+18.*ease(t/1761.):186.;
+    if(k=="fall" || k=="tears")f=k=="fall"?187.+68.*m.unit((t-382.)/2257.):255.+45.*m.unit(t/1868.);
+    if(k=="shore"){
+        x=50.139;y=1.5051;z=8.821;f=300.;
+    }else{
+        local a=q.props.truce_ripple;
+        r.fordProp(a,x,.894+.006*Math.cos(t*.028),z);
+        a.scale(.03125*(1.+.173*Math.sin(t*.012)));a.updateMatrix();a.matdirty=true;
+    }
+    put(b,x,y,z,h,q.bank.breaks,f);
+    if(k=="alone"){
+        r.fordMist(q,x+.437,1.216,z-1.265,Math.PI,t,.524);
+        q.aim=[x-.161,1.206,z,2.432,137.,20.];
+    }else if(k=="knees"){
+        shore(q,put,ease((t-257.)/1373.));
+        q.aim=[50.136,1.846,8.072,3.834,17.,28.];
+    }else if(k=="roar" || k=="first" || k=="eyes"){
+        local w=ease((t-82.)/1643.);
+        q.aim=k=="roar"?[x-.059,1.595+.09*w,z,1.144,115.,9.]:
+            k=="eyes"?[x-.067,1.676,z,.584,100.,6.]:
+            [x-.19,1.554,z,.904,68.,7.];
+    }else if(k=="firm" || k=="sorry"){
+        put(cast.lion,49.556,1.5,8.511,2.937);
+        q.aim=k=="firm"?[49.64,2.504,8.474,1.372,-28.,18.]:[49.757,1.979,7.648,2.274,78.,17.];
+    }else if(k=="shore"){
+        put(cast.lion,49.375,1.5,8.834,Math.HPI,q.bank.sink,196.);
+        q.aim=[49.707,2.046,8.839,1.646,-17.,19.];
+    }else{
+        local u=k=="fall"?ease((t-463.)/1637.):1.;
+        q.aim=[x-.166,1.274-.289*u,z,k=="fall"?1.742:1.157,136.,19.];
+    }
+    r.roadSpeaker(q);
+};
+r.hungerBreaks<-function(k){
+    r.holdRoadVisit(::rpgstage,11,d,k,holds,k=="alone" || k=="fall");
+};

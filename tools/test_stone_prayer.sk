@@ -1,7 +1,9 @@
 local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtkneel_"));
 if(!arg)throw "No kneel selector";
 local name=arg.slice(3),p=::rpgstat.members[0];
+local friend=::rpgstat.members[1],target=p.MAXMP>0?p:friend;
 local read=function(k){
+    printf("[STONE-MP] %S %S %d/%d %S %d/%d\n",k,p.dataid,p.MP,p.MAXMP,friend.dataid,friend.MP,friend.MAXMP);
     local st=::rpgstage,q=st.rtForestRoad,g=::rpgvar;
     local n=0,i=0;
     if(q && q.dir.slot=="stone_prayer"){
@@ -9,11 +11,22 @@ local read=function(k){
         foreach(u,b in q.cast)if(b.visible)n++;
     }
     printf("[STONE] %S G%d O%d M%d Q%d A%d P%d H%d T%d W%d\n",k,int(!!g.G1674),int(g.G1227||0),
-        int(!!st.player3d.visible),int(!!q && !!q.owner),n,i,int(p.MP==p.MAXMP),int(p.hasCondition(r.TAINT)),int(g.W||0));
+        int(!!st.player3d.visible),int(!!q && !!q.owner),n,i,int(target.MAXMP>0 && target.MP==target.MAXMP),int(p.hasCondition(r.TAINT)),r.stoneRead?int(r.stoneRead.W||0):-1);
 };
 if(!r["stoneProof"]){
     r.stoneProof<-true;
-    p.MP=0;
+    // The working table belongs to #10. Retain a reference while the
+    // original cleanse runs and read its actual W after the assignment.
+    r.stoneRead<-null;
+    local cleanse=r.cleanseTaint;
+    r.cleanseTaint=function(){
+        local st=::rpgstage,e=st.getEvent(10);
+        if(st.mapid=="M274" && e && e==st.mainevent)r.stoneRead=e.wvar;
+        r.cleanseTaint=cleanse;
+        return r.cleanseTaint();
+    };
+    p.setPoint("MP",0);
+    friend.setPoint("MP",0);
     if(name.endsWith("_dirty"))p.putCondition(r.TAINT);
     local index={n=0},shots=[495,1703,3057,3854];
     newthread().start(@(){

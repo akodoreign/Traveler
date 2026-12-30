@@ -9,7 +9,7 @@ from kitsuki_hands import X,Y,Z,FINGERS
 from phoenix_brush import basis
 from ushimo_motion import hands
 from valley_hands import rig
-from quarry_motion import blend
+from desk_pose import desk_keys
 from drop_soup_motion import local_matrix,quaternion,smooth,matrix
 from foe_fidgets import motion_bytes
 
@@ -85,13 +85,12 @@ def wrist(f,s,extra):
 def pose(parts,f,extra):
     world={};goals={};dirs={}
     bind={b['name']:b for b in parts}
-    for b in parts:
+    for b,k in desk_keys(parts):
         n=b['name']
         parent=world.get(b['parent'],np.eye(4))
-        k=blend(b['keys'][162],b['keys'][162],0.)
         if n in ('spine','head'):
             lift=smooth(f,145.,191.)
-            pitch=(-.428+.583*lift)if n=='head'else(-.093+.101*lift)
+            pitch=(-.264+.510*lift)if n=='head'else(-.063+.102*lift)
             swing=(1.-smooth(f,45.,67.))-(smooth(f,51.,74.)-smooth(f,117.,140.)if extra else 0.)
             yaw=-(.328 if n=='head'else .073)*(swing-.941*lift)
             mat=(local_matrix(k)@parent)[:3,:3]@matrix(Z,pitch)@matrix(Y,yaw)
@@ -125,6 +124,10 @@ def files():
 def build(root):
     for name,mesh in (('table',table()),('sash',letter()),('light',lantern())):
         save(root,'bank_'+name,precise(mesh))
+    (root/'bank_evidence.mot').write_bytes(motion())
+
+
+def motion():
     parts=rig('native_chara/town')
     rows=[[]for _ in parts]
     for extra in (False,True):
@@ -132,7 +135,7 @@ def build(root):
             for tr,k in zip(rows,pose(parts,f,extra)):
                 if tr and tr[-1]['q']@k['q']<0:k['q']=-k['q']
                 tr.append(k)
-    (root/'bank_evidence.mot').write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=='__main__':build(PROJECT/'resource/native_environment')

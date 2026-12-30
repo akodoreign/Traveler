@@ -75,7 +75,8 @@ d.direct<-function(q,put,ease){
             else if(k=="twice")q.aim=[13.,5.739,11.409,.879,7.,26.];
             else if(k=="answer" || k=="my_lord")q.aim=[13.437,6.144,10.414,.909,-154.,18.];
             else if(k=="still")q.aim=[13.251,5.821,11.076,1.796,74.,21.];
-            else q.aim=[13.027,5.839,11.578,.747,-23.,12.];
+            // Stay on the open side of the desk, clear of the courier's shoulder.
+            else q.aim=[13.027,5.854,11.506,.823,24.,12.];
         }
     }
     r.roadSpeaker(q);

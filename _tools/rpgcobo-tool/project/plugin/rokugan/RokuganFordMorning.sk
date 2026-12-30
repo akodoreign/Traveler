@@ -1,0 +1,86 @@
+// A restored save can run this same tail through RTRESUME on M274.
+// Another legacy route runs the commands on M276 and has no camp view.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="ford_morning",roles={lion="P103"},cover=[21,22],prefix="",
+    props=["truce_fan","truce_ripple","sorrow_bank","sorrow_flag","other"],
+    motion={ford="native_environment/ford_wade"},
+    mesh=@(k)k=="other"?"sorrow_flag":k};
+local holds={mist=2018.,hold=1970.,cross=6389.};
+local putProp=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);o.updateMatrix();o.matdirty=true;
+};
+local clouds=function(q,t,u){
+    if(!q["vapor"]){
+        q.vapor<-[];
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        for(local i=0;i<26;i++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local face=o.mesh.face[0],a=face.m=clone face.m;
+            a.tec=skFXFindTechnique("decal.def");a.tex0=tex;
+            a.visiblemask=SK_VISIBLE_DECAL;a.blend=SK_MIX;a.depthmask=false;
+            a.alphatest=false;a.cullface=SK_OFF;a.Kd=0;
+            o.updateSortOffset();o.setVisible(false);
+            q.props["wisp"..i]<-o;q.vapor .. o;
+            ::rpgstage.scn.addObject(o);
+        }
+    }
+    foreach(i,o in q.vapor){
+        local s=t*.00055+i*2.23,a=Math.sin(s),b=Math.cos(s),j=i%13;
+        if(u<0.)o.pos(23.57+j*.91+.712*a,1.214+.184*b,(i<13?.253:3.827)+.29*a);
+        else o.pos((i<13?30.215:28.338)+.361*a,1.103+.16*b,5.41-.448*j+.188*a);
+        o.rot.setHPB(u<0.?Math.PI:1.985,.115,a*.192);
+        o.scale(4.67+.713*b,1.437+.28*a,1.);
+        local alpha=i<13?112.:51.-39.*m.unit((u-2.)/3.);
+        o.mesh.face[0].m.Kd=0xdfedf600+int(alpha);
+        o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(k=="hold"){
+        local a=r.lionPortrait(q,"uncle","EP311"),b=r.lionPortrait(q,"cousin","EP554");
+        if(!a || !b)return;
+        put(a,28.454,2.,6.682,2.936);
+        put(b,29.643,2.,6.985,3.328+1.13*ease((t-285.)/1512.));
+        q.aim=[29.019,2.912,6.814,1.866,7.,12.];
+    }else{
+        putProp(p.sorrow_bank,29.,0.,-.457);
+        putProp(p.sorrow_flag,27.713,1.18,-1.545);
+        putProp(p.other,30.327,1.18,-1.671);
+        local s=14.*m.unit((t-144.)/5852.);
+        clouds(q,q.clock,k=="mist"?-1.:s);
+        if(k=="mist"){
+            q.aim=[29.673-.862*ease(t/1750.),1.578,1.594,3.107,183.,22.];
+        }else{
+            local a=s<1.?s*s*.5:s>13.?13.-.5*(14.-s)*(14.-s):s-.5;
+            local x=29.,z=5.324-.324*a,w=Math.sin(Math.PI*s);
+            put(q.cast.lion,x,.45,z,Math.PI,q.bank.ford,14.*s);
+            putProp(p.truce_fan,x-.178-.01139*w,1.47566+.01449*w*w,z-.234,-Math.HPI);
+            putProp(p.truce_ripple,x,.894+.005*w,z,.241*w);
+            q.aim=[29.051,1.31,z-.245,2.225,109.,25.];
+        }
+    }
+};
+r.fordMorning<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M274" || st.battle || !::rpgvar.G561)return;
+    local owner=st.mainevent,e=st.getEvent(21);
+    if(!owner || !e)return;
+    local start=k=="mist" || k=="hold";
+    if(owner==e){r.holdRoadVisit(st,21,d,k,holds,start);return;}
+    if(owner["macroid"]!="RTRESUME" || owner.evid!=e.evid)return;
+    local q=st.rtForestRoad;
+    if(start){
+        if(q && q.owner)return;
+        if(!st.rtRoadSets)st.rtRoadSets={};
+        st.rtForestRoad=st.rtRoadSets[d.slot];
+        r.forestRoads.M274<-d;
+    }else{
+        if(!q || q.owner!=owner || q.dir!=d)return;
+        for(local i=0;i<543 && ::rpgstage==st && st.mainevent==owner && q.owner==owner && q.ms<holds[q.key];i++)sleep(17);
+        if(q.owner!=owner)return;
+    }
+    if(st!=::rpgstage || st.mainevent!=owner || st.battle)return;
+    r.forestRoad(k);
+    if(start && st.rtForestRoad && st.rtForestRoad.dir==d)st.rtRoadSets[d.slot]<-st.rtForestRoad;
+};

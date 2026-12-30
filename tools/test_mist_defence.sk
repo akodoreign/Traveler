@@ -1,0 +1,41 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtstopline_"));
+if(!arg)throw "No wave observation";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,n=0,props=0,h=0,x=0.,a=0.,c="";
+    foreach(m in ::rpgstat.members)if(m)c+=m.dataid;
+    if(q && (q.dir.slot=="mist_lion" || q.dir.slot=="mist_crane")){
+        foreach(i,b in q.cast)if(b.visible){
+            n++;
+            if(i.startsWith("h"))h++;
+            if(i=="v1")x=b.pos.x;
+        }
+        foreach(i,b in q.props)if(b.visible)props++;
+        if(h==3)a=q.cast.v1.pos.y-q.cast.h1.pos.y;
+    }
+    printf("[FORD1] %S %S G%d%d%d%d%d%d H%d Q%d M%d A%d V%d R%d D%.4f X%.4f C%S\n",k,st.mapid,
+        int(!!v.G561),int(!!v.G562),int(!!v.G563),int(!!v.G564),int(!!v.G577),int(!!v.G549),
+        int(v.G060||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,props,h,a,x,c);
+};
+if(::rpgstage.mapid=="M276")read("field");
+if(!r["watchMatsu"]){
+    r.watchMatsu<-true;
+    local seen={},shots=[["roar",746],["advance",477],["advance",2067],["advance",2928],["line",968],
+        ["barrier",914],["ours",738],["riders",520],["riders",1347],["riders",2765],["riders",3680],["hold",771]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || (q.dir.slot!="mist_lion" && q.dir.slot!="mist_crane"))continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="advance2067" || tag=="riders1347")){
+                    r.forestRoad("end");read("cut"..tag);break;
+                }
+            }
+        }
+    });
+}

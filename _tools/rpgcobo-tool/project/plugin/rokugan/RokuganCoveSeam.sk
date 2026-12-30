@@ -15,8 +15,32 @@ local shot=function(q,key,v){
     }
     q.take<-key;q.aim=v;
 };
+// Page 3 still runs after Chitosa withdraws. Either page still owns the
+// shipwright after donating the three items selects the earlier supply page.
+// Never borrow a replacement body or an actor from a different event.
+local shipwright=function(st,q){
+    if(!st || st!=::rpgstage || st.mapid!="M222" || st.rtForestRoad!=q)return null;
+    local id=1,e=st.getEvent(id),v=::rpgvar,s=::rpgstat;
+    if(!e || st.mainevent!=e || e.stage!=st || q.owner!=e || e.data.mdlid!="EP488")return null;
+    if(!e.page || (e.page!=e.pagelist[3] && e.page!=e.pagelist[4]))return null;
+    if(!v.G1761 || !v.G1762 || !v.G1763 || !v.G1764 || !v.G1765 || v.G392)return null;
+    local b=m.actor(st,id),person=q["resident"];
+    if(!b || !b.alive || e["rp3d"]!=b || b["nativeKey"]!="side_shipmaster")return null;
+    if(person)return person.stage==st && person.id==id && person.body==b?b:null;
+    local stock=s.countItems("I575",false)>0 && s.countItems("I576",false)>0 && s.countItems("I577",false)>0;
+    if(q.key!="materials" && q.key!="test")return null;
+    if(q.key=="materials" && !stock)return null;
+    if(e.selectPage()!=e.pagelist[stock?4:2])return null;
+    local p=b.pos,v=b.animlayers.layers;
+    q.resident<-{stage=st,body=b,id=id,scale=b.fieldNpcScale,x=p.x,y=p.y,z=p.z,h=b.dir,manual=b.manuaction,
+        front=v[0],back=v[1],gear=b.nativeWeapon,shown=!!b.nativeWeapon && !!b.nativeWeapon.visible};
+    b.setFieldNpcScale(1.);
+    v[0]=null;v[1]=null;
+    b.anime2({id="stand"});
+    return b;
+};
 d.direct<-function(q,put,ease){
-    local st=::rpgstage,b=r.harbourResident(st,q,1);
+    local st=::rpgstage,b=shipwright(st,q);
     if(!b){r.forestRoad("end");return;}
     local t=q.ms;
     if(q.key=="materials"){

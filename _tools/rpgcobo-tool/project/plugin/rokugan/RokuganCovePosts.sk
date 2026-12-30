@@ -5,7 +5,26 @@ local d={motion={up="native_environment/cove_posts"},cover=[],prefix="asahina_",
     props=["left","right"],mesh=@(tag)"blot"};
 local holds={climb=5516.,stash=2061.,down=3718.};
 local way={P100=0,P101=1,P102=2,P103=3,P104=4,P105=5,P106=6,P107=7};
+// The view follows the climb rather than the field leader's feet.
+// Stop cutting the platform out from under the two paper charms.
+d.releaseCourt<-function(q){
+    local c=q["deckView"];
+    if(!c)return;
+    q.deckView=null;
+    local st=::rpgstage;
+    if(!st || st!=c.stage || !st.view3d || st.view3d.renderer.env!=c.env)return;
+    local v=c.env.worldpos;
+    if(v && v.x==0. && v.y==0. && v.z==0.)c.env.worldpos=c.pos;
+};
 d.direct<-function(q,put,ease){
+    local st=::rpgstage;
+    if(st && st.mapid=="M222" && st.mainevent==q.owner && st.getEvent(5)==q.owner && st.view3d){
+        local e=st.view3d.renderer.env;
+        if(e){
+            if(!q["deckView"])q.deckView<-{stage=st,env=e,pos=e.worldpos?Vector3D(e.worldpos):null};
+            if(q.deckView.env==e)e.worldpos=Vector3D(0.,0.,0.);
+        }
+    }
     local t=q.ms,b=q.cast.reader,k=q.key;
     local f=k=="climb"?160.*m.unit((t-457.)/4717.):k=="stash"?160.+26.*ease((t-724.)/1166.):
                     186.-26.*ease(t/541.)-160.*m.unit((t-541.)/3022.);
@@ -27,4 +46,17 @@ r.covePosts<-function(k){
     route.bank<-way[who]==null?1:way[who];
     route.roles<-{reader=who};
     r.holdRoadVisit(st,5,route,k,holds,k=="climb");
+};
+
+// Four upper uprights join the intact deck to the existing rafters.
+// One static frame per cove room. There is no event or collision shape.
+::RPGStage.rtCoveFrame<-null;
+::RPGStage.beforeCoveFrame<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeCoveFrame(dt);
+    if(rtCoveFrame || this!=::rpgstage || mapid!="M222" || !rtEnvironmentKit || !player3d)return;
+    local c=rtEnvironmentKit.add("cove_uprights",48.85,5.32324,17.97,.03125,0.);
+    rtEnvironmentKit.seeThrough(c);
+    rtEnvironmentKit.castShade(c);
+    rtCoveFrame=c;
 };

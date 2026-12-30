@@ -21,10 +21,12 @@ def engine(k):
     guest=k in ("visitor","alone")
     dock=k in ("quay","alone")
     flags=BASE+(",G1160=2" if guest else "")+(",G1765" if k=="past"else "")
+    # Walk around the follower between the arrival point and the shipwright.
     steps=["wait 7740",TRACE]
     if dock:
         x,z=31,17.3
-        steps+=["face 31 14","wait 660","hold z 104","until G392 174000","wait 7849"]
+        steps+=["face 31 14","wait 660",
+                "goto 33.6 17.4 6950","goto 33.6 14.5 6950","face 31 14","wait 660","hold z 104","until G392 174000","wait 7849"]
     else:
         x,z=75,28.0
         steps+=["goto 75 36.7 12400"]

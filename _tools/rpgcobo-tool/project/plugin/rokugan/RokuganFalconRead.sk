@@ -10,24 +10,48 @@ local release=function(q){
         tmp.take.seed=tmp.seed;
         tmp.take.next=tmp.next;
     }
+    if(tmp && tmp.a==q.cast.reader){
+        local layers=tmp.a.animlayers.layers;
+        if(layers[0]==tmp.track){ layers[0]=tmp.front; layers[1]=tmp.back; }
+    }
     q.before<-null;
 };
 d.releaseCourt<-release;
 d.direct<-function(q,put,ease){
     local k=q.key,t=q.ms,a=q.cast.reader;
     local f=k=="trace"?94.*m.unit(t/3370.):k=="blade"?94.+45.*m.unit(t/1821.):139.+35.*m.unit(t/1431.);
-    put(a,10.024,1.,9.241,0.,q.bank.ink,f);
-    // With the standard face driver, the 460 ms before a blink carries
-    // the glances. Select each side in turn only on this local double.
     local stage=a["faceTake"];
     if(k=="trace" && stage){
-        if(!q["before"])q.before<-{take=stage,next=stage.next,seed=stage.seed};
-        if(q.before.take==stage){
+        // The face driver reads idle glances only under stand. Use a
+        // temporary stand layer with the same sampled reading pose.
+        local layers=a.animlayers.layers;
+        if(!q["before"]){
+            local state={a=a,take=stage,next=stage.next,seed=stage.seed,front=layers[0],back=layers[1]};
+            layers[0]=null;layers[1]=null;
+            state.track<-a.anime2({id="stand"});
+            q.before<-state;
+        }
+        put(a,10.024,1.,9.241,0.);
+        local layer=q.before.track;
+        if(layer && layers[0]==layer && q.before.take==stage){
+            layer.partsmap=q.bank.ink.partsmap;
+            layer.animating=false;
+            layer.frametime=f;
+            layer.weight=1.;
+            layers[1]=null;
+            a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+            a.updateTravelerWidth();
+            a.animating=a.nativeBody.animating=true;
+            if(a.nativeOutfit)a.nativeOutfit.animating=true;
+            if(a.nativeFace)a.nativeFace.animating=true;
             local first=f>31. && f<55.,second=f>60. && f<91.;
             stage.seed=q.before.seed-(q.before.seed%2)+(first?1:0);
             stage.next=skGetTime(stage.started)+(first || second?390:1060);
         }
-    }else if(q["before"])release(q);
+    }else{
+        if(q["before"])release(q);
+        put(a,10.024,1.,9.241,0.,q.bank.ink,f);
+    }
     if(k=="trace"){
         if(t<856.)q.aim=[10.012,1.912,9.635,1.51,-69.,22.];
         else{

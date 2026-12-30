@@ -12,7 +12,7 @@ def engine(k):
     tag="kneel_"+k
     steps=["wait 6860",TRACE,"face 113 25","wait 865","hold z 72","wait 11943",TRACE,
            "shot "+tag+"_release","wait 634"]
-    _,late=playbot._launch(tag,"M274",115,24.5,steps,vars_=BASE,lead="P103",party="",lv="42",choice=str(ARMS[k]),
+    _,late=playbot._launch(tag,"M274",115,24.5,steps,vars_=BASE,lead="P103",party="P104",lv="42",choice=str(ARMS[k]),
         hidden=True,laptop=True,quiet=True,fast=True,extra=[tag,"encinc 0","clock 21.2"],secs=103)
     assert not late
     verify(k)
@@ -24,6 +24,12 @@ def verify(k):
     s=(d/"log.txt").read_text(errors="replace")
     assert "BOT finished"in s and not re.search(r"AN ERROR|NOT set|EventRunner ERROR|BOT evalf .* threw",s)
     active=ARMS[k]==1
+    mana=re.findall(r"^\[STONE-MP\] (\w+) P103 (\d+)/(\d+) P104 (\d+)/(\d+)",s,re.M)
+    assert len(mana)>=2 and mana[0][0]==mana[-1][0]=="field",mana
+    a,b,c,e=map(int,mana[0][1:])
+    assert a==c==0 and max(b,e)>0,mana
+    assert all(tuple(map(int,row[1:]))==(b if active else 0,b,e if active else 0,e)for row in mana[1:]),mana
+    print(tag,mana,flush=True)
     assert s.count("The camp shrine:")==1
     for line,yes in (("offering water clouds",k=="dirty"),("nothing in you for it",k=="clear"),
                      ("Shizue kneels.",active),("mask in her lap",False)):

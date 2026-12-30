@@ -7,6 +7,7 @@ from court_frames import PROJECT
 from human_fit import read
 from motfile import load
 from drop_soup_motion import smooth,matrix,quaternion,local_matrix
+from desk_pose import desk_keys
 from quarry_motion import blend
 from kitsuki_hands import X,Y,Z,FINGERS,orientation
 from ushimo_motion import hands
@@ -114,15 +115,17 @@ def pose(parts,f,guest):
     turn=smooth(f,93.,140.)*(1.-smooth(f,205.,242.))
     talk=smooth(f,414.,442.)-.191*smooth(f,443.,480.)
     nod=sin(smooth(f,177.,210.)*pi)+sin(smooth(f,445.,477.)*pi)
+    # Lean with the moving book, then settle back before looking up.
+    reach = 0. if guest else (.32*smooth(f,22.,69.)*(1.-smooth(f,76.,111.))
+                              + .045*smooth(f,216.,239.)*(1.-smooth(f,413.,435.)))
     world={}
     keys=[]
-    for b in parts:
+    for b,k in desk_keys(parts, lift=5.):
         n=b['name']
         parent=world.get(b['parent'],np.eye(4))
-        k=blend(b['keys'][162],b['keys'][162],0.)
         if n in ('spine','head'):
             head=n=='head'
-            pitch=(-.284+.41*turn-.098*nod+(.05 if guest else .416)*talk if head else .04)
+            pitch=(-.284+.41*turn-.098*nod+(.05 if guest else .416)*talk if head else .04-reach)
             yaw=(.73 if head else .188)*turn*(1. if guest else -1.)
             if not guest:yaw+=.285*smooth(f,200.,231.)*(1.-smooth(f,386.,420.)) if head else 0.
             mat=(local_matrix(k)@parent)[:3,:3]@matrix(Z,pitch)@matrix(Y,yaw)

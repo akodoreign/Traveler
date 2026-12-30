@@ -8936,7 +8936,14 @@ SAME = [narrate("Akodo Shizue lays the letters out by lantern-light: Yachiko's, 
             [say("Shizue", "Two hands at least. All pushing toward this river.")])] + \
     cl4("S02", start_at="### \"Same method twice\"") + [
     setf("G555"), narrate("Objective: the riverbank, east of the camp. Someone has to cross before dawn.")]
-SAME_CHECK = [if_([flag("G552"), flag("G553"), flag("G555", False)], SAME)]
+SAME_READY = [flag("G552"), flag("G553"), flag("G555", False)]
+SAME_CHECK = [if_(SAME_READY, SAME)]
+
+
+def first_letter_check(other):
+    # Leave the reminder for the next Check if we have only one witness.
+    release = if_([flag(other, False), flag("G555", False)], [script("::rpgstage.searchpush = 0;")])
+    return [if_(SAME_READY, SAME, [release])]
 S02_CL4 = cl4("S02", stop_at="### Path actions") + [
     setf("G551"), narrate("Objective: ask around the camp. Who carried the Crane's letter, and who saw it on the "
                           "road?")]
@@ -8988,7 +8995,7 @@ def lion_camp(mid, night):
                                          "Every Lion here is pretending not to be afraid. Need me?",
                                          "I can make them stop being afraid for a breath. Call me.")[i], path="G444")
     shrine_rites(ev, 84, 22, "The camp shrine: a war-god's stones, and a bowl of river water.",
-                 "Shizue kneels. The river runs on either side of the prayer.")
+                 "Shizue kneels. The river runs on either side of the prayer.", consume_check=night)
     ev.prop(18, 19, SC["shogen"], reqs=[flag("G532")], d=2)
     ev.talk(18, 20, "CE000", [(None, [say("Shogen", "Think the other thing, girl.")])], reqs=[flag("G532")])
     return m, ev
@@ -9081,11 +9088,11 @@ def lion_camp_night():
                 in_party("P102"), if_([flag("W")], [sayd("Gendo", "(low, to Shizue) Blue eyes. He can't stop "
                                                                   "thinking about them. Note that he didn't drink "
                                                                   "the tea.", "neutral", "think")]),   # W-41
-                setf("G552")] + SAME_CHECK),
+                setf("G552")] + first_letter_check("G553")),
         ([flag("G552")], [say("Courier", "Such a lovely courtier. Very blue eyes."), *SAME_CHECK])])
     ev.talk(94, 18, SC["lionrider"], [
         (None, [say("Sentry", "A woman with very blue eyes. She went into the Crane camp too. Yesterday."),
-                setf("G553")] + SAME_CHECK),
+                setf("G553")] + first_letter_check("G552")),
         ([flag("G553")], [say("Sentry", "Blue eyes. Walked right through both camps like she owned them."),
                           *SAME_CHECK])])
     ev.talk(71, 20, "CE000", [(None, [narrate("Yachiko's tent. Lamplight, and someone humming, very pleased."),
@@ -20183,7 +20190,9 @@ def glade_heart():
         m.tree(x, 21 + x % 2, TREE_L)                                       # the forest closing in behind her
     ev = Events(m)
     ev.prop(20, 16, SC["empress"], reqs=[flag("G1190", False)], d=0)
-    ev.scene(20, 8, "G1191", F08_DEBATE)
+    # Clear the previous run only at the next debate. A mid-finale save resumes at Act 4.
+    opening = [F08_REPLAY, setf("G1191")] + F08_DEBATE
+    ev.scene(20, 8, "G1191", opening, mark_on_start=False)
     ev.scene(20, 9, "G1195", F09_FINAL, after="G1190")                    # Act 4 (again after a reload)
     ev.light(20, 15, col=0xFFC080FF, lr=7.0)
     return m, ev
@@ -20586,8 +20595,10 @@ POSTGAME = [UNDARK[0], setf("G1190", False), setf("G1191", False), setf("G1195",
                     "coast.)"),
             choices(("Save. (The clear save)", [{"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]),
                     ("Don't save.", []))]
-F08_OPEN[:0] = [setf(g, False) for g in ["G1192", "G1193", "G1194", "G1196", "G1197"] + CODA_FLAGS +
-                ["G1206", "G1208", "G1209"]]                # a fresh finale (the post-game replay)
+# The completed ending and all earned route, history and roster flags are permanent.
+F08_REPLAY = if_([flag("G1207"), flag("G1209"), flag("G1190", False), flag("G1195", False)],
+                 [setf(g, False) for g in ["G1192", "G1193", "G1194", "G1196", "G1197"] + CODA_FLAGS +
+                  ["G1206", "G1208", "G1209"]])
 
 
 def capital_night():

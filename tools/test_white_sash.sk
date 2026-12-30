@@ -55,8 +55,10 @@ if(!r["shrineSight"] && s.mapid=="M227"){
         ["taken",2824],["taken",3581],["taken",3967],["taken",4820],
         ["taken",5502],["taken",6341],["taken",7143],["taken",8587]];
     newthread().start(@(){
-        while(s==::rpgstage && !v.G401){
+        // M001 temporarily owns the stage during the shrine battle.
+        for(local i=0;i<12100 && !v.G401;i++){
             sleep(18);
+            if(s!=::rpgstage)continue;
             local q=s.rtForestRoad;
             if(!q || !q.owner || q.dir.slot!="white_sash")continue;
             foreach(u in samples){

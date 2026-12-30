@@ -9,7 +9,7 @@ from kitsuki_hands import X,Y,Z,FINGERS
 from phoenix_brush import basis
 from ushimo_motion import hands
 from valley_hands import rig
-from quarry_motion import blend
+from desk_pose import desk_keys
 from drop_soup_motion import local_matrix,quaternion,smooth,matrix
 from foe_fidgets import motion_bytes
 
@@ -66,18 +66,17 @@ def wrist(f,s):
         delta=tip(f)+Y*.105-ACTOR
         return np.array([-delta[2],delta[1],delta[0]])/SCALE-np.array([.03,-4.8332,3.5188])@rot,rot
     rot=basis(False,'F',320.)
-    return np.array([.168,.261,.178])/SCALE-np.array([.81,-8.05,.149])@rot,rot
+    return np.array([.235,.448,.178])/SCALE-np.array([.81,-8.05,.149])@rot,rot
 
 
 def pose(parts,f):
     world={};goals={};dirs={}
     bind={b['name']:b for b in parts}
-    for b in parts:
+    for b,k in desk_keys(parts):
         n=b['name']
         parent=world.get(b['parent'],np.eye(4))
-        k=blend(b['keys'][162],b['keys'][162],0.)
         if n in ('spine','head'):
-            pitch=-.365 if n=='head'else -.044
+            pitch=-.297 if n=='head'else -.044
             yaw=.201 if n=='head'else 0.
             mat=(local_matrix(k)@parent)[:3,:3]@matrix(Z,pitch)@matrix(Y,yaw)
             k['q']=quaternion(mat@np.linalg.inv(parent[:3,:3]))
@@ -109,13 +108,17 @@ def files():
 def build(root):
     save(root,'office_tablet',precise(tablet()))
     save(root,'office_stroke',precise(stroke()))
+    (root/'office_write.mot').write_bytes(motion())
+
+
+def motion():
     parts=rig('native_chara/town')
     rows=[[]for b in parts]
     for f in range(121):
         for tr,k in zip(rows,pose(parts,f)):
             if tr and tr[-1]['q']@k['q']<0:k['q']=-k['q']
             tr.append(k)
-    (root/'office_write.mot').write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=='__main__':build(PROJECT/'resource/native_environment')

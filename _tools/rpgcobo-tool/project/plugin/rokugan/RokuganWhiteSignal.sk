@@ -1,0 +1,74 @@
+// Fourteen paces of mist separate the archers from the shield line.
+// After X072 preserve all three ways the messenger can answer.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="white_signal",roles={lion="P103",envoy="P101",a0="EP507",a1="EP507",a2="EP507",
+    s0="EP412",s1="EP412",s2="EP412"},prefix="",cover=[],
+    props=["truce_fan","ford_shield","sorrow_flag","arrow0","arrow1","arrow2"],
+    motion={bow="native_environment/cedar_read",wave="native_environment/ford_signal"},
+    mesh=@(k)k.startsWith("arrow")?"ford_arrow":k};
+local holds={loose=1990.,rain=2378.,high=1573.,spears=7671.,whistle=2943.,fan=3472.};
+local prop=r.fordProp;
+local draw=function(b){
+    if(b["nativeWeapon"] && !b.nativeWeapon.visible)b.nativeWeapon.setVisible(true);
+};
+local arrows=function(p,t){
+    local y=[.64,.736,.492],z=[8.829,9.394,10.276];
+    for(local i=0;i<3;i++){
+        local a=p["arrow"..i],u=m.unit((t-178.-i*266.)/1063.);
+        local h=1.5+y[i]+(1.-u)*(1.504+1.938*u);
+        prop(a,46.9-11.302*u,h,z[i]);
+        a.rot.setHPB(Math.PI,0.,Math.atan2(.434-3.876*u,11.302));
+        a.matdirty=true;a.updateMatrix();a.matdirty=true;
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,c=q.cast,p=q.props,t=q.ms;
+    if(k=="loose"){
+        for(local i=0;i<3;i++){
+            local b=c["a"..i];
+            r.fordPace(b,t>669.+289.*i?"attack":"fight");
+            put(b,56.901+.417*Math.abs(i-1),2.,8.389+1.186*i,-Math.HPI);draw(b);
+        }
+        r.fordMist(q,57.427,2.672,9.639,Math.HPI,t,.93);
+        q.aim=[57.032,2.867,9.49,2.612,52.,18.];
+    }else if(k=="high" || k=="rain"){
+        prop(p.ford_shield,35.583,1.5,9.535,Math.PI);
+        r.fordGuard(q,put,34.986,1.5,9.588,Math.HPI,"guard");
+        arrows(p,k=="high"?2498.:t);
+        r.fordMist(q,38.156,1.846,10.504,-Math.HPI,t,.64);
+        q.aim=k=="high"?[34.944,2.493,9.539,1.113,-47.,17.]:
+            [36.998-.981*ease(t/1421.),2.158,9.552,2.134,-39.,27.];
+    }else if(k=="spears"){
+        local group=Math.min(2,int(t/2467.)),v=t-group*2467.;
+        local unit=ease((v-118.)/871.);
+        local x=56.829+1.327*(group+unit),z=9.226;
+        for(local i=0;i<3;i++){
+            local a=c["s"..i];put(a,58.156+1.327*i,2.,10.469,Math.PI);draw(a);
+        }
+        local b=c.envoy,h=Math.HPI*(1.-ease((v-616.)/398.))+(group==2?0.:Math.HPI*ease((v-2110.)/348.));
+        if(v<1014. || (v>=2338. && group<2)){
+            r.fordPace(b,"walk",1.075);
+            put(b,x,2.,z,h);
+        }else{
+            local f=190.+23.*ease((v-1014.)/503.)+7.*ease((v-1517.)/313.)+24.*ease((v-1830.)/482.);
+            put(b,x,2.,z,h,q.bank.bow,f);
+        }
+        r.fordMist(q,x+.24,2.46,11.102,0.,t,.38);
+        q.aim=[x+.306,2.716,9.926,2.39,-39.,23.];
+    }else if(k=="whistle"){
+        prop(p.sorrow_flag,56.932,2.,11.245);
+        r.fordMist(q,57.,2.886,9.598,Math.HPI,t,1.);
+        q.aim=[57.116,2.913,9.838,3.5,94.,16.];
+    }else{
+        local f=74.*m.unit((t-406.)/2181.),u=ease((f-9.)/60.);
+        local x=57.145,z=9.626;
+        put(c.lion,x,2.,z,Math.PI,q.bank.wave,f);
+        prop(p.truce_fan,x-.178-.062*u,3.074+.343*u,z-.234+.045*u-.097*Math.sin(Math.PI*u),0.);
+        r.fordMist(q,x,2.54,z+1.,0.,t,.84);
+        q.aim=[57.081,2.993+.172*u,9.382,1.782,18.,8.];
+    }
+    r.roadSpeaker(q);
+};
+r.whiteSignal<-function(k){
+    r.holdRoadVisit(::rpgstage,7,d,k,holds,k=="loose" || k=="spears" || k=="whistle" || k=="fan");
+};

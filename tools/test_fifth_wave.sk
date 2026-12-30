@@ -1,0 +1,54 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtchill_"));
+if(!arg)throw "No fifth wave selector";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",n=0,p=0;
+    foreach(m in ::rpgstat.members)if(m)crew+=m.dataid;
+    if(q && q.dir.slot=="fifth_wave"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+    }
+    printf("[CHILL] %S %S G%d%d%d%d%d W%d O%d A%d P%d Q%d M%d C%S\n",k,st.mapid,
+        int(v.G556||0),int(!!v.G566),int(!!v.G567),int(!!v.G582),int(!!v.G548),
+        int(v.G1398||0),int(v.G1227||0),n,p,int(!!q && !!q.owner),int(!!st.player3d.visible),crew);
+};
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["fifthSaved"]){
+    r.fifthSaved<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rtFifthMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,g=::rpgvar;
+            if(st.mapid!="M276" || g.G1398!=1064 || !g.G567 || g.G582)throw "Unexpected ford prompt";
+            read("saving");
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+        }
+        return this._rtFifthMenu(cmd);
+    };
+}
+read("field");
+if(!r["watchChill"]){
+    r.watchChill<-true;
+    local seen={},shots=[["dread",507],["dread",1584],["dread",3328],["hold",687],["lift",731],["lift",2279],
+        ["answer",634],["answer",2306],["answer",4148],["answer",5516],["answer",6352]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="fifth_wave")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="answer2306"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

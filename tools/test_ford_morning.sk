@@ -1,0 +1,58 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtdawn_"));
+if(!arg)throw "No dawn selector";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",n=0,p=0,f=0,z=0.,y=0.,runner="-";
+    foreach(m in ::rpgstat.members)if(m)crew+=m.dataid;
+    if(q && q.dir.slot=="ford_morning"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+        f=int(!!q.props.truce_fan.visible);
+        y=q.props.truce_fan.pos.y;z=q.props.truce_fan.pos.z;
+        if(q.owner)runner=q.owner["macroid"] || "field";
+    }
+    printf("[DAWN] %S %S G%d%d%d%d%d%d W%d A%d P%d Q%d M%d I%d F%d Y%.4f Z%.4f R%S C%S\n",k,st.mapid,
+        int(v.G556||0),int(!!v.G559),int(!!v.G560),int(!!v.G561),int(!!v.G562),int(!!v.G548),
+        int(v.G1398||0),n,p,int(!!q && !!q.owner),int(!!st.player3d.visible),::rpgstat.countItems("I162",false),
+        f,y,z,runner,crew);
+};
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["dawnSaved"]){
+    r.dawnSaved<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rtMorningMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,g=::rpgvar;
+            if(st.mapid!="M274" || g.G1398!=13 || !g.G559 || g.G561)throw "Unexpected camp prompt";
+            read("saving");
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+        }
+        return this._rtMorningMenu(cmd);
+    };
+}
+read("field");
+if(!r["watchMorning"]){
+    r.watchMorning<-true;
+    local seen={},shots=[["mist",1174],["hold",535],["hold",1655],["cross",543],
+        ["cross",1755],["cross",3066],["cross",4641],["cross",5930]];
+    newthread().start(@(){
+        while(1){
+            sleep(16);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="ford_morning")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="cross1755"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

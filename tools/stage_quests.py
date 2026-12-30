@@ -93,6 +93,14 @@ import truce_post
 import stone_prayer
 import rider_watch
 import lion_challenge
+import ford_morning
+import mist_defence
+import white_signal
+import burning_spars
+import fifth_wave
+import hunger_breaks
+import river_table
+import shinomen_trace
 import camp_fire
 import stockade_dusk
 import shrine_welcome
@@ -339,6 +347,14 @@ def apply(maps, gvars):
     stone_prayer.stage(maps)
     rider_watch.stage(maps)
     lion_challenge.stage(maps)
+    ford_morning.stage(maps)
+    mist_defence.stage(maps)
+    white_signal.stage(maps)
+    burning_spars.stage(maps)
+    fifth_wave.stage(maps)
+    hunger_breaks.stage(maps)
+    river_table.stage(maps)
+    shinomen_trace.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)
     first_stance.stage(maps)

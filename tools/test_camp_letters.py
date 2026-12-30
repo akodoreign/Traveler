@@ -22,8 +22,14 @@ def engine(k):
     if k=="prior":flags+=",G555,G1227=62"
     x,z=(120,22)if k in SENTRY else (46,23)
     party=("P128,P130"if k in RIDER else "P102"if k=="courier"else"")
-    check=["face %d %d"%(x,z),"wait 821","hold z 71"]
-    steps=["wait 8226",TRACE]+check
+    # With P128 the Sentry's trigger is #108. The east exit at #3
+    # masks its approach from the south, so walk west before turning in.
+    west=k in ("east","late")
+    check=["face %d %d"%(x,z),"wait 821","hold z 153" if west else "hold z 71"]
+    steps=["wait 16774" if west else "wait 8226",TRACE]
+    if west:
+        steps+=["goto 116.4 19.7 6100","goto 117.55 22.1 6100"]
+    steps+=check
     if k not in ("one","prior"):steps+=["until G555 160714"]
     steps+=["wait 4827",TRACE,"shot "+tag+"_release"]
     if k!="one":steps+=check
@@ -41,6 +47,16 @@ def verify(k):
     assert "BOT finished"in s and not re.search(r"AN ERROR|NOT set|EventRunner ERROR|BOT evalf .* threw",s)
     active=k not in ("one","prior")
     extra=k in SASH
+    if k in ("east","late"):
+        presses=re.split(r"^\[RT\] BOT step \d+: hold,z,153$",s,flags=re.M)
+        assert len(presses)==3
+        initial="A woman with very blue eyes."
+        repeat="Blue eyes. Walked right through both camps"
+        assert presses[1].count(initial)==int(k=="east")
+        assert presses[1].count(repeat)==int(k=="late")
+        assert initial not in presses[2] and presses[2].count(repeat)==1
+    if k=="one":
+        assert s.count("She offered tea.")==1 and "Such a lovely courtier." not in s
     for text in ("lays the letters out","They've read it by now.","the riverbank, east of the camp"):
         assert s.count(text)==int(active),text
     assert s.count("White Squid's sash.")==s.count("Three hands. All pushing")==int(extra and active)

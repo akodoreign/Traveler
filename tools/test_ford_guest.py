@@ -20,6 +20,10 @@ class FordGuest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         data = json.loads((PROJECT / "data/map.json").read_bytes())
+        import river_table
+        data["M276"]=river_table.original(data["M276"])
+        import hunger_breaks
+        data["M276"]=hunger_breaks.original(data["M276"])
         import truce_post
         data["M275"]=truce_post.original(data["M275"])
         cls.ford = {m: {"event": {eid: data[m]["event"][eid]}}

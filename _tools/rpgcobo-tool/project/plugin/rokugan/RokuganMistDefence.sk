@@ -1,0 +1,121 @@
+// The opposing riders come from the east, the Lion from the west.
+// Do not populate the shore with battlefield enemies between waves.
+local r=::Rokugan,m=r.roadMotion;
+r.fordMist<-function(q,x,y,z,h,t,strength=1.){
+    local rows=q["wisps"];
+    if(!rows){
+        rows=[];q.wisps<-rows;
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        for(local i=0;i<20;i++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local face=o.mesh.face[0],a=face.m=clone face.m;
+            a.tec=skFXFindTechnique("decal.def");a.tex0=tex;a.blend=SK_MIX;
+            a.visiblemask=SK_VISIBLE_DECAL;a.depthmask=false;
+            a.alphatest=false;a.cullface=SK_OFF;a.Kd=0;
+            o.updateSortOffset();o.setVisible(false);
+            q.props["mist"..i]<-o;rows .. o;::rpgstage.scn.addObject(o);
+        }
+    }
+    local ca=Math.cos(h),sa=Math.sin(h);
+    foreach(i,b in rows){
+        local a=t*.00073+i*2.018,f=Math.cos(a),g=Math.sin(a);
+        local dx=(i%5-2)*1.214+.703*f,dz=1.873*(i/5-1.5)+.225*g;
+        b.pos(x+ca*dx+sa*dz,y+.157*f+.106*g,z+ca*dz-sa*dx);
+        b.rot.setHPB(h,.078,.069*f);
+        b.scale(4.922+.711*g,1.582+.484*f,1.);
+        b.mesh.face[0].m.Kd=0xd2dce400+int(82.*m.unit(strength));
+        b.matdirty=true;b.updateMatrix();b.matdirty=true;b.setVisible(true);
+    }
+};
+r.fordPace<-function(b,id,speed=1.){
+    if(!b)return;
+    local l=b.animlayers.layers[0];
+    if(!l || !l.id.startsWith(id)){
+        if(l)l.locked=0;
+        b.anime2({id=id,spd=speed});
+    }
+};
+r.fordGuard<-function(q,put,x,y,z,h,pose="stand"){
+    local lead=::rpgvar.G556==3?r.lionPortrait(q,"general","EP311"):q.cast.lion;
+    if(lead){
+        r.fordPace(lead,lead.animemap[pose]?pose:"stand");
+        put(lead,x,y,z,h);
+    }
+};
+r.fordProp<-function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local holds={roar=1540.,advance=3190.,line=2100.,barrier=1744.,ours=1437.,riders=4025.,hold=1885.};
+local first={slot="mist_lion",prefix="",cover=[],props=["ford_shield"],motion={},
+    roles={lion="P103",v0="EP506",v1="EP506",v2="EP506"}};
+local second={slot="mist_crane",prefix="",cover=[],props=["ford_shield"],
+    motion={ride="native_chara/mini2",canter="native_steed/horse"},
+    roles={lion="P103",v0="EP430",v1="EP430",v2="EP430"}};
+local defend=function(q,put,x,side){
+    r.fordProp(q.props.ford_shield,x,1.5,9.535,side>0.?0.:Math.PI);
+    r.fordGuard(q,put,x+.669*side,1.5,9.538,-Math.HPI*side,"guard");
+    foreach(i in [-1,1]){
+        local b=r.lionPortrait(q,"line"..i,"EP555");
+        if(b)put(b,x+.694*side,1.5,9.534+.774*i,-Math.HPI*side);
+    }
+};
+first.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="roar"){
+        local general=r.lionPortrait(q,"marshal","EP618");
+        if(!general)return;
+        r.fordPace(general,general.animemap["talk"]?"talk":"stand");
+        put(general,19.366,2.,9.547,1.843);
+        q.aim=[19.411,3.181,9.543,.941,-49.,14.];
+    }else{
+        local u=k=="advance"?m.unit(t/3041.):1.;
+        for(local i=0;i<3;i++){
+            local b=q.cast["v"..i],x=21.891+4.533*u-.843*Math.abs(i-1.),z=9.522+(i-1)*.973;
+            r.fordPace(b,u<1.?"walk":"fight",1.56);
+            put(b,x,1.501,z,Math.HPI);
+            if(b.nativeWeapon)b.nativeWeapon.setVisible(true);
+        }
+        defend(q,put,27.958,1.);
+        if(k=="advance")q.aim=[21.559+5.35*u,2.316,9.579,2.526,-33.,23.];
+        else if(k=="barrier")q.aim=[27.336,2.302,9.543,2.227,-17.,32.];
+        else q.aim=[28.569,2.538,9.568,1.154,62.,13.];
+        r.fordMist(q,23.611,1.867,10.67,Math.HPI,t,.563);
+    }
+    r.roadSpeaker(q);
+};
+second.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    defend(q,put,44.164,-1.);
+    if(k=="riders"){
+        local u=m.unit(t/3950.);
+        for(local i=0;i<3;i++){
+            local b=q.cast["v"..i],h=q.cast["h"..i];
+            if(!h){
+                h=r.createNativeSteed(i==1?"dun":"bay");
+                if(!h)continue;
+                h.b3body=null;h.setVisible(false);
+                ::rpgstage.scn.addObject(h);q.cast["h"..i]<-h;
+            }
+            local x=55.824-9.158*u+1.424*Math.abs(i-1.),z=9.484+(i-1)*.902;
+            local y=1.505+.5*ease((x-55.827)/.649);
+            local f=t*.026+5.*i;
+            f-=18.*Math.floor(f/18.);
+            b.nativeBody.scale(.01074375,.0115875,.01074375);
+            put(h,x,y,z,-Math.HPI,q.bank.canter,90.+Math.min(17.,f));
+            put(b,x,y+.4002,z,-Math.HPI,q.bank.ride,60.+Math.min(17.,f));
+        }
+        r.fordMist(q,54.31,2.294,9.487,Math.HPI,t);
+        q.aim=[56.479-9.032*u,2.435,9.483,3.44,38.,20.];
+    }else{
+        r.fordMist(q,47.013,1.954,10.149,0.,t,.487);
+        q.aim=[43.503,2.575,9.53,1.37,-58.,11.];
+    }
+    r.roadSpeaker(q);
+};
+r.mistDefence<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M276")return;
+    local a=st.mainevent==st.getEvent(5);
+    r.holdRoadVisit(st,a?5:6,a?first:second,k,holds,k=="roar" || k=="riders");
+};

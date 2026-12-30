@@ -19,7 +19,7 @@ read("field");
 if(!r["watchTray"]){
     r.watchTray<-true;
     local shots=[["alone",549],["alone",2571],["welcome",717],["coast",1685],["north",2047],["told",738],
-        ["stops",362],["stops",1317],["stops",2033],["blue",812],["moved",537],["gone",1283]],seen={};
+        ["stops",362],["stops",1317],["stops",1617],["stops",2033],["blue",812],["moved",537],["gone",1283]],seen={};
     newthread().start(@(){
         while(1){
             sleep(18);
@@ -30,7 +30,7 @@ if(!r["watchTray"]){
                 if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
                 seen[tag]<-true;read(tag);
                 r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
-                if(name.endsWith("_stop") && tag=="stops1317"){
+                if(name.endsWith("_stop") && tag=="stops1617"){
                     r.forestRoad("end");read("cut");break;
                 }
             }

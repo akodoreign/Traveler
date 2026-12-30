@@ -32,8 +32,10 @@ if(!r["checkSeam"]){
     local seen={},samples=[["materials",522],["materials",2007],["test",161],["test",889],["test",1456],
                ["test",2118],["test",3027],["test",3712],["test",4226],["test",5271],["test",5948]];
     newthread().start(@(){
-        while(st==::rpgstage && !::rpgvar.G392){
+        // The shipwright's first route temporarily switches to the M793 battle.
+        for(local i=0;i<11300 && !::rpgvar.G392;i++){
             sleep(19);
+            if(st!=::rpgstage)continue;
             local q=st.rtForestRoad;
             if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("quay_seam_"))continue;
             foreach(v in samples){

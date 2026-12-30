@@ -1,0 +1,40 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtfalconry_"));
+if(!arg)throw "Missing signal test";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,n=0,p=0,f=0,h=0.,a=0.,u=0.,id="-",crew="";
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q && q.dir.slot=="white_signal"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,b in q.props)if(b.visible)p++;
+        f=int(!!q.props.truce_fan.visible);
+        h=q.props.truce_fan.pos.y;a=q.props.arrow2.pos.x;
+        if(q.cast.envoy.visible){u=q.cast.envoy.pos.x;id=q.cast.envoy.animlayers.layers[0].id;}
+    }
+    printf("[MIST] %S G%d%d%d%d Q%d M%d A%d P%d F%d Y%.5f X%.5f U%.5f R%S C%S\n",
+        k,int(v.G556||0),int(!!v.G563),int(!!v.G564),int(!!v.G565),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),n,p,f,h,a,u,id,crew);
+};
+if(::rpgstage.mapid=="M276")read("field");
+if(!r["watchSpear"]){
+    r.watchSpear<-true;
+    local seen={},shots=[["loose",651],["loose",1023],["rain",999],["rain",1676],["rain",2195],["high",744],
+        ["spears",615],["spears",1527],["spears",3211],["spears",4003],["spears",6414],
+        ["fan",723],["fan",1432],["fan",2813],["whistle",1488]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M276"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="white_signal")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="rain999" || tag=="fan1432")){
+                    r.forestRoad("end");read("cut"..tag);break;
+                }
+            }
+        }
+    });
+}

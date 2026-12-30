@@ -13,12 +13,17 @@ def engine(k):
     flags=BASE
     if k=="prior":flags+=",G1674"
     if k=="late":flags+=",G561"
-    steps=["wait 8673",TRACE]
-    if k in ("listen","stop"):
-        steps+=["face 112 23","wait 773","hold z 72","until G1674 142837"]
+    # D10 has priority over D27 when looking north from the camp road.
+    active=k in ("listen","stop")
+    x,z=(108.4,20.6) if active else (112,21.1)
+    steps=["wait 8673"]
+    if active:
+        steps+=["face 112 23","wait 773",TRACE,"hold z 144","until G1674 142837"]
+    else:
+        steps+=[TRACE]
     steps+=["wait 3986",TRACE,"shot "+tag+"_release","warp M903 27.5 22.5","wait 2388",
             "warp M274 112 21.1","wait 4782",TRACE,"wait 789"]
-    _,late=playbot._launch(tag,"M274",112,21.1,steps,vars_=flags,lead="P103",party="",lv="42",
+    _,late=playbot._launch(tag,"M274",x,z,steps,vars_=flags,lead="P103",party="",lv="42",
         hidden=True,laptop=True,quiet=True,fast=True,extra=[tag,"encinc 0","clock 21.2"],secs=198)
     assert not late
     verify(k)
@@ -30,6 +35,8 @@ def verify(k):
     s=(d/"log.txt").read_text(errors="replace")
     assert "BOT finished"in s and not re.search(r"AN ERROR|NOT set|EventRunner ERROR|BOT evalf .* threw",s)
     active=k in ("listen","stop")
+    assert "The camp shrine:"not in s and "nothing in you for it to take"not in s
+    assert s.count("[LAP-TARGET] D27 F5")==int(active)
     for text in ("mask in her lap","You had. It was a long night.","puts her mask back","Good morning soon."):
         assert s.count(text)==int(active),text
     rows=re.findall(r"^\[LAP\] (.+)$",s,re.M)

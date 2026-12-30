@@ -1,0 +1,36 @@
+// The arrow and the forest character are scratched into the reverse.
+// Hiruto joins Shizue on the open side of the tent, looking toward the ford.
+local r=::Rokugan,m=r.roadMotion,prop=r.fordProp;
+local d={slot="shinomen_trace",roles={lion="P103"},prefix="",cover=[],
+    props=["bank_table","tent_mask","tent_dye","tent_stone"],motion={seat="native_environment/sorrow_camp"}};
+local holds={tent=2385.,grey=2025.,cut=2907.,north=1682.,river=2595.,niece=1621.,enough=1827.};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,b=q.cast.lion,p=q.props;
+    prop(p.bank_table,8.475,1.,8.104);
+    prop(p.tent_mask,8.229,1.3582,8.09,-.219);
+    prop(p.tent_dye,8.776,1.3582,8.074);
+    prop(p.tent_stone,8.469,1.3582,8.098);
+    if(k=="tent" || k=="grey" || k=="cut" || k=="north"){
+        local u=k=="tent"?0.:k=="grey"?ease((t-114.)/1721.):1.;
+        local f=111.+86.*u+(k=="north"?24.*ease(t/1197.):0.);
+        put(b,8.423,1.,7.673,0.,q.bank.seat,f);
+        if(k=="tent")q.aim=[8.405,1.448,8.062,.682,22.,51.];
+        if(k=="grey")q.aim=[8.39,1.826-.191*u,7.91,1.239,113.,22.];
+        if(k=="cut")q.aim=[8.469,1.374,8.108,.181,-1.,78.];
+        if(k=="north")q.aim=[8.422,1.755,7.684,.74,153.,18.];
+    }else{
+        local a=r.lionPortrait(q,"uncle","EP311");
+        if(!a)return;
+        local u=k=="river"?ease((t-526.)/1884.):1.;
+        local v=k=="enough"?ease((t-81.)/1164.):0.;
+        put(b,7.764,1.,6.89,Math.PI+.423*u);
+        put(a,7.008,1.,7.144,Math.PI-.811*v);
+        if(k=="river")q.aim=[7.438,1.807,7.017,2.179,159.,23.];
+        if(k=="niece")q.aim=[7.702,2.037,6.801,1.159,38.,15.];
+        if(k=="enough")q.aim=[7.241,2.066,7.038,1.191,-35.,16.];
+    }
+    r.roadSpeaker(q);
+};
+r.shinomenTrace<-function(k){
+    r.holdRoadVisit(::rpgstage,3,d,k,holds,k=="tent");
+};

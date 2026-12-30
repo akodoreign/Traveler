@@ -17,6 +17,16 @@ local read=function(k){
 read("field");
 if(!r["tracePrayer"]){
     r.tracePrayer<-true;
+    if(name.endsWith("_listen") || name.endsWith("_stop")){
+        local s=::rpgstage,frames=0;
+        for(local i=0;i<126 && frames<5;i++){
+            local d=s.searchdst;
+            if(d && d["event"]==s.getEvent(27) && !s.mainevent)frames++;
+            else frames=0;
+            sleep(23);
+        }
+        printf("[LAP-TARGET] D%d F%d\n",s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1,frames);
+    }
     local shots=[["lap",777],["old",961],["play",839],["sit",496],["sit",1575],["sit",2950],
         ["quiet",1684],["dawn",835],["mask",595],["mask",1683],["mask",2381],["mask",3116],
         ["mask",4182],["morning",802]],seen={};

@@ -1,0 +1,96 @@
+// The Crane general is an ordinary officer, not the earlier possessed foe.
+// Interlude roles go away before party, report choice and reward commands.
+local r=::Rokugan,m=r.roadMotion,prop=r.fordProp;
+local d={slot="river_table",prefix="",roles={lion="P103"},cover=[10],
+    motion={hold="native_environment/truce_hold",bow="native_environment/cedar_read"},
+    props=["truce_lion","truce_crane","truce_lid","truce_chair","bank_table"]};
+local holds={letters=3291.,crane=1464.,lord=1712.,lid=3852.,evidence=2214.,phoenix=1755.,peace=1817.,
+    farewell=3642.,dispatch=2960.,recall=3801.,smile=1663.,part=1932.};
+local begins={letters=true,lid=true,evidence=true,farewell=true,dispatch=true,recall=true};
+local treaty=function(q,put,a){
+    local left=r.lionPortrait(q,"uncle","EP311"),right=r.lionPortrait(q,"officer","EP478");
+    if(!left || !right)return;
+    local p=q.props;
+    put(left,50.737,1.5,9.474,Math.HPI,q.bank.hold,59.*a);
+    put(right,52.063,1.5,9.474,-Math.HPI,q.bank.hold,60.+59.*a);
+    prop(p.truce_lion,50.993,2.43373,9.474);
+    prop(p.truce_crane,51.807,2.43373,9.474,Math.PI);
+    prop(p.bank_table,51.4,1.5,9.474);
+};
+local evidence=function(q,put,s){
+    local h=r.lionPortrait(q,"phoenix","EP204");
+    if(!h)return;
+    local w=Math.sin(Math.PI*s),v=s<1.?.5*s*s:s<9.?s-.5:9.-.5*(10.-s)*(10.-s);
+    local x=55.387- .404*v,y=1.499,z=10.413;
+    put(h,x,y,z,-Math.HPI,q.bank.hold,120.+8.*s);
+    prop(q.props.truce_lid,x-.101,y+.794+.036*w*w,z+.182+.00799*w,0.);
+};
+local messenger=function(q,put,ease){
+    local t=q.ms,k=q.key,leaving=k=="farewell";
+    local b=r.lionPortrait(q,leaving?"depart":"messenger",leaving?"EP201":"EP555");
+    if(!b)return;
+    local u=ease((t-1647.)/471.);
+    if(leaving){
+        local f=190.+23.*ease((t-105.)/429.)+7.*ease((t-533.)/227.)+24.*ease((t-818.)/528.);
+        if(t<1589.)put(b,50.745,1.5,9.56,-Math.HPI,q.bank.bow,f);
+        else{
+            r.fordPace(b,"walk");
+            put(b,50.745+1.5*ease((t-1705.)/1795.),1.5,9.56,-Math.HPI+Math.PI*u);
+        }
+        put(q.cast.lion,49.807,1.5,9.55,Math.HPI);
+        q.aim=[50.384+.745*u,2.269,9.51,2.11,-24.,20.];
+    }else{
+        local t1=ease((t-869.)/412.),v=ease((t-1057.)/1793.);
+        local x=50.767-2.24*v;
+        r.fordPace(b,t<908.?"stand":"run",1.22);
+        put(b,x,1.5,9.519,Math.HPI-Math.PI*t1);
+        put(q.cast.lion,51.618,1.5,9.519,-Math.HPI);
+        q.aim=[51.083-1.751*v,2.352,9.545,2.123,23.,20.];
+    }
+};
+local recalled=function(q,put,ease){
+    local b=r.lionPortrait(q,"magistrate","EP321");
+    if(!b)return;
+    local k=q.key,t=q.ms,u=k=="recall"?m.unit(t/3638.):1.;
+    local x=56.842+3.417*u,z=9.745;
+    prop(q.props.truce_chair,61.137,2.,10.589);
+    put(q.cast.lion,59.166,2.,8.837,-Math.HPI+2.86*ease((u-.481)/.47));
+    if(u<.964){
+        r.fordPace(b,"walk");
+        put(b,x,2.,z,Math.HPI+1.41*ease((u-.758)/.212));
+    }else r.lionSmile(b,put,q.bank.bow,190.,x,2.,z,3.957);
+    if(k=="smile")q.aim=[60.177,3.101,9.661,.823,31.,11.];
+    else if(k=="part")q.aim=[59.556,2.946,9.318,1.739,-64.,19.];
+    else q.aim=[x+.459,2.735,9.726,2.456,23.,22.];
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="farewell" || k=="dispatch")messenger(q,put,ease);
+    else if(k=="recall" || k=="smile" || k=="part")recalled(q,put,ease);
+    else{
+        treaty(q,put,k=="letters"?ease((t-587.)/2111.):1.);
+        if(k=="letters"){
+            for(local i=0;i<4;i++){
+                local a=r.lionPortrait(q,"lines"..i,i<2?"EP555":"EP485"),s=i<2?-1.:1.;
+                if(a){
+                    r.fordPace(a,t<2258. && a.animemap["guard"]?"guard":"stand");
+                    put(a,51.4+s*(2.275+.693*(i%2)),1.5,9.813,s<0.?Math.HPI:-Math.HPI);
+                }
+            }
+            q.aim=[51.4,2.279,9.489,3.853,-4.,18.];
+        }
+        if(k=="crane")q.aim=[51.82,2.526,9.428,1.098,58.,23.];
+        if(k=="lord" || k=="peace")q.aim=[50.965,2.479,9.497,1.123,-59.,22.];
+        if(k=="lid" || k=="evidence" || k=="phoenix" || k=="peace"){
+            local u=k=="lid"?m.unit((t-193.)/3106.):1.;
+            evidence(q,put,u*10.);
+            if(k=="lid")q.aim=[55.201-3.58*u,2.212,10.271,2.067,142.,22.];
+            if(k=="evidence")q.aim=[51.709,2.395,10.327,1.312,143.,16.];
+            if(k=="phoenix")q.aim=[51.657,2.39,9.838,1.913,112.,21.];
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.riverTable<-function(k){
+    r.holdRoadVisit(::rpgstage,11,d,k,holds,!!begins[k]);
+};
