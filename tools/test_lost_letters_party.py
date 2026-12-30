@@ -20,7 +20,14 @@ class Letters(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         data = json.loads((PROJECT / "data/map.json").read_bytes())
-        cls.giver = data["M210"]["event"]["#96#"]
+        import borrowed_poem
+        for mid in ("M210","M216"):
+            data[mid]=borrowed_poem.original(data[mid],mid)
+        import crab_crossing
+        for mid in ("M210","M216"):
+            data[mid]=crab_crossing.original(data[mid],mid)
+        import letter_fan
+        cls.giver = letter_fan.original(data["M210"])["event"]["#96#"]
         cls.patrol = data["M216"]["event"]["#81#"]
         cls.index = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
 
@@ -42,7 +49,7 @@ class Letters(unittest.TestCase):
         self.assertTrue(named[0]["text"].endswith("Kakita-sama."))
         self.assertTrue(visiting[0]["text"].endswith("Will you get it back for me? Discreetly."))
         pitch[2] = named[0]
-        for n in (1, 2, 3):
+        for n in (1, 2, 3, 8):
             self.assertEqual(pages[n]["cmdblock"].pop(), g.script("::rpgstage.searchpush = 0;"))
         before = {"M210": {"event": {"#96#": actor}}}
         data = json.dumps(before, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

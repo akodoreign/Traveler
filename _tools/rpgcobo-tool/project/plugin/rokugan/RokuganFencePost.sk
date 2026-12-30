@@ -1,0 +1,37 @@
+// One fence post, one boar, one bow. Respect the party that made it here.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={kneel="native_environment/boar_kneel",bow="native_environment/cedar_read"},
+    prefix="boar_",props=["collar"],cover=[]};
+local holds={stake=2290.,honour=5618.};
+d.direct<-function(q,put,ease){
+    local t=q.ms,a=q.cast.walker,b=q.cast.boar,wood=q.props.collar;
+    local fall=q.key=="honour";
+    local phase=fall?Math.clamp((t-313.)/3070.,0.,1.):0.;
+    local f=130.*phase;
+    put(b,44.138,2.011,14.292,-Math.HPI,q.bank.kneel,f);
+    // The stake and the rope ride rigidly on the upper trunk. Follow the same
+    // angular curve used for the bones, including the small recoil on landing.
+    local angle=-1.505*ease((f-25.)/90.)-.037*(ease((f-91.)/19.)-ease((f-111.)/19.));
+    local anchor=m.joint(b,"root");
+    local base=Vector3D(0.,0.,0.).transform(b.nativeBody.gmat);
+    local right=Vector3D(0.,0.,1.).transform(b.nativeBody.gmat);
+    local h=Math.atan2(right.x-base.x,right.z-base.z);
+    m.prop(wood,anchor.x,anchor.y,anchor.z,h,0.);
+    wood.rot.setHPB(h,angle,0.);
+    wood.updateMatrix();wood.matdirty=true;
+    if(fall){
+        local frame=190.+23.*ease((t-3168.)/810.)+7.*ease((t-3978.)/626.)+24.*ease((t-4604.)/881.);
+        put(a,42.331,2.034,14.32,Math.HPI,q.bank.bow,frame);
+        q.aim=[43.395,2.634,14.403,2.204,11.,21.];
+    }else q.aim=[44.033,2.632,14.175,1.65,22.,15.];
+};
+r.fencePost<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M204" || !::rpgstat.members[0])return;
+    local reader=::rpgstat.members[0].dataid;
+    if(::rpgvar.G1321)foreach(i,a in ::rpgstat.members)if(a && a.dataid=="P101")reader=a.dataid;
+    local route=clone d;
+    route.slot<-"boar_"..reader;
+    route.roles<-{walker=reader,boar="EP439"};
+    r.holdRoadVisit(st,128,route,k,holds,k!="end");
+};

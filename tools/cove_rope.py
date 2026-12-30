@@ -31,6 +31,14 @@ def shipwright(event):
         raise ValueError("Check the first repair request")
     if turn[1] != release:
         turn.insert(1, release)
+    if event["page"][4]["cmdblock"][0].get("code")=='::Rokugan.coveSeam("materials");':
+        import cove_seam
+        src = cove_seam.original({"event": {"#1#": event}})["event"]["#1#"]
+        checked = deepcopy(src)
+        shipwright(checked)
+        if checked != src:
+            raise ValueError("Cove seam expects the original repair fade")
+        return
     # Go aboard transfers to another map. Not yet stays here, so restore the
     # quay before the shipwright speaks and either choice becomes available.
     daylight = [dict(cmd="cmd_screenfxoff", sfxbits=7, time=900), wait(900)]

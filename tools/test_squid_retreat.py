@@ -142,7 +142,8 @@ class RetreatTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.m=json.loads((PROJ/"data/map.json").read_bytes())["M227"]
-        cls.p=cls.m["event"]["#5#"]["page"]
+        import white_sash
+        cls.p=white_sash.original(cls.m)["event"]["#5#"]["page"]
 
     def test_result(self):
         turns=self.p[0]["cmdblock"][0]["cmdblocks"][0]

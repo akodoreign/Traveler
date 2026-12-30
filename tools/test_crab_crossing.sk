@@ -1,0 +1,51 @@
+local r=::Rokugan,v=::rpgvar;
+local label=::arguments.find(@(x)x.startsWith("-rtbroods_"));
+if(!label)throw "No bridge route";
+local name=label.slice(3);
+local read=function(st,q,tag){
+    local active=0,parts=0,u="",gear=0;
+    if(q){
+        foreach(k,b in q.cast)if(b.visible){
+            active++;u+=b.nativeKey;
+            if(b.nativeWeapon && b.nativeWeapon.visible)gear++;
+        }
+        foreach(k,b in q.props)if(b.visible)parts++;
+    }
+    if(v.G1261 && tag=="field"){
+        local lead=::rpgstat.members[0];
+        printf("[BROOD-JOB] %d\n",int(!!lead.ownjobs.find(@(el)el && el.dataid=="J021")));
+    }
+    local b=st.mapid=="M210"?r.roadMotion.actor(st,96):null;
+    printf("[BROODS] %S %S G%d%d%d T%d Q%d C%d W%d V%d M%d J%d Z%d I%d %S E%d\n",
+           tag,st.mapid,int(!!v.G1259),int(!!v.G1260),int(!!v.G1261),int(v.G1244||0),
+           int(!!q && !!q.owner),active,gear,parts,int(!!st.player3d && !!st.player3d.visible),
+           int(!!b && !!b.visible),int(::rpgstat.money),int(::rpgstat.countItems("I001",false)),u,int(v.ERROR||0));
+};
+read(::rpgstage,::rpgstage.rtForestRoad,"field");
+if(!r["heldBroods"]){
+    r.heldBroods<-r.crabCrossing;
+    r.crabCrossing<-function(k){
+        this.heldBroods(k);
+        if(k=="end")read(::rpgstage,::rpgstage.rtForestRoad,"end");
+    };
+    local seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st?st["rtForestRoad"]:null;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("coast_"))continue;
+            foreach(v in [["low",496],["low",2154],["next",527],["next",1873],
+                          ["credit",584],["credit",1910]]){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;
+                read(st,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="low496" || tag=="next527" || tag=="credit584")){
+                    r.forestRoad("end");
+                    read(st,q,"stop");
+                }
+            }
+        }
+    });
+}

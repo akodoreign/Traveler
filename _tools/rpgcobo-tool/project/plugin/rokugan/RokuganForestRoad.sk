@@ -1,0 +1,137 @@
+// Short events along the forest road. An encounter owns its cast until the
+// original script moves on, starts a battle or is interrupted.
+::RPGStage.rtForestRoad <- null;
+::Rokugan.forestRoads <- {};
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local t=m.unit(v);return t*t*(3.-2.*t);};
+local role=function(data){
+    if(data.startsWith("P")){
+        local p=::rpgstat.playermap[data];
+        return p?::Rokugan.createNativeChara(p.data,p):null;
+    }
+    if(data=="EP357" || data=="EP1164")return ::Rokugan.createNativeChara({mdlid=data});
+    return ::Rokugan.createNativeFoe({mdlid=data});
+};
+local prepare=function(st,d){
+    local q={owner=null,dir=d,key="",ms=0.,clock=0.,frames=0,cast={},props={},visible={},party=null,
+             bank={},was=true,aim=null};
+    foreach(k,v in d.motion){
+        local data=::getMotionData(::getResource("/resource/"..v..".mot"));
+        if(!data)return null;
+        q.bank[k]<-data;
+    }
+    foreach(k,v in d.roles){
+        if(v=="EP357" && (!::rpgvar.G1178 || (::rpgvar.G1187 && !d["farewell"])))continue;
+        local b=role(v);
+        if(!b || !b["nativeBody"])return null;
+        if(d["tailor"])d.tailor(k,b);
+        b.b3body=null;
+        b.anime2({id="stand"});
+        hide(b);
+        q.cast[k]<-b;
+    }
+    foreach(n,a in q.cast)st.scn.addObject(a);
+    foreach(tag in d.props){
+        local a=st.rtEnvironmentKit.add(d.prefix..(d["mesh"]?d.mesh(tag):tag),0.,0.,0.,.03125,0.);
+        hide(a);
+        q.props[tag]<-a;
+    }
+    st.rtForestRoad=q;
+    return q;
+};
+local finish=function(st,q){
+    if(!q || !q.owner)return;
+    if(q.dir["releaseCourt"])q.dir.releaseCourt(q);
+    q.owner=null;
+    foreach(k,b in q.cast){
+        hide(b);
+        if(k!="guide")m.release(b);
+    }
+    foreach(k,b in q.props)hide(b);
+    foreach(k,b in q.visible){
+        // q.visible records only bodies this scene actually hid. sceneActor
+        // filters out hidden bodies, so verify the live event binding directly.
+        if(!b || !b.alive || st!=::rpgstage || st.rtForestRoad!=q)continue;
+        local e=st.getEvent(k);
+        if(!e || e.stage!=st || e["rp3d"]!=b || !e.page || e.page!=e.selectPage())continue;
+        if(q.dir["retire"] && q.dir.retire(k))continue;
+        show(b);
+    }
+    if(st.player3d)st.player3d.setVisible(q.was);
+    ::Rokugan.resumeStageFollowers(q.party);
+    st.resetCamerawork({fade=242,easing=2});
+    q.visible={};q.party=null;q.aim=null;q.key="";
+};
+local put=function(b,x,y,z,h,bank=null,f=0.){
+    m.place(b,x,y+(b["fieldSupport"]||0.),z,h);
+    show(b);
+    if(bank)m.pose(b,bank,f);
+    hide(b["nativeWeapon"]);
+};
+local act=function(st,q){
+    hide(st.player3d);
+    foreach(i in q.dir.cover){
+        local b=m.actor(st,i);
+        if(b && b.alive && b.visible){
+            q.visible[i]<-b;
+            hide(b);
+        }
+    }
+    foreach(k,b in q.cast)hide(b);
+    foreach(k,b in q.props)hide(b);
+    q.dir.direct(q,put,ease);
+};
+::Rokugan.forestRoad <- function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !(st.mapid in forestRoads))return;
+    local q=st.rtForestRoad;
+    if(key=="end"){finish(st,q);return;}
+    local ready=false;
+    for(local i=0;i<760;i++){
+        if(!q && st.rtEnvironmentKit && st.player3d){
+            q=prepare(st,forestRoads[st.mapid]);
+            if(!q){printf("[RT] Forest cast unavailable on %S\n",st.mapid);return;}
+        }
+        if(q && q.frames>=4 && !::rootview.findChild("wipe1")){
+            ready=true;
+            foreach(k,b in q.cast)if(!b.alive)ready=false;
+            if(ready)break;
+        }
+        sleep(17);
+    }
+    if(!ready){printf("[RT] Forest field unavailable on %S\n",st.mapid);return;}
+    local fresh=!q.owner;
+    if(fresh){
+        q.owner=st.mainevent;
+        q.owner._setstopfunc("rt_forest",@()finish(st,q));
+        q.party=::Rokugan.pauseStageFollowers(st);
+        q.was=st.player3d.visible;
+        q.clock=0.;
+    }
+    if(q.owner!=st.mainevent)return;
+    q.key=key;q.ms=0.;q.aim=null;
+    act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    if(!d)return;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=184,easing=2});
+    if(fresh)for(local i=0;i<210 && q.owner && q.ms<281.;i++)sleep(17);
+};
+::RPGStage.rtBeforeForestRoad <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeForestRoad(dt);
+    if(!rtForestRoad || !player3d || this["battle"])return;
+    local q=rtForestRoad;
+    if(dt>0 && q.frames<6)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){finish(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.clock+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local d=q.aim,p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y-.9,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

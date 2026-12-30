@@ -1,0 +1,71 @@
+// Two views from Sanae's account. No promotion, time-of-day change or
+// actor from the border is added to the live port.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="salt_confession",cover=[],roles={heir="P101"},motion={page="native_environment/moss_read"},
+         props=["dawn","waste","mat","signed"],prefix="salt_"};
+local holds={witness=4670.,read=2634.,castle=2210.,incomplete=2102.};
+local actor=function(q,name,ep){
+    if(q.cast[name])return q.cast[name];
+    local a=r.createNativeChara({mdlid=ep});
+    if(!a || !a["nativeBody"])return null;
+    a.b3body=null;a.anime2({id="stand"});a.setVisible(false);
+    ::rpgstage.scn.addObject(a);
+    q.cast[name]<-a;
+    return a;
+};
+local clip=function(a,k){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=k)a.anime2({id=k});
+};
+local direction=function(q,tag,p){
+    if(q.aim && q["take"]!=tag){
+        local st=::rpgstage,v=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+             dpos=[p[0]-v.x,p[1]-v.y-.9,p[2]-v.z],fade=144,easing=2});
+    }
+    q.take<-tag;q.aim=p;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,x=62.64,z=10.062;
+    if(k=="witness"){
+        if(t<2100.){
+            local a=actor(q,"general","EP478");
+            if(!a)return;
+            m.prop(p.dawn,x,2.,z+.841,0.,0.);
+            m.prop(p.mat,x,2.044,z,0.,0.);
+            clip(a,t<495.?"stand":"seiza");
+            put(a,x+.124,2.047,z,-2.459);
+            local v=ease((t-512.)/767.);
+            direction(q,1,[x,2.855-.289*v,z,1.865-.352*v,0.,7.]);
+        }else{
+            local a=actor(q,"wrestler","EP484");
+            if(!a)return;
+            m.prop(p.waste,x,2.,z+.822,0.,0.);
+            local f=m.unit((t-2206.)/2358.);
+            clip(a,f>0. && f<1.?"walk":"stand");
+            put(a,x-1.187+2.31*f,2.,z-.25+.731*f,1.262);
+            direction(q,2,[x-.64+1.28*f,2.792,z-.04+.28*f,1.953,-4.,11.]);
+        }
+        return;
+    }
+    local b=actor(q,"sanae","EP305"),a=q.cast.heir;
+    if(!b)return;
+    local last=k=="incomplete",castle=k=="castle";
+    local f=k=="read"?138.+38.*ease(t/1118.):176.;
+    put(b,x+.524,2.,z,-Math.HPI,q.bank.page,f);
+    clip(a,castle?(t<625.?"surprise":"think"):"stand");
+    put(a,x-.571,2.,z,Math.HPI);
+    local p0=m.midhands(b);
+    m.prop(p.signed,p0.x-.01,p0.y+.036,p0.z,-Math.HPI,.166);
+    p.signed.updateMatrix();p.signed.matdirty=true;
+    if(last || castle){
+        local h=m.joint(castle?a:b,"head");
+        q.aim=[h.x+(castle?.121:-.115),h.y-.085,z,.893,castle?-48.:43.,12.];
+        if(castle)r.roadSpeaker(q);
+    }else q.aim=[x,2.922,z,1.556,-11.,14.];
+};
+r.saltConfession<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M210" || !::rpgstat.members[0])return;
+    r.holdRoadVisit(st,18,d,k,holds,k=="witness");
+};

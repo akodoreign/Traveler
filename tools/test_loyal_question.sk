@@ -1,0 +1,37 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtquill_"));
+if(!arg)throw "Missing return to Shiro Akodo";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad;
+    local shown=0,n=0,x=0.,y=0.,z=0.;
+    if(q && q.dir.slot=="loyal_question"){
+        foreach(i,o in q.props)if(o.visible)shown++;
+        foreach(i,o in q.cast)if(o.visible)n++;
+        local nib=q.props.phoenix_shade_brush;
+        x=nib.pos.x;y=nib.pos.y;z=nib.pos.z;
+    }
+    printf("[QUILL] %S G%d%d%d W%d O%d Q%d M%d A%d P%d X%.5f Y%.5f Z%.5f\n",k,
+        int(!!v.G542),int(!!v.G544),int(!!v.G528),int(v.G527||0),int(v.G1227||0),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),n,shown,x,y,z);
+};
+if(::rpgstage.mapid=="M514")read("field");
+if(!r["traceKaro"]){
+    r.traceKaro<-true;
+    local seen={},shots=[["brush",346],["brush",1901],["brush",3061],["read",752],["broke",514],["loyal",1765],["danger",891],["knows",795]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M514"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="loyal_question")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="read752"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

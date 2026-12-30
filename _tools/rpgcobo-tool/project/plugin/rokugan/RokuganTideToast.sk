@@ -1,0 +1,63 @@
+// The inn faces south over the Crane harbour. Only the sailors answer
+// a toast in an absent captain's name.
+local r=::Rokugan,m=r.roadMotion;
+local d={cover=[5,10],motion={toast="native_environment/quay_salute"},prefix="",
+    props=["honour","watch","mate","tray"],mesh=@(k)k=="tray"?"quay_refreshment":"yasuki_cup"};
+local holds={honour=4971.,patron=4947.};
+local role=function(q,k,v){
+    if(q.cast[k])return q.cast[k];
+    local b=r.createNativeChara({mdlid=v});
+    if(!b || !b["nativeBody"])return null;
+    b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+    ::rpgstage.scn.addObject(b);
+    q.cast[k]<-b;
+    return b;
+};
+local frame=function(q,tag,v){
+    if(q.aim && tag!=q["shot"]){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+             dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=172,easing=2});
+    }
+    q.shot<-tag;q.aim=v;
+};
+d.direct<-function(q,put,ease){
+    local x=40.,z=11.358,t=q.ms,active=q.key=="honour";
+    local a=role(q,"watch","EP485"),b=role(q,"mate","EP496");
+    if(!a || !b)return;
+    local cup=function(actor,tag,i,px,pz,h,f){
+        f=Math.min(127.,Math.max(0.,f));
+        put(actor,px,2.,pz,h,q.bank.toast,128.*i+f);
+        local rise=ease((f-9.)/52.)-ease((f-89.)/37.);
+        local up=i==0?.368:i==1?.332:.354;
+        local reach=.253+.061*rise;
+        local o=q.props[tag];
+        m.prop(o,px+Math.sin(h)*reach,2.801+.018*i+up*rise,pz+Math.cos(h)*reach,h,0.);
+        o.updateMatrix();o.matdirty=true;
+    };
+    m.prop(q.props.tray,x+.499,2.,z-.652,.107,0.);
+    if(active)cup(q.cast.lead,"honour",0,x,z+.3,Math.PI,127.*m.unit((t-36.)/3330.));
+    else put(q.cast.lead,x,2.,z+.3,2.652);
+    cup(a,"watch",1,x-.851,z-.065,1.944,127.*m.unit((t-(active?1632.:33.))/2820.));
+    if(active)cup(b,"mate",2,x+.835,z,-2.283,127.*m.unit((t-1856.)/2778.));
+    else{
+        put(b,x+.835,2.,z,-2.283);
+        local k=t<1684.?"stand":t<2256.?"point":t<3158.?"point_hold":"talk";
+        if(!b.animlayers.layers[0] || b.animlayers.layers[0].id!=k)b.anime2({id=k});
+    }
+    if(t<1852.){
+        if(active)frame(q,1,[x,2.975,z+.104,1.42,18.,14.]);
+        else frame(q,1,[x-.66,2.997,z-.121,1.543,-27.,15.]);
+    }else if(!active && t>2612.)
+        frame(q,2,[x+.568,2.913,z-.033,1.574,40.,16.]);
+    else frame(q,3,[x,2.815,z,2.152,2.,19.]);
+};
+r.tideToast<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M220" || !::rpgstat.members[0])return;
+    local named=::rpgstat.members.find(@(p)p && p.dataid=="P101"),who=named?"P101" : ::rpgstat.members[0].dataid;
+    local route=clone d;
+    route.slot<-"port_toast_"..who;
+    route.roles<-{lead=who};
+    r.holdRoadVisit(st,18,route,k,holds,k!="end");
+};

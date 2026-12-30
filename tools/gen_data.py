@@ -1517,6 +1517,7 @@ STAGED_FLAGS = (
     ("G1677", "R-05 Lion Ch4: Shizue held Tadanobu's letters over him (his men hold)"),
     ("G1678", "Dragon Ch4: Gendo saw the blue-eyed courtier asking for his notes (Nashiko)"),
     ("G1679", "Crane Ch4: Gendo deciphered the misfiled box in the Doji archives"),
+    ("G1695", "Shinomen Mori: the travelers have answered Stich'Kik and his rope still needs cutting"),
 )
 
 

@@ -1,0 +1,52 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtmiya_"));
+if(!arg)throw "Missing ford state";
+local name=arg.slice(3);
+local read=function(tag){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",cast="",mask=0,shown=0;
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q){
+        foreach(id in ["courier","ancestor","inspector"]){
+            local b=q.cast[id];
+            if(b && b.visible){
+                cast+=b.nativeKey;
+                if(b.nativeMask && b.nativeMask.visible)mask++;
+            }
+        }
+        shown=int(!!q.props.bundle.visible);
+    }
+    local j=r.roadMotion.actor(st,5);
+    printf("[MIYA] %S G%d%d%d%d%d%d B%d T%d H%d Z%d C%S Q%d M%d V%d K%d P%d A%S\n",
+        tag,int(!!v.G520),int(!!v.G521),int(!!v.G546),int(!!v.G456),int(!!v.G523),int(!!v.G522),
+        int(v.G232||0),int(v.G1227||0),int(v.G060||0),int(::rpgstat.money),crew,
+        int(!!q && !!q.owner),int(!!st.player3d.visible),int(!!j && !!j.visible),mask,shown,cast);
+    if(q && shown){
+        local b=q.cast.inspector,c=q.cast.courier;
+        printf("[MIYA-FIT] %S B%.4f %.4f Y%.5f C%.4f %.4f H%.4f\n",
+            tag,b.pos.x,b.pos.z,q.props.bundle.pos.y,c.pos.x,c.pos.z,b.dir);
+    }
+};
+read("field");
+if(!r["miyaRun"]){
+    r.miyaRun<-true;
+    local seen={};
+    local times=[["bank",538],["bank",1694],["reed",745],["reply",697],["guest",1060],
+        ["papers",478],["papers",2047],["question",625],["polite",601],["rude",611],
+        ["pass",438],["pass",1551],["pass",2945],["pass",4074],["pass",5072]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M267"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="miya_ford")continue;
+            foreach(v in times){
+                local tag=v[0]..v[1];
+                if(v[0]!=q.key || v[1]>q.ms || seen[tag])continue;
+                seen[tag]<-true;
+                read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="papers2047"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

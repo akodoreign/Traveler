@@ -1,0 +1,79 @@
+// Hold and count the scene immediately before the ending. The short stand-alone
+// stop fixture invokes the same release callback as an interrupted event.
+local r=::Rokugan,name=::arguments.find(@(v)v.startsWith("-rtorbit_")).slice(3);
+local brief=name=="orbit_masklit" || name=="orbit_maskstop";
+local stopped=name=="orbit_maskstop";
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,j=0,p=0,w=0,f=0,l=0,halves=0,stars=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                if(n.startsWith("P10"))j++;
+                else printf("[GLAZE-FACE] %S %S %S %.3f %.3f %.3f\n",tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+            if(n=="empress" && b["nativeDecals"])foreach(o in b.nativeDecals)if(o.visible)l++;
+        }
+        foreach(n,o in q.props)if(o.visible){
+            p++;
+            if(n.startsWith("porcelain")){
+                halves++;
+                printf("[GLAZE-MASK] %S %S %.6f %.6f %.6f\n",tag,n,o.pos.x,o.pos.y,o.pos.z);
+            }
+            if(n.startsWith("shard"))stars++;
+        }
+        if(q["flare"])foreach(n,o in q.flare)if(o.visible)f++;
+        if(q["breakPoint"] && q.owner){
+            local c=q.breakPoint;
+            printf("[GLAZE-DROP] %S %.3f %.6f %.6f %.6f %.6f\n",tag,c.age,c.down,c.seam,c.lift,c.scale);
+        }
+    }
+    printf("[GLAZE] %S G%d%d%d B%d O%d A%d J%d P%d W%d F%d D%d H%d L%d U%d E%d\n",
+           tag,int(!!v.G1194),int(!!v.G1197),int(!!v.G434),r.fBits(),int(v.G1227||0),a,j,p,w,f,l,halves,stars,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(r["rtGlazeRead"]){
+    if(brief)for(local i=0;i<1400 && !r["rtGlazeDone"];i++)sleep(80);
+    read("final");
+    return;
+}
+r.rtGlazeRead<-true;
+if(stopped){
+    ::RPGStageEventRunner._priorGlazeStop<-::RPGStageEventRunner._setstopfunc;
+    ::RPGStageEventRunner._setstopfunc<-function(owner,fn){
+        if(owner=="rt_forest")::Rokugan.rtGlazeStop<-fn;
+        this._priorGlazeStop(owner,fn);
+    };
+}
+local prev=r.glazeFalls;
+r.glazeFalls<-function(tag){
+    if(tag=="shifting")read("before");
+    prev(tag);
+    read(tag);
+    if(tag=="end")r.rtGlazeDone<-true;
+};
+newthread().start(@(){
+    local seen={};
+    while(!r["rtGlazeDone"]){
+        sleep(17);
+        local s=::rpgstage;
+        if(!s || s.mapid!="M453" || !s["player3d"])continue;
+        local q=s["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=s.mainevent)continue;
+        foreach(pair in [["shifting",406],["shifting",1330],["shifting",2293],["shifting",3274],["shifting",4210],
+            ["admit",677],["reply",793],["pause",612],["filed",927],["voided",1013],
+            ["impact",287],["impact",634],["impact",920],["impact",1788],
+            ["soulsup",487],["soulsup",1209],["soulsup",2651],["sunrise",874]]){
+            local tag=pair[0]..pair[1];
+            if(seen[tag] || q.key!=pair[0] || q.ms<pair[1])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+            if(stopped && tag=="soulsup1209"){
+                r.rtGlazeStop();
+                read("interrupted");
+            }
+        }
+    }
+});

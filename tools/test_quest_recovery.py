@@ -15,7 +15,7 @@ PROJECT = ROOT / "_tools/rpgcobo-tool/project"
 # all have the same *first* destination, which is never a default choice.
 MENUS = {4: "M151", 6: "M438", 8: "M413", 9: "M297", 11: "M529", 14: "M509",
          16: "M273", 18: "M379"}
-MOVES = {1: ("M303", "M305"), 2: ("M240", "M242"), 3: ("M228", "M507"),
+MOVES = {1: ("M303", "M305"), 2: ("M240", "M242"), 3: ("M507", "M507"),
          5: ("M367", "M361"), 7: ("M586", "M588"), 10: ("M316", "M315"),
          12: ("M358", "M354"), 13: ("M274", "M276"), 15: ("M273", "M274"),
          17: ("M332", "M336"), 19: ("M373", "M352")}
@@ -97,6 +97,47 @@ class RecoveryTest(unittest.TestCase):
         for k in (3, 10):
             self.assertIn("G1227", str(self.scenes[k][1][2:]))
 
+    def test_tea_checkpoint(self):
+        from checkpoint_objectives import marker
+        block = self.maps["M507"]["event"]["#15#"]["page"][4]["cmdblock"]
+        self.assertEqual(block[36], marker(3))
+        self.assertEqual(self.scenes[3], ("M507", block[37:]))
+        prompt, clear, text, objective, move = block[37:]
+        self.assertEqual(prompt["cmdblocks"][0][-1]["key"], "menu_save")
+        self.assertFalse(prompt["cmdblocks"][1])
+        self.assertEqual(clear, marker(0))
+        self.assertEqual(text["cmd"], "cmd_showmsg")
+        self.assertEqual(text["text"], "Objective: the archives - the keep's third floor. (Down from her rooms, then up the keep stair.)")
+        self.assertEqual(objective, {"cmd": "cmd_compute", "lvar": "G1227", "op": "=",
+                                     "rvar": 234, "desc": "RT objective"})
+        self.assertEqual(move, {"cmd": "cmd_mapmove", "remap": True, "wipe": 1,
+                                "dest": {"mapid": "M507", "pos": [37., None, 20., 0.]}})
+
+    def test_stage_checkpoint(self):
+        from itertools import product
+        from checkpoint_objectives import marker
+        block = self.maps["M233"]["event"]["#6#"]["page"][1]["cmdblock"]
+        self.assertEqual(block[8], marker(1235))
+        self.assertEqual(self.scenes[1235], ("M233", block[9:]))
+        prompt, clear, guard = block[9:]
+        self.assertEqual(prompt["cmdblocks"][0][-1]["key"], "menu_save")
+        self.assertFalse(prompt["cmdblocks"][1])
+        self.assertEqual(clear, marker(0))
+        self.assertEqual(guard["cmd"], "cmd_if")
+        variables = ("G425", "G426", "G434", "G1207")
+        self.assertEqual(guard["reqs"], [{"lvar": k, "op": "==", "rvar": k == "G425"}
+                                         for k in variables])
+        ((text, objective),) = guard["cmdblocks"]
+        self.assertEqual(text["cmd"], "cmd_showmsg")
+        self.assertEqual(text["text"], "Objective: find out if the play works. The old kabuki stage in the castle's north garden, tonight.")
+        self.assertEqual(objective, {"cmd": "cmd_compute", "lvar": "G1227", "op": "=",
+                                     "rvar": 235, "desc": "RT objective"})
+        for flags in product((False, True), repeat=4):
+            state = dict(zip(variables, flags))
+            unlocked = all(state[q["lvar"]] == q["rvar"] for q in guard["reqs"])
+            recorded = [objective["rvar"]] if unlocked else []
+            self.assertEqual(recorded, [235] if flags == (True, False, False, False) else [])
+
     def test_rest_checkpoint_ids(self):
         from checkpoint_objectives import apply, marker, OFFSET, PILGRIM, BRANCHES, WAR_CAMP
         from copy import deepcopy
@@ -131,6 +172,10 @@ class RecoveryTest(unittest.TestCase):
                 self.assertEqual(keys[k], "M337")
                 self.assertEqual(len(tail), 1)
                 self.assertTrue(tail[0]["text"].startswith("Three fronts, in any order"))
+            elif k == OFFSET + 235:
+                self.assertEqual(keys[k], "M233")
+                self.assertEqual(len(tail), 1)
+                self.assertEqual(tail[0]["cmdblocks"][0][-1]["rvar"], 235)
             elif k in alt:
                 self.assertEqual(tuple(b[-1]["rvar"] for b in tail[0]["cmdblocks"]), alt[k])
             else:

@@ -1,0 +1,61 @@
+
+if(::rpgstage.mapid=="M221" && ::Rokugan["rtFirstSwellProof"] &&
+   !::Rokugan["rtHelmReady"] && !::arguments.find(@(e)e=="-rtswell_ashore")){
+    local s=::rpgstage;
+    for(local i=0;i<392;i++){
+        local d=s.searchdst;
+        if(s.player3d && s.rtEnvironmentKit && !s.mainevent && !::rootview.findChild("wipe1") &&
+           d && d["event"] && d.event.evid==3){
+            ::Rokugan.rtHelmReady<-true;
+            break;
+        }
+        sleep(90);
+    }
+    if(!::Rokugan["rtHelmReady"])throw "M221 helm D3 readiness timed out";
+}
+local st=::rpgstage,v=::rpgvar,p=st.player3d.pos;
+local crew="",flags="",r=::Rokugan;
+local q=st["rtFirstSwell"];
+foreach(i,a in ::rpgstat.members)if(a)crew+=i..a.dataid.."/"..a.HP..",";
+foreach(g in ["G386","G388","G389","G392","G1760","G1321"])flags+=int(!!v[g]);
+local m=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[SWELL] %S %.3f %.3f D%d %S B%d G%S O%d E%d M%d U%d F%S %.2f %.2f\n",
+       st.mapid,p.x,p.z,st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1,
+       crew,r.fBits(),flags,int(v.G1227||0),int(v.ERROR||0),int(!!st.player3d.visible),
+       int(!!q && !!q.owner),m?m[0].slice(1):"-",m?m[1]:0.,m?m[2]:0.);
+
+local n=0;
+if(q){
+    foreach(a in [q.hero,q.master])if(a.visible)n++;
+    foreach(k,o in q.props)if(o.visible)n++;
+}
+printf("[SWELL-SET] T%d Z%d H%d N%d\n",int(v.G1244||0),int(::rpgstat.money),int(v.G1399||0),n);
+local arg=::arguments.find(@(e)e.startsWith("-rtswell_"));
+if(!arg || r["rtFirstSwellProof"])return;
+r.rtFirstSwellProof<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local s=::rpgstage,t=s?s["rtFirstSwell"]:null;
+        if(!t || !t.owner)continue;
+
+        foreach(k in [["helm",395],["helm",1105],["wave",504],["wave",1206],["wave",1516],
+                      ["seam",331],["seam",919],["seam",1296],["shallows",431],["shallows",821]]){
+            local tag=k[0]..k[1];
+            if(t.key!=k[0] || t.ms<k[1] || seen[tag])continue;
+            seen[tag]<-true;
+            local o=t.props;
+            printf("[SWELL-STAGE] %S P%d M%d H%d W%d S%d J%d\n",tag,int(t.hero.visible),
+                   int(t.master.visible),int(o.tiller.visible),int(o.wave.visible),
+                   int(o.seam.visible),int(o.spurt.visible));
+            local actors=[t.hero,t.master];
+            foreach(a in actors){
+                if(!a || !a.visible || !a["nativeBody"])continue;
+                local h=r.roadMotion.joint(a,"head"),l=r.roadMotion.midhands(a);
+                printf("[SWELL-ACT] %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f\n",tag,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z);
+            }
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

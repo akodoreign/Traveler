@@ -1,0 +1,61 @@
+local r=::Rokugan,m=r.roadMotion,st=::rpgstage;
+local arg=::arguments.find(@(e)e.startsWith("-rtfan_"));
+if(!arg)throw "Missing lost letter state";
+local name=arg.slice(3);
+local read=function(q,tag){
+    local b=m.actor(st,96),v=::rpgvar,n=0,reader="-",mark="000";
+    if(q){
+        local a=q.cast.reader;
+        reader=a.visible?a.nativeKey:"-";
+        local spread=-1,total=0;
+        foreach(k,o in q.props){
+            if(!o.visible)continue;
+            if(k=="open"){spread=10;total++;}
+            for(local i=0;i<10;i++)if(k==("pleat"..i)){spread=i;total++;}
+        }
+        if(total>1 || (!q.owner && total))throw "Loose fan";
+        if(tag.startsWith("flutter"))printf("[FAN-RIBS] %S %d %d\n",tag,spread,total);
+        mark="";
+        foreach(k in ["open","fold","coast"])mark+=((k=="open" && total) || q.props[k].visible)?"1":"0";
+    }
+    printf("[DAIDOJI] %S G%d%d%d%d%d%d T%d M%d U%d P%S %S %S W%d S%.4f x%.3f z%.3f\n",
+        tag,int(!!v.G1256),int(!!v.G1257),int(!!v.G1258),int(!!v.G1259),int(!!v.G1260),int(!!v.G1261),
+        int(v.G1244||0),int(!!st.player3d.visible),int(!!q && !!q.owner),mark,reader,b?b.nativeKey:"-",
+        int(!!b && !!b.nativeWeapon && !!b.nativeWeapon.visible),b?b.fieldNpcScale:0.,
+        b?b.pos.x:0.,b?b.pos.z:0.);
+    if(q && q.owner && q.props.open.visible){
+        local p=q.props.open.pos,h=m.joint(b,"handF");
+        printf("[DAIDOJI-FIT] %S H%.4f %.4f %.4f F%.4f %.4f %.4f\n",tag,h.x,h.y,h.z,p.x,p.y,p.z);
+    }
+};
+read(st.rtForestRoad,"read");
+if(!r["fanTrials"]){
+    r.fanTrials<-true;
+    local seen={},samples=[["flutter",207],["flutter",385],["flutter",591],["flutter",1604],["poems",490],["poems",1844],["lower",1041],
+        ["map",704],["map",1697],["credit",882],["credit",1855]];
+    newthread().start(@(){
+        while(st==::rpgstage){
+            sleep(18);
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("fan_"))continue;
+            if(q.key=="poems" && q["checkedAnswer"])q.checkedAnswer=false;
+            foreach(v in samples){
+                local tag=v[0]..v[1];
+                if(tag=="lower1041" && seen[tag]){
+                    if(q["checkedAnswer"])continue;
+                    tag="again1041";
+                }
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                if(v[0]=="lower")q.checkedAnswer<-true;
+                else if(v[0]=="poems")q.checkedAnswer<-false;
+                seen[tag]<-true;
+                read(q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="poems490"){
+                    r.forestRoad("end");
+                    read(q,"stop");
+                }
+            }
+        }
+    });
+}

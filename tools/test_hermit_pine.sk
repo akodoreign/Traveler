@@ -1,0 +1,47 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtpine_"));
+if(!arg)throw "Missing hermit case";
+local name=arg.slice(3);
+local read=function(st,q,k){
+    local crew="",v=::rpgvar,b=r.roadMotion.actor(st,2),seen=0,owned=0,id="-",m=0;
+    foreach(p in ::rpgstat.members)if(p)crew+=p.dataid;
+    if(b && b.visible)id=b.nativeKey;
+    if(q && q.dir.slot=="hermit_pine"){
+        foreach(key,prop in q.props)if(prop.visible)seen++;
+        foreach(key,a in q.cast)if(a.visible)m++;
+        owned=int(!!q.resident && b==q.resident.body);
+    }
+    printf("[PINE] %S G%d%d%d%d%d W%d T%d Q%d M%d B%d V%d A%d R%S C%S\n",k,
+        int(!!v.G531),int(!!v.G532),int(!!v.G533),int(!!v.G534),int(!!v.G609),
+        int(v.G527||0),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),
+        owned,seen,m,id,crew);
+    if(!q || !owned || !b || !b.nativeBody)return;
+    local a=r.roadMotion.joint(b,"handF"),d=r.roadMotion.joint(b,"handN"),layer=b.animlayers.layers[0];
+    local o=q.props.axe.visible?q.props.axe:q.props.kettle.visible?q.props.kettle:q.props.note.visible?q.props.note:null;
+    local tip=o?Vector3D(8.,0.,0.).transform(o.gmat):null;
+    printf("[PINE-FIT] %S %.1f %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+        k,q.ms,layer?layer.id:"-",a.x,a.y,a.z,d.x,d.y,d.z,o?o.pos.x:0.,o?o.pos.y:0.,o?o.pos.z:0.,
+        tip?tip.x:0.,tip?tip.y:0.,tip?tip.z:0.);
+};
+if(::rpgstage.mapid=="M271")read(::rpgstage,::rpgstage.rtForestRoad,"field");
+if(!r["mountainHold"]){
+    r.mountainHold<-true;
+    local seen={},shots=[["cut",332],["cut",1446],["cut",2155],["cut",2490],["cut",3028],["seal",472],["study",716],
+        ["laugh",409],["laugh",1418],["steel",782],["why",516],["bow",715],["pour",373],["pour",1197],
+        ["pour",2270],["pour",3145],["pour",4116],["pour",5013],["warm",768]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M271"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="hermit_pine")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(st,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if((name.endsWith("_stop") && tag=="cut2155") || (name.endsWith("_tea") && tag=="pour1197")){
+                    r.forestRoad("end");read(st,q,"cutback");break;
+                }
+            }
+        }
+    });
+}

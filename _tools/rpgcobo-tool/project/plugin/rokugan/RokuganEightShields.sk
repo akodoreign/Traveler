@@ -1,0 +1,99 @@
+// M453. The count is the game's own number of proven answers. A choice alone
+// never removes a shield. The Empress faces the eight witnesses across the mat.
+local m=::Rokugan.roadMotion;
+local decks=["mat","wood","duty"];
+for(local t=0;t<8;t++)decks.append("halo_"..t);
+for(local t=0;t<7;t++)decks.append("chip"..t);
+local guests={empress="EP1164"};
+local marks=[
+    [21.12,7.864],[21.454,7.045],[21.925,6.397],[23.365,6.150],
+    [24.075,6.397],[24.546,7.045],[24.880,7.864],[22.635,6.150]
+];
+local turn={};
+for(local t=0;t<8;t++){
+    guests["P10"..t]<-"P10"..t;
+    turn["virtue"..t]<-t;
+    turn["answer"..t]<-t;
+}
+::Rokugan.forestRoads.M453 <- {
+    roles=guests,cover=[1],props=decks,prefix="court_jade_",
+    mesh=@(tag)tag.startsWith("halo_")?"halo":tag,
+    tailor=function(name,b){
+        if(name!="empress" || !::rpgvar.G434)return;
+        local mark=b.addNativePart("/resource/native_environment/court_jade_line");
+        if(!mark)return;
+        if(!b.nativeDecals)b.nativeDecals=[];
+        b.nativeDecals.append(mark);
+        mark.setVisible(b.visible);
+    },
+    motion={court="native_environment/court_jade_seats"},
+    retire=@(n)n==1 && ::rpgvar.G1190,
+    direct=function(q,put,ease){
+        local k=q.key,ms=q.ms,c=q.cast,p=q.props,a=q.bank.court;
+        local y=2.057,count=int(::rpgvar.G1189||0);
+        local start=k=="court" || k=="welcome",sit=k=="seats",breaks=k=="glaze";
+        local rise=k=="stand" || k=="unveiled";
+        if(k=="court"){
+            q.plaque<-false;
+            q.who<-7;
+        }
+        if(k in turn)q.who=turn[k];
+        if(k=="plaque")q.plaque=true;
+        local i=q.who,lane=marks[i],x=lane[0],z=lane[1];
+        m.prop(p.mat,23.,y,7.91,0.,0.);
+        foreach(n,v in marks){
+            local talk=n==i && (k.startsWith("answer") || k=="dream");
+            local u=72.+1.23*(1.+Math.sin(q.clock*.0021+n*1.39));
+            if(start)u=0.;
+            if(sit)u=72.*m.unit((ms-54.*n)/1475.);
+            if(talk)u=72.+33.*m.unit(ms/1199.);
+            if(n==3 && k=="plaque")u=163.+77.*m.unit(ms/2270.);
+            local h=(n==3 && (k=="plaque" || q.plaque))?0.:Math.atan2(23.-v[0],9.129-v[1]);
+            put(c["P10"..n],v[0],y,v[1],h,a,u);
+        }
+        local bow=start?73.+30.*m.unit(ms/1356.):72.+2.*(1.+Math.sin(q.clock*.0022));
+        if(k=="scar")bow=106.+56.*m.unit(ms/1626.);
+        if(breaks)bow=241.+22.*m.unit((ms-211.)/1140.);
+        if(rise)bow=k=="stand"?72.*(1.-m.unit(ms/1619.)):0.;
+        local face=(start || sit || rise)?0.:.368*m.unit((ms+374.)/745.)*(23.-x)*.51;
+        put(c.empress,23.,y,9.129,3.14159+face,a,bow);
+        if(q.plaque){
+            local u=k=="plaque"?ease(ms/1415.):1.;
+            local Y=y+.362-.2675*u,Z=marks[3][1]+.186+.18*u;
+            p.wood.scale(1.,1.,1.);
+            p.duty.scale(1.,1.,1.);
+            m.prop(p.wood,marks[3][0],Y,Z+.94,3.14159,0.);
+            m.prop(p.duty,marks[3][0],Y,Z+.94,3.14159,0.);
+        }
+        local gx=23.,gy=3.415;
+        for(local j=0;j<8;j++){
+            local angle=(j-3.5)*.369;
+            local X=23.+Math.sin(angle)*1.575,Y=2.541+Math.cos(angle)*1.235;
+            local Z=9.755-.17*Math.sin(angle)*Math.sin(angle);
+            if(j==count-1){gx=X;gy=Y;}
+            if(j>=count || (breaks && j==count-1 && ms<335.)){
+                local sway=.019*Math.sin(q.clock*.0029+j*1.44);
+                m.prop(p["halo_"..j],X,Y+sway,Z,-.29*Math.sin(angle),0.);
+            }else if(breaks && j==count-1){
+                local dt=(ms-335.)*.001;
+                for(local s=0;s<7;s++){
+                    local theta=.412+s*.8976;
+                    local step=.492+.168*(s%3);
+                    local drop=dt*(.411+step*Math.sin(theta))-4.53*dt*dt;
+                    if(Y+drop<=y+.151)continue;
+                    local px=X+Math.cos(theta)*step*dt;
+                    m.prop(p["chip"..s],px,Y+drop,Z+.148*dt*(s%3-1),-.29*Math.sin(angle)+dt*(4.13-s),dt*(s%2?-3.47:2.95));
+                }
+            }
+        }
+        if(k=="court")q.aim=[23.,2.799,8.103,5.021,-8.,27.];
+        else if(k=="welcome" || k=="last")q.aim=[23.,2.83,9.291,2.671,-6.,7.];
+        else if(sit)q.aim=[23.06,2.58,7.73,5.313,32.,35.];
+        else if(k=="scar")q.aim=[22.964,2.784,9.068,.381,39.,8.];
+        else if(k=="plaque")q.aim=[23.379,2.222,6.971,1.613,156.,51.];
+        else if(breaks)q.aim=[23.+.327*(gx-23.),2.947+.147*(gy-3.013),9.467,2.663,4.,10.];
+        else if(rise)q.aim=[23.,3.029,9.185,2.442,8.,9.];
+        else if(k.startsWith("virtue"))q.aim=[(x+23.)*.5,2.542,(z+9.129)*.5,3.588,x>23.?72.:-72.,26.];
+        else q.aim=[x,2.546,z,1.592,180.+Math.atan2(23.-x,9.129-z)*57.296,18.];
+    }
+};

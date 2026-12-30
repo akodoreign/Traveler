@@ -1,0 +1,192 @@
+// At the last hill. Reuse this map's daimyo, caravan horse and heir.
+// Event 59 is a possible hireling who happens to use the same clothes.
+local m=::Rokugan.roadMotion,r=::Rokugan;
+local d={motion={meal="native_environment/valley_welcome_courtesy",pony="native_environment/valley_welcome_pony"},
+         roles={host="P106"},prefix="valley_welcome_",props=["board","soup","leaf","second"],cover=[]};
+d.mesh<-@(k)k=="second"?"soup":k;
+r.forestRoads.M413<-d;
+local holds={crest=0.,valleys=2230.,sleeve=4920.,laugh=2396.,first=4824.,cake=2921.};
+local view=function(st,p,ms){
+    local a=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+        dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=ms,easing=2});
+};
+local clear=function(b){
+    local l=b.animlayers.layers[0];
+    if(l)l.locked=0;
+    b.anime2({id="stand"});
+};
+local resident=function(st,id){
+    local e=st.getEvent(id),a=m.actor(st,id);
+    if(!a || !a.alive || !a["nativeBody"] || !e || !e.page || e.page!=e.selectPage())return null;
+    return a;
+};
+local release=function(q,id){
+    local set=q["guests"],p=set?set[id]:null;
+    if(!p)return;
+    set[id]=null;
+    local a=p.a,st=p.st,e=st.getEvent(id);
+    if(!a || !a.alive || !e || e.stage!=st || e["rp3d"]!=a)return;
+    if(id!=3)a.setFieldNpcScale(p.scale);
+    a.animlayers.layers[0]=p.main;
+    a.animlayers.layers[1]=p.extra;
+    a.manuaction=p.manual;
+    a.animemap=p.bank;
+    m.place(a,p.x,p.y,p.z,p.h);
+    if(p.gear && p.gear==a.nativeWeapon)p.gear.setVisible(p.show && a.visible);
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.animating=a.nativeBody.animating=true;
+};
+local borrow=function(q,id){
+    local st=::rpgstage,a=resident(st,id);
+    if(!a)return null;
+    if(!q["guests"])q.guests<-{};
+    local old=q.guests[id];
+    if(old)return old.a==a?a:null;
+    local p=a.pos,v=a.animlayers.layers;
+    q.guests[id]<-{a=a,st=st,scale=a.fieldNpcScale,x=p.x,y=p.y,z=p.z,h=a.dir,manual=a.manuaction,main=v[0],extra=v[1],
+                   bank=a.animemap,gear=a["nativeWeapon"],show=!!a["nativeWeapon"] && !!a.nativeWeapon.visible};
+    if(id!=3)a.setFieldNpcScale(1.);
+    a.animemap=clone a.animemap;
+    v[0]=null;v[1]=null;
+    a.anime2({id="stand"});
+    return a;
+};
+d.releaseCourt<-function(q){
+    foreach(k in [3,9,7])release(q,k);
+    clear(q.cast.host);
+    if(q.cast["bay"])q.cast.bay.setVisible(false);
+    q.closeRide<-false;
+    q.pace<-null;
+};
+local layers=function(a,id){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=id){
+        if(l)l.locked=0;
+        l=a.anime2({id=id});
+    }
+    return l;
+};
+local frame=function(b,bank,f,happy){
+    local layer=layers(b,happy?"laugh":"stand");
+    if(!layer)return;
+    layer.partsmap=bank.partsmap;
+    layer.frametime=f;
+    layer.weight=1.;
+    layer.animating=false;
+    b.animlayers.layers[1]=null;
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    if(b["updateTravelerWidth"])b.updateTravelerWidth();
+    b.animating=b.nativeBody.animating=true;
+    if(b["nativeOutfit"])b.nativeOutfit.animating=true;
+    if(b["nativeFace"])b.nativeFace.animating=true;
+};
+local halt=function(q){
+    q.dismissed<-true;
+    local st=::rpgstage;
+    if(st && st.rtForestRoad==q && st.mainevent==q.owner)r.forestRoad("end");
+};
+local greet=function(q,put,ease){
+    local st=::rpgstage,a=borrow(q,9),pony=borrow(q,3),t=q.cast.host;
+    if(!a || !pony){halt(q);return;}
+    if(!q.cast["bay"]){
+        local b=r.createNativeSteed("bay");
+        if(!b){halt(q);return;}
+        b.b3body=null;
+        st.scn.addObject(b);
+        q.cast.bay<-b;
+        b.setVisible(false);
+    }
+    local h=q.cast.bay,k=q.key,step=k=="crest" || k=="valleys",laugh=k=="laugh";
+    local ms=q.ms,p=step?(k=="crest"?0.:ease(ms/2186.)):1.;
+    layers(t,step && p<.975?"walk":laugh?"laugh":"stand");
+    put(t,25.71-1.044*p,2.003,9.936-.623*p,-1.99);
+    put(pony,23.4277,2.0108,8.20,-Math.HPI);
+    if(step){
+        q.aim=[24.62-.57*p,2.92,9.31,3.114,18.,35.];
+        return;
+    }
+    if(!laugh && ms<1900.){
+        local u=m.unit(ms/1763.),v=1.-(1.-u)*(1.-u);
+        local canter=u<.753;
+        local pace=canter?"canter":"stand";
+        if(q["pace"]!=pace){
+            r.mini3dPlay(h,pace);
+            r.mini3dPlay(a,"ride_"..pace);
+            q.pace<-pace;
+        }
+        put(h,19.05+2.265*v,2.003,8.433,Math.HPI);
+        put(a,19.05+2.265*v,2.403,8.433,Math.HPI);
+        q.aim=[19.803+1.76*v,3.026,8.415,2.824,-21.,11.];
+        return;
+    }
+    put(h,20.413,2.003,8.433,Math.HPI);
+    put(a,22.,2.005,8.35,Math.HPI);
+    local f=laugh?100.+123.*m.unit(ms/2396.):100.*m.unit((ms-1900.)/3020.);
+    frame(a,q.bank.meal,448.+f,laugh);
+    frame(pony,q.bank.pony,f,false);
+    if(laugh)q.aim=[22.84,2.964,8.42,2.24,-22.,16.];
+    else{
+        q.aim=[22.233,3.152,8.251,1.126,-11.,10.];
+        if(!q["closeRide"]){
+            q.closeRide<-true;
+            view(st,q.aim,113);
+        }
+    }
+};
+
+local feast=function(q,put,ease){
+    local st=::rpgstage,a=borrow(q,7),t=q.cast.host;
+    if(!a){halt(q);return;}
+    local first=q.key=="first",f=first?137.*m.unit(q.ms/4824.):137.+86.*m.unit(q.ms/2921.);
+    put(t,24.565,2.0095,8.55,Math.HPI);
+    put(a,25.435,2.0044,8.55,-Math.HPI);
+    frame(t,q.bank.meal,f,false);
+    frame(a,q.bank.meal,224.+f,false);
+    local p=q.props,u=ease((f-21.)/46.)*(1.-ease((f-91.)/38.));
+    local v=ease((f-146.)/30.)+ease((f-188.)/31.);
+    m.prop(p.board,25.,2.,8.55,0.,0.);
+    m.prop(p.second,24.965,2.35,8.402,0.,0.);
+    m.prop(p.soup,25.051+.016*u,2.35+.12675*u,8.55+.021*(1.-u),0.,0.);
+    m.prop(p.leaf,24.829+.171*v,2.281+.004*v*(2.-v),8.307,0.,0.);
+    foreach(o in [p.soup,p.leaf]){o.updateMatrix();o.matdirty=true;}
+    if(first)q.aim=[25.082,2.498,8.553,1.021,30.,15.];
+    else q.aim=[25.,2.291,8.317,.523,-3.,3.];
+};
+d.direct<-function(q,put,ease){
+    if(q.key=="first" || q.key=="cake")feast(q,put,ease);
+    else greet(q,put,ease);
+};
+r.valleyWelcome<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M413" || st.mainevent!=st.getEvent(10) || !st.mainevent)return;
+    local q=st.rtForestRoad,owner=st.mainevent;
+    if(q && q.owner==owner && (q.key in holds)){
+        for(local i=0;i<450 && q.owner==owner && q.ms<holds[q.key];i++){
+            if(st!=::rpgstage || st.mainevent!=owner || st.battle)return;
+            sleep(17);
+        }
+    }
+    if(st!=::rpgstage || st.mainevent!=owner || st.mapid!="M413" || st.battle)return;
+    if(k=="end"){
+        if(q && q.owner==owner)r.forestRoad(k);
+        return;
+    }
+    if(q && q["dismissed"])return;
+    if(k=="first"){
+        // Look back along the road to the heir's own event before cutting to supper.
+        if(q && q.owner==owner)r.forestRoad("end");
+        if(!::rpgvar.G1030)return;
+        view(st,[27.11,2.68,8.974,2.38,89.,4.],190);
+        for(local i=0;i<114 && !resident(st,7) && st.mainevent==owner;i++)sleep(17);
+        if(!resident(st,7)){
+            if(st==::rpgstage && st.mainevent==owner)st.resetCamerawork({fade=160,easing=2});
+            return;
+        }
+    }else if(k=="crest"){
+        if(!st.getEvent(9).selectPage())return;
+        for(local i=0;i<120 && (!resident(st,3) || !resident(st,9)) && st.mainevent==owner;i++)sleep(17);
+        if(!resident(st,3) || !resident(st,9))return;
+    }else if(!q || q.owner!=owner)return;
+    if(st==::rpgstage && st.mainevent==owner && !st.battle)r.forestRoad(k);
+};

@@ -1,0 +1,87 @@
+// Witness the staged commands. Only panel runs change histories. These run
+// in an isolated, disposable map copy on the automated test bench.
+local r=::Rokugan;
+local arg=::arguments.find(@(v)v.startsWith("-rtorbit_"));
+if(!arg)throw "Arrival checks are not armed";
+local name=arg.slice(3),panel=name.startsWith("orbit_panel");
+if(r["rtFlightState"]){
+    local state=r.rtFlightState;
+    if(panel){
+        for(local i=0;i<4400 && state.rounds<8;i++)sleep(100);
+        if(state.rounds!=8)throw "Flight panels did not finish";
+    }
+    printf("[PATHS] finish %d %d\n",state.rounds,state.closed);
+    return;
+}
+local mask=function(){
+    local v=::rpgvar;
+    return int(!!v.G286)*16+int(!!v.G051)*8+int(!!v.G015)*4+int(!!v.G248)*2+int(!!v.G1214);
+};
+local state={rounds=0,closed=0,started=false};
+r.rtFlightState<-state;
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,p=0,w=0,face=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                if(n=="squeak"){
+                    local size=b.nativeBody.scale;
+                    printf("[PERCH] %d %S %.6f %.6f %.6f\n",mask(),tag,size.x,size.y,size.z);
+                }
+                printf("[PATHS-ACT] %d %S %S %S %.4f %.4f %.4f\n",mask(),tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+            if(b["nativeMask"] && b.nativeMask.visible)face++;
+        }
+        foreach(k,o in q.props)if(o.visible)p++;
+    }
+    if(tag.startsWith("stones"))printf("[SCREE] %d %S %.2f %d\n",mask(),tag,q.ms,p);
+    printf("[PATHS-READ] %d %S %S G%d%d A%d P%d W%d M%d U%d E%d\n",
+           mask(),tag,st.mapid,int(!!v.G1194),int(!!v.G1197),a,p,w,face,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(panel){
+    r.rtFlightPanel<-function(bits){
+        if(bits<0){
+            read("checked");
+            state.rounds++;
+            return;
+        }
+        local v=::rpgvar;
+        v.G286=!!(bits & 16);v.G051=!!(bits & 8);v.G015=!!(bits & 4);
+        v.G248=!!(bits & 2);v.G1214=!!(bits & 1);
+        read("before");
+    };
+}
+local prev=r.firstPaths;
+r.firstPaths<-function(tag){
+    if(!panel && !state.started){read("before");state.started=true;}
+    prev(tag);
+    if(tag=="end")state.closed++;
+    read(tag);
+};
+if(!panel){
+    local after=r.craneReturn;
+    r.craneReturn<-function(tag){
+        if(tag=="litter" || tag=="family"){read("checked");state.rounds++;}
+        after(tag);
+    };
+}
+newthread().start(@(){
+    local seen={};
+    while(!panel || state.rounds<8){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453")continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(pair in [["scouts",971],["shoulder",774],["shoulder",1574],["stones",737],["stones",1625],["veteran",1218],["riders",847],["riders",1765]]){
+            local tag=pair[0]..pair[1];
+            if(q.key!=pair[0] || q.ms<pair[1] || seen[tag])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

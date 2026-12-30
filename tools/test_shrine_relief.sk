@@ -1,0 +1,119 @@
+local r=::Rokugan;
+local lwatch=function(st,tag){
+    local q=st["rtShrineRelief"];
+    if(!q)return;
+    foreach(ev in st.events){
+        if(!ev || !ev["rp3d"] || ev.evid<1700000 || ev.evid>=1700100)continue;
+        local a=ev.rp3d.mainaction;
+        if(!a || !a["d"] || !(a.d.id==3 || a.d.id==17 || a.d.id==15 || a.d.id==16))continue;
+        local held=q.away[a.d.id],tool=a.tool && a.tools[a.tool],other=0;
+        if(a.thing && a.things[a.thing])foreach(o in a.things[a.thing])if(o.visible)other++;
+        printf("[RELIEF-LANE] %S %d %.3f %.3f S%d V%d T%S W%d H%d M%d\n",tag,a.d.id,a.x,a.z,
+            int(a.awake && !a.hidden),int(!!a.rp3d.visible),a.tool||"-",int(!!tool && !!tool.visible),other,int(!!held));
+    }
+};
+local snap=function(tag){
+    lwatch(::rpgstage,tag);
+    local st=::rpgstage,v=::rpgvar,team="",other="",f="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(i,x in r.fReserve())if(x)other+=i..x.dataid;
+    foreach(n in ["G1173","G1163","G1164","G1165","G1166","G1167","G1168","G1169","G1170","G050","G281","G217","G1174","G1175","G1212","G570","G1210","G1211","G1176"])f+=int(!!v[n]);
+    local q=st["rtShrineRelief"],p=st["player3d"],count=0,d=st.searchdst;
+    if(q){
+        foreach(n,a in q.cast)if(a.visible)count++;
+        foreach(n,b in q.raiders)if(b.visible)count++;
+        foreach(n,o in q.props)if(o.visible)count++;
+    }
+    printf("[RELIEF-SET] %S I%d G%d R%d\n",tag,::rpgstat.countItems("I131",false),int(v["G1398"]||0),int(!!v.G1178));
+    local dst=d && d["event"] ? d.event.evid:-1;
+    printf("[RELIEF] %S %S D%d %S %S B%d G%S O%d J%d E%d M%d U%d A%d\n",tag,st.mapid,dst,team,other==""?"-":other,
+        r.fBits(),f,int(v.G1227||0),int(v.G232||0),int(v.ERROR||0),int(!!p && !!p.visible),int(!!q && !!q.owner),count);
+};
+local settled=0;
+local first=!r["rtShrineReliefProbe"],ok=false;
+for(local i=0;i<720;i++){
+    local st=::rpgstage;
+    if(st && (st.mapid=="M445" || st.mapid=="M446") && st.player3d && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        local dst=st.searchdst;
+        if(!first || (dst && dst["event"] && dst.event.evid==17 && ++settled>=47)){ok=true;break;}
+    }
+    sleep(91);
+}
+if(!ok)throw "M445 gate or player unavailable";
+if(first && ::arguments.indexOf("-rtrelief_carrier")>=0){
+    local seen=false;
+    for(local i=0;i<2230 && !seen;i++){
+        local town=r.town;
+        if(town && town.stage==::rpgstage)foreach(a in town.folk){
+            if(!a["d"] || a.d.id!=17 || !a["rp3d"] || !a.rp3d.alive || !a.awake || a.hidden)continue;
+            if(a.x<60.96 || a.x>67.30 || a.tool!="h_lamp" || !a.rp3d.visible || !a.tools[a.tool].visible)continue;
+            printf("[RELIEF-LAMP] ready %.3f %.3f %d\n",a.x,a.z,i);
+            seen=true;break;
+        }
+        if(!seen)sleep(96);
+    }
+    if(!seen)throw "Lantern carrier did not enter the eastern lane";
+}
+snap("read");
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["rtReliefProof"]){
+    r.rtReliefProof<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rt_relief_save <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,u=::rpgvar;
+            if(st.mapid!="M445" || u.G1398!=1176 || !u.G1170)throw "Unexpected pause";
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+            printf("[RELIEF-SAVE] %S O%d S%d\n",st.mapid,int(u.G1227),int(u.G1398));
+        }
+        return this._rt_relief_save(cmd);
+    };
+}
+local arg=::arguments.find(@(e)e.startsWith("-rtrelief_"));
+if(!arg || !first)return;
+r.rtShrineReliefProbe<-true;
+local file=arg.slice(3),seen={};
+local previous=r.shrineRelief;
+r.shrineRelief<-function(k){
+    local st=::rpgstage;
+    previous(k);
+    if(k=="end")lwatch(st,"released");
+};
+if(file=="relief_interrupt" || file=="relief_carrier"){
+    ::RPGStageEventRunner._priorShrineStop<-::RPGStageEventRunner._setstopfunc;
+    ::RPGStageEventRunner._setstopfunc<-function(key,f){
+        if(key=="rt_shrine_relief")::Rokugan.rtGateStop<-f;
+        this._priorShrineStop(key,f);
+    };
+}
+newthread().start(@(){
+    while(1){
+        sleep(18);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtShrineRelief"];
+        if(!q || !q.owner)continue;
+        foreach(z in [["hooves", 828], ["down", 551], ["wound", 724], ["wound", 1529], ["inside", 496], ["dust", 686], ["gift", 458], ["gift", 1086], ["fallen", 662], ["shields", 990], ["allies", 885], ["board", 511], ["spider", 746], ["spider", 1608], ["prayer", 720], ["light", 655], ["flee", 861], ["herald", 607], ["herald", 1686], ["silk", 424], ["days", 430], ["warning", 676], ["step", 1242], ["smile", 758], ["vanish", 305], ["vanish", 1642]]){
+            local tag=z[0]..z[1];
+            if(q.key!=z[0] || q.ms<z[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,a in q.cast)if(a.visible){
+                local j=r.roadMotion.joint,h=j(a,"head"),l=j(a,"handF"),f=j(a,"handN");
+                printf("[RELIEF-ACT] %S %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f N%.3f %.3f %.3f\n",
+                    tag,n,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z,f.x,f.y,f.z);
+            }
+            foreach(i,b in q.raiders)if(b.visible)printf("[RELIEF-FOE] %S %d %.3f %.3f %.3f\n",tag,i,b.pos.x,b.pos.y,b.pos.z);
+            foreach(n,o in q.props)if(o.visible)printf("[RELIEF-PROP] %S %S %.4f %.4f %.4f B%d\n",tag,n,o.pos.x,o.pos.y,o.pos.z,q.breath);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+            if((file=="relief_interrupt" && tag=="herald1686") || (file=="relief_carrier" && tag=="spider746")){
+                r.rtGateStop();
+                snap("interrupted");
+            }
+        }
+    }
+});

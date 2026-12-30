@@ -1,0 +1,58 @@
+// M453, the last few lines of the battle event. A normal recording can
+// finish without interrupting an action or holding the following line.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion,previous=d.direct;
+d.motion.rootwalk<- "native_environment/court_jade_root";
+local span={bellow=4528.,daylight=1274.,listen=1687.,meal=979.,sit=2349.,starving=877.};
+local grade=[1.99392,1.99061,1.98936,1.99315,1.99962,2.01021,2.02018,2.03004,2.03940,2.04688,2.052];
+local line=[[21.12,1.99392,7.864],[21.454,2.0087,7.045],[22.64,2.0246,6.415],[21.925,2.024,6.397],
+            [23.365,2.0228,6.15],[24.075,2.0122,6.397],[24.546,2.0081,7.045],[24.88,2.0177,7.864]];
+local walk=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local s=k=="bellow"?13.*m.unit((t-216.)/4290.):13.;
+    local u=s<1.?.5*s*s:s<10.?s-.5:s<11.?10.-.5*(11.-s)*(11.-s):10.;
+    local a=u<10.?int(u):9;
+    local y=grade[a]+(grade[a+1]-grade[a])*(u-a);
+    local h=Math.atan2(3.48,2.536);
+    local v=m.unit((s-10.1)/2.79);
+    h+=(3.14159265-h)*v*v*(3.-2.*v);
+    local f=s*10.;
+    if(k=="sit")f=130.+70.*m.unit((t-132.)/2146.);
+    if(k=="starving")f=200.+35.*m.unit(t/865.);
+    local x=21.12+.348*u,z=7.864+.2536*u;
+    put(q.cast.P100,x,y,z,h,q.bank.rootwalk,f);
+    for(local i=1;i<8;i++){
+        local pt=line[i],question=i==7 && k=="meal";
+        local face=Math.atan2(23.-pt[0],9.129-pt[2]);
+        local faceHer=Math.atan2(x-pt[0],z-pt[2]);
+        local shift=k=="bellow"?ease((s-i*.162-.391)/9.11):1.;
+        local look=face+(faceHer-face)*shift;
+        local frame=287.+49.*(.5+.493*Math.sin(.00143*q.clock+.937*i));
+        if(question)frame=236.+50.*m.unit(t/971.);
+        put(q.cast["P10"..i],pt[0],pt[1],pt[2],look,q.bank.rootwalk,frame);
+    }
+    q.rootTrack<-{frame=f,step=s};
+};
+d.direct=function(q,put,ease){
+    if(!(q.key in span)){previous(q,put,ease);return;}
+    walk(q,put,ease);
+    local k=q.key;
+    if(k=="bellow")q.aim=[23.103,2.91,8.317,5.98,14.,27.];
+    else if(k=="daylight" || k=="listen")q.aim=[23.12,2.82,8.28,5.647,-23.,33.];
+    else if(k=="meal")q.aim=[24.868,2.911,7.883,1.45,128.,9.];
+    else if(k=="sit")q.aim=[24.6,2.729,10.613,1.619,53.,12.];
+    else q.aim=[24.61,2.78,10.713,1.137,39.,7.];
+};
+::Rokugan.morningRoot <- function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M453" || !st.mainevent)return;
+    local q=st["rtForestRoad"];
+    // If the player advanced immediately, finish the motion once. Elapsed
+    // time under the preceding message already counts toward this limit.
+    if(q && q.owner && (q.key in span)){
+        for(local i=0;i<300 && q.ms<span[q.key];i++){
+            if(!q.owner || q.owner!=st.mainevent)return;
+            sleep(17);
+        }
+    }
+    ::Rokugan.forestRoad(key);
+};

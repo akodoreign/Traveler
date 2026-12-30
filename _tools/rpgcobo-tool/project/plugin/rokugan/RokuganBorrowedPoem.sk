@@ -1,0 +1,47 @@
+// The back of the folded paper faces the road. Which poems anyone else
+// has read is deliberately left open when the closed packet comes back.
+local r=::Rokugan,m=r.roadMotion;
+local patrol={slot="coast_poem",cover=[],roles={reader="EP413",mate="EP413"},
+    motion={reading="native_environment/letter_close"},prefix="letter_",props=["verse","packet"]};
+local handback={cover=[],motion={receiving="native_environment/letter_close",passing="native_environment/harbour_hand"},
+                prefix="letter_",props=["packet"]};
+local holds={patrol=4327.,receipt=3645.};
+local seat={P100=1,P101=2,P102=3,P103=4,P104=5,P105=6,P106=7,P107=8};
+patrol.direct<-function(q,put,ease){
+    local t=q.ms,f=Math.min(147.,t*.0357),pulse=ease((f-8.)/54.);
+    local x=17.685,z=9.982;
+    local u=ease((t-1794.)/936.);
+    put(q.cast.reader,x,2.,z,Math.HPI,q.bank.reading,148.+f);
+    put(q.cast.mate,18.909,2.,10.185,-2.295+.698*u);
+    m.prop(q.props.packet,18.447,2.002,9.725,.614,0.);
+    local tilt=.176+.153*ease((f-18.)/54.);
+    m.prop(q.props.verse,x+.373,3.067+.087*pulse,z,0.,tilt);
+    q.aim=[18.263-.151*u,2.857+.203*u,10.016,1.926,4.,17.];
+};
+handback.releaseCourt<-r.returnHarbourResident;
+handback.direct<-function(q,put,ease){
+    local st=::rpgstage,b=r.harbourResident(st,q,96);
+    if(!b){r.forestRoad("end");return;}
+    local f=147.*(1.-m.unit((q.ms-212.)/3090.));
+    local u=ease((f-8.)/54.),v=ease((f-85.)/56.);
+    local x=28.,z=9.805;
+    put(b,x+.43,2.,z,-Math.HPI,q.bank.receiving,f);
+    put(q.cast.reader,x-.43,2.,z,Math.HPI,q.bank.passing,f+148.*q.dir.which);
+    local p=q.props.packet;
+    m.prop(p,x+.107*(1.-u)-.096*v,2.846+.054*u-.021*v,z,0.,0.);
+    p.updateMatrix();p.matdirty=true;
+    q.aim=[x+.141*(1.-u),2.917,z,1.496,12.,21.];
+};
+r.borrowedPoem<-function(k){
+    local st=::rpgstage;
+    if(!st || !::rpgstat.members[0])return;
+    if(st.mapid=="M216"){
+        r.holdRoadVisit(st,81,patrol,k,holds,k=="patrol");
+    }else if(st.mapid=="M210"){
+        local who=r.harbourReader(),d=clone handback;
+        d.slot<-"coast_return_"..who;
+        d.which<-seat[who] || 2;
+        d.roles<-{reader=who};
+        r.holdRoadVisit(st,96,d,k,holds,k=="receipt");
+    }
+};

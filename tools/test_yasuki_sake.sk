@@ -1,0 +1,68 @@
+// M213 can show the right spawn while large groups are still spawning.
+if(::rpgstage.mapid=="M213" && !::Rokugan["rtWaterReady"]){
+    local s=::rpgstage,clear=0;
+    for(local i=0;i<445;i++){
+        local a=s.player3d;
+        if(a && s.rtEnvironmentKit && !s.mainevent &&
+           ::Rokugan.town.stage==s && !::rootview.findChild("wipe1") && a.pos.y>2.24){
+            if(++clear>=12){
+                ::Rokugan.rtWaterReady<-true;
+                printf("[YASUKI-READY] %d polls y%.3f\n",i+1,a.pos.y);
+                break;
+            }
+        }else clear=0;
+        sleep(91);
+    }
+    if(!::Rokugan["rtWaterReady"])throw "M213 pier readiness timed out";
+}
+local st=::rpgstage,v=::rpgvar,p=st.player3d.pos;
+local crew="",flags="",r=::Rokugan,q=st["rtYasuki"];
+foreach(i,a in ::rpgstat.members)if(a)crew+=i..a.dataid.."/"..a.HP.."/"..a.MAXHP..",";
+foreach(g in ["G377","G378","G351","G379","G352","G1649","G1321"])flags+=int(!!v[g]);
+local m=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+printf("[YASUKI] %S %.3f %.3f D%d %S B%d G%S O%d E%d M%d U%d F%S %.2f %.2f\n",
+       st.mapid,p.x,p.z,st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1,
+       crew,r.fBits(),flags,int(v.G1227||0),int(v.ERROR || 0),int(!!st.player3d.visible),
+       int(!!q && !!q.owner),m?m[0].slice(1):"-",m?m[1]:0.,m?m[2]:0.);
+
+local shown=function(n){
+    local e=st.getEvent(n),o=e ? e["rp3d"]:null;
+    return o && o.alive && o.visible?1:0;
+};
+printf("[YASUKI-SET] T%d Z%d C%d%d R%d P%d\n",int(v.G1244||0),int(::rpgstat.money),
+       shown(4),shown(8),int(!!q && q.props.straw.visible),int(!!q && !!q.partner));
+local switcher=::arguments.indexOf("-rtyasukiSwitch");
+if(switcher>=0 && !r["rtYasukiMoved"]){
+    r.rtYasukiMoved<-true;
+    local add=::arguments[switcher+1]=="take";
+    if(st.mapid!="M219" || !v.G378 || v.G351 || add==r.journalPartyHas("P100"))throw "Unexpected hall party";
+    ::rpgstat.members[1]=add?::rpgstat.playermap.P100:null;
+    r.fitParty();
+}
+local arg=::arguments.find(@(e)e.startsWith("-rtsake_"));
+if(!arg || r["rtYasukiProof"])return;
+r.rtYasukiProof<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local s=::rpgstage,t=s?s["rtYasuki"]:null;
+        if(!t || !t.owner)continue;
+        foreach(k in [["hall",471],["cup",514],["cup",927],["cup",1311],["wince",277],
+                      ["shove",452],["shove",1057],["ring",428],["pin",611],["pin",1185],
+                      ["belt",531],["belt",907],["throw",398],["throw",645],["throw",1153],
+                      ["rise",783],["admit",472],["relics",641],["relics",1132],["envy",734]]){
+            local tag=k[0]..k[1];
+            if(t.key!=k[0] || t.ms<k[1] || seen[tag])continue;
+            seen[tag]<-true;
+            local actors=[t.hero,t.partner];
+            foreach(a in t.doubles)actors.append(a);
+            foreach(a in actors){
+                if(!a || !a.visible || !a["nativeBody"])continue;
+                local h=r.roadMotion.joint(a,"head"),l=r.roadMotion.joint(a,"handF");
+                printf("[YASUKI-ACT] %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f\n",tag,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z);
+            }
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

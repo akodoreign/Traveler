@@ -1,0 +1,137 @@
+// A newly inked name on the school wall. Only the first lesson owns actors.
+::RPGStage.rtFirstStance <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local kit=st.rtEnvironmentKit;
+    local plank=kit.add("dojo_roll",30.406,2.584,15.919,.03125,0.);
+    return {owner=null,key="",frames=0,ms=0.,party=null,visible=true,hero=null,cover=null,teacher=null,
+            borrowed=null,brush=null,wood=null,panel=plank,pose=null,aim=null};
+};
+local prepare=function(st,q){
+    local r=::Rokugan;
+    if(q.hero)return true;
+    local son=r.createNativeChara(::rpgstat.playermap.P101.data);
+    local sage=r.createNativeChara({mdlid="EP396"});
+    if(!son || !sage)return false;
+    q.pose=::getMotionData(::getResource("/resource/native_environment/dojo_first.mot"));
+    if(!q.pose)return false;
+    foreach(a in [son,sage]){
+        a.b3body=null;
+        a.anime2({id="stand"});
+        hide(a);
+        st.scn.addObject(a);
+    }
+    q.hero=son;q.cover=sage;
+    q.brush=st.rtEnvironmentKit.add("dojo_broom",0.,0.,0.,.03125,0.);
+    q.wood=st.rtEnvironmentKit.add("dojo_oak",0.,0.,0.,.03125,0.);
+    hide(q.brush);
+    hide(q.wood);
+    return true;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    hide(q.wood);hide(q.brush);
+    foreach(a in [q.hero,q.teacher])if(a && a.alive)m.release(a);
+    hide(q.hero);hide(q.cover);
+    local b=q.borrowed;
+    if(b && b.a.alive){
+        m.place(b.a,b.x,b.y,b.z,b.h);
+        b.a.setVisible(b.show);
+    }
+    if(st.player3d)st.player3d.setVisible(q.visible);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.teacher=null;q.borrowed=null;q.party=null;q.aim=null;q.ms=0.;q.frames=0;q.key="";
+    st.resetCamerawork({fade=211,easing=2});
+};
+local begin=function(st,q){
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_first_stance",@()stop(st,q));
+    local old=m.actor(st,3);
+    if(old && old.alive && old.visible && old["nativeBody"]){
+        q.borrowed={a=old,x=old.pos.x,y=old.pos.y,z=old.pos.z,h=old.dir,show=old.visible};
+        q.teacher=old;
+    }else q.teacher=q.cover;
+    q.visible=st.player3d.visible;
+    q.party=::Rokugan.pauseStageFollowers(st);
+    hide(st.player3d);
+};
+local feet=function(q,a,x,z,h,frame){
+    m.place(a,x,1.513+(a["fieldSupport"]||0.),z,h);
+    if(!a.visible)a.setVisible(true);
+    m.pose(a,q.pose,frame);
+};
+local hand=function(a,n){
+    local body=a.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local sn=Math.sin(a.dir),cs=Math.cos(a.dir),dx=v.x*s.x,dz=v.z*s.z;
+    return Vector3D(a.pos.x+sn*dx-cs*dz,1.513+v.y*s.y,a.pos.z+cs*dx+sn*dz);
+};
+local hold=function(a,o,brush){
+    local f=hand(a,"handF"),n=hand(a,"handN");
+    local dir=brush?1.:-1.;
+    local x=(f.x+n.x)*.5,y=(f.y+n.y)*.5,z=(f.z+n.z)*.5;
+    local dx=(f.x-n.x)*dir,dy=(f.y-n.y)*dir,dz=(f.z-n.z)*dir;
+    local h=Math.atan2(-dz,dx),b=Math.atan2(dy,Math.sqrt(dx*dx+dz*dz));
+    if(brush){
+        // Keep the tips sweeping at the floor under the two moving wrists.
+        local size=(y-1.523)/Math.max(.125,-.889*Math.sin(b));
+        o.scale(.03125*size,.03125,.03125);
+    }
+    m.prop(o,x,y,z,h,b);
+};
+local act=function(st,q){
+    local a=q.hero,b=q.teacher,t=q.ms,k=q.key;
+    local r=@(ms)m.unit(t/ms);
+    local mentor=k=="board"?0.:k=="sweep"?127.*r(1711.):127.;
+    local ready=k=="board" || k=="sweep" || k=="stand";
+    local move=ready?128.:k=="draw"?128.+150.*r(902.):k=="again"?(t<604.?278.-150.*r(604.):128.+150.*m.unit((t-604.)/1778.)):278.;
+    feet(q,b,29.945,14.951,3.925,mentor);
+    feet(q,a,28.764,14.117,1.842,move);
+    hold(b,q.brush,true);
+    hold(a,q.wood,false);
+    if(k=="board")q.aim=[30.406,2.555,15.842,1.107,0.,5.];
+    if(k=="sweep")q.aim=[29.49,2.081,14.65,2.668,-19.,18.];
+    if(k=="stand")q.aim=[29.282,2.219,14.451,2.451,9.,17.];
+    if(k=="draw")q.aim=[29.189,2.359,13.97,2.206,-7.,19.];
+    if(k=="again")q.aim=[29.19,2.16,14.315,2.635,-28.,13.];
+    if(k=="hold")q.aim=[29.01,2.461,14.07,1.855,-9.,15.];
+};
+::Rokugan.firstStance <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M200" || !st.player3d || !st.mainevent)return;
+    local q=st.rtFirstStance;
+    if(k=="end"){if(q)stop(st,q);return;}
+    for(local i=0;i<224;i++){
+        if(!q && st.rtEnvironmentKit){q=init(st);st.rtFirstStance=q;}
+        if(q){
+            if(!prepare(st,q))return;
+            if(q.hero.alive && q.cover.alive && q.frames>=5 && !::rootview.findChild("wipe1"))break;
+        }
+        sleep(16);
+    }
+    if(!q || !q.hero.alive || !q.cover.alive)return;
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=195,easing=2});
+};
+::RPGStage.rtBeforeFirstStance <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeFirstStance(dt);
+    if(mapid!="M200" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtFirstStance;
+    if(!q){q=init(this);rtFirstStance=q;}
+    if(q.hero && q.frames<6 && dt<150)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

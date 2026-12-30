@@ -43,7 +43,8 @@ class CoveLookout(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.map = json.loads((PROJECT / "data/map.json").read_bytes())["M222"]
-        cls.lookout = cls.map["event"]["#5#"]
+        import cove_posts
+        cls.lookout = cove_posts.original(cls.map)["event"]["#5#"]
         cls.voices = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
 
     def test_source_and_signature(self):

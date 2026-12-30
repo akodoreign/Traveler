@@ -1,0 +1,48 @@
+local r=::Rokugan,m=r.roadMotion,st=::rpgstage;
+local arg=::arguments.find(@(e)e.startsWith("-rtpaper_"));
+if(!arg)throw "Missing umbrella case";
+local name=arg.slice(3);
+local read=function(s,q,tag){
+    local n=0,v=::rpgvar,a="-",b="-",p=0,e=0;
+    if(q){
+        foreach(k,g in q.cast)if(g.visible)n++;
+        foreach(k,g in q.props)if(g.visible)p++;
+        if(q.cast.reader.visible)a=q.cast.reader.nativeKey;
+        if(q.cast.bandit.visible)b=q.cast.bandit.nativeKey;
+        if(q.props.east.visible)e+=49;
+        if(q.props.west.visible)e+=49;
+        if(q.props.folded.visible)e+=99;
+        if(q.props.red.visible)e++;
+    }
+    printf("[GARDEN-RAIN] %S %S G%d%d%d M%d U%d A%d P%d C%d B%d %S %S\n",
+        tag,s.mapid,int(!!v.G2532),int(!!v.G2533),int(!!v.G1321),int(!!s.player3d.visible),
+        int(!!q && !!q.owner),n,p,e,int(!!q && !!q.props.blue.visible),a,b);
+    if(q && b!="-"){
+        local h=m.joint(q.cast.bandit,"handF"),u=q.props.blue.pos;
+        printf("[PAPER-FIT] %S H%.4f %.4f %.4f P%.4f %.4f %.4f\n",tag,h.x,h.y,h.z,u.x,u.y,u.z);
+    }
+};
+if(st.mapid=="M201")read(st,st.rtForestRoad,"read");
+if(!r["paperCapture"]){
+    r.paperCapture<-true;
+    local seen={},samples=[["garden",691],["garden",2247],["garden",3132],["garden",4577],
+        ["blue",669],["blue",2045],["blue",3462],["blue",4671]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local s=::rpgstage,q=s && s.mapid=="M201"?s.rtForestRoad:null;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("garden_rain_"))continue;
+            foreach(v in samples){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;
+                read(s,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="blue2045"){
+                    r.forestRoad("end");
+                    read(s,q,"stop");
+                }
+            }
+        }
+    });
+}

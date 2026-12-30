@@ -22,7 +22,8 @@ class WhiteBrother(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.world = load(PROJECT / "data/map.json")
-        cls.shrine = cls.world["M227"]["event"]
+        import white_sash
+        cls.shrine = white_sash.original(cls.world["M227"])["event"]
         cls.page = cls.shrine["#5#"]["page"][0]
         cls.condition = cls.page["cmdblock"][0]
         cls.turns = cls.condition["cmdblocks"][0]

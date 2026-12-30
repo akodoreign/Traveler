@@ -1,0 +1,76 @@
+local s=::rpgstage,v=::rpgvar,p=s.player3d.pos,r=::Rokugan,crew="";
+s.encinc=0.;
+foreach(i,b in ::rpgstat.members)if(b)crew+=i..b.dataid;
+local here=function(n){
+    local e=s.getEvent(n),b=e && e["rp3d"];
+    return int(!!(b && b.visible));
+};
+printf("[SQUID] %S %.3f %.3f %d%d%d%d%d%d%d%d%d %S %d%d O%d\n",
+       s.mapid,p.x,p.z,int(!!v.G396),int(!!v.G397),int(!!v.G398),int(!!v.G400),
+       int(!!v.G401),int(!!v.G402),int(!!v.G412),int(!!v.G414),int(!!v.G415),
+       crew,here(3),here(4),int(v.G1227||0));
+if(::arguments.indexOf("-rtleave_shrine")>=0 && !r["squidEscape"]){
+    r.squidEscape<-r.smartCommand;
+    r.smartCommand=function(b,pc){
+        if(!pc.isCommandable())return this.squidEscape(b,pc);
+        // Preserve the legacy interrupted-fight recovery check without enabling Flee.
+        local flee=pc.getBattleCommandList().find(@(c)c.bcmd["skillid"]=="S002");
+        if(b.battledata.escape || !flee || !flee.cmddef.isDisabled(flee.bcmd,pc))
+            throw "Set fight allows Flee";
+        printf("[SQUID-INTERRUPT] Flee locked\n");
+        b.stopBattle(0);
+        return SkillCommand(pc,::conf.skill.S000,[pc]);
+    };
+}
+local arg=::arguments.find(@(e)e.startsWith("-rtbinding_"));
+if(!arg)throw "Missing escort control";
+local name=arg.slice(3);
+local witness=function(mark){
+    local q=s.rtForestRoad,a=0,g=0,deck=0,ink=0,bands=0;
+    if(q && q.dir.slot=="white_sash"){
+        foreach(k,b in q.cast)if(b.visible)a++;
+        foreach(k,b in q.props)if(b.visible){
+            g++;
+            if(k=="sea" || k=="board" || k=="deck")deck++;
+            if(k=="left" || k=="right" || k=="knot")bands++;
+            if(k.startsWith("mark"))ink++;
+        }
+    }
+    printf("[SASH] %S M%d G%d%d V%d%d U%d A%d P%d T%d B%d I%d\n",mark,int(!!s.player3d.visible),
+        int(!!v.G400),int(!!v.G401),here(3),here(4),int(!!q && !!q.owner),a,g,deck,bands,ink);
+    if(q && q.owner && q.dir.slot=="white_sash"){
+        local f=r.roadMotion.joint(q.cast.scribe,"handF"),n=r.roadMotion.joint(q.cast.scribe,"handN");
+        printf("[SASH-FIT] %S %.5f %.5f %.5f %.5f %.5f %.5f\n",mark,f.x,f.y,f.z,n.x,n.y,n.z);
+    }
+};
+if(!r["shrineSight"] && s.mapid=="M227"){
+    r.shrineSight<-true;
+    local prior=r.whiteSash;
+    r.whiteSash=function(k){
+        prior(k);
+        if(k=="end")witness("end");
+    };
+    local seen={},samples=[["ink",448],["ink",1241],["ink",2547],["ink",3126],["ink",3934],
+        ["taken",363],["taken",721],["taken",1253],["taken",2238],
+        ["taken",2824],["taken",3581],["taken",3967],["taken",4820],
+        ["taken",5502],["taken",6341],["taken",7143],["taken",8587]];
+    newthread().start(@(){
+        while(s==::rpgstage && !v.G401){
+            sleep(18);
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="white_sash")continue;
+            foreach(u in samples){
+                local mark=u[0]..u[1];
+                if(q.key!=u[0] || q.ms<u[1] || seen[mark])continue;
+                seen[mark]<-true;
+                witness(mark);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..mark..".raw");
+                if((name.endsWith("_stop") && mark=="taken6341") ||
+                        (name.endsWith("_brush") && mark=="ink2547")){
+                    r.forestRoad("end");
+                    witness("stop");
+                }
+            }
+        }
+    });
+}

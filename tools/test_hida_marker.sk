@@ -1,0 +1,70 @@
+// Observer installed before the M452 door. The interrupt control stops only the manual action.
+local r=::Rokugan, arg=::arguments.find(@(v)v.startsWith("-rtmile_"));
+if(!arg)throw "No first-mile case";
+local file=arg.slice(3);
+local settled=0;
+for(local i=0;i<680;i++){
+    local st=::rpgstage,d=st && st.mapid=="M452" && st.searchdst;
+    if(d && d["event"] && d.event.evid==6 && !st.mainevent && !st.battle && !::rootview.findChild("wipe1")){
+        if(++settled>=41)break;
+    }else settled=0;
+    sleep(83);
+}
+if(settled<41)throw "No glade door";
+local audit=function(tag){
+    local st=::rpgstage,q=st["rtHidaMarker"],v=::rpgvar;
+    local bits="",party="",seen="",active=0;
+    foreach(n in ["G051","G1178","G1187","G1198","G1199","G285"])bits+=int(!!v[n]);
+    foreach(a in ::rpgstat.members)if(a)party+=a.dataid;
+    if(st.mapid=="M140"){
+        foreach(i in [0,8,9,10]){
+            local a=i?r.roadMotion.actor(st,i):st.player3d;
+            seen+=int(!!a && !!a.visible);
+            if(!a)continue;
+            local layer=a.animlayers.layers[0];
+            if(a.manuaction)active++;
+            if(!i || i==8){
+                local h=r.roadMotion.joint(a,"head"),n=r.roadMotion.joint(a,"footN"),f=r.roadMotion.joint(a,"footF");
+                if(h && n && f)printf("[MILE-RIG] %S %d %.5f %.5f %.5f %.5f\n",tag,i,
+                    (a["fieldSupport"]||0.),h.y,n.y,f.y);
+            }
+            printf("[MILE-BODY] %S %d %S %.5f %.5f %.5f %.5f %S\n",tag,i,a.nativeKey,
+                   a.pos.x,a.pos.y,a.pos.z,a.dir,layer?layer.id:"-");
+        }
+    }
+    printf("[MILE] %S %S %S B%d G%S V%S Q%d A%d O%d E%d\n",tag,st.mapid,party,r.fBits(),bits,seen,
+           int(!!q && !!q.owner),active,int(v.G1227||0),int(v.ERROR||0));
+};
+audit("start");
+local meter={since=0,shots={},last=""};
+r.rtReadHida<-r.hidaMarker;
+r.hidaMarker<-function(k){
+    if(k=="places")audit("original");
+    if(k=="end")audit("fade");
+    this.rtReadHida(k);
+    meter.last=k;meter.since=skGetTime();
+    audit(k);
+};
+newthread().start(@(){
+    while(true){
+        sleep(14);
+        local st=::rpgstage;
+        if(st && st.mapid=="M200"){audit("school");return;}
+        if(!st || st.mapid!="M140" || !st["rtHidaMarker"])continue;
+        local q=st.rtHidaMarker;
+        if(meter.last!=q.key || !meter.since || ::rootview.findChild("wipe1"))continue;
+        local elapsed=skGetTime(meter.since);
+        foreach(u in [["walk",391],["walk",1174],["marker",44],["thanks",139],["west",208],
+                      ["west",674],["answer",614],["wall",132],["eggs",393],["eggs",1292]]){
+            local n=u[0]..u[1];
+            if(meter.shots[n] || q.key!=u[0] || elapsed<u[1])continue;
+            meter.shots[n]<-true;
+            audit(n);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+        }
+        if(file=="mile_interrupt" && q.key=="walk" && elapsed>736){
+            r.rtReadHida("end");
+            audit("interrupted");
+        }
+    }
+});

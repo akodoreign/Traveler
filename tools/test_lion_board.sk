@@ -1,0 +1,101 @@
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtlion_"));
+if(!arg)throw "No Go case";
+local file=arg.slice(3),d=r.forestRoads.M242,m=r.roadMotion;
+local meter={shots={},front=""};
+// Check the same opening and both last exchanges with the playable rules.
+foreach(line in [d.finish,[33,47,40,26]]){
+    local cells=[],ko=-1,c=1,takes="",seq=clone(d.opening);
+    for(local i=0;i<81;i++)cells.append(0);
+    foreach(i in line)seq.append(i);
+    foreach(i in seq){
+        local move=r.GO_RULES.play(cells,i,c,ko);
+        if(!move)throw "Illegal Lion move";
+        cells=move.board;
+        ko=move.ko;
+        if(move.captured)takes+=i.."x"..move.captured;
+        c=3-c;
+    }
+    local score=r.GO_RULES.score(cells);
+    printf("[RESULT] %S %d %.1f\n",takes,score[0],score[1]);
+}
+local observe=function(tag){
+    local st=::rpgstage,v=::rpgvar,q=st["rtForestRoad"];
+    local party="",bits="",covered="",visible="",time=0.,p=0,n=0,w=0,cast="",clip="-";
+    local puts="",settled=0,dead=0,bad=0,lost=0;
+    foreach(k in ["G444","G569","G1350","G1200","G1201","G1202"])bits+=int(!!v[k]);
+    foreach(a in ::rpgstat.members)if(a)party+=a.dataid;
+    if(st.mapid=="M242"){
+        foreach(k in [6,24]){
+            local b=m.actor(st,k);
+            visible+=int(!!b && !!b.alive && !!b.visible);
+            covered+=int(!!q && !!q.visible[k]);
+        }
+    }else {visible="00";covered="00";}
+    if(q && st.mapid=="M242"){
+        time=q.ms;
+        foreach(k in ["niece","uncle"]){
+            local b=q.cast[k];
+            if(!b || !b.visible)continue;
+            cast+=k;
+            n++;
+            if(b.nativeWeapon && b.nativeWeapon.visible)w++;
+            if(k=="niece")clip=b.animlayers.layers[0].id;
+        }
+        foreach(k in ["white","black","yielded","capture"])puts+=int(!!q[k]);
+        foreach(k,o in q.props)if(o.visible){
+            p++;
+            if(!k.startsWith("dot"))continue;
+            local i=int(k.slice(3)),u=o.pos;
+            local x=28.45+.036*(i%9-4),z=8.+.036*(int(i/9)-4);
+            if(Math.abs(u.x-x)<.0006 && Math.abs(u.z-z)<.0006 && Math.abs(u.y-2.30185)<.0006){
+                settled++;
+                if(i>=37 && i<=39)lost++;
+            }else if(Math.abs(u.y-2.2825)<.0006 && Math.abs(u.x-28.192)<.05 && Math.abs(u.z-8.316)<.05)dead++;
+            else bad++;
+        }
+    }
+    if(!length(cast))cast="-";
+    if(!length(puts))puts="0000";
+    printf("[LION] %S %S %S B%d G%S Q%d A%d W%d P%d V%S H%S T%.1f C%S F%S K%S I%d D%d X%d L%d R%d E%d\n",
+        tag,st.mapid,party,r.fBits(),bits,int(!!q && !!q.owner),n,w,p,visible,covered,time,cast,clip,puts,
+        settled,dead,bad,lost,int(!!st.player3d && !!st.player3d.visible),int(v.ERROR||0));
+};
+r.rtBeforeLionLead<-r.fLead;
+r.fLead<-function(pid){
+    if(pid=="P106" && ::rpgstage.mapid=="M281")observe("temple");
+    this.rtBeforeLionLead(pid);
+    if(pid=="P104" && ::rpgstage.mapid=="M242")observe("handoff");
+};
+r.rtBeforeLionBoard<-r.lionBoard;
+r.lionBoard<-function(k){
+    if(k=="board" && file=="lion_hidden"){
+        local b=m.actor(::rpgstage,24);
+        if(b && b.visible)b.setVisible(false);
+    }
+    this.rtBeforeLionBoard(k);
+    meter.front=k;
+    observe(k);
+};
+newthread().start(@(){
+    while(true){
+        sleep(14);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M242" || !st["rtForestRoad"])continue;
+        local q=st.rtForestRoad;
+        if(!q.owner || q.key!=meter.front || ::rootview.findChild("wipe1"))continue;
+        foreach(mark in [["first",543],["first",963],["first",2340],
+            ["answer",777],["answer",1234],["answer",1745],["answer",3027],
+            ["answer",3655],["answer",4997],["answer",6030],["noticed",588],["playful",696]]){
+            local n=mark[0]..mark[1];
+            if(meter.shots[n] || q.key!=mark[0] || q.ms<mark[1])continue;
+            meter.shots[n]<-true;
+            observe(n);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+        }
+        if(file=="lion_stop" && q.key=="answer" && q.ms>1854.){
+            r.forestRoad("end");
+            observe("interrupted");
+        }
+        if(::rpgvar.G1202)return;
+    }
+});

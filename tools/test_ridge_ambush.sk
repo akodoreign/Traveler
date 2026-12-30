@@ -1,0 +1,35 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtridge_"));
+if(!arg)throw "Missing ridge trial";
+local name=arg.slice(3);
+local read=function(st,q,k){
+    local v=::rpgvar,seen=0,n=0;
+    if(q && q.dir.slot=="ridge_ambush"){
+        foreach(key,o in q.props)if(o.visible)seen++;
+        foreach(key,o in q.cast)if(o.visible)n++;
+    }
+    printf("[TRACE-RIDGE] %S %S G%d%d%d%d%d%d W%d T%d Q%d M%d A%d P%d\n",k,st.mapid,
+        int(!!v.G531),int(!!v.G532),int(!!v.G533),int(!!v.G534),int(!!v.G535),int(!!v.G543),
+        int(v.G527||0),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,seen);
+};
+if(::rpgstage.mapid!="M903")read(::rpgstage,::rpgstage.rtForestRoad,"field");
+if(!r["traceAmbush"]){
+    r.traceAmbush<-true;
+    local seen={},shots=[["rocks",734],["rocks",2146],["orders",719],["defy",554],["blade",842],
+        ["hurt",596],["hurt",1819],["knows",584],["spare",1363],["letters",1039]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && (st.mapid=="M271" || st.mapid=="M270")?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="ridge_ambush")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(st,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if((name.endsWith("_stop") && tag=="rocks2146") || (name.endsWith("_abort") && tag=="hurt1819")){
+                    r.forestRoad("end");read(st,q,"cut");break;
+                }
+            }
+        }
+    });
+}

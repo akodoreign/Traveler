@@ -1,0 +1,73 @@
+// Each release retains the branch position it left. Drops fall vertically
+// while the creature turns, and scatter sparks only upon hitting the road.
+local m=::Rokugan.roadMotion;
+local floor=2.052;
+local ready=function(q){
+    local kit=::rpgstage.rtEnvironmentKit;
+    if(q["vents"])return;
+    q.vents<-[];
+    for(local i=0;i<4;i++){
+        local ember={parent=i<2?q.cast.left:q.cast.right,near=i%2==0,
+            origin=null,born=0.,strike=0.,period=603.+91.*i,bead=null,grain=[]};
+        local a=kit.add("dryad_bead",0.,0.,0.,.03125,0.);
+        a.setVisible(false);
+        q.props["bead"..i]<-a;
+        ember.bead=a;
+        for(local j=0;j<3;j++){
+            local spark=kit.add("dryad_spark",0.,0.,0.,.03125,0.);
+            spark.setVisible(false);
+            q.props["flare"..i..j]<-spark;
+            ember.grain.append(spark);
+        }
+        q.vents.append(ember);
+    }
+};
+local drip=function(q,i,a){
+    local p=a.parent,b=p.nativeBody;
+    if(!a.origin || q.clock>=a.born+a.period){
+        local h=p.dir,s=Math.sin(h),c=Math.cos(h);
+        local x=(a.near?3.7:5.)*b.scale.x,z=(a.near?25.38:-23.68)*b.scale.z;
+        a.origin=Vector3D(p.pos.x+s*x-c*z,floor+(a.near?31.35:27.59)*b.scale.y,p.pos.z+c*x+s*z);
+        a.born=q.clock-(a.born>0.?0.:i*98.+23.);
+        a.strike=Math.sqrt(Math.max(.005,(a.origin.y-floor-.027)/4.905));
+    }
+    local t=(q.clock-a.born)*.001;
+    if(t<a.strike){
+        m.prop(a.bead,a.origin.x,a.origin.y-4.905*t*t,a.origin.z,t*4.,0.);
+        return;
+    }
+    local v=t-a.strike;
+    foreach(j,b in a.grain){
+        local speed=.76+.29*j;
+        local dy=v*speed-4.905*v*v;
+        if(dy<=0.)continue;
+        local yaw=i*3.17+j*2.094+a.born*.001;
+        m.prop(b,a.origin.x+.68*v*Math.cos(yaw),floor+.015+dy,
+               a.origin.z+.68*v*Math.sin(yaw),yaw,.4+v*7.);
+    }
+};
+::Rokugan.forestRoads.M450 <- {
+    roles={left="EP108",right="EP108",crab="P100",guide="EP357"},
+    cover=[3,4,9],prefix="",props=[],
+    motion={bark="native_foe/EP108",react="native_environment/mamoru_hands"},
+    retire=@(n)(n==3 || n==4) && ::rpgvar.G1183,
+    direct=function(q,put,ease){
+        ready(q);
+        local k=q.key,t=q.ms,a=k=="dripping",turn=k=="turn",attack=k=="embers";
+        local u=a?0.:turn?ease((t-110.)/1091.):1.;
+        local v=a?0.:turn?ease((t-493.)/1118.):1.;
+        local beat=attack?ease((t-53.)/1079.):0.;
+        local f=q.clock*.024;
+        // The last forty-eight frames are the collapse clip.
+        local frame=4.+3.85*Math.sin(.20944*f);
+        put(q.cast.left,45.,floor,8.5,1.463-3.339*u,q.bank.bark,frame);
+        put(q.cast.right,45.,floor,10.,1.632+3.306*v,q.bank.bark,frame);
+        put(q.cast.crab,42.743,floor,9.177,1.554,q.bank.react,420.+52.*(k=="warning"?ease(t/738.):beat));
+        if(q.cast["guide"])put(q.cast.guide,42.185,floor,8.658,1.248);
+        foreach(i,e in q.vents)drip(q,i,e);
+        q.aim=[45.01,2.658,8.535,1.751,74.,13.];
+        if(turn)q.aim=[44.935,2.871,9.266,2.857,-80.,15.];
+        if(k=="warning")q.aim=[42.727,2.958,9.123,1.869,66.,13.];
+        if(attack)q.aim=[44.874,2.865,9.25,2.918-.56*beat,-96.,9.];
+    }
+};

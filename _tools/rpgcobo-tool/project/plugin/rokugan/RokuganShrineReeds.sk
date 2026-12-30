@@ -1,0 +1,46 @@
+// One mask stays attached to the head rig. Its offset retraces the two
+// hands in native body coordinates and reaches zero before the last reply.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="shrine_reeds",roles={courier="P103"},cover=[27],props=["kneel"],prefix="riverside_",
+    motion={prayer="native_environment/riverside_kneel",sit="native_environment/sorrow_camp"}};
+local holds={lap=1997.,sleep=1143.,old=1627.,want=1098.,drowned=1471.,play=1397.,
+    laughed=1369.,ask=1262.,well=1414.,sit=3293.,quiet=2872.,silence=1540.,long=1146.,
+    dawn=1494.,answer=1287.,mask=4583.,night=1243.,morning=1534.};
+local move=function(q,u){
+    local b=q.cast["priest"],o=b?b["nativeMask"]:null;
+    if(!o)return;
+    if(!q["rest"])q.rest<-[o.pos.x,o.pos.y,o.pos.z];
+    o.pos.x=q.rest[0]+9.471*(1.-u)+6.4*Math.sin(Math.PI*u);
+    o.pos.y=q.rest[1]-30.05*(1.-u);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+d.releaseCourt<-function(q){
+    if(q["rest"])move(q,1.);
+    q.rest<-null;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,stone=q.props.kneel;
+    local j=r.lionPortrait(q,"priest","EP312");
+    if(!j)return;
+    local after=k=="mask" || k=="night" || k=="morning";
+    local f=k=="mask"?145.*m.unit((t-282.)/4084.):after?145.:0.;
+    local standing=k=="lap" || k=="sleep" || k=="old" || k=="want" || k=="drowned" || k=="play" || k=="laughed" || k=="ask" || k=="well";
+    local sit=standing?0.:k=="sit"?m.unit((t-188.)/2857.):1.;
+    put(j,55.163,2.062,11.357,2.795,q.bank.prayer,f);
+    move(q,ease((f-8.)/83.));
+    put(q.cast.courier,55.886,2.062,11.245,-2.265-.368*ease(sit),q.bank.sit,111.+100.*sit);
+    m.prop(stone,55.535,2.,11.299,0.,0.);
+    stone.updateMatrix();stone.matdirty=true;
+    if(k=="lap")q.aim=[55.217,2.472,11.214,1.159,-13.,26.];
+    else if(k=="sit")q.aim=[55.532,2.706,11.277,1.659,16.,14.];
+    else if(k=="quiet")q.aim=[55.506,2.485,11.23,1.953,-21.,11.];
+    else if(k=="mask")q.aim=[55.193,2.559,11.224,.935,-3.,22.];
+    else if(k=="sleep" || k=="want" || k=="play" || k=="ask" || k=="long" || k=="answer")
+        q.aim=[55.853,standing?3.102:2.702,11.183,.975,29.,18.];
+    else if(k=="morning")q.aim=[55.522,2.502,11.258,1.433,5.,14.];
+    else q.aim=[55.209,2.636,11.266,.824,-16.,15.];
+    r.roadSpeaker(q);
+};
+r.shrineReeds<-function(k){
+    r.holdRoadVisit(::rpgstage,27,d,k,holds,k=="lap");
+};

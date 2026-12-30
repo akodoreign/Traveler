@@ -1,0 +1,51 @@
+// Keep the party back from the stake. The scout and both nezumi already
+// belong to the rope scene, including a hired Squeak on the active roster.
+local r=::Rokugan,m=r.roadMotion;
+local marks=[[35.06,10.854],[37.878,10.045],[34.392,9.981],[37.138,10.47],
+             [35.871,11.269],[34.226,10.884],[38.024,10.935],[34.393,9.154]];
+r.forestCompany<-function(st,q){
+    if(!q["company"])q.company<-{};
+    q.waiting<-[];
+    if(!q.owner || q.owner!=st.getEvent(5))return;
+    local seen={P100=true};
+    foreach(member in ::rpgstat.members){
+        local pid=member?member.dataid:null;
+        if(!pid || seen[pid] || q.waiting.len()>=marks.len())continue;
+        seen[pid]<-true;
+        if(pid!="P122" && !q.company[pid]){
+            local a=r.createNativeChara(member.data,member);
+            if(!a || !a["nativeBody"])continue;
+            a.b3body=null;
+            a.anime2({id="stand"});
+            a.setVisible(false);
+            st.scn.addObject(a);
+            q.company[pid]<-a;
+        }
+        q.waiting.append(pid);
+    }
+};
+r.releaseCompany<-function(q){
+    if(q["company"])foreach(id,b in q.company){
+        if(b.visible)b.setVisible(false);
+        m.release(b);
+    }
+    q.waiting<-[];
+};
+r.holdCompany<-function(q,calls){
+    if(!q["waiting"] || !q.waiting.len())return;
+    local k=q.key;
+    foreach(i,pid in q.waiting){
+        local p=marks[i],x=p[0],z=p[1],b=pid=="P122"?q.cast.squeak:q.company[pid];
+        if(pid=="P122" && calls)continue;
+        // Clear only those companions in the path of the three close cameras.
+        local framed=(k=="plead" && x>34.8 && x<36.1)
+               || (k=="bound" && x>37.) || (k=="again" && x<36.)
+               || ((k=="rush" || k=="answer") && x<35. && z<10.2);
+        if(framed){if(b.visible)b.setVisible(false);continue;}
+        local u=(k=="why" || k=="refuse")?m.unit((q.ms-17.*i)/377.):0.;
+        local h=Math.atan2(36.64-x-.366*u,8.25-z+1.494*u);
+        m.place(b,x,2.019+(b["fieldSupport"]||0.),z,h);
+        if(!b.visible)b.setVisible(true);
+        if(b["nativeWeapon"] && b.nativeWeapon.visible)b.nativeWeapon.setVisible(false);
+    }
+};

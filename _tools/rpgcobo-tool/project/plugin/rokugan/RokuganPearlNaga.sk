@@ -1,0 +1,29 @@
+// The pearl-and-bronze shape watches the road, inclines its head, and slips away.
+local m=::Rokugan.roadMotion;
+::Rokugan.forestRoads.M447 <- {
+    roles={hunter="P107",scout="EP107",guide="EP357"},cover=[4,5],
+    prefix="watch_",props=["scales","furrow"],
+    motion={regard="native_environment/watch_naga",path="native_foe/EP107",lift="native_environment/mamoru_hands"},
+    retire=@(n)n==4 && ::rpgvar.G1179,
+    direct=function(q,put,ease){
+        local k=q.key,t=q.ms,c=q.cast;
+        local lift=k=="trace"?0.:k=="awaken"?ease(t/736.):1.;
+        local watching=k=="bow" || k=="slip";
+        m.prop(q.props.furrow,33.07,1.941,9.,.718,.0);
+        m.prop(q.props.scales,33.048,1.950,8.913,.74,.0);
+        put(c.hunter,32.584,1.969,9.187,2.123+.269*lift,q.bank.lift,358.-58.*lift);
+        if(c["guide"])put(c.guide,31.942,2.013,8.996,1.966);
+        if(k!="word"){
+            local fade=k=="slip"?ease(t/1241.):0.;
+            local turn=k=="slip"?ease(t/502.):0.;
+            local retreat=fade*1.834;
+            local path=k=="slip"?q.bank.path:q.bank.regard;
+            local frame=k=="slip"?13.+8.*((retreat*1.36)%1.):k=="bow"?90.*m.unit(t/1807.):0.;
+            put(c.scout,36.+.126*retreat,2.045,5.5-retreat,-.766-2.327*turn,path,frame);
+        }
+        q.aim=[33.021,2.124,8.982,1.509,-102.,55.];
+        if(k=="awaken" || k=="mountain")q.aim=[32.638,2.861,9.108,1.829,-62.,12.];
+        if(watching)q.aim=[36.,2.892,5.533,k=="bow"?2.324:2.98,145.,9.];
+        if(k=="word")q.aim=[32.302,2.904,9.004,2.479,-63.,14.];
+    }
+};

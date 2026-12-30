@@ -1,0 +1,51 @@
+local r=::Rokugan;
+local arg=::arguments.find(@(v)v.startsWith("-rtorbit_"));
+if(!arg)throw "Crane case is not armed";
+local name=arg.slice(3);
+local read=function(st,tag){
+    local q=st["rtForestRoad"],v=::rpgvar;
+    local n=0,o=0,w=0;
+    if(q){
+        foreach(k,b in q.cast){
+            if(b.visible){
+                n++;
+                printf("[ECHO-ACT] %S %S %S %.4f %.4f %.4f %.5f\n",
+                    tag,k,b.nativeKey,b.pos.x,b.pos.y,b.pos.z,b.dir);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+        }
+        foreach(k,b in q.props)if(b.visible){
+            o++;
+            printf("[ECHO-PROP] %S %S %.5f %.5f %.5f\n",tag,k,b.pos.x,b.pos.y,b.pos.z);
+        }
+    }
+    printf("[ECHO] %S %S G%d%d%d%d K%d%d O%d B%d A%d P%d W%d U%d E%d\n",
+        tag,st.mapid,int(!!v.G429),int(!!v.G433),int(!!v.G311),int(!!v.G316),
+        int(!!v.G1194),int(!!v.G1197),int(v.G1227||0),r.fBits(),n,o,w,
+        int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(r["rtCraneRead"]){read(::rpgstage,"final");return;}
+r.rtCraneRead<-true;
+local prev=r.craneReturn;
+r.craneReturn<-function(tag){
+    if(tag=="litter" || tag=="family")r.rtOrbitRead(::rpgstage,::rpgstage["rtForestRoad"],"hinge");
+    prev(tag);
+    read(::rpgstage,tag=="end"?"release":tag);
+};
+newthread().start(@(){
+    local seen={};
+    while(1){
+        sleep(16);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=s.mainevent)continue;
+        foreach(z in [["litter",535],["litter",1851],["family",647],["proud",596],["again",453],["house",821],["lights",511],["lights",1774],["merchant",339],["merchant",1272],["merchant",2186]]){
+            local tag=z[0]..z[1];
+            if(seen[tag] || q.key!=z[0] || q.ms<z[1])continue;
+            seen[tag]<-true;
+            read(s,tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

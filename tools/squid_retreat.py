@@ -8,8 +8,12 @@ def stage(maps):
     # The final script edit adds two turns. Locate the truce in either
     # form, then insist on both victory flags immediately downstream.
     idx, = [i for i,cmd in enumerate(commands) if cmd.get("reqs")==[flag("G397")]]
-    if (commands[0] != setv("G414") or commands[idx+1] != setv("G400")
-            or commands[idx+3] != setv("G401")):
+    check = commands
+    if commands[idx+2] == code('::Rokugan.whiteSash("taken");'):
+        import white_sash
+        check = white_sash.branch(white_sash.original(maps["M227"]))
+    if (check[0] != setv("G414") or check[idx+1] != setv("G400")
+            or check[idx+3] != setv("G401")):
         raise ValueError("Inspect the capture and handoff at M227 #5")
     choice = commands[idx]
     for block, group in zip(choice["cmdblocks"], (38, 39), strict=True):

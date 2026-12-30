@@ -1,0 +1,42 @@
+// The command and the first-blood duel are mutually exclusive. Release the
+// actors before the original battle and take a fresh cast at its return.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="lion_challenge",roles={lion="P103"},cover=[21],prefix="",
+    motion={carry="native_environment/truce_fan"},props=["sorrow_tent","obsidian_rack","obsidian_sword"]};
+local holds={tent=2410.,charge=1502.,cousin=1769.,reply=1924.,command=2522.,hold=1813.,
+    blade=2276.,sold=2076.,eats=2083.,take=3410.};
+local prop=function(o,x,y,z){
+    m.prop(o,x,y,z,0.,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,p=q.props,t=q.ms,a=q.cast.lion,b=r.lionPortrait(q,"cousin","EP554");
+    if(!b)return;
+    local close=k=="blade" || k=="take" || k=="sold" || k=="eats";
+    local step=k=="command"?ease((t-160.)/1751.):k=="hold"?1.:0.;
+    local f=k=="take"?179.*m.unit(t/3194.):0.;
+    local up=ease((f-116.)/53.);
+    prop(p.sorrow_tent,29.,2.,10.886);
+    prop(p.obsidian_rack,28.907,2.015,10.758);
+    prop(p.obsidian_sword,28.907-.133*up,2.985+.104*up,10.758);
+    local x=k=="tent"?28.15+.39*ease(t/885.):28.54;
+    local walk=k=="tent" && t<885. || k=="command" && t>482. && t<1229.;
+    local who=k=="tent" || k=="charge"?a:b,l=who.animlayers.layers[0];
+    if(!l || !l.id.startsWith(walk?"walk":"stand")){
+        if(l)l.locked=0;
+        who.anime2({id=walk?"walk":"stand"});
+    }
+    local h=1.323+.2477963*(close?1.:0.);
+    if(close)put(a,x,2.015,10.936,h,q.bank.carry,f);
+    else put(a,x,2.015,10.936,h);
+    put(b,29.487+.21*step,2.015,11.302,-1.958-.837*step);
+    if(k=="tent")q.aim=[28.982,2.776,10.958,1.832,0.,13.];
+    else if(k=="reply" || k=="command" || k=="eats")q.aim=[28.564,3.084,10.872,.953,-59.,22.];
+    else if(k=="take")q.aim=[28.874,2.957,10.774,.899,18.,22.];
+    else if(k=="blade")q.aim=[28.96,3.109,10.848,1.076,15.,19.];
+    else q.aim=[29.482+.214*step,3.141,11.272,.923,41.,19.];
+    r.roadSpeaker(q);
+};
+r.lionChallenge<-function(k){
+    r.holdRoadVisit(::rpgstage,21,d,k,holds,k=="tent" || k=="command" || k=="blade");
+};

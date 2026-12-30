@@ -1,0 +1,43 @@
+local r=::Rokugan,st=::rpgstage,arg=::arguments.find(@(e)e.startsWith("-rtsalt_"));
+if(!arg)throw "Missing shore label";
+local name=arg.slice(3);
+local read=function(q,k){
+    local v=::rpgvar,u=::rpgstage,a="",o="",c=0;
+    if(q){
+        foreach(k,b in q.cast)if(b.visible){a+=k;c++;}
+        foreach(k,b in q.props)if(b.visible)o+=k;
+    }
+    printf("[SALT] %S %S G%d%d T%d A%d %S %S M%d Q%d O%d E%d\n",k,u.mapid,
+        int(!!v.G361),int(!!v.G384),int(v.G1659||0),c,a||"-",o||"-",
+        int(!!u.player3d && !!u.player3d.visible),int(!!q && !!q.owner),int(v.G060||0),int(v.ERROR||0));
+};
+read(null,"check");
+if(!r["saltWatch"]){
+    r.saltWatch<-r.saltConfession;
+    r.saltConfession<-function(k){
+        this.saltWatch(k);
+        if(k=="end")read(::rpgstage.rtForestRoad,"released");
+    };
+    local seen={};
+    newthread().start(@(){
+        while(true){
+            sleep(18);
+            local u=::rpgstage;
+            if(!u)continue;
+            local q=u["rtForestRoad"];
+            if(!q || !q.owner || q.dir["slot"]!="salt_confession")continue;
+            foreach(v in [["witness",319],["witness",1536],["witness",2646],["witness",4310],
+                          ["read",828],["read",1986],["castle",342],["castle",1453],["incomplete",971]]){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;
+                read(q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(tag=="read828" && name.endsWith("_stop")){
+                    r.forestRoad("end");
+                    read(q,"stopped");
+                }
+            }
+        }
+    });
+}

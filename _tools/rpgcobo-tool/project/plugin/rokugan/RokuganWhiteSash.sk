@@ -1,0 +1,113 @@
+// Only the two signed narrations borrow the field. Keep the original
+// captain check and the original battle allies, wounds and retreat scripts.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="white_sash",roles={captain="P101"},cover=[3],
+         prefix="",motion={escort="native_environment/white_escort"},
+         props=["charm","brush","blade","sheath","left","right","knot","fold","board","deck","sea"]};
+for(local i=0;i<=40;i++)d.props.append("mark"..i);
+d.mesh<-function(k){
+    if(k=="deck")return "crane_junk_story_deck";
+    if(k=="sea")return "nwa_orochi_storm";
+    if(k=="left" || k=="right")return "white_band";
+    if(k.startsWith("mark"))return "white_stroke";
+    return "white_"..k;
+};
+local holds={ink=4478.,taken=8841.};
+local actor=function(q){
+    if(q.cast["scribe"])return q.cast.scribe;
+    local a=r.createNativeChara({mdlid="EP499"});
+    if(!a || !a["nativeBody"])return null;
+    a.b3body=null;a.anime2({id="stand"});a.setVisible(false);
+    ::rpgstage.scn.addObject(a);
+    q.cast.scribe<-a;
+    return a;
+};
+local show=function(a,x,y,z,h=0.){
+    m.prop(a,x,y,z,h,0.);
+    a.updateMatrix();a.matdirty=true;
+};
+local shot=function(q,key,v){
+    if(q.aim && q["cut"]!=key){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=0});
+    }
+    q.cut<-key;q.aim=v;
+};
+local points=[[-.013,.079],[.026,.036],[-.024,.016],[.016,-.019],[-.017,-.058],[.025,-.072]];
+local point=function(a,u){
+    local i=Math.min(4,int(u));
+    return points[i][a]+(u-i)*(points[i+1][a]-points[i][a]);
+};
+local motif=function(q,b,put,ease){
+    local f=141.*m.unit(q.ms/4147.),o=q.props;
+    local x=41.659,z=10.373,y=1.5494;
+    put(b,x,y,z,0.,q.bank.escort,f);
+    local u=5.*m.unit((f-17.)/100.);
+    local px=x+.082,pz=z+.323,py=y+.3255;
+    show(o.charm,px,py,pz);
+    show(o.brush,px+point(0,u),py+.062*(1.-ease(f/17.)+ease((f-117.)/22.)),pz+point(1,u));
+    for(local i=0;i<=40 && i<=u*8. && f>=17.;i++){
+        local t=i/8.;
+        show(o["mark"..i],px+point(0,t),py+.0002,pz+point(1,t));
+    }
+    if(f<35. || f>113.)shot(q,1,[x,2.002,z+.139,1.136,155.,23.]);
+    else shot(q,2,[px,py+.051,pz,.451,138.,59.]);
+};
+local ashore=function(q,b,put,ease){
+    local t=q.ms,o=q.props,y=1.5494,x=40.161,z=12.058;
+    local f=90.*m.unit(t/2423.);
+    local a=ease((f-10.)/68.),h=1.029;
+    put(b,x+.921,y,z,-Math.HPI,q.bank.escort,142.+f);
+    put(q.cast.captain,x,y,z,Math.HPI,q.bank.escort,233.+f);
+    local px=x+.195,pz=z+.155,py=y+.881-.037*a;
+    local reach=.348-.246*a;
+    show(o.blade,px+reach*Math.cos(h),py,pz-reach*Math.sin(h),h);
+    show(o.sheath,px,py,pz,h);
+    if(f<18.)shot(q,3,[x+.442,y+.64,z,1.894,8.,16.]);
+    else shot(q,4,[x+.212,py,z+.096,.865,-14.,41.]);
+};
+local tie=function(q,b,put,ease){
+    local o=q.props,f=119.*m.unit((q.ms-2450.)/2767.);
+    local y=1.5494,x=40.43,z=12.058;
+    put(b,x+.638,y,z,-Math.HPI,q.bank.escort,324.+f);
+    put(q.cast.captain,x,y,z,Math.HPI,q.bank.escort,444.+f);
+    local u=ease((f-6.)/49.)-ease((f-87.)/28.),v=ease((f-32.)/41.)-ease((f-83.)/33.);
+    if(f<53.)show(o.fold,x+.107+.214*u,y+.33+.074*u+.054*Math.sin(Math.PI*u),z-.17+.098*v,0.);
+    if(f>=45.)show(o.left,x+.334,y+.39,z-.06);
+    if(f>=60.)show(o.right,x+.334,y+.39,z+.06);
+    if(f>=73.)show(o.knot,x+.334,y+.39,z);
+    if(f<31.)shot(q,5,[x+.278,y+.515,z,1.283,-8.,23.]);
+    else shot(q,6,[x+.334,y+.377,z,.539,2.,46.]);
+};
+local escort=function(q,b,put,ease){
+    local f=168.*m.unit((q.ms-5240.)/3392.),o=q.props;
+    // Only the view is cut to Your Ship. Its deck and sea share their actual
+    // local coordinates. A single boarding ramp meets the fitted rail.
+    local dx=14.,dy=14.,dz=4.;
+    o.deck.scale(1.);o.sea.scale(1.);
+    show(o.deck,dx,dy,dz);show(o.sea,dx,dy,dz);
+    local x=dx+24.434;
+    show(o.board,x,dy,dz);
+    local z=5.991+.229*f/12.;
+    local y=dy+2.0134+.568*m.unit((8.19-z)/1.90);
+    put(b,x+.276,y,dz+z,0.,q.bank.escort,564.+f);
+    put(q.cast.captain,x-.276,y,dz+z,0.,q.bank.escort,733.+f);
+    show(o.left,x+.216,y+.74,dz+z+.304,Math.HPI);
+    show(o.right,x+.336,y+.74,dz+z+.304,Math.HPI);
+    show(o.knot,x+.276,y+.74,dz+z+.304,Math.HPI);
+    shot(q,7,[x,y+.575,dz+z,2.667,51.,36.]);
+};
+d.direct<-function(q,put,ease){
+    local b=actor(q);
+    if(!b)return;
+    if(q.key=="ink")motif(q,b,put,ease);
+    else if(q.ms<2450.)ashore(q,b,put,ease);
+    else if(q.ms<5240.)tie(q,b,put,ease);
+    else escort(q,b,put,ease);
+};
+r.whiteSash<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M227" || !::rpgstat.members.find(@(p)p && p.dataid=="P101"))return;
+    r.holdRoadVisit(st,5,d,k,holds,k!="end");
+};

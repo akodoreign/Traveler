@@ -1,0 +1,113 @@
+// A Check and a passing encounter can share a room. Keep their cached objects
+// separate and take the camera only while this particular event still owns it.
+::RPGStage.rtRoadSets <- null;
+local r=::Rokugan,m=r.roadMotion;
+r.holdRoadVisit <- function(st,id,d,k,holds,first){
+    if(!st || st!=::rpgstage || !st.mainevent || st.mainevent!=st.getEvent(id) || st.battle)return;
+    local owner=st.mainevent,q=st.rtForestRoad;
+    if(first){
+        if(q && q.owner)return;
+        if(!st.rtRoadSets)st.rtRoadSets={};
+        st.rtForestRoad=st.rtRoadSets[d.slot];
+        r.forestRoads[st.mapid]<-d;
+    }else{
+        if(!q || q.dir.slot!=d.slot || q.owner!=owner)return;
+        for(local i=0;i<543 && st==::rpgstage && st.mainevent==owner && q.owner==owner && q.ms<holds[q.key];i++)sleep(17);
+        if(q.owner!=owner)return;
+    }
+    if(st!=::rpgstage || st.mainevent!=owner || st.battle)return;
+    r.forestRoad(k);
+    if(first && st.rtForestRoad && st.rtForestRoad.dir.slot==d.slot)
+        st.rtRoadSets[d.slot]<-st.rtForestRoad;
+};
+
+// A dialogue zoom uses the hidden travel model. Keep that close-up on the
+// visible speaker when the active owner is playing the same line.
+r.roadSpeaker<-function(q){
+    if(r.closeup.zoomed==null || !q.owner || q.owner!=::rpgstage.mainevent)return;
+    r.closeupRelease(q.owner);
+    local st=::rpgstage,p=st.player3d.pos,v=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=246,easing=2});
+};
+local d={motion={read="native_environment/moss_read"},cover=[],prefix="moss_",
+    props=["shale","stone","inro","cap","first","last"]};
+local holds={moss=1398.,lift=1620.,stone=923.,letter=2310.,unsent=1272.};
+local setProp=function(a,x,y,z,h=0.,b=0.){
+    m.prop(a,x,y,z,h,b);
+    a.updateMatrix();a.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,o=q.props,a=q.cast.reader;
+    local f=@(duration,delay=0.)ease((t-delay)/duration);
+    local frame=k=="moss"?31.*f(854.,418.):k=="lift"?31.+48.*f(1432.):
+                k=="stone"?79.:k=="letter"?(t<747.?79.+32.*f(710.):
+                t<1288.?111.+27.*f(520.,747.):138.+38.*f(795.,1288.)):176.;
+    put(a,35.95,2.006,17.906,Math.HPI,q.bank.read,frame);
+    local x=36.459,z=18.013,y=2.157;
+    setProp(o.shale,x,y,z+.039);
+    setProp(o.stone,x+.127,y,z+.075,.221);
+    local low=m.joint(a,"handN"),high=m.joint(a,"handF"),p=m.midhands(a);
+    local grab=k=="lift"?f(218.):k=="moss"?0.:1.;
+    local up=k=="lift"?f(813.,508.):k=="moss"?0.:1.;
+    local open=k=="letter"?f(390.,51.):k=="unsent"?1.:0.;
+    local off=k=="letter"?f(389.,284.):k=="unsent"?1.:0.;
+    local paper=k=="letter"?f(290.,1040.):k=="unsent"?1.:0.;
+    local openPage=k=="letter"?f(724.,1288.):k=="unsent"?1.:0.;
+    local hx=Math.lerp(x+.008,Math.lerp(high.x+.073,p.x+.0921,up),grab);
+    local hy=Math.lerp(y+.092,Math.lerp(high.y-.011,p.y+.065,up),grab);
+    local hz=Math.lerp(z-.057,Math.lerp(high.z-.062,p.z,up),grab);
+    // The cap follows the fingertips. Its edge rests against the thumb;
+    // the other hand carries the base below its two torn ends.
+    local lowEdge=.1025-.007*ease((frame-82.)/29.)+.00366*ease((frame-111.)/8.);
+    local easeOut=ease((frame-84.)/25.);
+    local rim=.09-.02092*easeOut+.00618*ease((frame-113.)/13.);
+    if(q.dir.roles.reader=="P101")rim+=easeOut*(.001685-.00097*ease((frame-115.)/5.));
+    hx=Math.lerp(hx,low.x+lowEdge,open);
+    hy=Math.lerp(hy,low.y+.054,open);
+    hz=Math.lerp(hz,low.z+.011,open);
+    if(paper<=0.){
+        setProp(o.inro,hx,hy,hz,Math.HPI);
+        setProp(o.cap,Math.lerp(hx,high.x+rim,off),Math.lerp(hy,high.y-.0045,off),
+            Math.lerp(hz,high.z+.038,off),Math.HPI,0.);
+    }
+    if(off>.08){
+        // Cut to the folded paper once it is out. The sheet sits level on
+        // both palms when fully unfolded, independent of the reader's height.
+        local height=a.nativeBody.scale.y*(3.366+.148*openPage+.135*Math.sin(Math.PI*openPage))+.00118;
+        local ix=paper>0.?p.x+.079:hx,iy=paper>0.?p.y+height:hy+.003;
+        local iz=paper>0.?p.z:hz;
+        local width=Math.lerp(.007,.03125,paper),depth=Math.lerp(.009,.03125,paper);
+        o.last.scale(width,.03125,depth);
+        o.first.scale(width,.03125,depth);
+        setProp(o.first,ix,iy,iz,Math.HPI,0.);
+        setProp(o.last,ix,iy+.003*(1.-openPage),iz,Math.HPI,2.98*(1.-openPage));
+    }
+    if(k=="moss")q.aim=[x+.01,y+.085,z-.048,.611-.117*f(855.),-61.,31.];
+    else if(k=="lift")q.aim=[hx,hy+.015,hz,.763,-52.,23.];
+    else if(k=="stone")q.aim=[x+.071,y+.022,z+.079,.342,5.,27.];
+    else if(k=="letter")q.aim=[Math.lerp(hx,p.x+.085,paper),Math.lerp(hy,p.y,paper)+.071,
+                                Math.lerp(hz,p.z,paper),.514,t>1040.?34.:-51.,46.];
+    if(k!="letter")q.middle<-false;
+    if(k=="letter" && t>1040. && !q["middle"]){
+        q.middle<-true;
+        local st=::rpgstage,u=st.player3d.pos,v=q.aim;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-u.x,v[1]-u.y-.9,v[2]-u.z],fade=312,easing=2});
+    }
+    if(k=="unsent"){
+        local h=m.joint(a,"head");
+        q.aim=[h.x+.098,h.y-.067,h.z,.745,-52.,8.];
+        r.roadSpeaker(q);
+    }
+};
+r.mossCase <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M203" || !::rpgstat.members[0])return;
+    local reader=::rpgstat.members[0].dataid;
+    if(::rpgvar.G1321)foreach(i,a in ::rpgstat.members)if(a && a.dataid=="P101")reader=a.dataid;
+    local route=clone d;
+    route.slot<-"moss_"..reader;
+    route.roles<-{reader=reader};
+    r.holdRoadVisit(st,11,route,k,holds,k=="moss");
+};

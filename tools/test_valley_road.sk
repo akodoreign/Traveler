@@ -1,0 +1,101 @@
+// Witness the staged commands. Only panel runs change histories. These run
+// in an isolated, disposable map copy on the automated test bench.
+local r=::Rokugan;
+local arg=::arguments.find(@(v)v.startsWith("-rtorbit_"));
+if(!arg)throw "Arrival checks are not armed";
+local name=arg.slice(3),panel=name.startsWith("orbit_passes");
+if(r["rtValleyState"]){
+    local state=r.rtValleyState;
+    if(panel){
+        for(local i=0;i<4400 && state.rounds<8;i++)sleep(100);
+        if(state.rounds!=8)throw "Valley panels did not finish";
+    }
+    printf("[VALLEY] finish %d %d\n",state.rounds,state.closed);
+    return;
+}
+local mask=function(){
+    local v=::rpgvar;
+    return int(!!v.G907)*16+int(!!v.G1030)*8+int(!!v.G998)*4+int(!!v.G970)*2+int(!!v.G1049);
+};
+local state={rounds=0,closed=0,started=false};
+r.rtValleyState<-state;
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,p=0,w=0,face=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                local item=n=="iuchiBearer"?"violet":n=="soshiBearer"?"crimson":n=="hiro"?"sword":
+                    (n=="elder"||n=="cook")?n.."Shield":null;
+                if(item)foreach(side in ["F","N"]){
+                    local hand=b.nativeBody.findBone("hand"..side).mat.getTranslation(Vector3D());
+                    local j=b.nativeBody.findBone("middle"..side.."2").mat.getTranslation(Vector3D());
+                    local scales=b.nativeBody.scale;
+                    local grip=q.props[item].pos,s=Math.sin(b.dir),c=Math.cos(b.dir);
+                    local x=j.x*scales.x,z=j.z*scales.z;
+                    local localX=(grip.x-b.pos.x)*s+(grip.z-b.pos.z)*c;
+                    local localZ=-(grip.x-b.pos.x)*c+(grip.z-b.pos.z)*s;
+                    if(n=="elder" || n=="cook")localZ+=side=="F"?.115:-.115;
+                    local rise=b.pos.y-(b["fieldSupport"]||0.)+hand.y*scales.y-grip.y;
+                    printf("[GRIP] %d %S %S %S %.5f %.5f\n",mask(),tag,n,side,
+                        Math.sqrt((x-localX)*(x-localX)+(z-localZ)*(z-localZ)),Math.abs(rise));
+                }
+                printf("[VALLEY-ACT] %d %S %S %S %.4f %.4f %.4f\n",mask(),tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+            if(b["nativeMask"] && b.nativeMask.visible)face++;
+        }
+        foreach(k,o in q.props)if(o.visible)p++;
+    }
+    if(tag.startsWith("banners"))printf("[STANDARDS] %d %S %d %d\n",mask(),tag,
+        int(!!q.props.violet.visible),int(!!q.props.crimson.visible));
+    printf("[VALLEY-READ] %d %S %S G%d%d A%d P%d W%d M%d U%d E%d\n",
+           mask(),tag,st.mapid,int(!!v.G1194),int(!!v.G1197),a,p,w,face,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(panel){
+    r.rtValleyPanel<-function(bits){
+        if(bits<0){
+            read("checked");
+            state.rounds++;
+            return;
+        }
+        local v=::rpgvar;
+        v.G907=!!(bits & 16);v.G1030=!!(bits & 8);v.G998=!!(bits & 4);
+        v.G970=!!(bits & 2);v.G1049=!!(bits & 1);
+        read("before");
+    };
+}
+local prev=r.valleyRoad;
+r.valleyRoad<-function(tag){
+    if(!panel && !state.started){read("before");state.started=true;}
+    prev(tag);
+    if(tag=="end")state.closed++;
+    read(tag);
+    if(!panel && tag=="end"){
+        local v=::rpgvar;
+        local n=int(!!v.G907)+int(!!v.G1030)+int(!!v.G998)+int(!!v.G970)+int(!!v.G1049);
+        if(state.closed==n){
+            read("checked");
+            state.rounds++;
+        }
+    }
+};
+newthread().start(@(){
+    local seen={};
+    while(!panel || state.rounds<8){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453")continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(pair in [["souls",569],["souls",1821],["banners",514],["banners",1666],["eyes",412],
+                         ["eyes",1593],["sacks",618],["sacks",1574],["cakon",489],["cakon",1687]]){
+            local tag=pair[0]..pair[1];
+            if(q.key!=pair[0] || q.ms<pair[1] || seen[tag])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

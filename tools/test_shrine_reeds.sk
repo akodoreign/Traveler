@@ -1,0 +1,39 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtlap_"));
+if(!arg)throw "Missing shrine test";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar,e=st.getEvent(27);
+    local n=0,p=0,h=0.,x=0.;
+    if(q && q.dir.slot=="shrine_reeds"){
+        foreach(i,a in q.cast)if(a.visible)n++;
+        local b=q.cast["priest"],mask=b?b.nativeMask:null;
+        if(mask){h=mask.pos.y;x=mask.pos.x;}
+        p=int(!!q.props.kneel.visible);
+    }
+    local seen=e && e["rp3d"] && e.rp3d.alive && e.rp3d.visible;
+    printf("[LAP] %S G%d%d%d O%d Q%d M%d A%d P%d V%d Y%.4f X%.4f\n",k,int(!!v.G1674),
+        int(!!v.G561),int(!!v.G585),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,int(!!seen),h,x);
+};
+read("field");
+if(!r["tracePrayer"]){
+    r.tracePrayer<-true;
+    local shots=[["lap",777],["old",961],["play",839],["sit",496],["sit",1575],["sit",2950],
+        ["quiet",1684],["dawn",835],["mask",595],["mask",1683],["mask",2381],["mask",3116],
+        ["mask",4182],["morning",802]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="shrine_reeds")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="mask1683"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

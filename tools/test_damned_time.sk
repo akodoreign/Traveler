@@ -1,0 +1,73 @@
+local r=::Rokugan;
+local a=::arguments.find(@(v)v.startsWith("-rthour_"));
+if(!a)throw "Missing court interval trial";
+local name=a.slice(3);
+local read=function(st,q,tag){
+    local party="",roster="",grey=0,actors=0,guard=0,weapon=0,props=0,visible=0;
+    foreach(m in ::rpgstat.members)if(m)party+=m.dataid;
+    if(q){
+        foreach(id,b in q.cast){
+            if(b.visible){
+                actors++;
+                if(id=="west"||id=="east")guard++;
+                if(id.startsWith("P"))roster+=id;
+                printf("[HOUR-ACTOR] %S %S %S %.3f %.3f %.3f\n",tag,id,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"]&&b.nativeWeapon.visible)weapon++;
+        }
+        foreach(id,p in q.props)if(p.visible)props++;
+        if(q["silver"])foreach(key,entry in q.silver){
+            if(entry.part.m==entry.light)grey++;
+            r.rtHourMarks[key]<-entry;
+        }
+    }
+    local old=0;
+    foreach(key,v in r.rtHourMarks)if(v.part.m!=v.prior)old++;
+    local v=::rpgvar;
+    printf("[HOUR] %S %S G%d%d%d%d%d%d B%d H%d %S %S A%d C%d W%d P%d D%d R%d U%d E%d\n",
+        tag,st.mapid,int(!!v.G1195),int(!!v.G1192),int(!!v.G1193),int(!!v.G1194),int(!!v.G1196),int(!!v.G1197),
+        r.fBits(),int(v.G1189||0),party,roster==""?"-":roster,actors,guard,weapon,props,grey,old,int(!!q&&!!q.owner),int(v.ERROR||0));
+};
+if(r["rtHourRead"]){
+    local st=::rpgstage;
+    read(st,st["rtForestRoad"],"final");
+    return;
+}
+r.rtHourRead<-true;
+r.rtHourMarks<-{};
+if(name=="hour_stop"){
+    ::RPGStageEventRunner._priorClockStop<-::RPGStageEventRunner._setstopfunc;
+    ::RPGStageEventRunner._setstopfunc<-function(owner,fn){
+        if(owner=="rt_forest")::Rokugan.rtHourStop<-fn;
+        this._priorClockStop(owner,fn);
+    };
+}
+local prev=r.timeCourt;
+r.timeCourt<-function(tag){
+    local st=::rpgstage;
+    local q=st["rtForestRoad"];
+    if(q && q.owner)printf("[HOUR-CUE] %S %.2f -> %S\n",q.key,q.ms,tag);
+    prev(tag);
+    if(tag=="end")read(st,st.rtForestRoad,::rpgvar.G1192 && length(r.rtHourMarks)?"release":"handoff");
+};
+newthread().start(@(){
+    local seen={};
+    while(!seen["age1633"]){
+        sleep(15);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453" || !st["player3d"])continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(s in [["freed",341],["freed",1218],["freed",2142],["stars",678],["stars",2472],["age",410],["age",1181],["age",1633]]){
+            local label=s[0]..s[1];
+            if(seen[label]||q.key!=s[0]||q.ms<s[1])continue;
+            seen[label]<-true;
+            read(st,q,label);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..label..".raw");
+            if(label=="stars2472" && name=="hour_stop"){
+                r.rtHourStop();
+                read(st,q,"interrupt");
+            }
+        }
+    }
+});

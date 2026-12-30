@@ -1,0 +1,205 @@
+// Mamoru, the choice at the fire, and the two shapes his warning can take.
+::RPGStage.rtHermitFire <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local n=m.unit(v);return n*n*(3.-2.*n);};
+local point=function(b,n){
+    local body=b.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local grip=function(b){
+    local l=point(b,"handF"),r=point(b,"handN");
+    return Vector3D((l.x+r.x)*.5,(l.y+r.y)*.5,(l.z+r.z)*.5);
+};
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,clock=0.,cast={},spiders=[],props={},aim=null,
+        party=null,shown=true,seen={}};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/mamoru_hands.mot"));
+    if(!q.pose)return null;
+    local actors={scout="P100",ronin="P101",trader="P106",host="EP1163"};
+    if(::rpgvar.G1178 && !::rpgvar.G1187)actors.guide<-"EP357";
+    foreach(n,key in actors){
+        local p=key.startsWith("P")?::rpgstat.playermap[key]:null;
+        local a=p?::Rokugan.createNativeChara(p.data,p): ::Rokugan.createNativeChara({mdlid=key});
+        if(!a || !a["nativeBody"])return null;
+        a.b3body=null;a.anime2({id="stand"});hide(a);
+        q.cast[n]<-a;
+    }
+    for(local i=0;i<3;i++){
+        local a=::Rokugan.createNativeFoe({mdlid="EP109",name="Kumo Brood"});
+        if(!a || !a["nativeBody"])return null;
+        a.b3body=null;a.anime2({id="fight"});hide(a);q.spiders.append(a);
+    }
+    foreach(tag in ["roast","pot","cup","eyes","shade","tea","surface"]){
+        local a=st.rtEnvironmentKit.add("mamoru_"..tag,0.,0.,0.,.03125,0.);
+        hide(a);q.props[tag]<-a;
+    }
+    foreach(k,a in q.cast)st.scn.addObject(a);
+    foreach(a in q.spiders)st.scn.addObject(a);
+    st.rtHermitFire=q;
+    return q;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(k,a in q.cast){hide(a);if(k!="guide")m.release(a);}
+    foreach(a in q.spiders)hide(a);
+    foreach(n,o in q.props)hide(o);
+    foreach(k,b in q.seen){
+        if(!b || !b.alive)continue;
+        if(k==5 && (::rpgvar.G1186 || ::rpgvar.G1185))continue;
+        show(b);
+    }
+    q.seen={};
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.key="";q.aim=null;q.ms=0.;
+    st.resetCamerawork({fade=190,easing=2});
+};
+local quench=function(st){
+    if(!::rpgvar.G1186)return;
+    local fire=st.getEvent(3),lamp=st.getEvent(4);
+    local f=fire && fire["rp3d"],l=lamp && lamp["rp3d"];
+    if(f && f.alive){
+        if(f["tongues"])foreach(o in f.tongues)hide(o);
+        hide(f["sparks"]);
+    }
+    if(l && l.alive && l["light"])l.setLight({op=1,fadetime=0});
+};
+local frame=@(shot,t)60.*shot+58.*m.unit(t);
+local act=function(st,q){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    hide(st.player3d);
+    foreach(n in [5,10,11]){
+        local a=m.actor(st,n);
+        if(a && a.alive && a.visible){q.seen[n]<-a;hide(a);}
+    }
+    foreach(n,o in p)hide(o);
+    foreach(n,a in c)hide(a);
+    foreach(a in q.spiders)hide(a);
+    local human=function(b,x,y,z,h,v){
+        m.place(b,x,y+(b["fieldSupport"]||0.),z,h);
+        show(b);m.pose(b,q.pose,v);hide(b["nativeWeapon"]);
+    };
+    local ash=k=="ash",battle=k=="stand" || k=="brood";
+    local stay=k=="branches" || k=="witness" || k=="visitor" || k=="roast";
+    local start=stay || k=="rise" || k=="still" || battle;
+    local share=k=="pour" || k=="smell" || k=="lean" || k=="two" || k=="margin" || k=="roots";
+    local watch=k=="lean" || k=="two" || k=="margin";
+    local rise=k=="rise"?ease(t/972.):stay?0.:1.;
+    local u=k=="bow"?ease(t/1350.):k=="pour"?1.-ease(t/543.):0.;
+    local bend=k=="pour"?ease(t/903.):k=="smell"?1.-ease(t/969.):0.;
+    local v=k=="pour"?ease((t-711.)/481.)*(1.-ease((t-1510.)/309.)):0.;
+    local offer=k=="bow"?ease(t/1084.):k=="pour"?1.:0.;
+    local n=k=="smell"?ease(t/995.):0.;
+    local l=k=="lean"?ease(t/963.):k=="roots"?1.-ease(t/670.):watch?1.:0.;
+    local breath=.5+.5*Math.sin(.00217*q.clock);
+    human(c.scout,28.47,2.026,8.91,2.592,frame(5,.046*breath));
+    human(c.ronin,29.33,2.035,8.69,3.015,k=="margin"?frame(7,t/772.):frame(5,u+.039*breath));
+    human(c.trader,29.76,2.048,8.01,3.535,frame(6,bend));
+    if(c["guide"]){
+        show(c.guide);m.place(c.guide,27.73,2.019,9.24,2.309);
+    }
+    if(!ash){
+        local h=start?-.955+.49*rise:k=="bow"?-.465+.846*offer:.381;
+        local f=stay?frame(0,breath):start?frame(1,rise):
+            (k=="bow" || k=="pour")?frame(2,offer):k=="smell"?frame(3,n):frame(4,l);
+        human(c.host,29.48,2.049,7.26,h,f);
+        local hand=point(c.host,"handF");
+        if(start || k=="bow")m.prop(p.roast,hand.x,hand.y+.01,hand.z,-.042,.017*breath);
+        else m.prop(p.roast,29.151,2.164,7.225,.0,-.196);
+        if(share){
+            local palm=point(c.host,"handN"),handle=grip(c.trader);
+            m.prop(p.cup,palm.x,palm.y+.006,palm.z,0.,0.);
+            local fill=k=="pour"?ease((t-823.)/858.):1.;
+            local bottom=palm.y+.022+fill*.043;
+            if(fill>.004)m.prop(p.surface,palm.x,bottom,palm.z,.1*breath,0.);
+            // Pivot the ceramic body on the bail while the stream runs into his bowl.
+            local pot=p.pot;
+            m.prop(pot,handle.x,handle.y-.113,handle.z,0.,0.);
+            pot.rot.setHPB(0.,-.47*v,0.);
+            if(v>.11){
+                local x=pot.pos.x,y=pot.pos.y+.114-.087*v,z=pot.pos.z-.163-.034*v;
+                local span=Math.max(.004,y-bottom);
+                m.prop(p.tea,x,y,z,0.,0.);
+                p.tea.scale(.03125*v,.03125*span,.03125*v);
+            }
+        }
+        if(watch && l>.46){
+            local a=point(c.host,"head"),dx=Math.sin(h),dz=Math.cos(h);
+            m.prop(p.eyes,a.x+dx*.131,a.y+.027,a.z+dz*.131,h,0.);
+        }
+        local up=k=="brood"?1.:k=="stand"?ease(t/1613.):0.;
+        m.prop(p.shade,30.08,2.143,3.029,.011+.065*breath,.065*Math.sin(q.clock*.0015));
+        p.shade.scale(.0327+.008*up,.0293+.019*up,.03125);
+        if(battle)foreach(i,a in q.spiders){
+            local drop=k=="brood"?1.:ease((t-251.*i)/1090.);
+            if(drop>.02){
+                m.place(a,27.31+2.033*i,2.033+(1.-drop)*(2.835+.18*i),5.648+.482*drop,.83-.832*i);
+                show(a);
+            }
+        }
+    }
+    q.aim=[28.86,2.72,8.05,3.04,161.,22.];
+    if(k=="branches" || k=="stand")q.aim=[30.08,2.974,3.38,2.776,198.,10.];
+    if(k=="witness" && c["guide"])q.aim=[27.89,2.94,9.16,1.823,347.,13.];
+    if(k=="visitor" || k=="rise" || k=="still")q.aim=[29.47,2.66,7.38,2.179,94.,18.];
+    if(k=="bow" || k=="margin")q.aim=[29.38,2.784,8.28,2.388,18.,16.];
+    if(k=="pour")q.aim=[29.62,2.607,7.682,1.454,90.,19.];
+    if(k=="smell" || k=="roots")q.aim=[29.451,2.592,7.386,1.664,252.,16.];
+    if(k=="lean" || k=="two")q.aim=[29.601,2.619,7.464,.904,232.,12.];
+    if(k=="brood")q.aim=[29.37,2.574,6.31,4.923,201.,25.];
+    if(ash)q.aim=[28.81,2.361,7.732,2.898,224.,26.];
+};
+
+::Rokugan.hermitFire <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M451" || !st.mainevent)return;
+    local q=st.rtHermitFire;
+    if(k=="end"){if(q)stop(st,q);return;}
+    if(k=="ash")quench(st);
+    local ok=false;
+    for(local i=0;i<310;i++){
+        if(!q && st.rtEnvironmentKit){
+            q=init(st);
+            if(!q)return;
+        }
+        if(q && st.player3d && q.frames>=7 && !::rootview.findChild("wipe1")){
+            ok=true;
+            foreach(n,b in q.cast)if(!b.alive)ok=false;
+            if(ok)break;
+        }
+        sleep(18);
+    }
+    if(!ok)return;
+    local initial=!q.owner;
+    if(initial){
+        q.owner=st.mainevent;q.owner._setstopfunc("rt_hermit_fire",@()stop(st,q));
+        q.party=::Rokugan.pauseStageFollowers(st);
+        q.shown=st.player3d.visible;
+    }
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=164,easing=2});
+    if(initial)for(local i=0;i<86 && q.owner && q.ms<305.;i++)sleep(22);
+};
+::RPGStage.rtBeforeHermitFire <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeHermitFire(dt);
+    local q=rtHermitFire;
+    if(mapid!="M451" || !q || !player3d || this["battle"])return;
+    if(q.frames<8 && dt<185)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.clock+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
+    }
+};

@@ -21,11 +21,41 @@ local ALIAS = { run = ["walk", 1.6], dash = ["walk", 1.6], idle = ["stand", 1.0]
 	atk_overhead = ["attack", 1.0], atk_draw = ["attack", 1.0], atk_main = ["attack", 1.0], surprise = ["damage", 1.0] };
 local CHEER = ["victory", "victory2", "victory_in", "celebration", "laugh"];
 
+// Only the guide lost his right hand. Keep the species mesh, texture and rig shared.
+// Match the native clothing masks so a ratling standing next to him keeps both paws.
+local dressGuide=function(actor){
+    local base="/resource/native_environment/stich_kik_cuff";
+    local data=::getResource(base..".tri");
+    if(!data || !::getResource(base..".mdl") || !::getResource(base..".pm"))return false;
+    if(!data.userdata){
+        local bb=data.loadData();
+        if(bb.getb()!=1 || bb.getb()!=1){data.flush();return false;}
+        local f=PolygonFace();
+        f.loadPolygonFace(bb);
+        data.flush();
+        data.userdata=[f];
+    }
+    local f=data.userdata[0];
+    local parts=actor.nativeBody.mesh.face;
+    if(length(parts)!=1)return false;
+    local wrap=actor.addNativePart(base);
+    if(!wrap)return false;
+    if(!actor.nativeDecals)actor.nativeDecals=[];
+    actor.nativeDecals.append(wrap);
+    wrap.setVisible(actor.visible);
+    local face=parts[0];
+    face.idx=f.idx;
+    face.len=f.len;
+    face.mode=f.mode;
+    return true;
+};
+
 ::Rokugan.ratling <- function( key, look){
 	local model = this.createNativeFoe( { mdlid = RIG, name = look.name, LV = 0, rt_scale = look.rt_scale });
 	if( !model) return null;
 	local skin = ::getResource( SKINS .. look.skin);
 	if( skin) model.nativeBody.mesh.face[0].m.tex0 = ::getTexture( skin);
+	if( key == "EP357" && !dressGuide(model)) printf("[RT] Stich'Kik dressing unavailable\n");
 	local am = model.animemap;
 	foreach( id, a in ALIAS) if( !am[id] && am[a[0]]){
 		local clip = clone am[a[0]];

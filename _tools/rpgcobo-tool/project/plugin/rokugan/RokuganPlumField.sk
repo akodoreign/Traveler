@@ -1,0 +1,106 @@
+// The next five roads use the guards and order from the original flight.
+// Only the qualifying company is instantiated. Nothing changes the party.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion;
+local previous=d.direct;
+local posts={
+    blades={nearBlade="EP686",midBlade="EP686",farBlade="EP686"},
+    counted={yosai="EP309"},
+    orchard={momo="EP594",older="EP463",younger="EP576"},
+    names={lion="EP1148",matsu="EP574"},
+    promise={atsuko="EP315",crane="EP551"}
+};
+local muster=function(st,q,k){
+    if(!q["plums"])q.plums<-{};
+    if(q.plums[k])return;
+    if(!q.bank["border"])q.bank.border<-::getMotionData(::getResource("/resource/native_environment/ram_road.mot"));
+    foreach(n,id in posts[k]){
+        local b=::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(tag,name){
+        local o=st.rtEnvironmentKit.add(name,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[tag]<-o;
+    };
+    if(k=="blades")for(local i=0;i<3;i++){
+        add("steel"..i,"ram_road_edge");
+        foreach(s in ["left","right"])add(s..i,"court_jade_earwax");
+    }
+    if(k=="orchard")foreach(n in ["older","younger"])add(n.."Fork","court_jade_hayfork");
+    q.plums[k]<-true;
+};
+local point=function(b,n,offset=null){
+    local r=b.nativeBody,bone=r.findBone(n).mat;
+    local v=offset?offset.transform(bone):bone.getTranslation(Vector3D());
+    local x=v.x*r.scale.x,z=v.z*r.scale.z,s=Math.sin(b.dir),c=Math.cos(b.dir);
+    return Vector3D(b.pos.x+s*x-c*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*r.scale.y,b.pos.z+c*x+s*z);
+};
+// The sword and fork share the same two-hand grip. Their long axis is local X.
+local palm=function(b,side){
+    local a=point(b,"middle"..side.."1"),c=point(b,"middle"..side.."3");
+    local d=point(b,"ring"..side.."1"),e=point(b,"ring"..side.."3");
+    return Vector3D((a.x+c.x+d.x+e.x)*.25,(a.y+c.y+d.y+e.y)*.25,(a.z+c.z+d.z+e.z)*.25);
+};
+local grip=function(o,b){
+    local f=palm(b,"F"),n=palm(b,"N");
+    local x=f.x-n.x,y=f.y-n.y,z=f.z-n.z;
+    m.prop(o,(f.x+n.x)*.5,(f.y+n.y)*.5,(f.z+n.z)*.5,Math.atan2(-z,x),Math.atan2(y,Math.sqrt(x*x+z*z)));
+};
+local dragon=function(q,put,ease){
+    foreach(i,n in ["nearBlade","midBlade","farBlade"]){
+        local b=q.cast[n],v=ease((q.ms-133.*i)/1237.);
+        put(b,22.071+.917*i-(i==0?.346:0.),2.023,7.111+(i==1?.0:.632),i==2?3.417:3.55-.129*i,q.bank.border,128.+(i==1?16.:33.)*v);
+        grip(q.props["steel"..i],b);
+        foreach(s in ["left","right"]){
+            // In town.mot the head bind's local X points to the ear and Z points forward.
+            local ear=point(b,"head",Vector3D(s=="left"?-5.62:5.62,9.733,-3.884));
+            m.prop(q.props[s..i],ear.x,ear.y,ear.z,b.dir,0.);
+        }
+    }
+    q.aim=[22.996,3.133,7.165,2.139,-16.,8.];
+};
+local call=function(q,put,ease){
+    local shout=q.key=="shout",v=ease(q.ms/(shout?634.:1073.));
+    put(q.cast.yosai,23.065,2.02,7.32,3.085,q.bank.border,shout?365.+50.*v:19.*v);
+    q.aim=[23.072,shout?3.136:2.997,7.227,shout?1.328:1.939,shout?21.:-9.,7.];
+};
+local farm=function(q,put,ease){
+    put(q.cast.momo,23.019,2.031,6.945,3.139,q.bank.border,301.+50.*ease(q.ms/1459.));
+    foreach(i,n in ["older","younger"]){
+        local b=q.cast[n],side=i==0?-1.:1.;
+        put(b,23.004+1.069*side,2.027,7.594,2.556+.085*side,
+            q.bank.border,138.+18.*ease((q.ms-255.*i)/1286.));
+        grip(q.props[n.."Fork"],b);
+    }
+    q.aim=[23.041,3.13,7.255,2.538,11.,11.];
+};
+local ranks=function(q,put,ease){
+    local promise=q.key=="promise",pair=promise && !!::rpgvar.G499;
+    local v=ease(q.ms/1196.),adjacent=!!::rpgvar.G499 && ::rpgvar.G505==1;
+    if(!promise || pair){
+        local x=adjacent?22.12:23.0;
+        put(q.cast.matsu,x-.393,2.019,7.49,3.319,q.bank.time,8.+16.*(pair?1.:v));
+        put(q.cast.lion,x+.354,2.021,6.966,3.167,q.bank.time,13.+17.*(pair?1.:v));
+    }
+    if(promise){
+        local x=pair?23.913:23.;
+        put(q.cast.atsuko,x-.384,2.025,6.979,3.096,q.bank.time,8.+20.*v);
+        put(q.cast.crane,x+.374,2.025,7.446,2.932,q.bank.time,14.+14.*v);
+    }
+    q.aim=[adjacent && !promise?22.12:23.,2.921,7.164,pair?2.866:1.853,pair?1.:(promise?-16.:14.),9.];
+};
+d.direct=function(q,put,ease){
+    local k=q.key=="shout"?"counted":q.key;
+    if(!(k in posts)){previous(q,put,ease);return;}
+    if(k=="promise" && ::rpgvar.G499)muster(::rpgstage,q,"names");
+    muster(::rpgstage,q,k);
+    if(k=="blades")dragon(q,put,ease);
+    else if(k=="counted")call(q,put,ease);
+    else if(k=="orchard")farm(q,put,ease);
+    else ranks(q,put,ease);
+};
+::Rokugan.farmRoad <- function(k){::Rokugan.forestRoad(k);};

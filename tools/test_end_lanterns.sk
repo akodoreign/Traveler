@@ -1,0 +1,69 @@
+// Dinner, the walk east, the last lights and actual full-party return.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtclosing_"));
+local file=arg.slice(3),state={stamp={},seen={},stop={},last=""};
+local read=function(n){
+    local st=::rpgstage,q=st.rtForestRoad,cast=0,props=0,held=0,rest=0,figure=0,lamps=0;
+    if(q){
+        foreach(k,a in q.cast)if(a.visible)cast++;
+        foreach(k,b in q.props)if(b.visible)props++;
+        if(st.mapid=="M455")for(local i=2;i<9;i++){
+            local a=st.getEvent(i)["rp3d"],s=q["guests"]?q.guests[i]:null;
+            if(s && a && s.a==a && a.alive && a.visible && a.fieldNpcScale==1.){
+                held++;state.seen[i]<-s;
+            }else{
+                local b=state.seen[i];
+                if(b && b.a==a && a.alive && a.fieldNpcScale==b.scale && a.animlayers.layers[0]==b.main &&
+                    Math.abs(a.pos.x-b.x)<.001 && Math.abs(a.pos.z-b.z)<.001)rest++;
+            }
+        }
+    }
+    if(st.mapid=="M456")for(local i=1;i<=27;i++){
+        local a=st.getEvent(i)["rp3d"];
+        if(a && a.alive && a.visible){
+            if(i==27){figure++;printf("[CLOSE-WATCH] %S %.3f %.3f %.3f %.3f\n",n,a.pos.x,a.pos.y,a.pos.z,a.dir);}
+            else lamps++;
+        }
+    }
+    if(st.mapid=="M382" && n=="east_end")printf("[CLOSE-EVENING] %.5f\n",r.clock.hour());
+    if(st.mapid=="M456" && n=="watcher1709")printf("[CLOSE-NIGHT] %.5f\n",r.clock.hour());
+    local party="",v=::rpgvar;
+    foreach(a in ::rpgstat.members)if(a)party+=a.dataid;
+    printf("[CLOSE] %S %S %S B%d Q%d A%d O%d H%d R%d P%d F%d L%d G%d%d%d%d\n",n,st.mapid,party,r.fBits(),
+       int(!!q && !!q.owner),cast,props,held,rest,int(!!st.player3d && !!st.player3d.visible),figure,lamps,
+       int(!!v.G1204),int(!!v.G1205),int(!!v.G1206),int(!!v.G1207));
+};
+r.beforeClosingMeal<-r.sharedSupper;
+r.sharedSupper<-function(k){this.beforeClosingMeal(k);read("meal_"..k);};
+r.beforeClosingWalk<-r.mitsueReturn;
+r.mitsueReturn<-function(k){this.beforeClosingWalk(k);read("east_"..k);};
+r.beforeClosingWater<-r.endLanterns;
+r.endLanterns<-function(k){this.beforeClosingWater(k);read("river_"..k);};
+r.beforeClosingLead<-r.fLead;
+r.fLead<-function(pid){
+    this.beforeClosingLead(pid);
+    if(pid=="P105" || pid=="P100")read("handoff");
+};
+newthread().start(@(){
+    while(true){
+        sleep(15);
+        local st=::rpgstage;
+        if(!st || !st.player3d)continue;
+        if(st.mapid=="M445" && ::rpgvar.G1207){
+            for(local j=0;j<200 && ::rootview.findChild("wipe1");j++)sleep(17);
+            read("home");return;
+        }
+        if(!st.rtForestRoad || !st.rtForestRoad.owner)continue;
+        local q=st.rtForestRoad;
+        foreach(mark in [["voices",1674],["smile",1083],["mistake",813],["note",946],
+             ["walk",1530],["favor",1320],["hush",1213],["answer",1462],["charm",1268],["east",1125],
+             ["river",1554],["watcher",1709],["beat",1221],["year",970],["rooster",1856],["title",2245]]){
+            local n=mark[0]..mark[1];
+            if(q.key!=mark[0] || q.ms<mark[1] || state.stamp[n])continue;
+            state.stamp[n]<-true;
+            read(n);r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+            if(file=="closing_stop" && (q.key=="note" || q.key=="favor" || q.key=="watcher")){
+                r.forestRoad("end");read("interrupt_"..mark[0]);
+            }
+        }
+    }
+});

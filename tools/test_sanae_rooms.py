@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import apply_dialog_fixes as fixes
 import gen_maps as g
+import border_report
 import test_dialog_reconciliation as reconciliation
 from pack_voices import key
 
@@ -21,7 +22,7 @@ def enabled(conditions, state):
 
 
 def phase(events):
-    return events["#4#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
+    return border_report.scene(border_report.original(events))
 
 
 class SanaeRooms(unittest.TestCase):
@@ -98,7 +99,7 @@ class SanaeRooms(unittest.TestCase):
 
     def test_original_conversations(self):
         # Only the outer party/chapter filters, conditional welcome and release changed.
-        events = {k: deepcopy(self.room[k]) for k in ("#4#", "#6#")}
+        events = border_report.original({k: deepcopy(self.room[k]) for k in ("#4#", "#6#")})
         for p in events["#6#"]["page"]:
             p["reqs"] = p["reqs"][len(events["#6#"]["reqs0"]):] or None
         events["#6#"]["reqs0"] = None
@@ -106,7 +107,7 @@ class SanaeRooms(unittest.TestCase):
         meet = events["#4#"]["page"][1]
         meet["reqs"] = meet["reqs"][:2]
         meet["cmdblock"][0]["reqs"] = meet["reqs"]
-        scene = phase(events)
+        scene = border_report.scene(events)
         scene[3] = scene[3]["cmdblocks"][0][0]
         scene[3]["rtfx"] = scene[5]["rtfx"] = "66175e8e75ad"
         encoded = json.dumps(events, ensure_ascii=False, sort_keys=True, separators=(",", ":"))

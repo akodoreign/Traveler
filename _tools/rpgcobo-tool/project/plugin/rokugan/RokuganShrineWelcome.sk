@@ -1,0 +1,145 @@
+// The Osano-Wo abbot opens the west gate to Sayo. The portcullis on the east belongs to another event.
+::RPGStage.rtShrineWelcome <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local n=m.unit(v);return n*n*(3.-2.*n);};
+local ground=2.019;
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,cast={},ready=false,aim=null,props={},
+        seen={},party=null,shown=true,done=!::rpgvar.G1162 || !!::rpgvar.G1172};
+    foreach(k in ["south","north","postS","postN"]){
+        local o=st.rtEnvironmentKit.add("osano_"..k,0.,0.,0.,.03125,0.);
+        hide(o);q.props[k]<-o;
+    }
+    st.rtShrineWelcome=q;
+    return q;
+};
+local leaves=function(q,u){
+    local p=q.props;
+    m.prop(p.postS,15.25,2.036,8.060,0.,0.);
+    m.prop(p.postN,15.25,2.036,10.940,0.,0.);
+    m.prop(p.south,15.25,2.036,8.060,-1.570796*u,0.);
+    m.prop(p.north,15.25,2.036,10.940,1.570796*u,0.);
+};
+local prepare=function(st,q){
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/osano_welcome.mot"));
+    q.step<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    if(!q.pose || !q.step)return;
+    local cast={};
+    foreach(n in ["abbot","jinnai","P107","P100","P101","P102","P103","P104","P105","P106"]){
+        local p=n.slice(0,1)=="P"?::rpgstat.playermap[n]:null;
+        local b=p?::Rokugan.createNativeChara(p.data,p):
+                    ::Rokugan.createNativeChara({mdlid=n=="abbot"?"EP1157":"EP326"});
+        if(!b || !b["nativeBody"])return;
+        b.b3body=null;b.anime2({id="stand"});hide(b);cast[n]<-b;
+    }
+    q.cast=cast;
+    foreach(n,a in cast)st.scn.addObject(a);
+    q.props.linen<-st.rtEnvironmentKit.add("osano_linen",0.,0.,0.,.03125,0.);
+    hide(q.props.linen);
+    q.ready=true;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;q.done=true;
+    foreach(n,b in q.cast){hide(b);m.release(b);}
+    hide(q.props.linen);
+    leaves(q,1.);
+    foreach(n,a in q.seen)if(a && a.alive)show(a);
+    q.seen={};
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.key="";q.aim=null;q.ms=0.;
+    st.resetCamerawork({fade=193,easing=2});
+};
+local own=function(st,q){
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_shrine",@()stop(st,q));
+    q.party=::Rokugan.pauseStageFollowers(st);
+    q.shown=st.player3d.visible;
+};
+local act=function(st,q){
+    local k=q.key,t=q.ms,c=q.cast;
+    hide(st.player3d);
+    foreach(n in [3,4,9,10]){
+        local b=m.actor(st,n);
+        if(b && b.alive && b.visible){q.seen[n]<-b;hide(b);}
+    }
+    local set=function(a,x,z,h,f,b=null){
+        m.place(a,x,ground+(a["fieldSupport"]||0.),z,h);
+        show(a);m.pose(a,b?b:q.pose,f);hide(a["nativeWeapon"]);
+    };
+    local closed=k=="walls",opening=k=="lift";
+    local started=closed?0.:opening?ease((t-53.)/358.):1.;
+    local release=closed?0.:opening?ease((t-417.)/998.):1.;
+    local turn=closed?0.:opening?ease((t-514.)/335.):1.;
+    local foot=closed?0.:opening?m.unit((t-754.)/926.):1.;
+    leaves(q,.058*started+.942*release);
+    // First push the leaves clear of their stops, then step aside.
+    local x=15.602-.095*started+.095*turn+.596*foot,z=9.5-.725*foot;
+    if(opening && foot>0. && foot<1.){
+        set(c.abbot,x,z,-1.571-2.263*turn,2153.+31.*foot,q.step);
+    }else set(c.abbot,x,z,-1.571-.387*turn,
+               k=="abbot"?180.+58.*ease(t/1103.):closed || opening?29.*started+30.*turn:59.);
+    local heard=k=="jinnai",approach=k=="wavegirl"?ease(t/700.):k=="lift" || k=="walls"?0.:1.;
+    set(c.jinnai,16.67,9.983,-1.77,60.+(heard?59.*ease(t/978.):k=="wavegirl"?16.*approach:0.));
+    m.prop(q.props.linen,16.661,2.763,9.983,-3.34,0.);
+    local sx=13.166+.578*approach;
+    if(k=="wavegirl" && approach<1.)set(c.P107,sx,9.49,1.478,2153.+31.*approach,q.step);
+    else set(c.P107,sx,9.49,1.406,120.+(k=="sayo"?59.*ease(t/1008.):heard || k=="abbot"?59.:0.));
+    foreach(i,n in ["P101","P100","P104","P102","P103","P105","P106"]){
+        local z=i<3?8.72+.78*i:8.418+.734*(i-3);
+        set(c[n],i<3?12.424:11.727,z,1.57+.166*(z-9.5),267.+25.*Math.sin(.0021*t+1.27*i));
+    }
+    if(closed)q.aim=[14.23,3.162,9.497,5.43,115.,22.];
+    if(opening)q.aim=[15.248,3.014,9.498,2.819,76.,12.];
+    if(k=="wavegirl")q.aim=[15.224,2.713,9.53,2.733,83.,16.];
+    if(k=="sayo")q.aim=[13.736,2.834,9.53,1.693,-62.,16.];
+    if(heard)q.aim=[16.634,2.848,9.948,1.583,96.,14.];
+    if(k=="abbot")q.aim=[16.358,2.834,9.421,1.928,111.,15.];
+};
+::Rokugan.shrineWelcome <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M445" || !st.mainevent)return;
+    local q=st.rtShrineWelcome;
+    if(k=="end"){
+        if(q)stop(st,q);
+        return;
+    }
+    local active=false;
+    for(local i=0;i<990;i++){
+        if(!q && st.rtEnvironmentKit)q=init(st);
+        if(q && !q.ready){prepare(st,q);if(!q.ready)return;}
+        if(q && st.player3d && q.frames>=6 && !::rootview.findChild("wipe1")){
+            active=true;
+            foreach(n,a in q.cast)if(!a.alive)active=false;
+            if(active)break;
+        }
+        sleep(19);
+    }
+    if(!active)return;
+    if(!q.owner)own(st,q);
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=207,easing=2});
+};
+::RPGStage.rtBeforeShrine <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeShrine(dt);
+    if(mapid!="M445" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtShrineWelcome;
+    if(!q)q=init(this);
+    if(q.frames<8 && dt>0)q.frames++;
+    if(!q.owner){leaves(q,q.done?1.:0.);return;}
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
+    }
+};

@@ -17,7 +17,8 @@ ORIGINAL = "624a5b5fcf14e167a74ae7bc04653b2960e052d3a9a583f2e3619b75c1f72ddd"
 class GardenVisits(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        sites = json.loads((PROJECT / "data/map.json").read_bytes())["M210"]["event"]
+        from tide_chart import original
+        sites = original(json.loads((PROJECT / "data/map.json").read_bytes())["M210"])["event"]
         cls.events = {n: sites[n] for n in ("#4#", "#16#")}
 
     def test_every_party_and_gate(self):

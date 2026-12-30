@@ -1,0 +1,33 @@
+// The Ask route never enters M271. Frame the same hermitage behind the
+// exchange without changing the current road, party, inventory or clock.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="karo_ridge",roles={girl="P103"},cover=[],prefix="",
+    motion={pine="native_environment/mountain_tea"},props=["m271_rs1_town","mountain_demand"]};
+local holds={demand=2786.,laugh=2748.,polite=1623.};
+d.direct<-function(q,put,ease){
+    local c=q.cast,p=q.props,t=q.ms,k=q.key;
+    if(!c["oldMan"]){
+        local b=r.createNativeChara({mdlid="EP579"});
+        if(!b || !b.nativeBody)return;
+        b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+        ::rpgstage.scn.addObject(b);c.oldMan<-b;
+    }
+    local b=c.oldMan,x=48.36,y=1.50,z=11.079;
+    p.m271_rs1_town.scale(1.);
+    m.prop(p.m271_rs1_town,21.,-.50,3.54,0.,0.);
+    put(c.girl,49.678,y,10.592,-1.217);
+    if(k=="polite"){
+        r.mountReading(b,put,q.bank.pine,p.mountain_demand,x,y,z,1.,false);
+        q.aim=[49.02,2.358,10.895,1.998,3.,16.];
+    }else{
+        local laugh=k=="laugh";
+        r.mountReading(b,put,q.bank.pine,p.mountain_demand,x,y,z,t/(laugh?2626.:2056.),laugh);
+        q.aim=laugh?[48.458,2.522,11.082,.752,-63.,11.]:[48.617,2.383,11.088,.874,31.,26.];
+    }
+    r.roadSpeaker(q);
+};
+r.karoRidge<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M270")return;
+    r.holdRoadVisit(st,9,d,k,holds,k=="demand");
+};

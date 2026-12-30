@@ -1,0 +1,66 @@
+// The toll is already settled. Ijako and the messenger meet at the
+// actual ford before walking on to the road patrolled by the Miya.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="miya_ford",roles={courier="P103"},cover=[5],motion={papers="native_environment/miya_papers"},
+    prefix="miya_",props=["bundle"],retire=@(id)id==5 && !!::rpgvar.G523};
+local holds={bank=1820.,reed=1276.,reply=1072.,guest=1777.,papers=2740.,question=1126.,
+    polite=1441.,rude=1350.,pass=5284.};
+local role=function(q,k,id){
+    if(q.cast[k])return q.cast[k];
+    local b=r.createNativeChara({mdlid=id});
+    if(!b || !b["nativeBody"])return null;
+    b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+    ::rpgstage.scn.addObject(b);
+    q.cast[k]<-b;
+    return b;
+};
+local pace=function(a,go){
+    local layer=a.animlayers.layers[0],k=go?"walk":"stand";
+    local current=layer?layer.id:"";
+    if(current!=k && current!=(k.."_f") && current!=(k.."_b"))a.anime2({id=k});
+};
+local stride=function(t,b,e){return m.unit((t-b)/(e-b));};
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key,a=q.cast.courier,j=role(q,"ancestor","EP312");
+    if(!j)return;
+    if(k=="bank" || k=="reed" || k=="reply" || k=="guest"){
+        local v=k=="bank"?stride(t,226.,1512.):1.;
+        pace(a,v>.001 && v<.999);
+        put(a,42.722,1.50,5.842-1.126*v,2.889);
+        put(j,43.,1.50,3.500,-.222);
+        if(k=="bank")q.aim=[42.914,2.271,4.491,2.345,-96.,27.];
+        else if(k=="reply")q.aim=[42.722,2.574,4.71,.846,-43.,14.];
+        else q.aim=[43.,2.576,3.544,.839,-143.,11.];
+    }else{
+        local b=role(q,"inspector","EP490");
+        if(!b)return;
+        local arrive=k=="papers",passed=k=="pass",firm=k=="rude";
+        local f=arrive?56.*stride(t,0.,2461.):passed?77.+108.*stride(t,0.,4962.):firm?77.:66.;
+        local u=arrive?stride(t,14.,1386.):1.,walk=passed?stride(t,1541.,4473.):0.;
+        local tail=passed?stride(t,1793.,4760.):0.;
+        local x=47.138+1.164*u+3.747*walk,w=46.211+1.086*u+3.56*tail;
+        pace(a,(u>.001 && u<.999)||(walk>.001 && walk<.999));
+        pace(j,(u>.001 && u<.999)||(tail>.001 && tail<.999));
+        put(a,x,2.,8.755,Math.HPI);
+        put(j,w,2.,8.588,Math.HPI);
+        local step=0.;
+        for(local i=0;i<4;i++)step+=.223*ease((f-77.-10.*i)/10.);
+        local px=49.73,pz=8.755+step;
+        local h=-Math.HPI-2.35*ease((f-111.)/59.);
+        put(b,px,2.,pz,h,q.bank.papers,f);
+        local lift=ease((f-8.)/46.)-.84*ease((f-81.)/45.);
+        local o=q.props.bundle,distance=.286+.047*lift;
+        m.prop(o,px+Math.sin(h)*distance,2.844+.111*lift,pz+Math.cos(h)*distance,h-Math.HPI,0.);
+        o.updateMatrix();o.matdirty=true;
+        if(passed)q.aim=[49.021+1.1*walk,2.823,9.031,3.46,-7.,25.];
+        else if(arrive)q.aim=[48.664,2.794,8.864,2.438,12.,20.];
+        else if(k=="question")q.aim=[49.604,2.955,8.747,1.046,53.,12.];
+        else q.aim=[48.88,2.992,8.81,1.564,firm?11.:-12.,11.];
+    }
+    r.roadSpeaker(q);
+};
+r.miyaFord<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M267")return;
+    r.holdRoadVisit(st,6,d,k,holds,k=="bank");
+};

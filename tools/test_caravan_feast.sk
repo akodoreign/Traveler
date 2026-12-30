@@ -1,0 +1,96 @@
+// Observe the two distinct EP661 event bindings and the optional heir's own #7.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtwelcome_"));
+if(!arg)throw "Missing valley case";
+local file=arg.slice(3),m=r.roadMotion;
+local meter={shots={},front="",seen={},stopped=false,arrived=false};
+local geometry=function(n,a,id,beast){
+    local b=a.nativeBody,s=b.scale,k=b.pos;
+    printf("[VALLEY-RIG] %S %d %S %.7f %.7f %.7f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n",
+           n,id,a.nativeKey,s.x,s.y,s.z,k.x,k.y,k.z,a.pos.x,a.pos.y,a.pos.z,a.dir);
+    foreach(name in (beast?["neck","head","root"]:["handN","handF","foreN","foreF","head","pelvis"])){
+        local j=m.joint(a,name);
+        printf("[VALLEY-FIT] %S %d %S %.6f %.6f %.6f\n",n,id,name,j.x,j.y,j.z);
+    }
+};
+local read=function(n){
+    local st=::rpgstage,v=::rpgvar,q=st.mapid=="M413"?st.rtForestRoad:null;
+    local active=!!q && !!q.owner,party="",cam="",held="",vis="",same="",pose="",actors=0,props=0;
+    foreach(p in ::rpgstat.members)if(p)party+=p.dataid;
+    foreach(i in [9,3,7,59]){
+        local e=st.mapid=="M413"?st.getEvent(i):null,b=e?e["rp3d"]:null;
+        local live=!!b && !!b.alive,s=(q && q["guests"])?q.guests[i]:null;
+        if(s)meter.seen[i]<-s;
+        local old=meter.seen[i];
+        if(s && i!=3 && b.fieldNpcScale!=1.)throw "Guest scale";
+        cam+=live?"1":"0";
+        held+=(!s?"0":s.a==b?"1":"X");
+        vis+=(live && b.visible)?"1":"0";
+        same+=(!old || !live?"-":old.a==b?"1":"X");
+        if(old && !s && live && old.a==b){
+            local ok=Math.abs(old.x-b.pos.x)<.002 && Math.abs(old.y-b.pos.y)<.002 &&
+                Math.abs(old.z-b.pos.z)<.002 && Math.abs(old.h-b.dir)<.002 &&
+                old.scale==b.fieldNpcScale && old.manual==b.manuaction && b.animlayers.layers[0]==old.main &&
+                b.animlayers.layers[1]==old.extra && (!old.gear || !!old.gear.visible==!!old.show);
+            pose+=ok?"1":"X";
+        }else pose+="-";
+        if(s && b){
+            geometry(n,b,i,i==3);
+            local l=b.animlayers.layers[0];
+            printf("[WELCOME-ACT] %S %d %S %.5f %.5f %.5f %S %.3f\n",n,i,b.nativeKey,
+                b.pos.x,b.pos.y,b.pos.z,l?l.id:"-",l?l.frametime:-1.);
+        }
+    }
+    if(q){
+        foreach(k,a in q.cast)if(a.visible){actors++;geometry(n,a,k=="host"?106:0,k=="bay");}
+        foreach(k,b in q.props)if(b.visible){
+            props++;
+            if(k=="leaf" || k=="soup")printf("[WELCOME-PROP] %S %S %.5f %.5f %.5f\n",n,k,b.pos.x,b.pos.y,b.pos.z);
+        }
+    }
+    printf("[WELCOME] %S %S %S B%d G%d%d%d F%d/%d Q%d A%d O%d C%S H%S V%S S%S R%S P%d E%d\n",n,st.mapid,party,r.fBits(),
+        int(!!v.G1030),int(!!v.G1203),int(!!v.G1204),int(v.G293||0),int(v.G294||0),int(active),actors,props,
+        cam,held,vis,same,pose,int(!!st.player3d && !!st.player3d.visible),int(v.ERROR||0));
+};
+r.rtWelcomeAct<-r.valleyWelcome;
+r.valleyWelcome<-function(k){
+    this.rtWelcomeAct(k);
+    meter.front=k;
+    read(k);
+};
+r.rtWelcomeLead<-r.fLead;
+r.fLead<-function(pid){
+    if(pid=="P105" && ::rpgstage.mapid=="M455" && !meter.arrived){
+        meter.arrived=true;read("inn");
+    }
+    this.rtWelcomeLead(pid);
+    if(pid=="P107" && ::rpgstage.mapid=="M413")read("sayo");
+};
+newthread().start(@(){
+    while(true){
+        sleep(14);
+        local st=::rpgstage;
+        if(!st)continue;
+        if(st.mapid=="M455" && st.player3d){
+            if(!meter.arrived){meter.arrived=true;read("inn");}
+            return;
+        }
+        if(st.mapid!="M413" || !st.rtForestRoad || ::rootview.findChild("wipe1"))continue;
+        local q=st.rtForestRoad;
+        if(!q.owner || q.key!=meter.front)continue;
+        foreach(mark in [["valleys",808],["valleys",2058],["sleeve",482],["sleeve",1556],
+              ["sleeve",2143],["sleeve",3092],["sleeve",3512],["sleeve",4156],
+              ["laugh",874],["laugh",1678],["first",773],["first",2732],["first",4511],
+              ["cake",492],["cake",1518],["cake",2658]]){
+            local key=mark[0]..mark[1];
+            if(meter.shots[key] || q.key!=mark[0] || q.ms<mark[1])continue;
+            meter.shots[key]<-true;read(key);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..key..".raw");
+        }
+        if(!meter.stopped && ((file=="welcome_stop" && q.key=="sleeve" && q.ms>=3620.) ||
+            (file=="welcome_spill" && q.key=="cake" && q.ms>=1722.))){
+            meter.stopped=true;
+            r.forestRoad("end");
+            read("interrupted");
+        }
+    }
+});

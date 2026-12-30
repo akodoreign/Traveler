@@ -1,0 +1,144 @@
+// Shiro Akodo, one liberty. Hiruto is present even in early saves that
+// also still show his gate actor. ForestRoad keeps each original's state.
+local m=::Rokugan.roadMotion;
+local d={motion={hands="native_environment/lion_go_hand"},roles={niece="P103"},
+    prefix="lion_go_",cover=[6,24],props=["board","south","north"],
+    opening=[4,32,13,34,16,35,17,37,18,38,19,39,20,44,21,49,22,50,23,51,24,52,
+             25,53,27,56,28,57,29,58,30,59,31,60,36,61,41,62,42,63,43,64,45,67,
+             46,72,48,73,54,76,55],finish=[33,47,26,40]};
+local dots={};
+foreach(i,k in d.opening){
+    local name="dot"..k;
+    d.props.append(name);
+    dots[name]<-(i%2?"white":"black");
+}
+foreach(i,k in d.finish){
+    local name="dot"..k;
+    d.props.append(name);
+    dots[name]<-(i%2?"black":"white");
+}
+d.mesh<-@(k)k=="board"?k:dots[k]||"lid";
+::Rokugan.forestRoads.M242<-d;
+local tap=function(q,beat,frame,bound,name){
+    if(q.key!=beat || frame<bound || q[name])return;
+    q[name]<-true;
+    try{::playSound(name=="capture"?"SE003":"SE000");}catch(ex){}
+};
+local slides=function(f,a,b){
+    local s=m.unit(f),z=m.unit((f-.12)/.76);
+    local u=s*s*(3.-2.*s),v=z*z*(3.-2.*z);
+    return [a[0]+v*(b[0]-a[0]),a[1]+v*(b[1]-a[1])+.256*u*(1.-u),a[2]+v*(b[2]-a[2])];
+};
+local grid=@(n)[.036*(n%9-4),.30185,.036*(int(n/9)-4)];
+local stone=function(o,p){m.prop(o,28.45+p[0],2.+p[1],8.+p[2],0.,0.);o.updateMatrix();o.matdirty=true;};
+local taken=[[.286,.2825,.142],[.256,.2825,.119],[.255,.2825,.175]];
+local play=function(q,w,b,ease){
+    local p=q.props;
+    m.prop(p.board,28.45,2.,8.,0.,0.);
+    m.prop(p.south,28.708,2.264,7.646,0.,0.);
+    m.prop(p.north,28.192,2.264,8.316,0.,0.);
+    foreach(k in d.opening){
+        if(k>=37 && k<=39)continue;
+        stone(p["dot"..k],grid(k));
+    }
+    for(local j=0;j<3;j++){
+        local a=taken[j];
+        stone(p["dot"..(37+j)],slides((b-145.-j*39.)/16.,grid(37+j),[-a[0],a[1],.463-a[2]]));
+    }
+    foreach(i,k in d.finish){
+        local lord=i%2,f=lord?b:w,s=lord?-1.:1.;
+        local a=[(i<2?.277:.239)*s,.2825,lord?.316:-.354],z=grid(k),v=z;
+        if(i<2)v=slides((f-16.)/26.,a,z);
+        else{
+            // White stops over 40, then leaves Black the shared liberty.
+            local center=[0.,.30185+(lord?.021:.055),0.];
+            if(f<98.)v=slides((f-78.)/20.,a,center);
+            else {
+                local u=ease((f-104.)/11.),drop=ease((f-(lord?98.:115.))/(lord?21.:4.));
+                v=[z[0]*u,center[1]*(1.-drop)+z[1]*drop,z[2]*u];
+            }
+        }
+        stone(p["dot"..k],v);
+    }
+    tap(q,"first",w,42.,"white");
+    tap(q,"first",b,42.,"black");
+    tap(q,"answer",w,119.,"yielded");
+    tap(q,"answer",b,119.,"capture");
+};
+local sit=function(a,put,q,frame,lord,expression){
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=expression){
+        if(layer)layer.locked=0;
+        layer=a.anime2({id=expression});
+        if(layer)layer.id=expression;
+    }
+    put(a,28.45,lord?2.012:2.,lord?8.463:7.499,lord?Math.PI:0.);
+    if(!layer)return;
+    layer.partsmap=q.bank.hands.partsmap;
+    layer.frametime=(lord?328.:0.)+frame;
+    layer.weight=1.;
+    layer.animating=false;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+d.releaseCourt<-function(q){
+    foreach(k,a in q.cast){
+        local layer=a.animlayers.layers[0];
+        if(layer)layer.locked=0;
+        a.anime2({id="stand"});
+    }
+};
+d.direct<-function(q,put,ease){
+    if(!q.cast["uncle"]){
+        local u=::Rokugan.createNativeChara({mdlid="EP311"});
+        u.b3body=null;
+        u.anime2({id="stand"});
+        u.setVisible(false);
+        ::rpgstage.scn.addObject(u);
+        q.cast.uncle<-u;
+    }
+    local k=q.key,t=q.ms,w=0.,b=0.,e="stand";
+    if(k=="board" || k=="first"){
+        if(k=="first"){
+            w=Math.min(66.,t*.048);
+            b=66.*m.unit((t-1391.)/1375.);
+        }
+        q.aim=[28.45,2.444,8.,1.32,-83.,30.];
+    }else if(k=="answer"){
+        w=66.+80.*m.unit(t/1760.);
+        b=66.+194.*m.unit((t-1782.)/4268.);
+        q.aim=[28.45,2.326,8.,.79,0.,79.];
+    }else{
+        if(k=="noticed"){
+            w=260.+28.*m.unit(t/846.);
+            b=260.+28.*m.unit(t/682.);
+        }else{
+            b=288.;
+            w=289.+38.*(k=="playful"?m.unit(t/869.):1.);
+        }
+        local white=k=="playful" || k=="wait" || k=="report" || k=="rest";
+        if(k=="playful")e="laugh";
+        if(k=="wait" || k=="rest")q.aim=[28.45,2.467,8.,1.38,-94.,24.];
+        else q.aim=white?[28.45,2.678,7.619,.676,138.,26.]:[28.45,2.68,8.315,.690,-37.,23.];
+    }
+    sit(q.cast.niece,put,q,w,false,e);
+    sit(q.cast.uncle,put,q,b,true,"stand");
+    play(q,w,b,ease);
+};
+local holds={first=2800.,answer=6115.,noticed=900.,playful=911.};
+::Rokugan.lionBoard<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M242" || !st.mainevent)return;
+    local q=st.rtForestRoad,owner=st.mainevent;
+    if(q && q.owner && (q.key in holds)){
+        for(local i=0;i<480 && q.owner && q.ms<holds[q.key];i++){
+            if(q.owner!=owner || st.mainevent!=owner)return;
+            sleep(17);
+        }
+    }
+    if(st==::rpgstage && st.mainevent==owner && !st.battle)::Rokugan.forestRoad(key);
+};

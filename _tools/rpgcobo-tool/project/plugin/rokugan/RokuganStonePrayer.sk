@@ -1,0 +1,17 @@
+// The bowl belongs to this Check alone. Ijako can still be waiting nearby.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="stone_prayer",roles={lion="P103"},cover=[],props=["riverside_kneel","sleet_water"],
+    prefix="",motion={rest="native_environment/sorrow_camp"}};
+local holds={kneel=4123.};
+d.direct<-function(q,put,ease){
+    local u=m.unit((q.ms-242.)/2660.);
+    local stone=q.props.riverside_kneel,bowl=q.props.sleet_water;
+    m.prop(stone,55.46,2.,10.33,0.,0.);
+    m.prop(bowl,55.46,2.,9.529,0.,0.);
+    foreach(o in [stone,bowl]){o.updateMatrix();o.matdirty=true;}
+    put(q.cast.lion,55.46,2.062,10.33,Math.PI,q.bank.rest,111.+100.*u);
+    q.aim=[55.46,2.738-.19*ease(u),10.157,1.87,24.,23.];
+};
+r.stonePrayer<-function(k){
+    r.holdRoadVisit(::rpgstage,10,d,k,holds,k=="kneel");
+};

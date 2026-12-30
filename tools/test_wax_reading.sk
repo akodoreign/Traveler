@@ -1,0 +1,36 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtwax_"));
+if(!arg)throw "Missing wax visit";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar;
+    local n=0,p=0,h=0.,z=0.;
+    if(q && q.dir.slot=="wax_reading"){
+        foreach(i,a in q.cast)if(a.visible)n++;
+        local o=q.props.sealed;
+        h=o.pos.y;z=o.pos.z;p=int(!!o.visible);
+    }
+    printf("[WAX] %S G%d%d%d%d O%d Q%d M%d A%d P%d Y%.5f Z%.5f\n",k,int(!!v.G547),int(!!v.G581),
+        int(!!v.G551),int(!!v.G558),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,h,z);
+};
+if(::rpgstage.mapid=="M274")read("field");
+if(!r["watchWax"]){
+    r.watchWax<-true;
+    local shots=[["opened",669],["wife",946],["pass",766],["pass",1699],["pass",2883],["pass",3833],
+        ["wax",865],["answer",675]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="wax_reading")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="pass1699"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

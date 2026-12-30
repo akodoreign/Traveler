@@ -1,0 +1,39 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rttray_"));
+if(!arg)throw "Missing general test";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar,e=st.getEvent(28);
+    local n=0,p=0,h=0.,flag=0;
+    if(q && q.dir.slot=="picnic_siege"){
+        foreach(i,a in q.cast)if(a.visible)n++;
+        foreach(i,o in q.props)if(o.visible)p++;
+        flag=int(!!q.props.matsu_standard.visible);
+        h=q.props.valley_welcome_soup.pos.y;
+    }
+    local seen=e && e["rp3d"] && e.rp3d.alive && e.rp3d.visible;
+    printf("[TRAY] %S G%d%d%d%d H%d Q%d M%d A%d P%d V%d F%d Y%.5f\n",k,int(!!v.G391),
+        int(!!v.G555),int(!!v.G1676),int(!!v.G1677),int(v.G060||0),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),n,p,int(!!seen),flag,h);
+};
+read("field");
+if(!r["watchTray"]){
+    r.watchTray<-true;
+    local shots=[["alone",549],["alone",2571],["welcome",717],["coast",1685],["north",2047],["told",738],
+        ["stops",362],["stops",1317],["stops",2033],["blue",812],["moved",537],["gone",1283]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="picnic_siege")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="stops1317"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

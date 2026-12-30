@@ -1,0 +1,36 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtkaro_"));
+if(!arg)throw "Missing letter trial";
+local name=arg.slice(3);
+local read=function(st,q,k){
+    local v=::rpgvar,n=0,p=0,layer="-";
+    if(q && q.dir.slot=="karo_ridge"){
+        foreach(i,o in q.cast)if(o.visible)n++;
+        foreach(i,o in q.props)if(o.visible)p++;
+        local man=q.cast["oldMan"];
+        if(man && man.visible && man.animlayers.layers[0])layer=man.animlayers.layers[0].id;
+    }
+    printf("[KARO-RIDGE] %S %S G%d%d%d%d%d%d W%d T%d Q%d M%d A%d R%d L%S\n",k,st.mapid,
+        int(!!v.G531),int(!!v.G532),int(!!v.G533),int(!!v.G534),int(!!v.G535),int(!!v.G543),
+        int(v.G527||0),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,layer);
+};
+if(::rpgstage.mapid!="M903")read(::rpgstage,::rpgstage.rtForestRoad,"field");
+if(!r["traceHermitage"]){
+    r.traceHermitage<-true;
+    local seen={},shots=[["demand",539],["demand",1686],["laugh",1146],["laugh",2191],["polite",807]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M270"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="karo_ridge")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(st,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="laugh1146"){
+                    r.forestRoad("end");read(st,q,"cut");break;
+                }
+            }
+        }
+    });
+}

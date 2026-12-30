@@ -1,0 +1,258 @@
+// X047 still uses the real roster, weapons and armor. Only two stand-ins
+// wear a white formal costume on the dueling ground itself.
+::RPGStage.rtDuelSand <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(o){if(o && o.visible)o.setVisible(false);};
+local smooth=@(x)x*x*(3.-2.*x);
+local cloth=function(a,son){
+    local primary=son?"crane_3":"t_miko_1";
+    local facing=son?"t_miko_1":"crane_3";
+    local garment=son?"L_haori":"L_kamishimo";
+    if(!a || !a["nativeBody"] || !a["nativeOutfit"])return null;
+    // Both field appearances are new objects. No saved outfit is re-dyed.
+    local clean=a.addSewn([garment,primary,facing],{lighting=3},"crane");
+    if(!clean)return null;
+    hide(clean);
+    a.wearUnder(garment);
+    return clean;
+};
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,props={},doubles=[],wardrobe=[],
+             party=null,shown=true,spectators=[],masked=null,aim=null};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/duel_dawn.mot"));
+    if(!q.pose)return null;
+    local r=::Rokugan,pc=::rpgstat.playermap.P101;
+    local son=r.createNativeChara(pc.data);
+    local father=r.createNativeChara({mdlid="EP306"});
+    if(!son || !father)return null;
+    foreach(a in [son,father]){
+        local suit=cloth(a,a==son);
+        if(!suit)return null;
+        a.b3body=null;
+        a.anime2({id="stand"});
+        hide(a);
+        q.wardrobe.append(suit);
+        q.doubles.append(a);
+    }
+    foreach(a in q.doubles)st.scn.addObject(a);
+    foreach(tag in ["son","father","ink","line","sand1","sand2","sand3","saya1","saya2"]){
+        local stem=tag.startsWith("sand")?"sand":tag.startsWith("saya")?"saya":tag;
+        q.props[tag]<-st.rtEnvironmentKit.add("duel_"+stem,0.,0.,0.,.03125,0.);
+        hide(q.props[tag]);
+    }
+    st.rtDuelSand=q;
+    return q;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(n,g in q.props)hide(g);
+    foreach(a in q.wardrobe)hide(a);
+    foreach(a in q.doubles){
+        hide(a);
+        m.release(a);
+    }
+    foreach(row in q.spectators)if(row.a.alive)m.place(row.a,row.x,row.y,row.z,row.h);
+    q.spectators.resize(0);
+    if(q.masked && q.masked.alive)q.masked.setVisible(true);
+    q.masked=null;
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;
+    q.key="";q.aim=null;
+    st.resetCamerawork({fade=148,easing=2});
+};
+local begin=function(st,q){
+    local r=::Rokugan,p=st.player3d;
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_duel_sand",@()stop(st,q));
+    q.shown=p.visible;
+    q.party=r.pauseStageFollowers(st);
+    hide(p);
+    local lord=m.actor(st,7);
+    if(lord && lord.alive && lord.visible){q.masked=lord;hide(lord);}
+    for(local j=2;j<=6;j++){
+        local a=m.actor(st,j);
+        if(a && a.alive)q.spectators.append({a=a,x=a.pos.x,y=a.pos.y,z=a.pos.z,h=a.dir});
+    }
+};
+local feet=function(q,i,x,z,h,n){
+    local a=q.doubles[i];
+    m.place(a,x,2.002+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+    m.pose(a,q.pose,n);
+    hide(a.nativeOutfit);
+    hide(a["nativeWeapon"]);
+    foreach(k in ["nativeHead","nativeCape","nativeMask"])hide(a[k]);
+    foreach(k in ["nativeOrnaments","nativeDecals"])if(a[k])foreach(b in a[k])hide(b);
+    local suit=q.wardrobe[i];
+    suit.animating=true;
+    if(!suit.visible)suit.setVisible(true);
+};
+// Measure the current posed hands in local space before the world transform
+// commits. This also follows the moving root on the three approach steps.
+local point=function(a,n){
+    local body=a.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local sn=Math.sin(a.dir),cs=Math.cos(a.dir),dx=v.x*s.x,dz=v.z*s.z;
+    return Vector3D(a.pos.x+sn*dx-cs*dz,2.002+v.y*s.y,a.pos.z+cs*dx+sn*dz);
+};
+local center=function(a,side){
+    local u=point(a,"middle"..side.."1"),v=point(a,"middle"..side.."3");
+    local w=point(a,"ring"..side.."1"),x=point(a,"ring"..side.."3");
+    return Vector3D((u.x+v.x+w.x+x.x)*.25,(u.y+v.y+w.y+x.y)*.25,(u.z+v.z+w.z+x.z)*.25);
+};
+local grip=function(a,open=false){
+    local n=open?point(a,"handN"):center(a,"N"),f=open?point(a,"handF"):center(a,"F");
+    local x=n.x-f.x,y=n.y-f.y,z=n.z-f.z;
+    return {x=(n.x+f.x)*.5,y=(n.y+f.y)*.5+(open?.012:0.),z=(n.z+f.z)*.5,
+            h=Math.atan2(-z,x),b=Math.atan2(y,Math.sqrt(x*x+z*z))};
+};
+local wield=function(p,g,cover=null,u=0.){
+    m.prop(p,g.x,g.y,g.z,g.h,g.b);
+    if(cover){
+        local out=.70*u;
+        m.prop(cover,g.x+out*Math.cos(g.h)*Math.cos(g.b),g.y+out*Math.sin(g.b),
+                     g.z-out*Math.sin(g.h)*Math.cos(g.b),g.h,g.b);
+    }
+};
+local act=function(st,q){
+    local t=q.ms,k=q.key,o=q.props,a=q.doubles[0],b=q.doubles[1];
+    local f=@(dur,delay=0.)smooth(m.unit((t-delay)/dur));
+    local walk=k=="advance",left=k=="left",pre=k=="sand"||walk||left||k=="guards";
+    local won=k=="red"||k=="sleeve"||k=="sheathe",narrow=k=="throat"||k=="lower";
+    local feetz=7.338,reach=a.nativeBody.scale.x*19.2;
+    local step=k=="sand"?0.:walk?1.42*f(1450.):left?1.42+1.58*f(795.,48.):3.;
+    local g=Math.min(2.,Math.floor(step)),u=smooth(step-g);
+    local x=27.382+reach*(g+u-3.);
+    local h=1.5707963;
+    if(q.masked)hide(q.masked);
+    for(local id=2;id<=6;id++){
+        local member=m.actor(st,id);
+        if(member && member.alive && !q.spectators.find(@(row)row.a==member))
+            q.spectators.append({a=member,x=member.pos.x,y=member.pos.y,z=member.pos.z,h=member.dir});
+    }
+    foreach(i,row in q.spectators){
+        local back=k=="court"?f(805.,i*79.):0.;
+        local sx=row.x;
+        if(row.a.alive)m.place(row.a,sx,row.y,10.785,3.142+.083*(i-2)-2.571*back);
+    }
+    for(local i=1;i<=3;i++){
+        local foot=o["sand"..i];
+        if(step>i-.129){
+            local sx=27.382+reach*(i-2.5);
+            m.prop(foot,sx,2.003,feetz+(i==2?-.086:.086),0.,0.);
+        }else hide(foot);
+    }
+    if(pre){
+        local guard=k=="guards"?f(937.):0.;
+        feet(q,0,x,feetz-.053,h,32.*step+33.*guard);
+        feet(q,1,28.628,feetz+.053,-h,96.+33.*guard);
+        wield(o.son,grip(a),o.saya1);
+        wield(o.father,grip(b),o.saya2);
+        if(k=="sand")q.aim=[27.75,2.733,8.65,4.578,-14.,18.];
+        if(walk)q.aim=[27.785,2.82,7.673,2.667,-15.,12.];
+        if(left)q.aim=[x+.054,2.181,feetz,1.035,20.,17.];
+        if(k=="guards")q.aim=[28.,2.893,feetz,2.597,7.,7.];
+        return;
+    }
+    hide(o.saya1);hide(o.saya2);
+    if(won){
+        local see=k=="sleeve"?f(1277.):k=="red"?0.:1.;
+        local sheath=k=="sheathe"?f(1074.):0.;
+        feet(q,0,27.341,feetz,h,192.+48.*(k=="red"?f(1045.):1.));
+        feet(q,1,28.659,feetz,-h,k=="sheathe"?340.+58.*sheath:245.+54.*see);
+        wield(o.son,grip(a));
+        local r=center(b,"N"),s=point(b,"handF"),c=point(b,"foreF");
+        if(k=="sheathe" && sheath>.36)s=center(b,"F");
+        local turn=smooth(m.unit(sheath/.355)),seat=smooth(m.unit((sheath-.355)/.645));
+        local x=s.x-r.x,y=s.y-r.y,z=s.z-r.z;
+        local heading=Math.atan2(-z,Math.max(.094,x));
+        local angle=Math.atan2(y,Math.max(.094,Math.sqrt(x*x+z*z)));
+        local h=heading;
+        local bank=-2.129+(angle+2.129)*turn;
+        if(turn<.965){
+            h=3.14159;bank=-1.013-1.951*turn;
+        }
+        m.prop(o.father,r.x,r.y,r.z,h,bank);
+        // Bring the throat of the saya to the off hand, then slide it
+        // along the blade until the mouth stops against the guard.
+        if(k=="sheathe" && turn>.965){
+            local away=Math.max(0.,Math.sqrt(x*x+y*y+z*z)-.108)*(1.-seat);
+            m.prop(o.saya2,r.x+away*Math.cos(h)*Math.cos(bank),r.y+away*Math.sin(bank),
+                   r.z-away*Math.sin(h)*Math.cos(bank),h,bank);
+        }
+        if(k!="sheathe")m.prop(o.line,.35*s.x+.65*c.x,.35*s.y+.65*c.y-.003,.35*s.z+.65*c.z-.056,
+                                    -.091,.211+.736*see);
+        else hide(o.line);
+        if(k=="red")q.aim=[28.193,2.896,feetz,2.442,-15.,13.];
+        if(k=="sleeve")q.aim=[28.56,2.913,7.237,1.019,26.,14.];
+        if(k=="sheathe")q.aim=[28.557,2.83,7.157,1.631,-26.,24.];
+        return;
+    }
+    hide(o.line);
+    if(narrow){
+        local down=k=="lower"?f(889.):0.;
+        feet(q,0,27.444,feetz,h,240.);
+        feet(q,1,28.573,feetz,-h,192.+47.*down);
+        wield(o.son,grip(a));
+        local p=grip(b);
+        wield(o.father,p);
+        q.aim=k=="throat"?[27.777,2.915,7.302,1.729,11.,13.]:
+                         [28.17,2.882,7.387,2.189,15.,15.];
+        return;
+    }
+    hide(o.son);hide(o.father);
+    local open=k=="open",pass=k=="give",turn=k=="court"?f(1076.):0.;
+    local give=pass?f(338.,444.):open?0.:1.;
+    feet(q,0,27.597,feetz,h-.885*turn,open?400.+50.*f(683.):pass?450.-50.*f(603.,732.):400.);
+    feet(q,1,28.403,feetz,-h+.805*turn,open?400.+50.*f(694.):pass?476.+48.*f(693.,731.):526.);
+    if(open||pass){
+        local p=grip(a,true),r=grip(b,true);
+        m.prop(o.ink,p.x*(1.-give)+r.x*give,p.y*(1.-give)+r.y*give+.011,
+                     p.z*(1.-give)+r.z*give,1.571,0.);
+    }else hide(o.ink);
+    if(k=="open" || k=="give")q.aim=[28.,2.843,7.34,1.781,3.,33.];
+    if(k=="sanae")q.aim=[26.076,2.943,10.689,1.464,-9.,8.];
+    if(k=="court")q.aim=[28.,2.93,9.245,4.471,2.,14.];
+};
+::Rokugan.duelSand <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M235" || !st.player3d || !st.mainevent)return;
+    local q=st.rtDuelSand;
+    if(k=="end"){if(q)stop(st,q);return;}
+    for(local i=0;i<311;i++){
+        q=st.rtDuelSand;
+        if(q && q.frames>=6 && !::rootview.findChild("wipe1"))break;
+        sleep(16);
+    }
+    if(!q)return;
+    foreach(a in q.doubles)if(!a.alive)return;
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    if(!d)return;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=189,easing=2});
+};
+::RPGStage.rtBeforeDuelSand <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeDuelSand(dt);
+    if(mapid!="M235" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtDuelSand;
+    if(!q && ::rpgvar.G1647)q=init(this);
+    if(!q)return;
+    if(q.frames<9){
+        if(dt>166 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

@@ -1,0 +1,88 @@
+// Only these four tax collectors. The independent quay and uphill approaches
+// use the same troop but occupy different parts of the fitted fort.
+local r=::Rokugan,m=r.roadMotion;
+local d={cover=[82,83,84,86],motion={},prefix="quay_",props=["timber","keg","spikes"]};
+local holds={cross=2678.,tax=1990.,seal=2354.,plain=1544.,north=2129.,leave=3938.};
+local cast=function(q,name,weapon){
+    if(q.cast[name])return q.cast[name];
+    // Match the battle's weapon choice, including the two different EP413 rigs.
+    local a=weapon?r.createNativeFoe({mdlid="EP413",rt_cove_weapon=weapon}):
+                 r.createNativeChara({mdlid="EP1141"});
+    if(!a || !a["nativeBody"])return null;
+    a.b3body=null;a.anime2({id="stand"});a.setVisible(false);
+    ::rpgstage.scn.addObject(a);
+    q.cast[name]<-a;
+    return a;
+};
+local animate=function(a,k){
+    local layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=k)a.anime2({id=k});
+};
+local ready=function(a){
+    local blade=a["nativeWeapon"];
+    if(blade && !blade.visible)blade.setVisible(true);
+};
+local center=function(q,tag,v){
+    if(q.aim && q["cut"]!=tag){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=180,easing=2});
+    }
+    q.cut<-tag;q.aim=v;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,x=q.dir.dock?15.48:37.52,z=q.dir.dock?9.735:17.915;
+    local lead=q.cast.lead,lion=cast(q,"lion",null),y=2.014;
+    if(!lion)return;
+    local cross=k=="cross",leave=k=="leave",where=leave?ease((t-191.)/605.):0.;
+    local a=cross?m.unit((t-199.)/1720.):1.;
+    local depart=leave?m.unit((t-464.)/2252.):0.;
+    local question=k=="seal" && q.dir.captain;
+    put(lead,x-1.049,y,z,Math.HPI);
+    animate(lead,question?(t<642.?"point":"point_hold"):"stand");
+    local armed=k=="plain" || k=="north" || (k=="tax" && t>882.) || k=="seal";
+    local x0=x+.46+.447*(1.-a)+2.26*depart;
+    put(lion,x0,y,z+.14+.282*(1.-a)+.942*depart,-1.674+2.879*where);
+    animate(lion,armed?"aimw":(a>0. && a<1.) || (depart>0. && depart<1.)?"walk":"stand");
+    if(armed)ready(lion);
+    for(local i=0;i<3;i++){
+        local b=cast(q,i==0?"club":i==1?"north":"south",i==0?"W113":"W161");
+        if(!b)continue;
+        local c=cross?m.unit((t-i*115.)/(1190.+i*202.)):1.;
+        local f=leave?m.unit((t-176.-i*176.)/2118.):0.;
+        local angle=i==0?-1.85:i==1?-2.199:-.755;
+        local v=i==2?-1.:1.;
+        local across=angle+(c<.76?1.:1.-ease((c-.76)/.24))*((i==2?0.:-Math.PI)-angle);
+        local heading=across+(1.143+v*.329-across)*where;
+        local px=x+(i==0?1.733:1.142)+2.358*f;
+        local pz=z+(i==0?.361:i==1?1.469:-1.152)+v*(1.044*(1.-c)+.541*f);
+        put(b,px,y,pz,heading);
+        animate(b,(c>0. && c<1.) || (f>0. && f<1.)?"walk":leave?"stand":"aimw");
+        ready(b);
+    }
+    local px=x-.746,pz=z-.71;
+    m.prop(q.props.timber,px-.147,y,pz,.022,0.);
+    m.prop(q.props.spikes,px+.119,y,pz-.327,-.063,0.);
+    m.prop(q.props.keg,px-.213,y,pz-.361,.158,0.);
+    if(cross)q.aim=[x+.439-.375*a,2.845,z+.346,3.284,-12.,31.];
+    else if(k=="tax" || k=="plain")q.aim=[x+.425,2.907,z,1.664,31.,15.];
+    else if(k=="seal"){
+        if(question){
+            local h=m.joint(lead,"head");
+            q.aim=[h.x+.194,h.y-.134,z,1.044,-38.,19.];
+        }else q.aim=[x+.141,2.749,z-.029,1.743,13.,25.];
+    }else if(k=="north")q.aim=[x+.584,3.041,z+.233,1.517,53.,12.];
+    else if(t<2557.)center(q,1,[x+.522+.783*depart,2.778,z+.302,3.504,6.,29.]);
+    else center(q,2,[px-.108,2.148,pz-.188,.956,8.,54.]);
+    if(!leave)r.roadSpeaker(q);
+};
+r.coveTax<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M222" || !::rpgstat.members[0])return;
+    local dock=st.mainevent==st.getEvent(1),who=r.harbourReader(),route=clone d;
+    route.dock<-dock;
+    route.captain<-who=="P101";
+    route.slot<-"cove_tax_"..(dock?"quay_":"road_")..who;
+    route.roles<-{lead=who};
+    r.holdRoadVisit(st,dock?1:85,route,k,holds,k=="cross" || k=="leave");
+};

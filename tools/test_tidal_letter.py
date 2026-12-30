@@ -166,7 +166,7 @@ class Crossing(unittest.TestCase):
     def test_marker_fallback(self):
         marker=(PROJ/"plugin/rokugan/RokuganMarker.sk").read_text("utf8")
         self.assertEqual(marker.count(self.t.MARKER),1)
-        self.assertLess(marker.index('if(!best && !tid && cur=="M212"'),marker.index("if( !best) return null;"))
+        self.assertLess(marker.index(self.t.MARKER),marker.index("if( !best) return null;"))
         self.assertIn('this.journalPartyHas("P101")',self.t.MARKER)
         self.assertIn('!::rpgvar["G378"]',self.t.MARKER)
         self.assertIn('::rpgvar["G1227"]==25',self.t.MARKER)
@@ -181,8 +181,9 @@ class Crossing(unittest.TestCase):
         self.assertIn('_setstopfunc("rt_tidal_end"',script)
         self.assertIn('q.owner!=mainevent',script)
         self.assertIn('q.owner=null;q.key=""',script)
+        from human_fit import read
         for ext in ("pm","mdl","mot"):
-            self.assertTrue((PROJ/("resource/native_environment/intertidal_letter."+ext)).is_file())
+            self.assertTrue(read("resource/native_environment/intertidal_letter."+ext))
 
 
 

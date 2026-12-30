@@ -81,6 +81,9 @@ def stage(maps,gvars):
     opening=report["page"][1]
     b=opening["cmdblock"][0]["cmdblocks"][0]
     if any(f"#{e}#" in room for e in (84,85,86)):
+        if b and b[0].get("code")=='::Rokugan.saltConfession("witness");':
+            import salt_confession as sc
+            b=sc.branch(sc.original(maps["M210"]))
         if (len(report["page"])!=3 or len(b)<6 or b[0].get("text","")[:11]!="Confessions"
                 or not all(room.get(f"#{i}#",{}).get("name")==f"*custom-{i}" and
                            room[f"#{i}#"].get("pos")==MARK and

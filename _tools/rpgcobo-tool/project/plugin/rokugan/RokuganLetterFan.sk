@@ -1,0 +1,40 @@
+// The two contracts happen at the same port. Keep the choices and their
+// consequences entirely in the authored event.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={flutter="native_environment/daidoji_fan"},props=["open","fold","coast"],
+         prefix="daidoji_",cover=[]};
+for(local i=0;i<10;i++)d.props.append("pleat"..i);
+local holds={flutter=2318.,poems=2366.,ask=134.,lower=1266.,map=2217.,credit=2208.};
+d.releaseCourt<-r.returnHarbourResident;
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,b=r.harbourResident(st,q,96);
+    if(!b){r.forestRoad("end");return;}
+    local t=q.ms,k=q.key,p=q.props;
+    local x=28.,z=9.805;
+    put(q.cast.reader,x-.514,2.,z,Math.HPI);
+    if(k=="flutter" || k=="poems" || k=="ask" || k=="lower"){
+        local down=k=="lower"?ease(t/1093.):0.;
+        local f=k=="flutter"?Math.min(76.,t*.033):k=="poems"?76.+60.*m.unit(t/2012.):136.+31.*down;
+        local fold=ease((f-77.)/50.),turn=Math.sin(.531*f)*(1.-.84*fold);
+        put(b,x+.493,2.,z,-Math.HPI,q.bank.flutter,f);
+        local h=m.joint(b,"handF");
+        local step=k=="flutter"?int(10.0001*ease((t-257.)/297.)):10;
+        local leaf=step<10?p["pleat"..step]:p.open;
+        m.prop(leaf,h.x-.044,h.y+.051,h.z-.002,.226-1.563*ease((f-52.)/32.)*(1.-down),-.08+.422*turn+1.19*down);
+        leaf.updateMatrix();leaf.matdirty=true;
+        q.aim=k=="flutter" || k=="lower"?[x+.031,2.958,z,1.43,-7.,12.]:[x+.342,3.085,z-.067,.829,66.,6.];
+    }else{
+        put(b,x+.493,2.,z,-Math.HPI);
+        m.prop(p.coast,x,2.,z,0.,0.);
+        m.prop(p.fold,x-.014,2.832,z+.016,-.84,0.);
+        q.aim=k=="map"?[x,2.83,z,.675,56.,59.]:[x+.089,2.943,z,1.46,15.,18.];
+    }
+};
+r.letterFan<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M210" || !::rpgstat.members[0])return;
+    local who=r.harbourReader(),route=clone d;
+    route.slot<-"fan_"..who;
+    route.roles<-{reader=who};
+    r.holdRoadVisit(st,96,route,k,holds,k=="flutter" || k=="map");
+};

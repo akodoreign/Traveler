@@ -1,0 +1,55 @@
+// Both offices use the original field costumes and the current messenger.
+// Stand-ins stay under the current event owner. Nothing here changes the
+// party or the cards that control either travel or delivery.
+local r=::Rokugan,m=r.roadMotion;
+r.lionPortrait<-function(q,tag,id){
+    if(q.cast[tag])return q.cast[tag];
+    local b=r.createNativeChara({mdlid=id});
+    if(!b || !b.nativeBody)return null;
+    b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+    ::rpgstage.scn.addObject(b);q.cast[tag]<-b;
+    return b;
+};
+local d={slot="sealed_audience",roles={courier="P103"},cover=[11],prefix="office_",
+    motion={tube="native_environment/office_pass"},props=["tube","left","right"],
+    mesh=@(tag)tag=="tube"?"tube":"panel"};
+local holds={offer=3554.,chief=1356.,take=2562.,accept=1616.,close=1617.,
+    seal=1933.,look=1408.,why=1558.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,p=q.props,t=q.ms,c=q.cast,y=5.05908,z=12.745;
+    local host=r.lionPortrait(q,"retainer","EP578");
+    local f=k=="offer"?43.*m.unit((t-1139.)/2001.):k=="chief"?43.:k=="take"?43.+39.*m.unit(t/2210.):
+        k=="accept"?82.+37.*m.unit(t/1454.):k=="close"?119.:k=="seal"?129.+48.*m.unit(t/1835.):177.;
+    local u=ease(f/43.),v=ease((f-82.)/37.),w=ease((f-129.)/48.);
+    local close=k=="close"?ease((t-160.)/1107.):f>=129.?1.:0.;
+    if(host && f<129.)put(host,12.344,y,z,Math.HPI,q.bank.tube,Math.min(f,99.));
+    local walking=k=="offer" && t<1008.,layer=c.courier.animlayers.layers[0];
+    local action=walking?"walk":"stand",current=layer?layer.id:"";
+    if(current!=action && current!=action.."_f" && current!=action.."_b"){
+        if(layer)layer.locked=0;
+        c.courier.anime2({id=action});
+    }
+    if(walking)put(c.courier,13.825-.719*m.unit(t/964.),y,z,-Math.HPI);
+    else put(c.courier,13.106,y,z,-Math.HPI,q.bank.tube,105.+f);
+    prop(p.tube,12.606+.112*u+.106*v,y+.821+.052*u-.039*v+.078*w,z,Math.PI);
+    local offset=.823-.3662*close;
+    prop(p.left,12.663,y,z-offset);
+    prop(p.right,12.663,y,z+offset);
+    if(k=="offer")q.aim=[12.956-.258*ease(t/1152.),5.842,12.742,2.327,56.,27.];
+    else if(k=="chief")q.aim=[12.366,6.117,z,.831,-92.,13.];
+    else if(k=="take")q.aim=[12.721,5.901,z,.738,-9.,35.];
+    else if(k=="accept")q.aim=[12.992,6.05,z,.815,77.,25.];
+    else if(k=="close")q.aim=[12.661,5.951,z,1.927,-41.,21.];
+    else if(k=="seal")q.aim=[12.892,5.951,z,.702,-46.,29.];
+    else q.aim=[13.056,6.122,z,.716,11.,12.];
+    r.roadSpeaker(q);
+};
+r.sealedAudience<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M514")return;
+    r.holdRoadVisit(st,12,d,k,holds,k=="offer");
+};

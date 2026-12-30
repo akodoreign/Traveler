@@ -388,6 +388,8 @@ class RTTownEvent extends ::RPGStageEventRunner
 	}
 	function run_running(){
 		local a = rp3d.mainaction, P = ::rpgstage.player3d.pos, c = a.clip;
+		// Juzo crosses the poet and the theatergoer. His Check belongs to this conversation.
+		if( ::rpgstage.mapid == "M228" && a.d.id == 2 && a.d.k == "water") ::rpgstage.searchpush = 0;
 		a.talk = true;
 		local d0 = a.dir, aim = Math.atan2( P.x - rp3d.pos.x, P.z - rp3d.pos.z);
 		local busy = a.mode == "stop" && a.here()["y"];						//	who sits stays seated

@@ -1,0 +1,56 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtcamp_"));
+if(!arg)throw "Missing camp arrival case";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad;
+    local visible=0,n=0,gap=0.,x=0.;
+    if(q && q.dir.slot=="camp_arrival"){
+        foreach(i,o in q.props)if(o.visible)visible++;
+        foreach(i,o in q.cast)if(o.visible)n++;
+        if(q.cast["marshal"])x=q.props.stone.pos.x;
+    }
+    printf("[CAMP] %S G%d%d%d%d%d W%d O%d Q%d M%d A%d P%d X%.5f %S\n",k,
+        int(!!v.G580),int(!!v.G547),int(!!v.G548),int(!!v.G581),int(!!v.G551),int(v.G1398||0),int(v.G1227||0),
+        int(!!q && !!q.owner),int(!!st.player3d.visible),n,visible,x,st.mapid);
+};
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["arriveSave"]){
+    r.arriveSave<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rtLionMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,u=::rpgvar;
+            if(st.mapid!="M273" || u.G1398!=15 || !u.G547 || !u.G580)throw "Unexpected camp arrival prompt";
+            read("saving");
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+        }
+        return this._rtLionMenu(cmd);
+    };
+}
+if(::rpgstage.mapid=="M273" || ::rpgstage.mapid=="M274")read("field");
+if(!r["traceArrival"]){
+    r.traceArrival<-true;
+    local seen={},shots=[["river",1256],["bank",743],["pace",649],["pace",2528],["edge",479],["edge",1661],["edge",3103],
+        ["calm",619],["banner",867],["memory",736],["counsel",674],["think",498],["sit",387],["sit",1414],["sit",2882],
+        ["peace",791],["letters",733],["smile",891]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M273"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="camp_arrival")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="edge1661"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

@@ -1,0 +1,111 @@
+// Watch both travelers, the pre-existing garden residents and the map handoff.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtshade_"));
+if(!arg)throw "Missing camellia case";
+local file=arg.slice(3),m=r.roadMotion;
+local meter={shots={},front="",who=null,stopped=false,received=false};
+// The road owner persists through fLead. Start from the same P103 handoff as the desk.
+if(::rpgvar.G1662==104){
+    if(::rpgstage.mapid!="M903" || !::rpgvar.G585 || r.fBits()!=239)throw "Phoenix origin";
+    r.fLead("P103");
+    if(::rpgvar.G1662!=104 || !::rpgvar.G585 || r.fBits()!=247)throw "Lion handoff";
+    printf("[GARDEN-ROAD] owner=104 B239>B247 M903\n");
+}
+local read=function(n){
+    local st=::rpgstage,v=::rpgvar,q=st.mapid=="M281"?st.rtForestRoad:null;
+    local b=st.mapid=="M281"?m.actor(st,5):null,a=st.mapid=="M281"?m.actor(st,4):null;
+    local party="",role="",rows=0,copies=0,t=-1.,u=-1.,props=0,paper=0,brush=0,held=0;
+    local restored=0,gear=0,hidden=0;
+    foreach(p in ::rpgstat.members)if(p)party+=p.dataid;
+    if(q){
+        foreach(k,h in q.cast)if(h.visible){
+            copies++;
+            role=h.nativeKey;
+            t=h.animlayers.layers[0].frametime;
+        }
+        foreach(k,o in q.props)if(o.visible){
+            props++;
+            if(k.startsWith("line"))rows++;
+            if(k=="book")paper++;
+            if(k=="brush")brush++;
+        }
+        held=int(!!q["reader"] && q.reader.body==b);
+    }
+    local s=meter.who;
+    if(b && b.alive){
+        printf("[BOOK-FIT] %S %.4f %.7f\n",n,b.fieldNpcScale,b.nativeBody.scale.y);
+        if(held && b.fieldNpcScale!=1.)throw "Mieko scale";
+        u=b.animlayers.layers[0].frametime;
+        gear=int(!!b.nativeWeapon && !!b.nativeWeapon.visible);
+        if(s && s.body==b && s.scale==b.fieldNpcScale && s.manual==b.manuaction && b.animlayers.layers[0]==s.front &&
+            b.animlayers.layers[1]==s.back && Math.abs(s.x-b.pos.x)<.001 && Math.abs(s.z-b.pos.z)<.001 &&
+            Math.abs(s.y-b.pos.y)<.001 && Math.abs(s.h-b.dir)<.001 && gear==int(!!s.shown))restored=1;
+    }
+    if(q && q.cast.writer.nativeWeapon && q.cast.writer.nativeWeapon.visible)hidden++;
+    if(st.mapid=="M281"){
+        local e=st.getEvent(4),body=e["rp3d"];
+        printf("[GARDEN-GUEST] %S D%d G%d%d%d%d S%d A%d R%d V%d M%d\n",n,int(v.G1662||0),int(!!v.G585),int(!!v.G603),int(!!v.G1351),int(!!v.G1675),
+            int(!!e.selectPage()),int(!!e.page),int(!!body && !!body.alive),int(!!body && !!body.visible),
+            int(!!a && a==body && !!body.nativeBody));
+    }
+    if(!length(role))role="-";
+    printf("[GARDEN] %S %S %S B%d G%d%d%d Q%d A%d C%S V%d%d R%d U%d W%d%d F%.3f J%.3f O%d K%d%d I%d P%d E%d\n",
+        n,st.mapid,party,r.fBits(),int(v.G697||0),int(!!v.G1202),int(!!v.G1203),int(!!q && !!q.owner),
+        copies,role,int(!!b),int(!!a),held,restored,gear,hidden,t,u,props,paper,brush,rows,
+        int(!!st.player3d && !!st.player3d.visible),int(v.ERROR||0));
+};
+r.rtGardenCall<-r.phoenixShade;
+r.phoenixShade<-function(k){
+    this.rtGardenCall(k);
+    meter.front=k;
+    local q=::rpgstage.rtForestRoad;
+    if(q && q["reader"])meter.who=q.reader;
+    read(k);
+    if(k=="end")r.rtshot("tmp/rt_shot/bot_"..file.."_end.raw");
+};
+r.rtGardenLead<-r.fLead;
+r.fLead<-function(pid){
+    if(pid=="P107" && ::rpgstage.mapid=="M413"){
+        read("riders");
+        meter.received=true;
+    }
+    this.rtGardenLead(pid);
+    if(pid=="P107" && ::rpgstage.mapid=="M413")read("supper");
+    if(pid=="P106" && ::rpgstage.mapid=="M281")read("road");
+};
+newthread().start(@(){
+    while(true){
+        sleep(14);
+        local st=::rpgstage;
+        if(!st)continue;
+        if(st.mapid=="M413" && st.player3d){
+            if(file=="shade_empty" && !meter.received)read("riders");
+            return;
+        }
+        if(st.mapid!="M281" || !st.rtForestRoad || ::rootview.findChild("wipe1"))continue;
+        local q=st.rtForestRoad;
+        if(!q.owner || q.key!=meter.front)continue;
+        foreach(mark in [["volume",762],["volume",1361],["volume",2579],["flowers",1492],
+            ["white",791],["write",747],["write",1809],["write",2943],["write",4161],
+            ["write",5333],["shade",742],["quiet",516],["yet",487],["still",562]]){
+            local n=mark[0]..mark[1];
+            if(meter.shots[n] || q.key!=mark[0] || q.ms<mark[1])continue;
+            meter.shots[n]<-true;
+            read(n);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+        }
+        if(file=="shade_cover" && q.key=="flowers" && q.ms>=820. && !meter.stopped){
+            meter.stopped=true;
+            local b=m.actor(st,5);
+            b.setVisible(false);
+            sleep(226);
+            read("withdrawn");
+            if(b.alive && st==::rpgstage && st.getEvent(5)["rp3d"]==b)b.setVisible(true);
+            read("returned");
+        }
+        if(file=="shade_pause" && q.key=="write" && q.ms>=3198. && !meter.stopped){
+            meter.stopped=true;
+            r.forestRoad("end");
+            read("interrupted");
+        }
+    }
+});

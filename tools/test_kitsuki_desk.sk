@@ -1,0 +1,61 @@
+// Observe the desk through the original Academy and Lion handoffs.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtdesk_"));
+if(!arg)throw "No count case";
+local file=arg.slice(3);
+local meter={shots={},front="",start=0};
+local audit=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local bits="",party="",shown="",active=0,flame=0;
+    foreach(k in ["G819","G949","G814","G1199","G1200","G1201"])bits+=int(!!v[k]);
+    foreach(a in ::rpgstat.members)if(a)party+=a.dataid;
+    local clip="-",time=0.,name="-",manual=0;
+    if(q && st.mapid=="M528"){
+        foreach(k in ["saviour","hinge","page","orchard"])shown+=int(!!q.props[k].visible);
+        foreach(k,o in q.props)if(k.startsWith("light") && o.visible)flame++;
+        foreach(k,b in q.cast)if(b.visible){
+            active++;
+            local l=b.animlayers.layers[0];
+            if(l){clip=l.id;time=l.frametime;manual=int(l.partsmap==q.bank.count.partsmap);}
+        }
+    }else shown="0000";
+    printf("[DESK] %S %S %S B%d G%S V%S Q%d A%d L%d F%S T%.3f M%d P%d E%d\n",
+        tag,st.mapid,party,r.fBits(),bits,shown,int(!!q && !!q.owner),active,flame,clip,time,manual,
+        int(!!st.player3d && !!st.player3d.visible),int(v.ERROR||0));
+};
+r.rtAtDesk<-r.fLead;
+r.fLead<-function(pid){
+    if(pid=="P104" && ::rpgstage.mapid=="M242")audit("board");
+    this.rtAtDesk(pid);
+    if(pid=="P103" && ::rpgstage.mapid=="M528")audit("handoff");
+};
+r.rtReadKitsuki<-r.kitsukiDesk;
+r.kitsukiDesk<-function(k){
+    this.rtReadKitsuki(k);
+    meter.front=k;meter.start=skGetTime();
+    audit(k);
+};
+newthread().start(@(){
+    while(true){
+        sleep(14);
+        local st=::rpgstage;
+        if(st && st.mapid=="M242" && ::rpgvar.G1201){audit("lion");return;}
+        if(!st || st.mapid!="M528" || !st["rtForestRoad"] || !meter.start)continue;
+        local q=st.rtForestRoad,elapsed=q.ms;
+        if(!q.owner || q.key!=meter.front || ::rootview.findChild("wipe1"))continue;
+        foreach(u in [["murmur",571],["saying",554],["count",614],["count",1683],
+           ["plus",817],["plus",1436],["frown",528],["frown",1538],["akuro",711],
+           ["saviour",998],["burn",736],["burn",1423],["burn",2061],
+           ["turn",792],["turn",1346],["turn",2022],
+           ["paper",496],["paper",893],["paper",1658],["capital",1784],["orchard",978]]){
+            local n=u[0]..u[1];
+            if(meter.shots[n] || q.key!=u[0] || elapsed<u[1])continue;
+            meter.shots[n]<-true;
+            audit(n);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+        }
+        if(file=="desk_stop" && q.key=="burn" && elapsed>865){
+            r.forestRoad("end");
+            audit("interrupted");
+        }
+    }
+});

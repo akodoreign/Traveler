@@ -1,0 +1,28 @@
+// The envoy's letter is already open. Hiruto turns it over to Shizue.
+// The second, offset impression leaves a broken ring of old wax beside it.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="wax_reading",roles={reader="P103"},cover=[11,22],
+    motion={wax="native_environment/twice_sealed"},prefix="twice_",props=["sealed"]};
+local holds={opened=1597.,wife=1774.,pass=4032.,wax=2058.,answer=1652.};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,o=q.props.sealed;
+    local b=r.lionPortrait(q,"uncle","EP311");
+    if(!b)return;
+    local f=k=="opened"?0.:k=="wife"?25.*m.unit(t/1307.):k=="pass"?25.+158.*m.unit(t/3913.):
+        k=="wax"?183.:183.+40.*m.unit(t/1401.);
+    local u=ease((f-25.)/45.),v=ease((f-137.)/46.);
+    local x=20.503,z=10.146,y=2.937-.123*u+.087*v;
+    put(b,x,2.,z+.714,Math.PI,q.bank.wax,224.+f);
+    put(q.cast.reader,x,2.,z,0.,q.bank.wax,f);
+    m.prop(o,x,y,z+.458-.101*u-.095*v,0.,0.);
+    o.updateMatrix();o.matdirty=true;
+    if(k=="opened")q.aim=[20.506,2.888,10.555,1.67,82.,19.];
+    else if(k=="wife")q.aim=[20.495,3.081,10.754,.903,41.,16.];
+    else if(k=="pass")q.aim=[20.505,2.865,10.545,.741,83.,36.];
+    else if(k=="wax")q.aim=[20.506,2.903,10.391,.254,92.,66.];
+    else q.aim=[20.504,3.052,10.245,.931,131.,18.];
+    r.roadSpeaker(q);
+};
+r.waxReading<-function(k){
+    r.holdRoadVisit(::rpgstage,13,d,k,holds,k=="opened");
+};

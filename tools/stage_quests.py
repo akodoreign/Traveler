@@ -29,7 +29,78 @@ import turning_tide
 import third_step
 import garden_rehearsal
 import pulley_forest
+import ram_road
+import shrine_relief
+import dry_cave
+import forest_fire
+import pearl_road
+import carved_word
+import brood_roots
+import walking_fire
+import duty_plaque
+import eight_shields
+import smoke_court
+import damned_time
+import last_orbit
+import crane_return
+import flight_road
+import plum_field
+import votive_road
+import valley_road
+import last_roads
+import falling_glaze
+import morning_root
+import hida_marker
+import kitsuki_desk
+import lion_board
+import phoenix_shade
+import caravan_feast
+import last_supper
+import mitsue_return
+import end_lanterns
+import moss_case
+import hana_post
+import fence_post
+import tide_chart
+import letter_fan
+import salt_confession
+import borrowed_poem
+import crab_crossing
+import paper_rain
+import harvest_bow
+import pitchback_snap
+import cove_posts
+import cove_tax
+import cove_seam
+import white_sash
+import tide_toast
+import falcon_read
+import miya_ford
+import broken_order
+import pass_writ
+import hermit_pine
+import ridge_ambush
+import karo_ridge
+import sealed_audience
+import loyal_question
+import twice_read
+import camp_arrival
+import wax_reading
+import shrine_reeds
+import picnic_siege
+import camp_letters
+import truce_post
+import stone_prayer
+import rider_watch
+import lion_challenge
 import camp_fire
+import stockade_dusk
+import shrine_welcome
+import roads_together
+import first_stance
+import duel_sand
+import border_report
+import yasuki_sake
 import six_lights
 import road_companion
 import guest_pavilion
@@ -42,6 +113,8 @@ import garden_toast
 import goroso_hall
 import white_squid_port
 import yosuke_storm
+import first_swell
+import asahina_ward
 import two_swords
 import ronin_tea
 import quarry_camp
@@ -200,7 +273,78 @@ def apply(maps, gvars):
     garden_rehearsal.stage(maps)
     pulley_forest.stage(maps)
     ronin_tea.stage(maps)
+    shrine_welcome.stage(maps)
+    stockade_dusk.stage(maps)
+    ram_road.stage(maps)
+    shrine_relief.stage(maps)
+    dry_cave.stage(maps)
+    forest_fire.stage(maps)
+    pearl_road.stage(maps)
+    carved_word.stage(maps)
+    brood_roots.stage(maps)
+    walking_fire.stage(maps)
+    duty_plaque.stage(maps)
+    eight_shields.stage(maps)
+    smoke_court.stage(maps)
+    damned_time.stage(maps)
+    last_orbit.stage(maps)
+    crane_return.stage(maps)
+    flight_road.stage(maps)
+    plum_field.stage(maps)
+    votive_road.stage(maps)
+    valley_road.stage(maps)
+    last_roads.stage(maps)
+    falling_glaze.stage(maps)
+    morning_root.stage(maps)
+    hida_marker.stage(maps)
+    kitsuki_desk.stage(maps)
+    lion_board.stage(maps)
+    phoenix_shade.stage(maps)
+    caravan_feast.stage(maps)
+    last_supper.stage(maps)
+    mitsue_return.stage(maps)
+    end_lanterns.stage(maps)
+    moss_case.stage(maps)
+    hana_post.stage(maps)
+    fence_post.stage(maps)
+    tide_chart.stage(maps)
+    letter_fan.stage(maps)
+    salt_confession.stage(maps)
+    borrowed_poem.stage(maps)
+    crab_crossing.stage(maps)
+    paper_rain.stage(maps)
+    harvest_bow.stage(maps)
+    pitchback_snap.stage(maps)
+    cove_posts.stage(maps)
+    cove_tax.stage(maps)
+    cove_seam.stage(maps)
+    white_sash.stage(maps)
+    tide_toast.stage(maps)
+    falcon_read.stage(maps)
+    miya_ford.stage(maps)
+    broken_order.stage(maps)
+    pass_writ.stage(maps)
+    hermit_pine.stage(maps)
+    ridge_ambush.stage(maps)
+    karo_ridge.stage(maps)
+    sealed_audience.stage(maps)
+    loyal_question.stage(maps)
+    twice_read.stage(maps)
+    camp_arrival.stage(maps)
+    wax_reading.stage(maps)
+    shrine_reeds.stage(maps)
+    picnic_siege.stage(maps)
+    camp_letters.stage(maps)
+    truce_post.stage(maps)
+    stone_prayer.stage(maps)
+    rider_watch.stage(maps)
+    lion_challenge.stage(maps)
     camp_fire.stage(maps)
+    roads_together.stage(maps)
+    first_stance.stage(maps)
+    duel_sand.stage(maps)
+    border_report.stage(maps)
+    yasuki_sake.stage(maps)
     six_lights.stage(maps,gvars)
     road_companion.stage(maps,gvars)
     guest_pavilion.stage(maps,gvars)
@@ -213,6 +357,8 @@ def apply(maps, gvars):
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)
     yosuke_storm.stage(maps)
+    first_swell.stage(maps)
+    asahina_ward.stage(maps)
     two_swords.stage(maps)
     quarry_camp.apply(maps,gvars)
     field_sumai.apply(maps)

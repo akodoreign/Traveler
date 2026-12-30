@@ -123,7 +123,8 @@ class TideTest(unittest.TestCase):
         maps=json.loads((PROJ/"data/map.json").read_bytes())
         cls.rooms={k:maps[k] for k in ("M210","M212")}
         cls.v=json.loads((PROJ/"data/gvar.json").read_bytes())
-        cls.report=cls.rooms["M210"]["event"]["#18#"]
+        import salt_confession as sc
+        cls.report=sc.original(cls.rooms["M210"])["event"]["#18#"]
         cls.nodes=[cls.rooms["M212"]["event"]["#%d#"%i] for i in [84,85,86]]
         cls.handover,cls.cup,cls.home=[n["page"][0] for n in cls.nodes]
 
