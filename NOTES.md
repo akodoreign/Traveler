@@ -5976,3 +5976,14 @@ Owner: "add day night cycles, lets do every 5 minutes is an hour", "besides fixe
 - **Inn** (macro X014): the script asks "Sleep until morning / noon / evening / nightfall" after the host's line; price and rest are unchanged. The host's two lines are recognised by their text.
 - **Tests**: `-rtclock 23` starts at that hour, `-rtclockspeed 60`, `-rtclock0` (no sign), `-rtnodaynight` (light as before). The engine passes on 13 arguments at most; the rest are dropped without a word.
 - Skill lists: a long name now closes up before its number (`RokuganMenuUI.sk`), descriptions take a second line, and unusable items say "Cannot be used here".
+
+## Traveler heads matched to their portraits (2026-12-29)
+
+User: "each person should be individualy measured cm by cm and replicated from your 2 references image and trellis", "you need to compare 360 not just front".
+- All eight Travelers, 28 models. Each head was measured against its portrait and a TRELLIS.2 reconstruction at every height and angle, then reshaped. Points, triangles and bones are as before. Rensei also has a layered fringe, added after his last point (plain and `_ring`).
+- Natsuko: nose, jaw, chin, eyes and scar redone.
+- Headgear follows the new faces on all eight: 69 fitted models (each Traveler's own `kit_A...` pieces and Mitsue's five costume hats) and their painted marks. The masks that share one model got new numbers in `native_tailoring/index.json` where that sat better: Natsuko A114, A145, A147, A149, A150; Haruki, Rensei and Sayo A150; Tamotsu A149, A150. If a face changes again, its headgear has to be refitted too.
+- Necks: between jaw and collar the new shape fades evenly into the old neck. The bare-neck heads (`_ring`) are drawn in only below the points an expression moves. Drawn in higher, a crease opens under the jaw when they speak.
+- A head is drawn with its body's scale (`proportions` in `native_chara/roster.json`), so the model file is not the shape on screen. Read from the running game, height against width: Natsuko +12.0%, Gendo +8.5%, Rensei +2.1%, Tamotsu +1.9%, Haruki +1.7%, Mitsue +0.3%, Sayo -6.7%, Shizue -10.5%. Natsuko's head is modelled shorter to come out right in the game, so changing her `proportions` means redoing her face. The other seven are not corrected for it.
+- Do not install a raw `portrait_kit` build over a Traveler: see "Installed heads" in `tools/cpp/portrait_kit/HANDOFF.md`.
+- Checks: `tools/test_cast_packs.py`, `tools/test_traveler_packs.py`, `tools/test_natsuko_portrait.py`, `tools/test_native_manifest.py`.
