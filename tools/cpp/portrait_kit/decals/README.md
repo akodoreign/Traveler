@@ -6,7 +6,7 @@ Generate the default sheets with Python 3.11 or later using generate.py. Save cu
 
     python bake.py ORIGINAL_TEXTURE_DIRECTORY NEW_OUTPUT_DIRECTORY trav_mitsue
 
-Omit the final name to bake every listed sheet. Use the undecorated skin maps made with the matching portrait kit. atlas.json identifies the required source bytes and the published SVG and PNG digests. A mismatched base stops the bake, including a second pass on a finished skin. Rasterization happens offline. Publish only the final color maps in the active game packs.
+Omit the final name to bake every listed sheet. Use the undecorated skin maps made with the matching portrait kit. atlas.json identifies the required source bytes and the published SVG and PNG digests. A mismatched base stops the bake, including a second pass on a finished skin. Natsuko's base is not a plain kit bake (see Installed heads in ../HANDOFF.md). Rasterization happens offline. Publish only the final color maps in the active game packs.
 
 An imported face needs its own landmark and UV registration before using these marks. Never stamp the Traveler layout onto a different chart.
 

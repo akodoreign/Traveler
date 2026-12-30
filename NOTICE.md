@@ -80,6 +80,8 @@ Tencent Hunyuan3D 2.0, then cleaned, fitted and animated here.
   Tencent claims no rights in the generated models, but section 5(c) says that output may not be used, distributed or
   displayed in the European Union, the United Kingdom or South Korea. OPEN POINT: until those models are replaced, the
   game is not cleared by that licence for these places. See "Licence check" in NOTES.md.
+The eight travelers' heads were later reshaped to match their portraits, measured against reference meshes from Microsoft
+TRELLIS.2 (MIT, https://github.com/microsoft/TRELLIS.2) and Google GNM (Apache-2.0, https://github.com/google/GNM).
 
 FONT
 Source Han Sans (Adobe), SIL Open Font License 1.1, comes with RPG-Cobo.
