@@ -1,0 +1,102 @@
+// The first Hida lantern. Use the people already on the road so the original
+// Kage and Natsuko turns still control their own bodies.
+::RPGStage.rtHidaMarker <- null;
+local m=::Rokugan.roadMotion;
+local west=-Math.PI*.5;
+local pair=function(st,q){
+    return st.player3d==q.hero && m.actor(st,8)==q.kage;
+};
+local keep=function(q,n,a,x,z){
+    local p=a.pos;
+    q.held[n]<-{body=a,x=p.x,y=p.y,z=p.z,h=a.dir,manual=a.manuaction};
+    // A field leader's support sphere is centred above the snow. Its rig
+    // is lowered once by seatFieldRig. Events use the ground itself.
+    if(!n)a.seatFieldRig();
+    m.place(a,x,2.0185547+(a["fieldSupport"]||0.),z,west);
+};
+local finish=function(st,q){
+    if(!q || st.rtHidaMarker!=q)return;
+    st.rtHidaMarker=null;
+    foreach(n,s in q.held){
+        local a=s.body;
+        if(!a || !a.alive)continue;
+        if(a.manuaction!=s.manual)a.manuaction=s.manual;
+        if(n && m.actor(st,n)!=a || !n && st.player3d!=a)continue;
+        m.release(a);
+        m.place(a,s.x,s.y,s.z,s.h);
+    }
+    if(st==::rpgstage)st.resetCamerawork({fade=0,easing=2});
+};
+local view=function(st,x,y,z,width,yaw,tilt,fade){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=width,hpb=[yaw,tilt,0.],
+        dpos=[x-p.x,y-p.y-.9,z-p.z],fade=fade,easing=2});
+};
+local sideBySide=function(q){
+    m.face(q.hero,::aimdir(q.hero.pos,q.kage.pos));
+    m.face(q.kage,::aimdir(q.kage.pos,q.hero.pos));
+};
+local steps=function(st,q,left,right,toLeft,toRight,duration){
+    local a=q.held[left].body,b=q.held[right].body;
+    q.moving=true;
+    m.walk(st,left,toLeft,a.pos.z,duration);
+    m.walk(st,right,toRight,b.pos.z,duration);
+    st.subthread(@(){
+        if(a.manuaction)a.manuaction.waitActionsAndMovements();
+        if(b.manuaction)b.manuaction.waitActionsAndMovements();
+        if(st.rtHidaMarker!=q)return;
+        m.release(a);
+        m.release(b);
+        q.moving=false;
+    },q.owner);
+};
+::Rokugan.hidaMarker <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M140" || !st.mainevent || st.mainevent!=st.getEvent(11))return;
+    local q=st.rtHidaMarker;
+    if(k=="end"){finish(st,q);return;}
+    if(k=="places" && !q){
+        local owner=st.mainevent;
+        for(local i=0;i<165 && (!st.player3d || !m.actor(st,8));i++)sleep(17);
+        local lord=m.actor(st,8);
+        if(!lord || !st.player3d || !st.player3d["nativeBody"] || owner!=st.mainevent)return;
+        q={owner=owner,hero=st.player3d,kage=lord,held={},key="",moving=false};
+        st.rtHidaMarker=q;
+        owner._setstopfunc("rt_hida_marker",@()finish(st,q));
+        keep(q,0,st.player3d,31.08,10.58);
+        keep(q,8,lord,30.37,11.55);
+        local s=m.actor(st,9),t=m.actor(st,10);
+        if(s && t && ::rpgvar.G051 && ::rpgvar.G1178){
+            keep(q,9,s,33.72,10.05);
+            keep(q,10,t,33.26,11.17);
+        }
+        view(st,29.922,3.141,11.187,3.036,11.,15.,0);
+    }
+    if(!q || q.owner!=st.mainevent)return;
+    if(!pair(st,q)){finish(st,q);return;}
+    if(k=="marker" || k=="still"){
+        for(local i=0;i<220 && q.moving && st.rtHidaMarker==q;i++)sleep(17);
+        if(st.rtHidaMarker!=q)return;
+        if(q.moving){finish(st,q);return;}
+    }
+    q.key=k;
+    if(k=="walk"){
+        steps(st,q,0,8,29.11,28.40,1542);
+    }else if(k=="marker"){
+        view(st,28.622,3.152,11.433,2.901,19.,17.,264);
+    }else if(k=="thanks"){
+        sideBySide(q);
+        view(st,28.74,3.394,11.175,2.133,21.,12.,228);
+    }else if(k=="west"){
+        view(st,28.624,3.226,11.295,2.885,29.,14.,332);
+    }else if(k=="answer"){
+        view(st,28.773,3.504,11.193,1.857,18.,12.,393);
+    }else if(k=="wall"){
+        m.face(q.hero,0.);
+        view(st,29.028,3.508,11.391,3.111,1.,4.,462);
+    }else if(k=="eggs" && q.held[9] && q.held[10] &&
+             m.actor(st,9)==q.held[9].body && m.actor(st,10)==q.held[10].body){
+        view(st,30.844,2.973,10.815,3.817,32.,17.,238);
+        steps(st,q,9,10,30.65,30.19,1577);
+    }
+};

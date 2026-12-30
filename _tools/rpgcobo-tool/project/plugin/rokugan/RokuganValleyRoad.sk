@@ -1,0 +1,178 @@
+// Five later ways out of the glade. Nothing in this module writes a flag.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion;
+local previous=d.direct;
+local company={
+    souls={},
+    banners={naohida="EP1101",iuchiBearer="EP515",soshiBearer="EP515"},
+    eyes={karasu="EP322"},
+    sacks={elder="EP462",cook="EP697",child="EP333"},
+    cakon={hiro="EP1125",neighbor="EP462",youth="EP463"}
+};
+local gather=function(st,q,k){
+    if(!q["valley"])q.valley<-{};
+    if(q.valley[k])return;
+    if(!q.bank["grip"])q.bank.grip<-::getMotionData(::getResource("/resource/native_environment/court_jade_grip.mot"));
+    foreach(n,id in company[k]){
+        local b=id=="EP515"?::Rokugan.createFieldHumanoidFoe({mdlid=id}):
+            ::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(n,mesh){
+        local o=st.rtEnvironmentKit.add("court_jade_"..mesh,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[n]<-o;
+    };
+    if(k=="banners"){
+        add("violet","iuchi");
+        add("crimson","soshi");
+    }
+    if(k=="sacks"){
+        add("elderShield","rice");
+        add("cookShield","rice");
+    }
+    if(k=="cakon")add("sword","nodachi");
+    // A soft, feathered decal for each light. The existing scene owns
+    // every object, including both low veils of shadow between cedars.
+    local mote=function(tag,veil=false){
+        local file=veil?"/resource/native_environment/tex/cm_white.png":"/resource/town/smoke.png";
+        local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+        local section=o.mesh.face[0],p=section.m=clone section.m;
+        p.tec=skFXFindTechnique("decal.def");
+        p.tex0=::getTexture(::getResource(file));
+        p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;
+        p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+        o.updateSortOffset();o.setVisible(false);
+        st.scn.addObject(o);
+        q.props[tag]<-o;
+    };
+    if(k=="souls")for(local i=0;i<160;i++)mote("light"..i);
+    if(k=="eyes"){
+        mote("shade",true);
+        mote("distant",true);
+        foreach(i in [0,1]){
+            mote("shine"..i);
+            mote("iris"..i);
+        }
+    }
+    q.valley[k]<-true;
+};
+local trace=function(o,x,y,z,h,w,height,tint){
+    o.pos(x,y,z);
+    o.scale(w,height,1.);
+    o.rot.setHPB(h,0.,0.);
+    o.mesh.face[0].m.Kd=tint;
+    o.matdirty=true;
+    o.setVisible(true);
+};
+local wall=function(q,put,ease){
+    local t=q.ms;
+    for(local i=0;i<160;i++){
+        local n=i%80,second=i>=80,s=n%2==0?-1.:1.,x=.0,y=.0;
+        local phase=t*(.00031+.000053*(i%4))+.327*i;
+        phase-=Math.floor(phase);
+        if(n<48){
+            // Seven low battlements and two higher gate towers.
+            local j=int(n/2);
+            x=s*(.05+j*.102);
+            y=j<2?1.473:j<5?1.857:j<19?1.215:1.678;
+            if(j%4<2)y+=.194;
+        }else if(n<64){
+            local j=int((n-48)/2);
+            x=2.393*s;
+            y=.076+j*.209;
+        }else if(n<72){
+            x=.472*s;
+            y=.071+int((n-64)/2)*.204;
+        }else{
+            local a=.171+.361*int((n-72)/2);
+            x=.472*s*Math.cos(a);
+            y=.742+.477*Math.sin(a);
+        }
+        local u=ease((t-6.82*n)/949.),p=i*1.762+t*.003;
+        if(second && n%3==0){
+            // These lights never settle. They drift up through the outline.
+            x*=.624+.376*phase;
+            y=.066+phase*1.962;
+        }
+        local r=(second?.178:.048)*(.97+.217*Math.sin(p));
+        local a=(second?81.:204.)*(.73+.27*Math.sin(p+.314));
+        local z=7.619+.183*Math.sin(phase*6.283+i);
+        x+=.022*Math.cos(p)+(.927-.927*u)*Math.sin(i);
+        y=y*(.474+.526*u)+.042*Math.cos(p)+(second?.131*(phase-.5):0.);
+        trace(q.props["light"..i],23.0+x,2.035+y,z,0.,r,r*(second?1.59:1.15),
+            (i%8==0?0xffdf9f00:second?0x3da3eb00:0xadfbff00)|int(a));
+    }
+    q.aim=[23.,3.054,7.677,3.647,-5.,8.];
+};
+local bone=function(b,name,offset=null){
+    local r=b.nativeBody,frame=r.findBone(name).mat;
+    local v=offset?offset.transform(frame):frame.getTranslation(Vector3D());
+    local x=v.x*r.scale.x,z=v.z*r.scale.z,s=Math.sin(b.dir),c=Math.cos(b.dir);
+    return Vector3D(b.pos.x+x*s-z*c,b.pos.y-(b["fieldSupport"]||0.)+v.y*r.scale.y,b.pos.z+x*c+z*s);
+};
+local grip=function(b){
+    // The handle passes between the thumbs and the curled middle fingers.
+    local l=bone(b,"handF"),r=bone(b,"handN"),a=4.55*b.nativeBody.scale.x;
+    return Vector3D(.5*(l.x+r.x)+a*Math.sin(b.dir),.5*(l.y+r.y),.5*(l.z+r.z)+a*Math.cos(b.dir));
+};
+local flags=function(q,put,ease){
+    local t=q.ms;
+    put(q.cast.naohida,23.001,2.022,6.891,3.283,q.bank.time,10.+19.*ease(t/1290.));
+    foreach(i,n in ["iuchiBearer","soshiBearer"]){
+        local b=q.cast[n],s=i==0?-1.:1.,u=ease((t-i*171.)/1134.);
+        put(b,23.+.967*s,2.022,7.645,3.14159-.441*s,q.bank.grip,4.+53.*u);
+        local g=grip(b);
+        m.prop(q.props[i==0?"violet":"crimson"],g.x,g.y,g.z,-.184*s+.043*Math.sin(t*.004+i),0.);
+    }
+    q.aim=[23.,3.247,7.381,3.057,2.,10.];
+};
+local watch=function(q,put,ease){
+    local t=q.ms,u=ease(t/1447.),b=q.cast.karasu;
+    put(b,28.95,2.012,10.,-1.571,q.bank.time,7.+12.*u);
+    trace(q.props.distant,29.578,2.94,10.,1.571,7.,6.,0x0b143766);
+    trace(q.props.shade,28.488,2.94,10.,1.571,6.,5.,0x080f2218);
+    foreach(i in [0,1]){
+        // The two openings are in the rigid porcelain mask. Relative to
+        // the head joint, local X is the ear axis and Z points forward.
+        local p=bone(b,"head",Vector3D(i==0?-1.96:1.96,10.72,4.82));
+        local a=int(165.+69.*u+15.*Math.sin(t*.006));
+        trace(q.props["shine"..i],p.x-.002,p.y,p.z,1.571,.019,.014,0x4aff9300|int(a*.534));
+        trace(q.props["iris"..i],p.x-.001,p.y,p.z,1.571,.009,.008,0xa6ffbd00|a);
+    }
+    q.aim=[28.95,3.208+.052*u,10.,.812,90.,5.-2.*u];
+};
+local defend=function(q,put,ease){
+    local t=q.ms;
+    put(q.cast.child,23.003,2.022,7.848,3.332,q.bank.time,3.+10.*ease(t/1129.));
+    foreach(i,n in ["elder","cook"]){
+        local b=q.cast[n],s=i==0?-1.:1.,u=ease((t-149.*i)/1174.);
+        put(b,23.+s*(.618-.135*u),2.018,7.052,3.142+.152*s,q.bank.grip,61.+56.*u);
+        local g=grip(b);
+        m.prop(q.props[n.."Shield"],g.x,g.y,g.z,b.dir,.0);
+    }
+    q.aim=[22.993,2.845,7.263,2.191,-9.,28.];
+};
+local village=function(q,put,ease){
+    local t=q.ms,u=ease(t/1471.),b=q.cast.hiro;
+    put(q.cast.neighbor,21.883,2.024,7.556,3.457,q.bank.time,9.+22.*u);
+    put(q.cast.youth,24.054,2.031,7.712,2.862,q.bank.time,6.+28.*u);
+    put(b,23.,2.022,6.935,2.615,q.bank.grip,120.+57.*u);
+    local g=grip(b);
+    m.prop(q.props.sword,g.x,g.y,g.z,-.37,0.);
+    q.aim=[23.044,3.419,7.082,3.279,-7.,9.];
+};
+d.direct=function(q,put,ease){
+    local k=q.key;
+    if(!(k in company)){previous(q,put,ease);return;}
+    gather(::rpgstage,q,k);
+    if(k=="souls")wall(q,put,ease);
+    else if(k=="banners")flags(q,put,ease);
+    else if(k=="eyes")watch(q,put,ease);
+    else if(k=="sacks")defend(q,put,ease);
+    else village(q,put,ease);
+};
+::Rokugan.valleyRoad <- function(k){::Rokugan.forestRoad(k);};

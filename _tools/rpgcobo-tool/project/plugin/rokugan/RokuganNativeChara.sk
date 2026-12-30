@@ -4947,11 +4947,13 @@ class RokuganNativeFoe extends RokuganNativePicture
 			nativeWeaponPath = nativeWeapon ? person["weaponItem"] || person["weapon"] : null;
 			if( weapon && nativeWeapon) nativeWeaponPath = weaponId;
 		}
+		local foeOrnaments = [];
 		foreach( role in (ornaments[key] || [])){
 			if( role == "flower_comb" && !ClientConfig.showHeadwear()) continue;
 			local part = nativeLighting( SK3DObject( ornamentRoot .. key .. "_" .. role .. ".pm"), 3);
 			nativeBody.assignBonesToPolygonMesh( part.mesh);
 			nativeBody.addChild( part);
+			foeOrnaments .. part;
 		}
 		nativeCombatMotion = nativeBody.motion;
 		local size = spec.scale * (person ? person["heightScale"] || 1.0 : 1.0);
@@ -4959,6 +4961,8 @@ class RokuganNativeFoe extends RokuganNativePicture
 		if( proportions) nativeBody.scale << Vector3D( proportions[0], proportions[1], proportions[2]).scale( humanScale);
 		else nativeBody.scale << Vector3D( size, size, size);
 		if( person && person["width"]) setTravelerWidth( person.width);
+		// Track visibility after the width pass. These pieces already use the original body bones.
+		nativeOrnaments = foeOrnaments;
 		nativeBody.rot.setHPB( Math.HPI, 0.0, 0.0);
 		addChild( nativeBody);
 		nativeKey = key;

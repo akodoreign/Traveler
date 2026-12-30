@@ -20,6 +20,8 @@ class FordGuest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         data = json.loads((PROJECT / "data/map.json").read_bytes())
+        import truce_post
+        data["M275"]=truce_post.original(data["M275"])
         cls.ford = {m: {"event": {eid: data[m]["event"][eid]}}
                     for m, eid in (("M275", "#6#"), ("M276", "#11#"))}
         cls.index = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]

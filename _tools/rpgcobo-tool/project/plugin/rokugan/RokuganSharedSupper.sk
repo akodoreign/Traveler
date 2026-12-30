@@ -1,0 +1,133 @@
+// At the roadside inn, the seven companions are the ones already here.
+local m=::Rokugan.roadMotion,r=::Rokugan;
+local d={motion={meal="native_environment/inn_supper_company"},roles={quiet="P107"},
+         prefix="inn_supper_",props=["long","small","pot","note"],cover=[]};
+for(local i=0;i<8;i++){
+    d.props.append("seat"..i);
+    d.props.append("bowl"..i);
+}
+d.mesh<-@(k)k.startsWith("seat")?"seat":k.startsWith("bowl")?"bowl":k;
+r.forestRoads.M455<-d;
+local view=function(st,p,ms){
+    local a=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+        dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=ms,easing=2});
+};
+local clear=function(b){
+    local l=b.animlayers.layers[0];
+    if(l)l.locked=0;
+    b.anime2({id="stand"});
+};
+local resident=function(st,id){
+    local e=st.getEvent(id),a=m.actor(st,id);
+    if(!a || !a.alive || !a["nativeBody"] || !e || !e.page || e.page!=e.selectPage())return null;
+    return a;
+};
+local release=function(q,id){
+    local set=q["guests"],p=set?set[id]:null;
+    if(!p)return;
+    set[id]=null;
+    local a=p.a,st=p.st,e=st.getEvent(id);
+    if(!a || !a.alive || !e || e.stage!=st || e["rp3d"]!=a)return;
+    a.setFieldNpcScale(p.scale);
+    a.animlayers.layers[0]=p.main;
+    a.animlayers.layers[1]=p.extra;
+    a.manuaction=p.manual;
+    a.animemap=p.bank;
+    m.place(a,p.x,p.y,p.z,p.h);
+    if(p.gear && p.gear==a.nativeWeapon)p.gear.setVisible(p.show && a.visible);
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.animating=a.nativeBody.animating=true;
+};
+local borrow=function(q,id){
+    local st=::rpgstage,a=resident(st,id);
+    if(!a)return null;
+    if(!q["guests"])q.guests<-{};
+    local old=q.guests[id];
+    if(old)return old.a==a?a:null;
+    local p=a.pos,v=a.animlayers.layers;
+    q.guests[id]<-{a=a,st=st,scale=a.fieldNpcScale,x=p.x,y=p.y,z=p.z,h=a.dir,manual=a.manuaction,main=v[0],extra=v[1],
+                   bank=a.animemap,gear=a["nativeWeapon"],show=!!a["nativeWeapon"] && !!a.nativeWeapon.visible};
+    a.setFieldNpcScale(1.);
+    a.animemap=clone a.animemap;
+    v[0]=null;v[1]=null;
+    a.anime2({id="stand"});
+    return a;
+};
+local layers=function(a,id){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=id){
+        if(l)l.locked=0;
+        l=a.anime2({id=id});
+    }
+    return l;
+};
+local frame=function(b,bank,f,happy){
+    local layer=layers(b,happy?"laugh":"stand");
+    if(!layer)return;
+    layer.partsmap=bank.partsmap;
+    layer.frametime=f;
+    layer.weight=1.;
+    layer.animating=false;
+    b.animlayers.layers[1]=null;
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    if(b["updateTravelerWidth"])b.updateTravelerWidth();
+    b.animating=b.nativeBody.animating=true;
+};
+local places=[[6.48,8.47,1],[6.08,6.53,0],[9.92,8.47,2],[11.32,8.47,0],
+              [7.36,6.53,1],[9.07,6.53,2],[10.75,6.53,0],[8.282,8.47,3]];
+d.releaseCourt<-function(q){
+    for(local i=2;i<9;i++)release(q,i);
+    clear(q.cast.quiet);
+    q.paperView<-false;
+};
+local here=function(st){
+    for(local i=2;i<9;i++)if(!resident(st,i))return false;
+    return true;
+};
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,k=q.key,o=q.props;
+    if(!here(st)){r.forestRoad("end");return;}
+    m.prop(o.long,7.75,1.,7.5,0.,0.);
+    m.prop(o.small,10.5,1.,7.5,0.,0.);
+    m.prop(o.pot,7.785,1.578125,7.51,0.,0.);
+    if(k=="note")m.prop(o.note,8.203,1.578125,7.44,0.,0.);
+    foreach(i,p in places){
+        local a=i==7?q.cast.quiet:borrow(q,i+2);
+        if(!a){r.forestRoad("end");return;}
+        local far=p[1]>7.5,t=q.clock*(.019+i*.00037)+i*19.;
+        m.prop(o["seat"..i],p[0],1.,p[1],0.,0.);
+        o["seat"..i].scale(.03125,.0459,.03125);
+        m.prop(o["bowl"..i],p[0],1.578125,far?7.84:7.16,0.,0.);
+        put(a,p[0],1.239,p[1],far?Math.PI:0.);
+        frame(a,q.bank.meal,73.*p[2]+t-72.*Math.floor(t/72.),i==7?k=="smile":i==2 || i==5);
+    }
+    if(k=="note"){
+        q.aim=[8.203,1.601,7.44,.626,0.,67.];
+        if(q.ms>336. && !q["paperView"]){
+            q.paperView<-true;
+            view(st,q.aim,178);
+        }
+    }
+    else if(k=="smile" || k=="girl" || k=="mistake")q.aim=[8.282,1.883,8.326,.842,4.,1.];
+    else q.aim=[8.67,1.726,7.50,4.006,0.,36.];
+};
+local holds={inn=0.,voices=2635.,smile=2416.,girl=1833.,space=1004.,mistake=1936.,note=2153.};
+r.sharedSupper<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M455" || !st.mainevent || st.mainevent!=st.getEvent(9))return;
+    local owner=st.mainevent,q=st.rtForestRoad;
+    if(k=="inn"){
+        view(st,[12.4,1.66,7.5,10.2,0.,49.],1);
+        for(local i=0;i<105 && owner==st.mainevent && !here(st);i++)sleep(17);
+        if(!here(st)){
+            if(st==::rpgstage && owner==st.mainevent)st.resetCamerawork({fade=150,easing=2});
+            return;
+        }
+    }else{
+        if(!q || q.owner!=owner)return;
+        for(local i=0;i<229 && q.owner==owner && q.ms<holds[q.key];i++)sleep(17);
+        if(q.owner!=owner)return;
+    }
+    if(st==::rpgstage && owner==st.mainevent && !st.battle)r.forestRoad(k);
+};

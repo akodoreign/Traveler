@@ -1,0 +1,59 @@
+// Observe the two legitimate owners and the complete cleanup before battle.
+local r=::Rokugan;
+local a=::arguments.find(@(v)v.startsWith("-rtink_"));
+if(!a)throw "Missing ink trial";
+local name=a.slice(3);
+local read=function(st,q,frame){
+    local cast=0,blades=0,marks=0,wings=0,props=0,ambient=0,clouds=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                cast++;
+                printf("[SMOKE-ACTOR] %S %S %S %.4f %.4f %.4f %.4f\n",frame,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z,b.dir);
+            }
+            if((n=="west" || n=="east") && b["nativeWeapon"] && b.nativeWeapon.visible)blades++;
+            if(n=="empress")foreach(m in b.nativeDecals || [])if(m && m.visible)marks++;
+        }
+        foreach(n,o in q.props)if(o.visible){
+            if(n.startsWith("drift"))clouds++;else props++;
+            if(n.startsWith("smoke") || n.startsWith("curl"))wings++;
+        }
+    }
+    printf("[SMOKE-FOG] %S %d\n",frame,clouds);
+    local old=r.roadMotion.actor(st,1),bits="";
+    foreach(v in ["G1190","G1191","G1195","G1192","G1193","G1194","G1197"])
+        bits+=int(!!::rpgvar[v]);
+    printf("[SMOKE] %S %S G%S H%d B%d A%d K%d L%d W%d P%d V%d I%d\n",frame,st.mapid,bits,
+        int(::rpgvar.G1189||0),r.fBits(),cast,blades,marks,wings,props,
+        int(!!old && !!old.alive && !!old.visible),::rpgstat.countItems("I443",false));
+};
+if(r["rtInkRead"]){
+    local st=::rpgstage;
+    read(st,st["rtForestRoad"],"final");
+    return;
+}
+r.rtInkRead<-true;
+newthread().start(@(){
+    local seen={},fired=false;
+    while(1){
+        sleep(14);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453" || !st["player3d"])continue;
+        local q=st["rtForestRoad"];
+        if(fired && q && !q.owner){
+            read(st,q,"released");
+            return;
+        }
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(s in [["lift",438],["lift",1182],["lift",1962],["vow",819],
+                      ["swords",461],["swords",1433],["swords",2351]]){
+            if(q.key!=s[0] || q.ms<s[1])continue;
+            local label=s[0]..s[1];
+            if(seen[label])continue;
+            seen[label]<-true;
+            read(st,q,label);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..label..".raw");
+            fired=true;
+        }
+    }
+});

@@ -1828,7 +1828,10 @@ def yosai_inn(ev, x, z, mid):
     repeat_reqs = [flag("G607"), *available]
     first_reqs = available if mid in YOSAI_MEET else repeat_reqs
     mood = "neutral" if mid in ("M111", "M415") else None
-    return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, [sayd("Yosai", line, mood)] + ask)], reqs=first_reqs)
+    repeat = [sayd("Yosai", line, mood)] + ask
+    if mid == "M228":
+        repeat.insert(0, script("::rpgstage.searchpush = 0;"))
+    return ev.talk(x, z, SC["yosai"], first + [(repeat_reqs, repeat)], reqs=first_reqs)
 
 
 # Duels are one on one: Togashi Yosai steps aside for any duel group (enemies with rt_duel / rt_firstblood, read from
@@ -8687,15 +8690,18 @@ def burned_bridge_village():
                                  "that.")
     ev.npc(48, 18, SC["charmseller"], "Buying? Selling? Smuggling? I mean - trading.")
     ev.chest(66, 10, "I131", 2)                                             # under the bridge piles
-    ev.talk(63, 11, "CE000", [(None, [narrate("The bandit's toll box, heavy with the refugees' zeni.")]),
+    ev.talk(63, 11, "CE000", [(None, [narrate("The bandit's toll box, heavy with the refugees' zeni."),
+                                   script("::rpgstage.searchpush = 0;")]),
                               ([flag("G520"), flag("G524", False)], [
                                   narrate("The bandit's toll box: 1,500 zeni of the refugees' money."),
                                   choices(("Give it back to the refugees.", [setf("G060", 2, "+="),
                                                                             narrate("The widow cries. (Honor +2)"),
                                                                             setf("G524")]),
                                           ("Keep it.", [{"cmd": "cmd_moneyop", "op": 0, "amount": 1500},
-                                                        narrate("Got 1,500 zeni."), setf("G524")]))]),
-                              ([flag("G524")], [narrate("The empty toll box.")])], trigger=1)
+                                                        narrate("Got 1,500 zeni."), setf("G524")])),
+                                  script("::rpgstage.searchpush = 0;")]),
+                              ([flag("G524")], [narrate("The empty toll box."),
+                                                script("::rpgstage.searchpush = 0;")])], trigger=1)
     shrine_rites(ev, 78, 22, "A roadside Hachiman shrine, hung with refugees' prayer slips.",
                  "Shizue kneels among the prayer slips. Most ask for the bridge.")
     return m, ev
@@ -19135,6 +19141,7 @@ JOURNEY_GATHER = [
     narrate("${::Rokugan.fSummary( true)}"),
 ]
 HIRO_OFFER = [
+    script("::rpgstage.searchpush = 0;"),
     say("Hiro", "Sayo. The tiger is loud tonight. I don't want to hurt anyone. I only want to bury people kindly."),
     say("Sayo", "Then we find a way to make it quiet."),
     say("Hiro", "Tomie's family drank from the old well near her hut. If the water is clean again, it might undo this."),
@@ -19216,10 +19223,12 @@ F01_ROAD = [narrate("The Plains of Thunder, at the end of the Month of the Monke
                                               "count the ninth. There's always a ninth. It's usually me."),
                                  setf("G608", False)]),
             setf("G1162"),
-            narrate("The eight travel together now: two parties of four. Party A walks and fights; Party B keeps "
-                    "pace and waits its turn. (Swap them at an inn or a save shrine, and at the shrine's stockade "
-                    "gate between waves. Whoever steps in has kept up: they share the party's level.)"),
-            narrate("${::Rokugan.fSummary()}"),
+            if_([flag("G1160", 0)],
+                [narrate("${::Rokugan.fSummary( true)}")],
+                [narrate("The eight travel together now: two parties of four. Party A walks and fights; Party B keeps "
+                         "pace and waits its turn. (Swap them at an inn or a save shrine, and at the shrine's stockade "
+                         "gate between waves. Whoever steps in has kept up: they share the party's level.)"),
+                 narrate("${::Rokugan.fSummary()}")]),
             narrate("Objective: the Shrine of Osano-Wo, east across the plain.")]
 F01_ROAD = [if_([flag("G1801")],
                 [narrate("The Plains of Thunder. The travelers reach the shrine road together."),
@@ -19329,8 +19338,12 @@ F01_GATE = [narrate("The Shrine of Osano-Wo: a stockade of black timber on the o
                                      "and death got bored first. Shop. Eat. Sleep a little. They come at dusk.")] + \
     guest_join(15) + [
     setf("G1172"),
-    narrate("Objective: the stockade gate, east, when everyone is ready. (Seven waves; the parties change places at "
-            "the gate after each. The pilgrim hall is full of the wounded once the fighting starts.)"),
+    # The objective registry and marker still use 175 for either roster.
+    if_([flag("G1160", 0)],
+        [narrate("Go east to the stockade gate when you're ready. Hold it for seven waves. Once the "
+                 "fighting starts, the wounded will fill the pilgrim hall."), setf("G1227", 175)],
+        [narrate("Objective: the stockade gate, east, when everyone is ready. (Seven waves; the parties change places at "
+                 "the gate after each. The pilgrim hall is full of the wounded once the fighting starts.)")]),
     choices(("Rest and save.", REST_ALL + [narrate("(Rested. HP and MP restored.)"),
                                            {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]),
             ("Not now.", []))]
@@ -19452,17 +19465,25 @@ F03_HERALD = [narrate("Smoke. Silence. The horde breaks and flees into the fores
               narrate("Objective: the Shinomen Mori, out through the stockade gate. Four days.")]
 
 
+# With no reserve, the middle option lists the current travelers.
+GATE_LABEL = '${::Rokugan.fBits() ? "Change the parties." : "Review travelers."}'
+GATE_LIST = narrate('${::rpgstat.members.filter( @( a) a).map( @( a) a.name).join( ", ")}.')
+GATE_MENU = [if_([flag("G1160", 0)], [GATE_LIST], PARTY_MENU)]
+GATE_REST = if_([flag("G1160", 0)], [narrate("(Rested. HP and MP restored.)")],
+                [narrate("(Rested. Both parties' HP and MP restored.)")])
+
+
 def wave_page(n):
     """The stockade gate before wave n (n = 1..7): fight it, or change the parties first."""
-    fight = WAVE[n] + (AFTER_WAVE if n < 7 else F03_HERALD)
+    fight = WAVE[n] + ([if_([flag("G1160", 0)], [], AFTER_WAVE)] if n < 7 else F03_HERALD)
     return [narrate("The stockade gate. The drums in the forest are getting closer." if n == 1 else
                     "The stockade gate. Wave %d of seven is coming across the plain." % n),
-            choices(("Man the stockade. (Wave %d)" % n, fight), ("Change the parties.", PARTY_MENU),
+            choices(("Man the stockade. (Wave %d)" % n, fight), (GATE_LABEL, GATE_MENU),
                     ("Not yet.", []))]
 
 
 GATE_DONE = [narrate("The stockade gate stands open on the plain. Beyond it, the dark line of the Shinomen Mori."),
-             choices(("Go to the Shinomen Mori.", [go("M446", 3, 15)]), ("Change the parties.", PARTY_MENU),
+             choices(("Go to the Shinomen Mori.", [go("M446", 3, 15)]), (GATE_LABEL, GATE_MENU),
                      ("Leave it.", []))]
 
 
@@ -19564,9 +19585,9 @@ def finale_shrine(m, ev, x, z, text="A small stone shrine to the Fortunes, half 
     fb(m, x, z + 1, 3, 14)
     ev.talk(x, z - 1, "CE000", [(None, [
         narrate(text),
-        choices(("Rest and save.", REST_ALL + [narrate("(Rested. Both parties' HP and MP restored.)"),
+        choices(("Rest and save.", REST_ALL + [GATE_REST,
                                                {"cmd": "cmd_showui", "key": "menu_save", "op": None, "uiclose": 2}]),
-                ("Change the parties.", PARTY_MENU),
+                (GATE_LABEL, GATE_MENU),
                 ("Leave it be.", []))])], trigger=1)
 
 
@@ -19635,7 +19656,8 @@ NAGA_MARKS = [narrate("Across the path, through the moss and the ferns: a furrow
               say("Sayo", "The Naga are waking."),
               if_([flag("G1153")], [say("Sayo", "(beat) I met one. On a mountain. It lowered its spear for me.")]),
               narrate("From the trees, a pearl-and-bronze shape watches. It inclines its head, and is gone."),
-              say("Stich'Kik", "Snake-folk. Old-old. Not hers. (beat) Not anybody's.")]
+              if_([flag("G1178"), flag("G1187", False)],
+                  [say("Stich'Kik", "Snake-folk. Old-old. Not hers. (beat) Not anybody's.")])]
 CARVED = [narrate("A clearing. In the middle, carved out of a living tree: a kneeling samurai, a knife in his belly, "
                   "his face a sneer. The sap has run down the cut like blood."),
           narrate("The inscription, in a lovely court hand: \"Here is your bushido. Honestly.\""),
@@ -19650,7 +19672,8 @@ CARVED = [narrate("A clearing. In the middle, carved out of a living tree: a kne
           narrate("She walks past. One by one, so do the others.")]
 SHIN_A = [narrate("Something is waiting where the path narrows: a squat oni on a carpet of grey silk, and the silk "
                   "is moving."),
-          say("Stich'Kik", "(behind Natsuko's leg) Her pets. Her pets-pets."),
+          if_([flag("G1178"), flag("G1187", False)],
+              [say("Stich'Kik", "(behind Natsuko's leg) Her pets. Her pets-pets.")]),
           narrate("(Kumo brood: weak to Fire. The oni spawn: weak to Jade.)")]
 SHIN_B = [narrate("The trees here grow wrong: roots in the air, branches in the ground, dripping fire. Two of them "
                   "turn around."),
@@ -19777,7 +19800,8 @@ def shinomen_4():
 MAMORU = [narrate("A campfire in the forest, where there should be no one. An old hermit sits by it, roasting "
                   "something on a stick."),
           narrate("His shadow on the trees behind him has far too many legs."),
-          say("Stich'Kik", "(very still) ...Kumo. Old-old Kumo."),
+          if_([flag("G1178"), flag("G1187", False)],
+              [say("Stich'Kik", "(very still) ...Kumo. Old-old Kumo.")]),
           say("Mamoru", "Visitors. In my forest."),
           narrate("He looks up."),
           say("Mamoru", "Sit, or don't."),
@@ -19808,7 +19832,11 @@ MAMORU = [narrate("A campfire in the forest, where there should be no one. An ol
                     battle("M001", 166), setf("G1186"),
                     narrate("When the last spider falls, the fire is out and the hermit is gone. Somewhere in the "
                             "trees, someone sighs, unimpressed.")])),
-          narrate("Objective: the glade. Stich'Kik says it is close now. He has stopped talking.")]
+          # A first visit after collecting the plaque must leave the glade objective intact.
+          if_([flag("G1187", False)], [
+              if_([flag("G1178")],
+                  [narrate("Objective: the glade. Stich'Kik says it is close now. He has stopped talking.")],
+                  [narrate("Continue to the glade."), setf("G1227", 178)])])]
 
 
 def kumo_fire():
@@ -19842,17 +19870,21 @@ GLADE = [narrate("A glade of terrible beauty: flowers made of something that isn
          narrate("She takes it down, very carefully, and holds it."),
          say("Shizue", "(quietly) I'll carry it the rest of the way.")] + \
     got("I443", "the \"Duty\" Plaque") + [
-    say("Stich'Kik", "(stopping at the edge of the flowers, shaking) Here. Glade. Stich'Kik not go further. Not ever."),
-    say("Natsuko", "You don't have to. Wait for us at the shrine."),
-    if_([flag("G051")], [say("Stich'Kik", "...And then dry-cave. With eggs.")],
-        [say("Stich'Kik", "...And then dry cave.")]),
-    narrate("He goes back the way they came, fast, and doesn't look back."),
+    if_([flag("G1178")], [
+        say("Stich'Kik", "(stopping at the edge of the flowers, shaking) Here. Glade. Stich'Kik not go further. Not ever."),
+        say("Natsuko", "You don't have to. Wait for us at the shrine."),
+        if_([flag("G051")], [say("Stich'Kik", "...And then dry-cave. With eggs.")],
+            [say("Stich'Kik", "...And then dry cave.")]),
+        narrate("He goes back the way they came, fast, and doesn't look back."),
+    ]),
     narrate("Objective: the Empress waits beyond the flowers.")]
-LAST_SAVE = [narrate("Beyond this, the Empress waits. You will not return until it's over."),
-             choices(("Rest and save.", REST_ALL + [narrate("(Rested. Both parties' HP and MP restored.)"),
+LAST_SAVE = [if_([flag("G1197"), flag("G1800"), flag("G1208", False)],
+                 [narrate("The path returns to the quiet heart of the glade.")],
+                 [narrate("Beyond this, the Empress waits. You will not return until it's over.")]),
+             choices(("Rest and save.", REST_ALL + [GATE_REST,
                                                     {"cmd": "cmd_showui", "key": "menu_save", "op": None,
                                                      "uiclose": 2}]),
-                     ("Change the parties.", PARTY_MENU),
+                     (GATE_LABEL, GATE_MENU),
                      ("Leave it.", []))]
 GLADE_ON = [if_([flag("G1197")],
                 [narrate("The path returns to the quiet heart of the glade."),
@@ -20173,10 +20205,21 @@ BEST_FOUR = [setf("G1196", False)] + [if_([flag("G1196", False)],
                                           [narrate("${::Rokugan.fFight()}"),
                                            choices(("These four. (Begin.)", [setf("G1196")]),
                                                    ("Trade one traveler.", TRADE_ONE))])] * 6
+# Keep a confirmation before phase three for a joined party. Once
+# confirmed, the same G1196 flag skips the remaining five opportunities.
+BEST_FOUR[1] = if_([flag("G1160", 0)], [choices(("Begin.", [setf("G1196")]))], [BEST_FOUR[1]])
+
+
+def final_roster_prompt(split, joined=None):
+    return if_([flag("G1160", 0)], [narrate(joined)] if joined else [], [split])
+
+
 F09_FINAL = [narrate("Act 4 - \"The Empress of Nothing\"."),
-             narrate("(Party A fights the first phase. Party B fights the second. Choose your best four, of all eight, "
-                     "for the third. Shields broken in the debate are already gone.)"),
-             narrate("${::Rokugan.fFight()}"),
+             final_roster_prompt(
+                 narrate("(Party A fights the first phase. Party B fights the second. Choose your best four, of all "
+                         "eight, for the third. Shields broken in the debate are already gone.)"),
+                 "(The battle has three phases. Shields broken in the debate are already gone.)"),
+             final_roster_prompt(narrate("${::Rokugan.fFight()}")),
              narrate("She rises into the air on wings of smoke."),
              say("Doji Nashiko", "You'll be my court. All of you. On your knees, forever."),
              narrate("Two samurai step out of the trees behind her, swords drawn, eyes on her and nowhere else: her "
@@ -20185,9 +20228,9 @@ F09_FINAL = [narrate("Act 4 - \"The Empress of Nothing\"."),
              battle("M001", 167), setf("G1192"),
              narrate("The Bride rises out of reach, laughing. Her champions sit down in the poppies, blinking, "
                      "freed."),
-             script("::Rokugan.fSwapAll();"),
-             narrate("Party B steps in."),
-             narrate("${::Rokugan.fFight()}"),
+             final_roster_prompt(script("::Rokugan.fSwapAll();")),
+             final_roster_prompt(narrate("Party B steps in.")),
+             final_roster_prompt(narrate("${::Rokugan.fFight()}")),
              narrate("The glade dissolves into an inky starfield. Each traveler sees, for a moment, their own death - "
                      "and their hair begins to whiten."),
              say("Doji Nashiko", "Look. Look how you end. All of you, old and alone, in the dark."),
@@ -20197,7 +20240,7 @@ F09_FINAL = [narrate("Act 4 - \"The Empress of Nothing\"."),
                      "you."),
              narrate("Her loveliness peels away. A black-edged wound in her throat pulses with Fu Leng's glowing "
                      "blood. Her eye-sockets are empty, and glow blue."),
-             narrate("(The last phase: choose your best four, of all eight.)")] + BEST_FOUR + [
+             final_roster_prompt(narrate("(The last phase: choose your best four, of all eight.)"))] + BEST_FOUR + [
              say("Doji Nashiko", "(a voice like a court of the dead) I was going to be EMPRESS!"),
              narrate("(Weak to jade, crystal and obsidian - obsidian Taints its user. Everything the eight learned of "
                      "her in eight stories is a weapon now.)"),
@@ -20414,7 +20457,7 @@ CODA = {
               {"cmd": "cmd_wait", "time": 760},
               say("Natsuko", "Not by dying."),
               narrate("She turns back toward the Wall."),
-              shot([flag("G051")], "Squeak and Stich'Kik trot behind her, arguing about eggs.")],
+              shot([flag("G051"), flag("G1178")], "Squeak and Stich'Kik trot behind her, arguing about eggs.")],
     "G1199": [narrate("The Kakita Dueling Academy. Kakita Rensei performs his kata on the white sand."),
               narrate("The left foot does not hesitate."),
               narrate("In a doorway, his father watches."),
@@ -20486,7 +20529,10 @@ def with_coda(builder, f):
     def b(*a, **k):
         m, ev = builder(*a, **k)
         for x, z, mdl, d, extra in CODA_SPOTS.get(f, ()):
-            ev.prop(x, z, mdl, d=d, reqs=coda_props(f) + ([extra] if extra else []))
+            reqs = coda_props(f) + ([extra] if extra else [])
+            if f == "G1198" and mdl == EP_STICHKIK:
+                reqs.append(flag("G1178"))
+            ev.prop(x, z, mdl, d=d, reqs=reqs)
         i = CODA_FLAGS.index(f)
         nxt = CODA_FLAGS[i + 1] if i + 1 < len(CODA_FLAGS) else "G1206"
         x, z = CODA_GO[f][2:4]
@@ -23215,6 +23261,9 @@ def marker_pass(mp):
                                                               for k, v in sorted(links.items())))
         f.write("::Rokugan.MK_GATES <- {\n%s\n};\n" % ",\n".join('\t["%s"] = %s' % (k, sq(v))
                                                               for k, v in sorted(gates.items()) if v))
+        if "M446" in mp:
+            import dry_cave
+            dry_cave.markers(beats)
         f.write("::Rokugan.MK_BEATS <- [\n%s\n];\n" % ",\n".join("\t" + sq(b) for b in beats))
         f.write("::Rokugan.MK_PATH <- {\n%s\n};\n" % ",\n".join('\t%s = "%s"' % (k, v) for k, v in sorted(path_of.items())))
         f.write("::Rokugan.MK_SHARED_PATH <- {\n%s\n};\n" % ",\n".join(
@@ -24118,6 +24167,9 @@ def side_quest_events(m, ev, mid):
                 # open her Charm menu or the next quest on this same press.
                 for _, commands in pages[-4:-1]:  # offer, reminder and receipt
                     commands.append(script("::rpgstage.searchpush = 0;"))
+            if key == "sq_bridge":
+                # Yumi is in reach of the final reply at this same spot.
+                pages[-1][1].append(script("::rpgstage.searchpush = 0;"))
         ev.talk(x, z, SC[spr], pages, d=2)
     for k, q in enumerate(SIDE_QUESTS):
         key, road, title, gmap, x, z, spr, gname, opens, hmap, gids, offer, hunt, remind, thanks, zeni, job = q

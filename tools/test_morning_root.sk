@@ -1,0 +1,76 @@
+// Read the last party without changing the roster or advancing dialogue.
+local r=::Rokugan,name=::arguments.find(@(a)a.startsWith("-rtorbit_")).slice(3);
+local panel=name=="orbit_dawn" || name=="orbit_rest";
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,j=0,p=0,w=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                if(n.startsWith("P10"))j++;
+                if(n=="P100"){
+                    local f=q["rootTrack"]?q.rootTrack.frame:-1.;
+                    printf("[ROOT-WALK] %S %.5f %.5f %.5f %.6f %.3f %S\n",tag,b.pos.x,b.pos.y,b.pos.z,b.dir,f,b.nativeKey);
+                    if(tag=="sit2301" || tag=="starving620"){
+                        foreach(id in ["pelvis","footN","footF","head"]){
+                            local pt=::RTU.sceneJoint(b,id);
+                            printf("[ROOT-JOINT] %S %S %.6f %.6f %.6f\n",tag,id,pt.x,pt.y,pt.z);
+                        }
+                    }
+                }
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+        }
+        foreach(n,o in q.props)if(o.visible)p++;
+    }
+    printf("[MORNING] %S G%d%d B%d O%d A%d J%d W%d P%d U%d E%d\n",tag,
+        int(!!v.G1194),int(!!v.G1197),r.fBits(),int(v.G1227||0),a,j,w,p,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(r["rtMorning"]){
+    if(panel)for(local i=0;i<1300 && (!r["rtMorningDone"] || !::rpgvar.G1197);i++)sleep(67);
+    read("final");return;
+}
+r.rtMorning<-true;
+local save=::arguments.indexOf("-rtmorningtap");
+if(save>=0){
+    local file=::arguments[save+1];
+    ::RPGStageEventRunner._morning_show<-::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI<-function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local stage=::rpgstage,pool=::rpgstat,v=::rpgvar;
+            if(stage.mapid!="M453" || !v.G1197 || v.G1398 || !r["rtMorningDone"])throw "Unexpected save";
+            read("saved");
+            pool.stagemap[stage.mapid]<-stage.getSnapshot();
+            pool.mapid=stage.mapid;pool.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(pool));
+            printf("[ROOT-SAVE] %S G%d\n",pool.mapid,int(!!v.G1197));
+        }
+        return this._morning_show(cmd);
+    };
+}
+local prev=r.morningRoot;
+r.morningRoot<-function(k){
+    if(k=="bellow")read("before");
+    prev(k);
+    read(k);
+    if(k=="end")r.rtMorningDone<-true;
+};
+newthread().start(@(){
+    local seen={};
+    while(!r["rtMorningDone"]){
+        sleep(17);
+        local st=::rpgstage;
+        local q=st?st["rtForestRoad"]:null;
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(pair in [["bellow",691],["bellow",2177],["bellow",4065],
+            ["daylight",879],["listen",1020],["meal",624],["sit",377],
+            ["sit",1215],["sit",2301],["starving",620]]){
+            local tag=pair[0]..pair[1];
+            if(seen[tag] || q.key!=pair[0] || q.ms<pair[1])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

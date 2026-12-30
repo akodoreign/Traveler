@@ -21,6 +21,9 @@ class JourneyGather(unittest.TestCase):
         import gen_maps as gm
         live = json.loads((PROJECT / "data/map.json").read_bytes())["M120"]["event"]["#500#"]
         event = gm.make("M120")[1].ev["#500#"]
+        from roads_together import original
+        live = original({"#500#": live}, "M120")["#500#"]
+        event = original({"#500#": event}, "M120")["#500#"]
         self.assertEqual(event["page"], live["page"])
         page = live["page"][1]
         self.assertEqual(page["reqs"], [gm.flag("G1801", False), gm.flag("G1800")])

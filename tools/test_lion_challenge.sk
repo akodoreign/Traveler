@@ -1,0 +1,38 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtrack_"));
+if(!arg)throw "Missing armory trial";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar,crew="",n=0,p=0,x=0.,y=0.;
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q && q.dir.slot=="lion_challenge"){
+        foreach(i,a in q.cast)if(a.visible)n++;
+        foreach(i,a in q.props)if(a.visible)p++;
+        x=q.props.obsidian_sword.pos.x;
+        y=q.props.obsidian_sword.pos.y;
+    }
+    printf("[ARMORY] %S %S G%d%d%d%d%d W%d I%d Q%d M%d A%d P%d X%.5f Y%.5f C%S\n",k,st.mapid,
+        int(!!v.G559),int(!!v.G560),int(!!v.G561),int(!!v.G562),int(!!v.G609),int(v.G1398||0),
+        ::rpgstat.countItems("I162",false),int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,x,y,crew);
+};
+read("field");
+if(!r["watchRack"]){
+    r.watchRack<-true;
+    local shots=[["tent",1210],["charge",687],["cousin",1214],["reply",716],["command",857],["hold",1331],
+        ["blade",1041],["sold",803],["eats",1360],["take",1073],["take",1841],["take",2591],["take",3213]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="lion_challenge")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="take1841"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

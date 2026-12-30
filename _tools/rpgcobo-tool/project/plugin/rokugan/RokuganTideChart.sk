@@ -1,0 +1,67 @@
+// Hold the original field resident, including their suspended pose and weapon.
+// The event's later page still belongs to the resident after the presentation.
+local r=::Rokugan,m=r.roadMotion;
+r.harbourResident<-function(st,q,id){
+    local person=q["resident"];
+    local e=st.getEvent(id),b=m.actor(st,id);
+    if(!e || !e.page || !b || !b.alive || e.page!=e.selectPage())return null;
+    if(person)return person.stage==st && person.body==b && person.id==id?b:null;
+    local p=b.pos,v=b.animlayers.layers;
+    q.resident<-{stage=st,body=b,id=id,scale=b.fieldNpcScale,x=p.x,y=p.y,z=p.z,h=b.dir,manual=b.manuaction,
+        front=v[0],back=v[1],gear=b.nativeWeapon,shown=!!b.nativeWeapon && !!b.nativeWeapon.visible};
+    b.setFieldNpcScale(1.);
+    v[0]=null;v[1]=null;
+    b.anime2({id="stand"});
+    return b;
+};
+r.returnHarbourResident<-function(q){
+    local pair=q["resident"];
+    if(!pair)return;
+    q.resident=null;
+    local b=pair.body,st=pair.stage;
+    if(!b || !b.alive)return;
+    local e=st.getEvent(pair.id);
+    if(!e || e["rp3d"]!=b)return;
+    b.setFieldNpcScale(pair.scale);
+    b.animlayers.layers[0]=pair.front;
+    b.animlayers.layers[1]=pair.back;
+    b.manuaction=pair.manual;
+    m.place(b,pair.x,pair.y,pair.z,pair.h);
+    if(b.nativeWeapon && b.nativeWeapon==pair.gear)b.nativeWeapon.setVisible(pair.shown && b.visible);
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.animating=b.nativeBody.animating=true;
+};
+r.harbourReader<-function(){
+    local reader=::rpgstat.members[0].dataid;
+    if(::rpgvar.G1321)foreach(i,a in ::rpgstat.members)if(a && a.dataid=="P101")reader=a.dataid;
+    return reader;
+};
+local d={motion={passing="native_environment/harbour_hand"},prefix="harbour_",props=["tide"],cover=[]};
+local holds={offer=2394.,accept=3071.,remember=1737.,hours=3171.};
+local offset={P100=1,P101=2,P102=3,P103=4,P104=5,P105=6,P106=7,P107=8};
+d.releaseCourt<-r.returnHarbourResident;
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,b=r.harbourResident(st,q,16);
+    if(!b){r.forestRoad("end");return;}
+    local k=q.key,t=q.ms;
+    local f=k=="offer"?65.*m.unit(t/1870.):k=="accept"?65.+79.*m.unit(t/2223.):144.;
+    local u=ease((f-8.)/54.),v=ease((f-85.)/56.);
+    local x=57.864,y=2.,z=11.12;
+    local pageX=x+.107*(1.-u)-.096*v,pageY=y+.846+.054*u-.021*v;
+    put(b,x+.43,y,z,-Math.HPI,q.bank.passing,f);
+    put(q.cast.reader,x-.43,y,z,Math.HPI,q.bank.passing,f+148.*q.dir.which);
+    m.prop(q.props.tide,pageX,pageY,z,0.,0.);
+    q.props.tide.updateMatrix();q.props.tide.matdirty=true;
+    if(k=="offer" || k=="remember")q.aim=[x,2.934,z,1.32,14.,18.];
+    else if(k=="accept")q.aim=[pageX,pageY+.052,z,.724,12.,33.];
+    else q.aim=[pageX,pageY,z,.369,90.,81.];
+};
+r.tideChart<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M210" || !::rpgstat.members[0])return;
+    local who=r.harbourReader(),route=clone d;
+    route.slot<-"chart_"..who;
+    route.which<-offset[who] || 2;
+    route.roles<-{reader=who};
+    r.holdRoadVisit(st,16,route,k,holds,k=="offer" || k=="remember");
+};

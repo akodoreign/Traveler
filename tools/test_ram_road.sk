@@ -1,0 +1,85 @@
+local r=::Rokugan;
+local snap=function(tag){
+    local st=::rpgstage,v=::rpgvar,team="",other="",f="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(i,x in r.fReserve())if(x)other+=i..x.dataid;
+    foreach(n in ["G1173","G1163","G1164","G1165","G1166","G1167","G1168","G1169","G1170","G050","G281","G217","G1174","G1175","G1212","G570","G1210","G1211","G1176"])f+=int(!!v[n]);
+    local q=st["rtRamRoad"],p=st["player3d"],count=0,d=st.searchdst;
+    if(q){
+        foreach(n,a in q.cast)if(a.visible)count++;
+        foreach(n,b in q.raiders)if(b.visible)count++;
+        foreach(n,o in q.props)if(o.visible)count++;
+    }
+    local town=r["town"];
+    if(town && town.stage==st && town.folk)foreach(b in town.folk)if(b["d"] && b.d.id==3 && b.d.k=="porter"){
+        local tool=b.tool && b.tools[b.tool],thing=0;
+        if(b.thing && b.things[b.thing])foreach(o in b.things[b.thing])if(o.visible)thing++;
+        printf("[PRESSURE-PORTER] %S S%d V%d H%d P%d\n",tag,int(b.awake && !b.hidden),
+            int(!!b.rp3d.visible),int(!!tool && !!tool.visible),thing);
+    }
+    local dst=d && d["event"] ? d.event.evid:-1;
+    printf("[PRESSURE] %S %S D%d %S %S B%d G%S O%d J%d E%d M%d U%d A%d\n",tag,st.mapid,dst,team,other==""?"-":other,
+        r.fBits(),f,int(v.G1227||0),int(v.G232||0),int(v.ERROR||0),int(!!p && !!p.visible),int(!!q && !!q.owner),count);
+};
+local settled=0;
+local first=!r["rtRamRoadProbe"],ok=false;
+for(local i=0;i<720;i++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M445" && st.player3d && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        local dst=st.searchdst;
+        if(!first || (dst && dst["event"] && dst.event.evid==17 && ++settled>=16)){ok=true;break;}
+    }
+    sleep(91);
+}
+if(!ok)throw "M445 gate or player unavailable";
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtpressure_"));
+if(!arg || !first)return;
+r.rtRamRoadProbe<-true;
+local file=arg.slice(3),seen={};
+r.rtPreviousRamRead<-r.ramRoad;
+r.ramRoad<-function(k){
+    this.rtPreviousRamRead(k);
+    if(k=="end")snap("released");
+};
+if(file=="pressure_interrupt"){
+    ::RPGStageEventRunner._previousRamStop<-::RPGStageEventRunner._setstopfunc;
+    ::RPGStageEventRunner._setstopfunc<-function(name,f){
+        if(name=="rt_ram_road")::Rokugan.rtEarlyRamStop<-f;
+        this._previousRamStop(name,f);
+    };
+}
+newthread().start(@(){
+    while(1){
+        sleep(18);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtRamRoad"];
+        if(!q || !q.owner)continue;
+        foreach(z in [["crack", 724], ["guard", 512], ["brands", 611], ["rhubarb", 721], ["ram", 391], ["ram", 819], ["ram", 1826], ["ride", 1085], ["wear", 465], ["name", 451], ["razor", 154], ["razor", 391], ["razor", 517], ["razor", 746], ["give", 487], ["empty", 473], ["empty", 1070], ["armor", 716], ["rest", 717], ["collar", 528], ["flare", 1062], ["horn", 770]]){
+            local tag=z[0]..z[1];
+            if(q.key!=z[0] || q.ms<z[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,a in q.cast)if(a.visible){
+                local j=r.roadMotion.joint,h=j(a,"head"),l=j(a,"handF"),f=j(a,"handN");
+                printf("[PRESSURE-ACT] %S %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f N%.3f %.3f %.3f\n",
+                    tag,n,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z,f.x,f.y,f.z);
+            }
+            foreach(i,b in q.raiders)if(b.visible)printf("[PRESSURE-FOE] %S %d %.3f %.3f %.3f\n",tag,i,b.pos.x,b.pos.y,b.pos.z);
+            if(tag=="ride1085" || tag=="wear465"){
+                foreach(i in [7,8]){
+                    local b=q.raiders[i],a=b.nativeBody;
+                    printf("[PRESSURE-FIT] %S %d %S x%.6f root%.6f\n",tag,i,b.nativeKey,a.scale.x,b.scale.x);
+                }
+            }
+            foreach(n,o in q.props)if(o.visible)printf("[PRESSURE-PROP] %S %S %.4f %.4f %.4f B%d\n",tag,n,o.pos.x,o.pos.y,o.pos.z,q.breath);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+            if(file=="pressure_interrupt" && tag=="crack724"){
+                r.rtEarlyRamStop();
+                snap("interrupted");
+                r.rtshot("tmp/rt_shot/bot_"..file.."_interrupted.raw");
+            }
+        }
+    }
+});

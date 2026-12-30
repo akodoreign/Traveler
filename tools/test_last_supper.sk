@@ -1,0 +1,47 @@
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtinn_"));
+local file=arg.slice(3),state={stamp={},seen={},stop=false};
+local read=function(n){
+    local st=::rpgstage,q=st.rtForestRoad,cast=0,props=0,held=0,rest=0;
+    if(q){
+        foreach(k,a in q.cast)if(a.visible)cast++;
+        foreach(k,b in q.props)if(b.visible)props++;
+        for(local i=2;i<9;i++){
+            local a=st.getEvent(i)["rp3d"],s=q["guests"]?q.guests[i]:null;
+            if(s && a && s.a==a && a.alive && a.visible && a.fieldNpcScale==1.){
+                held++;state.seen[i]<-s;
+            }else{
+                local b=state.seen[i];
+                if(b && b.a==a && a.alive && a.fieldNpcScale==b.scale && a.animlayers.layers[0]==b.main &&
+                    Math.abs(a.pos.x-b.x)<.001 && Math.abs(a.pos.z-b.z)<.001)rest++;
+            }
+        }
+    }
+    printf("[INN] %S %S B%d Q%d A%d O%d H%d R%d P%d\n",n,st.mapid,r.fBits(),int(!!q && !!q.owner),
+        cast,props,held,rest,int(!!st.player3d && !!st.player3d.visible));
+};
+r.beforeInn<-r.sharedSupper;
+r.sharedSupper<-function(k){this.beforeInn(k);read(k);};
+r.beforeInnLead<-r.fLead;
+r.fLead<-function(pid){
+    this.beforeInnLead(pid);
+    if(::rpgstage.mapid=="M455" && pid=="P105")read("mitsue");
+};
+newthread().start(@(){
+    while(true){
+        sleep(15);
+        local st=::rpgstage;
+        if(!st)continue;
+        if(st.mapid=="M382"){read("road");return;}
+        if(st.mapid!="M455" || !st.rtForestRoad || !st.rtForestRoad.owner)continue;
+        local q=st.rtForestRoad;
+        foreach(mark in [["voices",1664],["smile",1083],["mistake",813],["note",946]]){
+            local n=mark[0]..mark[1];
+            if(q.key!=mark[0] || q.ms<mark[1] || state.stamp[n])continue;
+            state.stamp[n]<-true;
+            read(n);r.rtshot("tmp/rt_shot/bot_"..file.."_"..n..".raw");
+            if(file=="inn_stop" && q.key=="smile"){
+                state.stop=true;r.forestRoad("end");read("interrupt");
+            }
+        }
+    }
+});

@@ -1,0 +1,336 @@
+// The original menu, reserve checks and encounters still own the roster.
+::RPGStage.rtShrineRelief <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local n=m.unit(v);return n*n*(3.-2.*n);};
+local point=function(b,n){
+    local body=b.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local grip=function(b){
+    local l=point(b,"handF"),r=point(b,"handN");
+    return Vector3D((l.x+r.x)*.5,(l.y+r.y)*.5,(l.z+r.z)*.5);
+};
+// The lamp and its self-lit glass are a single handheld town object.
+// Cover the three daily routes only inside this live exterior shot.
+// A schedule change, cull or tool swap still belongs to TownLife.
+local exterior=function(k){
+    return k=="hooves" || k=="spider" || k=="flee" || k=="herald" || k=="silk" ||
+           k=="days" || k=="warning" || k=="step" || k=="smile" || k=="vanish";
+};
+local lane=function(a){
+    local d=a["d"];
+    if(!d)return false;
+    if(!((d.id==3 && d.k=="porter" && d.mdl=="EP495") ||
+         (d.id==17 && d.k=="lamp" && d.mdl=="EP553") ||
+         ((d.id==15 || d.id==16) && d.k=="guard" && d.mdl=="EP551")))return false;
+    return a.x>=60.5 && a.x<=74.5 && a.z>=5.4 && a.z<=11.9;
+};
+local sceneCover=function(st,q,active){
+    // The global town pointer changes during X162. The interrupted field
+    // still owns its residents and the exact lamp each of them carried.
+    local next={};
+    foreach(e in st.events){
+        if(!(e instanceof ::Rokugan.TownEvent) || !e["rp3d"] || !e.rp3d.alive)continue;
+        local a=e.rp3d.mainaction;
+        if(!a || !a["d"] || a.rp3d!=e.rp3d)continue;
+        local v=q.away[a.d.id];
+        if(v && v.a!=a)v=null;
+        if(!v && (!active || !lane(a)))continue;
+        if(!v)v={a=a,held=[],awake=a.awake,hidden=a.hidden,epoch=0};
+        if(v.awake!=a.awake || v.hidden!=a.hidden){
+            v.awake=a.awake;v.hidden=a.hidden;v.epoch++;
+        }
+        if(!active || !lane(a)){
+            if(a.awake && !a.hidden)foreach(s in v.held){
+                if(s.slot==1 && s.id!=a.tool || s.slot==2 && s.id!=a.thing)continue;
+                if(s.was || s.epoch!=v.epoch)show(s.node);
+            }
+            continue;
+        }
+        next[a.d.id]<-v;
+        local mask=function(node,slot,id){
+            if(!node)return;
+            foreach(s in v.held)if(s.node==node){
+                if(node.visible)s.was=true;
+                hide(node);
+                return;
+            }
+            v.held.append({node=node,slot=slot,id=id,was=node.visible,epoch=v.epoch});
+            hide(node);
+        };
+        mask(a.rp3d,0,null);
+        if(a.tool)mask(a.tools[a.tool],1,a.tool);
+        if(a.thing && a.things[a.thing])foreach(o in a.things[a.thing])mask(o,2,a.thing);
+    }
+    q.away=next;
+};
+
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,clock=0.,cast={},raiders=[],aim=null,props={},
+        party=null,shown=true,breath=0,drop=null,away={}};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/shrine_relief.mot"));
+    q.step<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    if(!q.pose || !q.step)return null;
+    local actors={abbot="EP1157",jinnai="EP326",left="EP1159",right="EP1159",herald="EP1158",
+        shizue="P103",mitsue="P105",haruki="P104",sayo="P107",rens="P101",natsu="P100",
+        lion="EP1148",crane="EP551",scorpion="P102",yoshi="P106"};
+    local foes=[["EP116","Onikage","walk"],["EP116","Onikage","walk"],
+        ["EP432","Dead","walk"],["EP434","Akutsukai","walk"],["EP188","Horror","walk"],
+        ["EP110","Raider","walk"],["EP114","Fanatic","walk"],["EP110","Raider","walk"]];
+    local entries={fence="wood",plate="bottles",dark="wound",board="lid",front="shield",yumi="bow",
+        yari="spear",ward="seal",prayer="heal",light1="heal",light2="heal"};
+    foreach(slot,id in actors){
+        local p=id.startsWith("P")?::rpgstat.playermap[id]:null;
+        local b=p?::Rokugan.createNativeChara(p.data,p): ::Rokugan.createNativeChara({mdlid=id});
+        if(!b || !b["nativeBody"])return null;
+        b.b3body=null;
+        b.anime2({id="stand"});
+        hide(b);q.cast[slot]<-b;
+    }
+    foreach(v in foes){
+        local b=v[0]=="bay"?::Rokugan.createNativeSteed("bay"):
+            ::Rokugan.createNativeFoe({mdlid=v[0],name=v[1]});
+        if(!b)return null;
+        b.b3body=null;
+        if(v[0]=="bay")::Rokugan.mini3dPlay(b,"walk");else b.anime2({id=v[2]});
+        hide(b);q.raiders.append(b);
+    }
+    foreach(n,b in q.cast)st.scn.addObject(b);
+    foreach(b in q.raiders)st.scn.addObject(b);
+    foreach(slot,form in entries){
+        local o=st.rtEnvironmentKit.add("shrine_relief_"..form,0.,0.,0.,.03125,0.);
+        hide(o);q.props[slot]<-o;
+    }
+    // Stage-owned drifting ash. No field particle emitter survives the cue.
+    local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+    q.smokePlumes<-[];
+    if(tex)for(local i=0;i<40;i++){
+        local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+        local f=o.mesh.face[0],p=f.m=clone f.m;
+        p.tec=skFXFindTechnique("decal.def");
+        p.tex0=tex;p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;
+        p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+        o.updateSortOffset();o.setVisible(false);
+        st.scn.addObject(o);
+        q.props["ash"..i]<-o;
+        q.smokePlumes.append({o=o,m=p});
+    }
+    local spider=q.raiders[4]["nativeBody"];
+    if(spider && spider.scale.y>.001){
+        spider.scale.scale(.0516/spider.scale.y);
+        spider.matdirty=true;
+    }
+    st.rtShrineRelief=q;
+    return q;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    sceneCover(st,q,false);
+    q.owner=null;
+    foreach(n,b in q.cast){hide(b);m.release(b);}
+    foreach(a in q.raiders)hide(a);
+    foreach(n,o in q.props)hide(o);
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.key="";q.aim=null;q.ms=0.;
+    st.resetCamerawork({fade=186,easing=2});
+};
+local frame=@(shot,t)60.*shot+58.*m.unit(t);
+local act=function(st,q){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    sceneCover(st,q,exterior(k));
+    hide(st.player3d);
+    foreach(n,o in p)hide(o);
+    foreach(n,b in c)hide(b);
+    foreach(b in q.raiders)hide(b);
+    local set=function(a,x,z,h,f,step=false){
+        m.place(a,x,2.019+(a["fieldSupport"]||0.),z,h);
+        show(a);m.pose(a,step?q.step:q.pose,f);hide(a["nativeWeapon"]);
+    };
+    local foe=function(i,x,z,h,lift=0.){
+        local b=q.raiders[i];
+        m.place(b,x,2.019+lift,z,h);
+        show(b);
+    };
+    local plant=function(b,x,z,h){
+        set(b,x,z,h,frame(3,.67));
+    };
+    local smoke=function(x,z,f){
+        if(f<.015)return;
+        local h=(k=="flee"?-78.:k=="herald"?58.:167.)*.0174532925;
+        foreach(i,w in q.smokePlumes){
+            local age=t*(.000386+.000035*(i%7))+.3197*i;
+            age-=Math.floor(age);
+            local a=i*2.312+age*2.726;
+            local dx=.294*age+(.266+.247*age)*Math.sin(a);
+            local dz=.337*Math.cos(a);
+            w.o.pos(x+f*dx,2.108+f*1.606*age,z+f*dz);
+            w.o.rot.setHPB(h,.136,a*.615);
+            w.o.scale(f*(.639+.583*age+.166*Math.cos(a)));
+            w.o.matdirty=true;
+            w.m.Kd=(i%3==0?0xb3b1b800:i%3==1?0x55515c00:0x27283200) |
+                int(203.*Math.sin(3.14159*age));
+            w.o.setVisible(true);
+        }
+    };
+    local gait=function(b,x,z,h,clock){
+        set(b,x,z,h,25.+(clock*.067%32.),true);
+    };
+    if(k=="hooves"){
+        local n=m.unit(t/1692.);
+        foe(0,70.67-5.212*n,9.025,-1.542);
+        if(!::rpgvar.G1175)foe(1,72.281-5.03*n,8.113,-1.548);
+        q.aim=[71.181-4.756*n,2.867,8.62,2.962,61.,12.];
+    }else if(k=="down"){
+        local n=ease(t/719.);
+        set(c.jinnai,28.102,10.963,1.443,frame(0,n));
+        set(c.abbot,27.624,11.456,2.069,frame(1,n));
+        foe(0,30.618-.996*n,10.963,-1.454);
+        q.aim=[28.226,2.859,11.156,1.835,17.,18.];
+    }else if(k=="wound" || k=="inside"){
+        local n=k=="wound"?m.unit(t/1791.):1.;
+        local z=10.606+.856*n;
+        set(c.abbot,27.651,z,0.,frame(1,.866));
+        local l=point(c.abbot,"upperN");
+        m.prop(p.dark,l.x,l.y+.04,l.z,0.,0.);
+        foreach(i,b in [c.left,c.right]){
+            local d=i==0?1.:-1.;
+            set(b,27.651+.363*d,z-.064,.217*d,frame(3,n));
+        }
+        plant(c.jinnai,28.614,10.701,-1.107);
+        if(k=="inside")q.aim=[28.356,2.91,10.792,1.799,52.,16.];
+        else q.aim=[27.673,2.782,z,2.029,136.,24.];
+    }else if(k=="dust" || k=="gift"){
+        local u=k=="gift"?m.unit(t/1217.):0.;
+        set(c.abbot,27.709,11.455,2.356,frame(k=="gift"?2:9,k=="gift"?u:t/1160.));
+        set(c.jinnai,28.278,10.876,-.778,frame(2,k=="gift"?u:0.));
+        if(k=="gift"){
+            local a=grip(c.abbot),b=grip(c.jinnai),v=ease((u-.47)*3.2);
+            m.prop(p.plate,a.x+(b.x-a.x)*v,a.y+.022+(b.y-a.y)*v+.032*Math.sin(v*3.1416),a.z+(b.z-a.z)*v,-.785,0.);
+            q.aim=[27.936,2.892,11.161,1.286,30.,21.];
+        }else q.aim=[27.932,2.943,11.287,1.689,-13.,12.];
+    }else if(k=="fallen" || k=="shields" || k=="allies" || k=="board"){
+        local u=k=="fallen"?m.unit(t/1663.):1.;
+        m.prop(p.fence,58.495,2.019,13.465,1.571,0.);
+        foe(2,58.49,14.549-1.655*u,3.142);
+        if(!::rpgvar.G1175)foe(3,59.048,14.811-1.358*u,3.12);
+        if(k=="fallen")q.aim=[58.617,2.854,13.872-.957*u,2.742,28.,18.];
+        if(k=="shields"){
+            local n=ease((t-97.)/861.);
+            set(c.shizue,58.495,11.987,0.,frame(4,n));
+            local h=point(c.shizue,"handF");
+            m.prop(p.front,h.x,h.y-.014,h.z+.112,-1.571,.242*(1.-n));
+            q.aim=[58.452,2.827,12.123,2.304,67.,14.];
+        }
+        if(k=="allies" || k=="board"){
+            set(c.lion,58.004,11.987,.352,frame(6,.65));
+            set(c.crane,59.185,11.558,-.297,frame(5,t/1244.));
+            set(c.haruki,58.527,11.123,.16,frame(8,k=="board"?t/1252.:0.));
+            local a=point(c.lion,"handF"),b=point(c.crane,"handF"),d=grip(c.haruki);
+            m.prop(p.yari,a.x,a.y,a.z,-1.219,-.084);
+            m.prop(p.yumi,b.x,b.y,b.z,-1.868,0.);
+            m.prop(p.board,d.x,d.y+.018,d.z,.16,0.);
+            m.prop(p.ward,58.51,2.675,12.374,-1.571,t*.00118);
+            q.aim=k=="allies"?[58.599,2.85,11.957,2.803,39.,22.]:[58.538,2.841,11.255,1.246,124.,25.];
+        }
+    }else if(k=="spider"){
+        local u=m.unit(t/2485.);
+        foe(4,70.669-4.389*u,8.994,-1.57,.012);
+        q.aim=[70.425-4.314*u,3.218,8.898,4.233,61.,14.];
+    }else if(k=="prayer" || k=="light"){
+        local n=k=="prayer"?m.unit(t/1477.):1.;
+        set(c.haruki,58.348,11.768,2.428,frame(7,n));
+        local i=0;
+        foreach(hero in ::rpgstat.members){
+            if(!hero || hero.dataid=="P104")continue;
+            local b=({P100=c.natsu,P101=c.rens,P102=c.scorpion,P103=c.shizue,P105=c.mitsue,P106=c.yoshi,P107=c.sayo})[hero.dataid];
+            if(!b)continue;
+            local a=-2.12+.83*i;
+            plant(b,58.348+1.095*Math.cos(a),11.768+1.095*Math.sin(a),-1.57-a);i++;
+        }
+        if(k=="light"){
+            foreach(j,piece in [p.prayer,p.light1,p.light2]){
+                local u=.03125*(.31+.7*ease((t-j*92.)/527.));
+                piece.scale(u*3.72,u*1.882,u*3.72);
+                m.prop(piece,58.348,2.066+.243*j+.164*Math.sin(t/306.),11.768,t*.0024+j,0.);
+            }
+        }
+        q.aim=k=="prayer"?[58.353,2.986,11.628,2.992,-29.,29.]:[58.333,2.85,11.7,3.556,7.,53.];
+    }else if(k=="flee"){
+        local u=m.unit(t/1983.);
+        for(local i=0;i<3;i++)foe(5+i,64.621+i*.57+5.46*u,8.444+i*.947,1.571);
+        smoke(67.034,9.552,1.-.387*u);
+        q.aim=[66.672+2.526*u,2.788,9.579,3.061,-78.,12.];
+    }else{
+        local entering=k=="herald",out=k=="vanish";
+        local u=entering?m.unit(t/2259.):1.,x=67.91-3.086*u;
+        if(entering)smoke(67.65,9.572,1.21-.68*u);
+        if(out && t<1566.)smoke(x,9.572,1.942*ease(t/543.)*(1.-ease((t-858.)/683.)));
+        if(!out || t<438.){
+            if(entering && u<.989)gait(c.herald,x,9.572,-1.571,t);
+            else set(c.herald,x,9.572,-1.571,frame(k=="smile"?10:k=="days"?9:8,t/908.));
+        }
+        if(entering)q.aim=[x-.061,2.843,9.576,2.101,58.,13.];
+        else if(k=="step"){
+            local n=m.unit(t/1436.);
+            gait(c.mitsue,62.338+1.511*n,9.315,1.411,t);
+            q.aim=[64.316,2.821,9.433,1.943,167.,13.];
+        }else if(out || k=="smile"){
+            plant(c.mitsue,63.849,9.315,1.411);
+            q.aim=out?[64.391,2.861,9.568,2.299,167.,16.]:[64.771,3.008,9.573,1.038,62.,10.];
+        }else q.aim=k=="warning"?[64.775,3.027,9.562,.924,57.,12.]:[64.737,2.927,9.576,1.477,43.,12.];
+    }
+};
+
+::Rokugan.shrineRelief <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M445" || !st.mainevent)return;
+    local q=st.rtShrineRelief;
+    if(k=="end"){
+        if(q)stop(st,q);
+        return;
+    }
+    local ready=false;
+    for(local i=0;i<357;i++){
+        if(!q && st.rtEnvironmentKit){q=init(st);if(!q)return;}
+        if(q && st.player3d && q.frames>=7 && !::rootview.findChild("wipe1")){
+            ready=true;
+            foreach(n,b in q.cast)if(!b.alive)ready=false;
+            foreach(b in q.raiders)if(!b.alive)ready=false;
+            if(ready)break;
+        }
+        sleep(18);
+    }
+    if(!ready)return;
+    local initial=!q.owner;
+    if(initial){
+        q.owner=st.mainevent;q.owner._setstopfunc("rt_shrine_relief",@()stop(st,q));
+        q.party=::Rokugan.pauseStageFollowers(st);
+        q.shown=st.player3d.visible;
+    }
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=174,easing=2});
+    if(initial)for(local n=0;n<96 && q.owner && q.ms<255.;n++)sleep(18);
+};
+::RPGStage.rtBeforeShrineRelief <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeShrineRelief(dt);
+    if(!rtShrineRelief || !player3d || this["battle"])return;
+    local q=rtShrineRelief;
+    if(q.frames<8 && dt<175)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.clock+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
+    }
+};

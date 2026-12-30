@@ -266,6 +266,8 @@ class TestMooring(unittest.TestCase):
                 with patch.object(g,"HERE",t),patch.object(g,"PROJ",t):
                     g.objective_pass(m)
             d.stage(m)
+            import cove_posts
+            cove_posts.stage(m)
             for n in (1,2,3,5,*range(81,88)):
                 self.assertEqual(fresh[f"#{n}#"],self.e[f"#{n}#"])
             prior=m["M222"]
@@ -314,7 +316,8 @@ class TestMooring(unittest.TestCase):
             d.shipwright(event)
 
     def test_order(self):
-        for page in self.e["#1#"]["page"][3:5]:
+        import cove_seam
+        for page in cove_seam.original(self.room)["event"]["#1#"]["page"][3:5]:
             cmds=page["cmdblock"]
             i=cmds.index(d.setv("G392"))-1
             self.assertEqual(cmds[i-2:i],[dict(cmd="cmd_screenfxoff",sfxbits=7,time=900),d.wait(900)])

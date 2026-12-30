@@ -1,0 +1,100 @@
+// Reuse the resident at the woodpile. First blood is still a separate duel.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="hermit_pine",roles={girl="P103"},cover=[],prefix="mountain_",
+    motion={pine="native_environment/mountain_tea"},
+    props=["stump","left","right","axe","table","kettle","pour","first","last","note"],
+    mesh=@(k)(k=="first" || k=="last")?"drink":k};
+local holds={cut=4090.,seal=1368.,study=1581.,laugh=2858.,steel=1631.,
+    why=1339.,bow=1416.,pour=5663.,warm=1489.};
+local prop=function(o,x,y,z,b=0.){
+    m.prop(o,x,y,z,0.,b);
+    o.updateMatrix();o.matdirty=true;
+};
+r.mountReading<-function(b,put,rig,paper,x,y,z,s,laugh){
+    local f=laugh?122.+57.*m.unit(s):110.+12.*m.unit(s);
+    if(laugh){
+        local layer=b.animlayers.layers[0];
+        if(!layer || layer.id!="laugh"){
+            if(layer)layer.locked=0;
+            layer=b.anime2({id="laugh"});
+        }
+        put(b,x,y,z,Math.HPI);
+        if(layer){
+            layer.partsmap=rig.partsmap;
+            layer.animating=false;
+            layer.frametime=f;
+            layer.weight=1.;
+            b.animlayers.layers[1]=null;
+            b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+            b.updateTravelerWidth();
+            b.animating=b.nativeBody.animating=true;
+            if(b.nativeOutfit)b.nativeOutfit.animating=true;
+            if(b.nativeFace)b.nativeFace.animating=true;
+        }
+    }else put(b,x,y,z,Math.HPI,rig,f);
+    local u=m.unit((f-123.)/9.),v=m.unit((f-162.)/17.);
+    local pulse=Math.sin((f-125.)*Math.PI/11.)*u*u*(3.-2.*u)*(1.-v*v*(3.-2.*v));
+    m.prop(paper,x+.286,y+.849+.012*pulse,z,Math.HPI,0.);
+    paper.updateMatrix();paper.matdirty=true;
+};
+local split=function(q,put,b,f,x,y,z,ease){
+    local u=ease(f/36.),v=ease((f-44.)/20.),w=ease((f-62.)/8.);
+    local p=q.props,a=.45+1.26*u-2.11*v;
+    put(b,x,y,z,Math.HPI,q.bank.pine,f);
+    prop(p.axe,x+.223-.122*u+.129*v,y+.817+.307*u-.337*v-.123*w,z,a);
+    prop(p.stump,x+.562,y,z);
+    local gap=.087*ease((f-63.)/13.);
+    prop(p.left,x+.562,y+.221,z-gap);
+    prop(p.right,x+.562,y+.221,z+gap);
+};
+local tea=function(q,put,b,f,x,y,z,ease){
+    local p=q.props,u=ease((f-236.)/29.);
+    local a=ease((f-181.)/22.)-ease((f-224.)/18.);
+    local c=ease((f-260.)/18.)-ease((f-301.)/18.);
+    local h=-.707*(a+c),px=x+.180,py=y+.728+.022*(1.-a-c),pz=z-.116+.232*u;
+    put(b,x,y,z,Math.HPI,q.bank.pine,f);
+    prop(p.table,x+.356,y,z);
+    prop(p.kettle,px,py,pz,h);
+    if((f>=203. && f<=224.) || (f>=278. && f<=301.)){
+        prop(p.pour,px+.176*Math.cos(h)-.083*Math.sin(h),py+.176*Math.sin(h)+.083*Math.cos(h),pz);
+    }
+    if(f>=203.)prop(p.first,x+.368,y+.525+.021*ease((f-203.)/21.),z-.116);
+    if(f>=278.)prop(p.last,x+.368,y+.525+.021*ease((f-278.)/23.),z+.116);
+};
+d.releaseCourt<-r.returnHarbourResident;
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key,p=q.props,x=27.36,y=2.,z=7.539;
+    local b=r.harbourResident(::rpgstage,q,2);
+    put(q.cast.girl,28.678,y,7.052,-1.217);
+    if(!b){
+        q.aim=[28.678,2.967,7.052,1.277,31.,13.];return;
+    }
+    if(k=="cut" || k=="seal"){
+        local f=k=="cut"?100.*m.unit(t/3888.):100.;
+        split(q,put,b,f,x,y,z,ease);
+        if(k=="cut")q.aim=[27.867,2.836,7.528,2.308,-11.,17.];
+        else q.aim=[27.583,2.941,7.494,.993,-47.,9.];
+    }else if(k=="study" || k=="laugh"){
+        local laugh=k=="laugh";
+        r.mountReading(b,put,q.bank.pine,p.note,x,y,z,t/(laugh?2750.:1368.),laugh);
+        q.aim=laugh?[27.458,3.022,7.542,.752,-63.,11.]:[27.617,2.883,7.548,.807,31.,26.];
+    }else if(k=="pour" || k=="warm"){
+        local f=k=="warm"?320.:181.+139.*m.unit(t/5440.);
+        tea(q,put,b,f,x,y,z,ease);
+        q.aim=k=="warm"?[27.85,2.637,7.475,1.822,8.,34.]:[27.632,2.711,7.537,.798,-37.,29.];
+    }else{
+        put(b,x,y,z,Math.HPI+.324);
+        if(k=="steel" && b.nativeWeapon)b.nativeWeapon.setVisible(true);
+        q.aim=k=="why"?[27.998,2.938,7.279,1.484,5.,13.]:[27.997,2.716,7.341,2.123,-7.,26.];
+    }
+    r.roadSpeaker(q);
+};
+r.hermitPine<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M271")return;
+    if(k=="cut" || k=="why"){
+        for(local i=0;i<61 && st.mainevent==st.getEvent(3) && !m.actor(st,2);i++)sleep(17);
+        if(!m.actor(st,2))return;
+    }
+    r.holdRoadVisit(st,3,d,k,holds,k=="cut" || k=="why");
+};

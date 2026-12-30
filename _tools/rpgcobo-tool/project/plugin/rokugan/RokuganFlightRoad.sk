@@ -1,0 +1,126 @@
+// The five first companies in the flight. Only the selected company draws.
+// Bodies are local to this map. In particular the paint is not edited on
+// Benjiro's guest, battle or field model.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion;
+local previous=d.direct;
+local companies={
+    scouts={leftTorch="EP393",rightTorch="EP393"},
+    shoulder={sergeant="EP346",squeak="EP351"},
+    stones={gonta="EP342",firstHidden="EP343",lastHidden="EP344"},
+    veteran={oldGuard="EP334"},
+    riders={benjiro="EP314",bow="EP1100",yari="EP668"}
+};
+local finger=function(b,part){
+    local body=b.nativeBody,v=body.findBone(part).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local gather=function(st,q,k){
+    if(!q["companies"])q.companies<-{};
+    if(q.companies[k])return;
+    foreach(n,id in companies[k]){
+        local b=id=="EP351"?RPG3DObject.create3DObject({mdlid=id}):
+            ::Rokugan.createNativeChara({mdlid=id});
+        // Two feet spread 33 source units across EP101. Fit this miniature
+        // only to the width of the sergeant’s shoulder plate. Preserve the
+        // same .90/.86 proportions and the original skin and animation.
+        if(id=="EP351"){
+            local skin=b.nativeBody;
+            skin.scale(.00468,.004472,.00468);
+            skin.matdirty=true;
+        }
+        b.b3body=null;
+        b.anime2({id=id=="EP351"?"guard":"stand"});
+        b.setVisible(false);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(n,mesh,size=.03125){
+        local o=st.rtEnvironmentKit.add(mesh,0.,0.,0.,size,0.);
+        o.setVisible(false);
+        q.props[n]<-o;
+    };
+    if(!q.bank["border"])q.bank.border<-::getMotionData(::getResource("/resource/native_environment/ram_road.mot"));
+    if(k=="scouts"){
+        foreach(i in [0,1]){
+            add("scoutRod"..i,"court_jade_torch");
+            add("scoutBlaze"..i,"field_flame",1.);
+        }
+    }
+    if(k=="stones")for(local i=0;i<9;i++)add("scree"..i,"court_jade_rock"..(i%3));
+    if(k=="veteran")add("dutyLight","court_jade_march");
+    q.companies[k]<-true;
+};
+local fire=function(q,put,ease){
+    local p=q.props,t=q.ms;
+    foreach(i,b in [q.cast.leftTorch,q.cast.rightTorch]){
+        local f=ease((t-206.*i)/1076.);
+        put(b,i==0?22.483:23.48,2.032,i==0?7.026:7.183,i==0?3.405:2.958,q.bank.border,360.+56.*f);
+        local hand=finger(b,"handF");
+        m.prop(p["scoutRod"..i],hand.x,hand.y,hand.z,.0,.0);
+        local blaze=p["scoutBlaze"..i],shape=Math.sin(t*.011+i*2.93);
+        blaze.scale(.794,.836+.155*shape,.789);
+        m.prop(blaze,hand.x,hand.y+.314,hand.z,t*.001+i*1.28,.103*shape);
+    }
+    q.aim=[22.98,3.261,7.12,2.119,4.,8.];
+};
+local carry=function(q,put,ease){
+    local c=q.cast,t=q.ms;
+    put(c.sergeant,23.,2.021,7.31,3.015,q.bank.border,415.+2.*ease(t/1186.));
+    local seat=finger(c.sergeant,"upperF");
+    put(c.squeak,seat.x+.006,seat.y+.03,seat.z-.022,2.967);
+    q.aim=[23.115,3.139,7.268,1.146,-18.,7.];
+};
+local slope=function(q,put,ease){
+    local c=q.cast,t=q.ms;
+    foreach(i,b in [c.firstHidden,c.gonta,c.lastHidden]){
+        local sway=ease((t-216.*i)/1273.);
+        put(b,22.011+.966*i,2.035,7.968-.34*(i==1?1.:0.),3.48-.27*i,q.bank.border,420.+58.*sway);
+    }
+    for(local i=0;i<9;i++){
+        local time=(t-(i%3)*146.-Math.floor(i/3.)*231.)*.001;
+        if(time<0.)continue;
+        local r=.156+.101*(i%3)+.026*Math.sin(35.*i);
+        local v=m.unit(time/1.44),run=1.-(1.-v)*(1.-v);
+        local x=21.351+(i%5)*.758+.164*Math.sin(i*5.1);
+        local z=6.828-1.103*run-(i>=5?.738:.0);
+        local h=1.317-4.905*time*time;
+        if(h<.0){
+            local elapsed=time-.518;
+            h=Math.max(.0,1.34*elapsed-4.905*elapsed*elapsed);
+        }
+        local o=q.props["scree"..i];
+        o.scale(.03125*r);
+        m.prop(o,x,2.044+r+h,z,i*.742+run*2.416,-run*1.103/r);
+    }
+    q.aim=[22.954,2.865,6.822,2.943,14.,18.];
+};
+local guard=function(q,put,ease){
+    local c=q.cast,t=q.ms;
+    put(c.oldGuard,23.,2.021,7.286,2.853,q.bank.border,360.+56.*ease(t/1041.));
+    local h=finger(c.oldGuard,"handF");
+    m.prop(q.props.dutyLight,h.x,h.y,h.z,2.373,.16*Math.sin(t*.005));
+    q.aim=[23.12,3.116,7.226,1.697,13.,7.];
+};
+local mounted=function(q,put,ease){
+    local c=q.cast,t=q.ms,v=ease(t/1650.);
+    foreach(i,b in [c.yari,c.benjiro,c.bow]){
+        local h=3.14159+(i-1)*.119;
+        put(b,22.16+.856*i,2.033,7.729-(i==1?.962:.0),h,q.bank.time,9.+18.*v);
+        if(i==1){
+            if(b["nativeMask"])b.nativeMask.setVisible(false);
+        }else if(b["nativeWeapon"])b.nativeWeapon.setVisible(true);
+    }
+    q.aim=[23.022,3.03,6.977,2.078-.497*v,-11.,8.];
+};
+d.direct=function(q,put,ease){
+    local k=q.key;
+    if(!(k in companies)){previous(q,put,ease);return;}
+    gather(::rpgstage,q,k);
+    if(k=="scouts")fire(q,put,ease);
+    else if(k=="shoulder")carry(q,put,ease);
+    else if(k=="stones")slope(q,put,ease);
+    else if(k=="veteran")guard(q,put,ease);
+    else mounted(q,put,ease);
+};
+::Rokugan.firstPaths <- function(k){::Rokugan.forestRoad(k);};

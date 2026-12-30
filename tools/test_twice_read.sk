@@ -1,0 +1,45 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtruler_"));
+if(!arg)throw "Missing Toturi case";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad;
+    local props=0,crew=0,layer="-",gap=0.,x=0.,frame=0.;
+    if(q && q.dir.slot=="twice_read"){
+        foreach(i,o in q.props)if(o.visible)props++;
+        foreach(i,o in q.cast){
+            if(!o.visible)continue;
+            crew++;
+            if(i=="master" || i=="observer")layer=o.animlayers.layers[0].id;
+            if(i=="king")frame=o.animlayers.layers[0].frametime;
+        }
+        gap=q.props.report_letters.pos.x-q.props.pass_crane.pos.x;
+        x=q.cast.courier.pos.x;
+    }
+    printf("[REPORT-TWICE] %S G%d%d%d%d%d T%d Q%d M%d A%d P%d I%d X%.3f D%.4f F%.1f L%S\n",k,
+        int(!!v.G533),int(!!v.G536),int(!!v.G545),int(!!v.G537),int(!!v.G532),int(v.G1227||0),
+        int(!!q && !!q.owner),int(!!st.player3d.visible),crew,props,::rpgstat.countItems("A133",false),x,gap,frame,layer);
+};
+if(::rpgstage.mapid=="M514")read("field");
+if(!r["traceToturi"]){
+    r.traceToturi<-true;
+    local seen={},shots=[["past",528],["past",1818],["past",3207],["spread",287],["spread",1764],
+        ["twice",410],["twice",1137],["twice",2288],["twice",2990],["twice",3825],
+        ["says",773],["answer",722],["still",823],["still",2325],["again",529],
+        ["my_lord",536],["found",709],["bow",336],["bow",1416],["bow",2451],["uncle",734],["imperial",1208]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M514"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="twice_read")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="twice2288" || name.endsWith("_cut") && tag=="bow1416"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

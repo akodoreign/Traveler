@@ -1,0 +1,51 @@
+// The karo continues writing as he speaks. Keep every stroke on the
+// council table, through the long and the quickly advanced versions.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="loyal_question",roles={courier="P103"},cover=[11],prefix="",
+    motion={write="native_environment/office_write"},props=["office_tablet","phoenix_shade_brush"],
+    mesh=@(key)key.startsWith("ink")?"office_stroke":key};
+local holds={brush=3347.,read=1524.,broke=1407.,loyal=2146.,danger=1914.,knows=1774.};
+local lines=[[-11,38,28,38],[8,46,8,14],[-13,26,27,26],[-14,16,30,16],
+    [8,14,8,-16],[-11,-2,28,-2],[-9,-19,26,-19],[8,-19,8,-47],
+    [-11,-33,26,-33],[-17,-48,31,-48]];
+foreach(i,row in lines)d.props.append("ink"..i);
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local b=r.lionPortrait(q,"retainer","EP578"),p=q.props,k=q.key;
+    if(!b)return;
+    local f=Math.min(q.clock*.015,120.);
+    put(b,13.415,5.0597,11.587,Math.PI,q.bank.write,f);
+    put(q.cast.courier,12.417,5.05908,10.668,.837);
+    prop(p.office_tablet,13.318,5.503,11.244);
+    local x=0.,y=0.,z=0.;
+    foreach(i,row in lines){
+        local s=f-12.*i;
+        if(s<0.)break;
+        local u=ease(s/8.);
+        local dx=(row[2]-row[0])*u,dz=(row[3]-row[1])*u;
+        local a=row[0]+dx,c=row[1]+dz;
+        if(u>.001){
+            local ink=p["ink"..i];
+            ink.scale(.03125,.03125,.03125*Math.sqrt(dx*dx+dz*dz)/2.9);
+            prop(ink,13.318+(a-dx*.5)*.001,5.515,11.244+(c-dz*.5)*.001,Math.atan2(dx,dz));
+        }
+        local v=m.unit((s-8.)/4.),h=ease(v),next=i+1<lines.len()?lines[i+1]:[49,-33];
+        x=a+(next[0]-a)*h;
+        z=c+(next[1]-c)*h;
+        y=i==9?.019*h:.007*Math.sin(v*Math.PI);
+    }
+    prop(p.phoenix_shade_brush,13.318+x*.001,5.515+y,11.244+z*.001);
+    if(k=="brush")q.aim=[13.326,5.586,11.265,.432,-49.,42.];
+    else if(k=="read")q.aim=[13.412,5.746,11.45,.859,-24.,16.];
+    else if(k=="loyal" || k=="danger")q.aim=[13.081,5.706,11.23,1.829,-53.,27.];
+    else q.aim=[12.427,6.094,10.669,.925,-122.,19.];
+    r.roadSpeaker(q);
+};
+r.loyalQuestion<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M514")return;
+    r.holdRoadVisit(st,13,d,k,holds,k=="brush");
+};

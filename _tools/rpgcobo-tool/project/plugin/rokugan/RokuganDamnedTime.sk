@@ -1,0 +1,74 @@
+// Intervene only in the original break between the first and second battles.
+// Reopen after fSwapAll() and its field refresh. The camp may have traded seats.
+local d=::Rokugan.forestRoads.M453;
+local previous=d.direct,m=::Rokugan.roadMotion;
+d.props.append("night");
+d.props.append("stars");
+d.motion.time<- "native_environment/court_jade_time";
+local oldAge=function(q,b){
+    local face=b["nativeFace"];
+    if(!face || !face.mesh || length(face.mesh.face)<2)return;
+    local section=face.mesh.face[1];
+    if(!section || !section.m || section.m.name!="hair")return;
+    local grey=clone section.m;
+    local frost=::getTexture(::getResource("/resource/native_environment/tex/mini_paper.png"));
+    if(!frost)return;
+    grey.tex0=frost;
+    q.silver[b.nativeKey]<-{part=section,prior=section.m,light=grey};
+    section.m=grey;
+};
+d.releaseCourt<-function(q){
+    if(!q["silver"])return;
+    foreach(n,item in q.silver)if(item.part.m==item.light)item.part.m=item.prior;
+    q.silver={};
+    q.active=null;
+};
+d.direct=function(q,put,ease){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    if(k=="freed"){
+        local u=ease((t-296.)/1648.);
+        put(c.empress,23.,2.917+.822*u,9.129,3.14159,q.bank.rise,51.+14.*u);
+        m.prop(p.mat,23.,2.057,7.91,0.,0.);
+        foreach(i,b in [c.west,c.east]){
+            local s=i?1.:-1.,v=m.unit((t-i*186.)/481.);
+            local a=ease(v);
+            local y=i?2.023:1.989;
+            local step=v<1.&&(t>i*186.);
+            local frame=step?13.+v*7.97:72.*m.unit((t-i*186.-481.)/1291.);
+            put(b,23.+s*(1.45+.53*a),y+.002,8.23,3.142-s*(.927*(1.-a)+.218),
+                step?q.bank.march:q.bank.court,frame);
+        }
+        q.aim=[23.,3.267,8.771,3.882,0.,9.];
+        return;
+    }
+    if(k!="stars" && k!="age"){
+        previous(q,put,ease);
+        return;
+    }
+    if(!q["active"]){
+        q.active<-[];
+        q.silver<-{};
+        foreach(member in ::rpgstat.members)
+            if(member && member.dataid in c)q.active.append(member.dataid);
+    }
+    local n=length(q.active),aged=k=="age";
+    local front=n>5?int((n-1)/2):n;
+    local drift=q.clock*.000083;
+    local y=15.33;
+    m.prop(p.night,23.,y+.831,8.1,drift*.31,0.);
+    m.prop(p.stars,23.,y+.831,8.1,drift,.029*Math.sin(drift));
+    foreach(i,id in q.active){
+        local b=c[id],far=i>=front;
+        local col=far?(i-front):i;
+        local count=far?n-front:front;
+        local x=(col-.5*(count-1))*.912;
+        local bob=.034*Math.sin(.0023*q.clock+.93*i);
+        local z=(far?9.08:7.441)+x*x*.092;
+        local frame=aged?102.+60.*m.unit(t/1879.):102.*m.unit((t-67.*i)/2561.);
+        put(b,23.+x,y+(far?.514:0.)+bob,z,3.14159+.122*x,q.bank.time,frame);
+        if(!(b.nativeKey in q.silver) && (aged || t>=1533.+63.*i))oldAge(q,b);
+    }
+    q.aim=aged?(n>5?[23.05,y+.99,8.067,2.684,-7.,9.]:[23.,y+.831,7.461,2.297,-6.,9.]):
+        [23.,y+.943,8.09,3.126,4.,10.];
+};
+::Rokugan.timeCourt <- function(k){::Rokugan.forestRoad(k);};

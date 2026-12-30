@@ -1,0 +1,53 @@
+// Only the successful Falcon reading borrows a face. The actual EP215
+// remains on its original page, including the repeat and visitor readings.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="second_lectern",cover=[],motion={ink="native_environment/falcon_reading"},
+         roles={reader="P101"},props=[],prefix=""};
+local holds={trace=3476.,blade=1983.,look=1519.};
+local release=function(q){
+    local tmp=q["before"];
+    if(tmp && q.cast.reader.faceTake==tmp.take){
+        tmp.take.seed=tmp.seed;
+        tmp.take.next=tmp.next;
+    }
+    q.before<-null;
+};
+d.releaseCourt<-release;
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,a=q.cast.reader;
+    local f=k=="trace"?94.*m.unit(t/3370.):k=="blade"?94.+45.*m.unit(t/1821.):139.+35.*m.unit(t/1431.);
+    put(a,10.024,1.,9.241,0.,q.bank.ink,f);
+    // With the standard face driver, the 460 ms before a blink carries
+    // the glances. Select each side in turn only on this local double.
+    local stage=a["faceTake"];
+    if(k=="trace" && stage){
+        if(!q["before"])q.before<-{take=stage,next=stage.next,seed=stage.seed};
+        if(q.before.take==stage){
+            local first=f>31. && f<55.,second=f>60. && f<91.;
+            stage.seed=q.before.seed-(q.before.seed%2)+(first?1:0);
+            stage.next=skGetTime(stage.started)+(first || second?390:1060);
+        }
+    }else if(q["before"])release(q);
+    if(k=="trace"){
+        if(t<856.)q.aim=[10.012,1.912,9.635,1.51,-69.,22.];
+        else{
+            local v=[10.021,2.198,9.292,.405,176.,-11.];
+            if(q.aim && q.aim[3]>1.){
+                local st=::rpgstage,p=st.player3d.pos;
+                st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+                    dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=194,easing=2});
+            }
+            q.aim=v;
+        }
+    }else if(k=="blade"){
+        q.aim=[10.012,1.894,9.999,.699,3.,69.];
+    }else{
+        q.aim=[10.038,2.111,9.295,.865,142.,6.];
+        r.roadSpeaker(q);
+    }
+};
+r.watchInk<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M233")return;
+    r.holdRoadVisit(st,4,d,k,holds,k=="trace");
+};

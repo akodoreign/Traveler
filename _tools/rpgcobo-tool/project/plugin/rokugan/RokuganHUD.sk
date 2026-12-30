@@ -130,6 +130,18 @@ local hudSprite = function(){
 		tr = [tr[0], part[0] .. ". (+" .. (length( part) - 1) .. " more)"];
 	}
 	if( note) tr = ["Party", note.text];
+	if( !tr && oi == 174 && !this.fBits()) tr = ["Story", this.journalMainText()];
+	if( !tr && oi == 177 && (!::rpgvar["G1178"] || ::rpgvar["G1187"])) tr = ["Story", this.journalMainText()];
+	if( !tr && oi == 248 && ::rpgvar["G1803"]){
+		local v = ::rpgvar;
+		local phase = int(!!v["G1801"]) + 2*int(!!v["G1197"]) + 4*int(!!v["G1218"]) + 8*int(!!v["G1221"]) + 16*int(!!v["G1804"]);
+		if( !H.on || H.root != root || H["hiroMap"] != st.mapid || H["hiroPhase"] != phase){
+			H.hiroText <- this.journalMainText();
+			H.hiroMap <- st.mapid;
+			H.hiroPhase <- phase;
+		}
+		tr = ["Story", H.hiroText];
+	}else if( H["hiroMap"]) H.hiroMap = null;
 	local key = "%S|%d|%S|%d|%S" % (st["mapid"], oi, lv ? lv[0] .. "-" .. lv[1] : "-", clv, tr ? tr[0] .. tr[1] : "");
 	if( key != H.key || H.root != root){
 		H.key = key; H.root = root;

@@ -1,0 +1,68 @@
+local st=::rpgstage,v=::rpgvar,r=::Rokugan;
+local ok=0;
+for(local i=0;i<540;i++){
+    st=::rpgstage;
+    if(st && st.mapid=="M451" && !st.mainevent && !st["battle"] && st.player3d && !::rootview.findChild("wipe1")){
+        if(++ok>=19)break;
+    }else ok=0;
+    sleep(72);
+}
+if(ok<19)throw "Hearth timed out";
+local at=function(i){
+    local e=st.getEvent(i),b=e?e["rp3d"]:null;
+    return b && b.alive?b:null;
+};
+local fire=at(3),light=at(4),one=at(5),two=at(10),flames=0;
+if(fire && fire["tongues"])foreach(j in fire.tongues)if(j.visible)flames++;
+local bot=st.player3d;
+local look=st.searchdst;
+printf("[MAMORU] %S %.3f %.3f D%d G%d%d%d%d O%d E%d M%d A%d R%d V%d C%d L%d S%d N%d\n",
+    st.mapid,bot.pos.x,bot.pos.z,look && look["event"]?look.event.evid:-1,int(!!v.G1184),int(!!v.G1185),int(!!v.G1186),int(!!v.G1178),int(v.G1227||0),int(v.ERROR||0),int(!!bot.visible),
+    int(!!one && !!one.visible),int(!!two && !!two.visible),int(!!fire && !!fire.visible),
+    flames,int(!!light && !!light["light"]),int(!!fire && !!fire["sparks"] && !!fire.sparks.visible),int(!!v.G434));
+foreach(i in [3,4,5,10]){
+    local b=at(i);
+    if(b)printf("[MAMORU-BODY] D%d %.3f %.3f %.3f V%d\n",i,b.pos.x,b.pos.y,b.pos.z,int(!!b.visible));
+}
+
+local q=st["rtHermitFire"],total=0;
+if(q){
+    foreach(k,a in q.cast)if(a.visible)total++;
+    foreach(k,a in q.props)if(a.visible)total++;
+    foreach(a in q.spiders)if(a.visible)total++;
+}
+printf("[MAMORU-RESET] Q%d A%d H%d G%d%d%d\n",int(!!q && !!q.owner),total,int(!!v.G1187),int(!!v.G1180),int(!!v.G1181),int(!!v.G1183));
+local arg=::arguments.find(@(e)e.startsWith("-rtfirewood_"));
+if(!arg || r["rtFireView"])return;
+r.rtFireView<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local v=s["rtHermitFire"];
+        if(!v || !v.owner || v.owner!=s.mainevent)continue;
+        foreach(u in [["roast",435],["roast",1272],["branches",1040],["witness",425],["visitor",592],
+                ["rise",935],["bow",849],["pour",476],["pour",1152],["pour",1478],["smell",810],
+                ["lean",798],["two",522],["margin",426],["roots",689],["still",568],["stand",1144],
+                ["brood",791],["ash",704],["ash",1298]]){
+            local k=u[0]..u[1];
+            if(seen[k] || v.key!=u[0] || v.ms<u[1])continue;
+            seen[k]<-true;
+            foreach(n,a in v.cast)if(a.visible)printf("[FIRE-ACT] %S %S %S %.3f %.3f %.3f I%d\n",
+                k,n,a.nativeKey,a.pos.x,a.pos.y,a.pos.z,a.nativeBody.mesh.face[0].len);
+            foreach(i,a in v.spiders)if(a.visible)printf("[FIRE-SPIDER] %S %d %S %.3f %.3f %.3f\n",
+                k,i,a.nativeKey,a.pos.x,a.pos.y,a.pos.z);
+            foreach(n,a in v.props)if(a.visible)printf("[FIRE-PROP] %S %S %.4f %.4f %.4f\n",k,n,a.pos.x,a.pos.y,a.pos.z);
+            if(u[0]=="ash"){
+                local a=s.getEvent(3),b=s.getEvent(4),fl=0;
+                local f=a && a["rp3d"],l=b && b["rp3d"];
+                if(f && f.alive && f["tongues"])foreach(j in f.tongues)if(j.visible)fl++;
+                printf("[FIRE-OUT] %S C%d S%d L%d\n",k,fl,int(!!f && !!f.alive && !!f["sparks"] && !!f.sparks.visible),
+                    int(!!l && !!l.alive && !!l["light"]));
+            }
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..k..".raw");
+        }
+    }
+});

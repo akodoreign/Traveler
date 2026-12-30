@@ -1,0 +1,61 @@
+// Both ends of camp can identify the messenger. The same reading table
+// appears for either result, but the White Squid's letter needs its own flag.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="camp_letters",roles={courier="P103"},cover=[11,22],prefix="",
+    motion={read="native_environment/bank_evidence"},
+    props=["sorrow_tent","bank_table","bank_sash","bank_light","twice_sealed","report_writing","report_letters"]};
+local holds={pass=2155.,squid=2197.,lies=1678.,swap=1534.,hands=1438.,
+    both=1645.,turn=1789.,sent=1248.,wrong=1133.,cross=1581.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local glow=function(q){
+    if(q["lamp"])return;
+    local l=Light();
+    l.ch=1;l.type=2;l.k1=1.916;l.color=0xffbb62ff;l.power=.706;
+    l.spotout=-1.;l.spotsharp=1.;
+    l.setMatrix(Matrix().translate(19.961,2.671,10.531));
+    q.court<-::rpgstage.scn;
+    q.court.addLight(l);
+    q.lamp<-l;
+};
+d.releaseCourt<-function(q){
+    if(q["lamp"]){
+        q.lamp.power=0.;
+        q.court.removeLight(q.lamp);
+        q.lamp=null;q.court=null;
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,extra=!!::rpgvar.G391;
+    local b=r.lionPortrait(q,"uncle","EP311");
+    if(!b)return;
+    local f=k=="pass"?(extra?60.:90.)*m.unit(t/2036.):k=="squid"?60.+65.*m.unit(t/2088.):
+        k=="lies"?125.+16.*m.unit(t/1134.):k=="turn"?142.+53.*m.unit(t/1575.):
+        (k=="sent" || k=="wrong" || k=="cross")?195.:142.;
+    put(q.cast.courier,20.518,2.021,10.947,Math.PI,q.bank.read,f+(extra?196.:0.));
+    put(b,21.347,2.,10.239,-.887);
+    prop(p.sorrow_tent,20.518,2.,10.947);
+    prop(p.bank_table,20.518,2.015,10.645);
+    prop(p.report_writing,20.518,2.373,10.645);
+    prop(p.twice_sealed,20.518,2.4645,10.663);
+    prop(p.report_letters,20.705+.104*ease((f-6.)/45.),2.4645,10.663,Math.PI);
+    if(extra)prop(p.bank_sash,20.331-.104*ease((f-64.)/45.),2.4645,10.663,Math.PI);
+    prop(p.bank_light,19.898,2.015,10.631);
+    glow(q);
+    if(k=="pass")q.aim=[20.419,2.507,10.712,.926,-11.,43.];
+    else if(k=="squid")q.aim=[20.333,2.451,10.69,.443,-15.,57.];
+    else if(k=="hands" || k=="swap")q.aim=[20.524,2.45,10.653,.594,1.,61.];
+    else if(k=="sent")q.aim=[21.303,3.057,10.279,1.128,96.,18.];
+    else if(k=="turn" || k=="cross")q.aim=[20.878,2.748,10.624,1.788,-8.,12.];
+    else q.aim=[20.526,2.593,10.826,.881,-27.,16.];
+    r.roadSpeaker(q);
+};
+r.campLetters<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M274" || !st.mainevent)return;
+    foreach(i in [16,17,107,108])if(st.mainevent==st.getEvent(i)){
+        r.holdRoadVisit(st,i,d,k,holds,k=="pass");return;
+    }
+};

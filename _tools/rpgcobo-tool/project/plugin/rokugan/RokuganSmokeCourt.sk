@@ -1,0 +1,91 @@
+// The debate and the first battle are independent event owners. The actors
+// can be called by either one, including directly from the debate's save.
+local m=::Rokugan.roadMotion;
+local d=::Rokugan.forestRoads.M453;
+local council=d.direct;
+d.roles.west<- "EP503";
+d.roles.east<- "EP503";
+d.motion.rise<- "native_environment/court_jade_rise";
+d.motion.march<- "native_foe/EP503";
+foreach(k in ["smokeL","smokeR","curlL","curlR"])d.props.append(k);
+
+// Share the trail's prop lifetime. An interrupted entrance hides every
+// puff just as it hides the mat and blades, and a new cue reuses the pool.
+local smoke=function(q,level,span){
+    if(!q["wisps"]){
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        q.wisps<-[];
+        if(tex)for(local j=0;j<48;j++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local f=o.mesh.face[0],p=f.m=clone f.m;
+            p.tec=skFXFindTechnique("decal.def");
+            p.tex0=tex;p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;
+            p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+            o.updateSortOffset();o.setVisible(false);
+            ::rpgstage.scn.addObject(o);
+            q.props["drift"..j]<-o;
+            q.wisps.append({o=o,m=p});
+        }
+    }
+    if(span<.015)return;
+    foreach(j,w in q.wisps){
+        local n=j%24,side=j>=24?1.:-1.;
+        local t=q.clock*(.00039+.000036*(n%5))+j*.684;
+        t-=Math.floor(t);
+        local x=.154+1.686*((n%8)+t)/8.;
+        local phase=2.768*n+t*4.83;
+        local y=x*(.462-.186*Math.floor(n/8.))+.62*t-.318+.11*Math.sin(phase);
+        local r=span*(.394+.384*t+.116*Math.sin(n+phase));
+        w.o.pos(23.+side*(.137+x*span),level+.838+y*span,9.007+.142*Math.cos(phase));
+        w.o.scale(r);
+        w.o.rot.setHPB(0.,.18,phase*.48);
+        w.o.matdirty=true;
+        w.m.Kd=(n%4==0?0xa796cb00:n%4==2?0x523f6400:0x2a213c00) |
+            int(218.*Math.sin(3.14159*t));
+        w.o.setVisible(true);
+    }
+};
+
+d.direct=function(q,put,ease){
+    local k=q.key;
+    if(k!="lift" && k!="vow" && k!="swords"){
+        council(q,put,ease);
+        return;
+    }
+    local c=q.cast,p=q.props,t=q.ms;
+    local u=k=="lift"?ease((t-184.)/1636.):1.;
+    local drift=.033*u*Math.sin(q.clock*.00413);
+    local y=2.057+.873*u+drift;
+    local pose=k=="lift"?66.*m.unit(t/1912.):k=="vow"?67.+45.*m.unit(t/970.):113.;
+    put(c.empress,23.,y,9.129,3.14159,q.bank.rise,pose);
+    m.prop(p.mat,23.,2.057,7.91,0.,0.);
+    foreach(i,pair in [[p.smokeL,p.curlL],[p.smokeR,p.curlR]]){
+        local side=i?1.:-1.;
+        foreach(j,o in pair){
+            local a=k=="lift"?ease((t-92.*j)/(1222.+242.*j)):1.;
+            if(a<.01)continue;
+            local wave=Math.sin(q.clock*.00382-.824*j);
+            local angle=side*((.34*(1.-a))+.078*wave);
+            local f=.03125*a;
+            o.scale(f,f*(1.+.091*wave),f);
+            m.prop(o,23.+.089*side,y+.847,9.238,side*(-.125+.049*wave),angle);
+        }
+    }
+    smoke(q,y,k=="lift"?ease(t/1335.):1.);
+    if(k=="swords"){
+        foreach(i,b in [c.west,c.east]){
+            local side=i?1.:-1.;
+            local v=m.unit((t-146.*i)/1667.);
+            local x=23.+side*(.78+.67*v),z=10.16-1.93*v;
+            local floor=i?2.04-.017*v*v:1.994-.018*v+.014*v*v;
+            local h=side*(2.807+2.443*ease((v-.761)/.239));
+            local frame=v<1.?13.+((19.995*v)%8.):10.4+.22*Math.sin(q.clock*.003+i);
+            put(b,x,floor,z,h,q.bank.march,frame);
+            if(b["nativeWeapon"])b.nativeWeapon.setVisible(true);
+        }
+        q.aim=[23.,3.275,9.018,3.917,5.,9.];
+    }else if(k=="lift"){
+        q.aim=[23.,2.892+.666*u,9.059,3.161,3.,6.];
+    }else q.aim=[22.931,3.843,9.057,1.493,21.,-3.];
+};
+::Rokugan.smokeCourt <- function(tag){::Rokugan.forestRoad(tag);};

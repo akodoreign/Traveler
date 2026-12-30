@@ -23,6 +23,8 @@ class PassHunt(unittest.TestCase):
         for _ in range(2):
             people_quests.apply(maps, g)
             road_companion.stage(maps, ids)
+            import paper_rain
+            paper_rain.stage(maps)
             self.assertEqual(ids["G1637"], road_companion.DESC)
             self.assertEqual(road, original)
             self.assertEqual([k for k, e in road.items() if e.get("memo") == "people"], ["#85#"])

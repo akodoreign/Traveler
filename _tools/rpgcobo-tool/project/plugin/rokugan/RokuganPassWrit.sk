@@ -1,0 +1,71 @@
+// Everyone here is on the pass already. The original three markers
+// disappear with G529. Neither that guard nor the surrender test is changed.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="pass_writ",roles={lion="P103",west="EP405",middle="EP405",east="EP405"},
+    motion={sit="native_environment/pass_rest",hold="native_environment/sleet_read"},
+    cover=[3,4,5],retire=@(id)!!::rpgvar.G529,prefix="pass_",
+    props=["drift","left","right","writ","crane"],
+    mesh=@(tag)(tag=="left" || tag=="right")?"leather":tag};
+local holds={boots=2212.,threat=1368.,reply=1650.,snow=4102.,folio=2091.,compare=1942.,
+    letter=1989.,deny=1527.};
+local prop=function(o,x,y,z){
+    m.prop(o,x,y,z,0.,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local witness=function(q){
+    if(!::rpgstat.members.find(@(b)b && b.dataid=="P102"))return null;
+    if(q.cast["reader"])return q.cast.reader;
+    local p=::rpgstat.playermap.P102,b=r.createNativeChara(p.data,p);
+    if(!b || !b.nativeBody)return null;
+    b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+    ::rpgstage.scn.addObject(b);
+    q.cast.reader<-b;
+    return b;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,team=q.cast,p=q.props;
+    local opening=k=="boots" || k=="threat" || k=="reply",sit=k=="snow";
+    local lead=team.lion,read=k=="compare" || k=="letter" || k=="deny";
+    prop(p.drift,28.741,1.5,11.588);
+    local row=[team.west,team.middle,team.east];
+    local facing=[2.87,-2.915,-2.318];
+    foreach(i,b in row){
+        local f=sit?100.*m.unit((t-249.*i)/3133.):100.;
+        local x=28.741+1.022*(i-1),z=11.588+(i==1?.16:-.168);
+        put(b,x,1.509,z,facing[i],opening?null:q.bank.sit,f);
+        if(opening && b.nativeWeapon)b.nativeWeapon.setVisible(true);
+    }
+    if(opening){
+        put(lead,28.047,1.50,9.928,.36);
+        if(k=="boots")q.aim=[28.652,1.976+ease(t/1816.)*.449,11.214,3.084,-14.,22.];
+        else if(k=="threat")q.aim=[28.768,2.791,11.654,1.177,-17.,9.];
+        else q.aim=[28.079,2.502,10.03,1.14,176.,18.];
+    }else{
+        prop(p.left,28.408,1.5,10.646);
+        prop(p.right,28.971,1.5,10.646);
+        if(!read){
+            put(lead,28.648,1.5,9.957,0.);
+            prop(p.writ,28.408,1.571,10.63);
+            prop(p.crane,28.971,1.571,10.63);
+            if(sit)q.aim=[28.72,2.169-.194*ease((t-624.)/2504.),11.219,2.863,13.,24.];
+            else q.aim=[28.69,1.579,10.626,.67,0.,64.];
+        }else{
+            local x=28.648,z=9.957;
+            put(lead,x,1.5,z,0.,q.bank.hold,109.);
+            prop(p.writ,x-.052,2.41,z+.258);
+            prop(p.crane,x+.052,2.41,z+.258);
+            if(k=="compare"){
+                local g=witness(q);
+                if(g)put(g,29.142,1.5,10.234,-1.749);
+                q.aim=[28.875,2.491,10.164,1.167,160.,29.];
+            }else if(k=="letter")q.aim=[28.664,2.429,10.166,.736,127.,32.];
+            else q.aim=[28.66,2.49,10.084,.913,173.,17.];
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.passWrit<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M270")return;
+    r.holdRoadVisit(st,6,d,k,holds,k=="boots" || k=="snow");
+};

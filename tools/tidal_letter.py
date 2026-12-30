@@ -4,9 +4,12 @@ from archive_quest import CAPTAIN, code, either, flag, setv, wait
 
 MARKER = """    // A party with a different traveler in front can still deliver the letter.
     // The tracked quest and ordinary destination have first refusal.
-    if(!best && !tid && cur=="M212" && ::rpgvar["G1227"]==25 && ::rpgvar["G377"]
-            && !::rpgvar["G378"] && !::rpgvar["G351"] && !::rpgvar["G362"]
-            && !::rpgvar["G1207"] && ("M219" in road.dist) && this.journalPartyHas("P101"))
+    if(!best && !tid && (cur=="M212" || cur=="M213" || cur=="M219")
+            && ::rpgvar["G1227"]==25 && ::rpgvar["G377"] && !::rpgvar["G378"]
+            && !::rpgvar["G351"] && !::rpgvar["G352"] && !::rpgvar["G379"]
+            && !::rpgvar["G358"] && !::rpgvar["G361"] && !::rpgvar["G362"]
+            && !::rpgvar["G385"] && !::rpgvar["G434"] && !::rpgvar["G1207"]
+            && ("M219" in road.dist) && this.journalPartyHas("P101"))
         return ["M219",11.5,5.5];"""
 
 

@@ -1,0 +1,88 @@
+// The hall is shared by #15 and #16. G532 controls both the arrival
+// of Shogen and the existing reward, in separate command blocks.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="twice_read",roles={courier="P103"},cover=[11,14],prefix="",
+    motion={study="native_environment/report_twice",bow="native_environment/cedar_read"},
+    props=["report_writing","report_letters","pass_writ","pass_crane"]};
+local holds={past=3750.,spread=2147.,twice=4940.,says=1371.,answer=1430.,still=2974.,
+    again=1234.,my_lord=1341.,found=1687.,bow=2867.,uncle=1778.,imperial=2286.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local report=function(q,put,ease,f,toturi){
+    local p=q.props;
+    put(toturi,13.,5.05975,11.57,Math.PI,q.bank.study,f);
+    prop(p.report_writing,13.,5.497,11.25);
+    local u=.073+.105*ease((f-4.)/44.),y=5.5885+.0075*(1.-ease((f-25.)/22.));
+    prop(p.report_letters,13.+u,y,11.268,Math.PI);
+    prop(p.pass_writ,13.,5.5885,11.268,Math.PI);
+    prop(p.pass_crane,13.-u,y,11.268,Math.PI);
+};
+local step=function(b,walk){
+    local action=walk?"walk":"stand",layer=b.animlayers.layers[0],now=layer?layer.id:"";
+    if(now!=action && now!=action.."_f" && now!=action.."_b"){
+        if(layer)layer.locked=0;
+        b.anime2({id=action});
+    }
+};
+r.lionSmile<-function(b,put,bank,f,x,y,z,h){
+    local layer=b.animlayers.layers[0];
+    if(!layer || layer.id!="laugh"){
+        if(layer)layer.locked=0;
+        layer=b.anime2({id="laugh"});
+    }
+    put(b,x,y,z,h);
+    if(!layer)return;
+    layer.partsmap=bank.partsmap;layer.animating=false;layer.frametime=f;layer.weight=1.;
+    b.animlayers.layers[1]=null;
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.animating=b.nativeBody.animating=true;
+    if(b.nativeOutfit)b.nativeOutfit.animating=true;
+    if(b.nativeFace)b.nativeFace.animating=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="imperial"){
+        local woman=r.lionPortrait(q,"observer","EP321");
+        if(!woman)return;
+        r.lionSmile(woman,put,q.bank.bow,190.,15.261,5.019,14.128,2.978);
+        q.aim=[15.259,6.025,14.115,.769,13.,15.];
+    }else if(k=="bow" || k=="uncle"){
+        local old=r.lionPortrait(q,"master","EP579");
+        if(!old)return;
+        local f=k=="bow"?190.+54.*m.unit((t-487.)/1966.):244.;
+        r.lionSmile(old,put,q.bank.bow,f,13.332,5.019,14.169,-2.771);
+        if(k=="bow")q.aim=[13.334,5.683,14.123,1.526,23.,21.];
+        else q.aim=[13.337,6.001,14.123,.806,32.,14.];
+    }else{
+        local king=r.lionPortrait(q,"king","EP313"),a=q.cast.courier;
+        if(!king)return;
+        local f=k=="past"?0.:k=="spread"?60.*m.unit(t/2094.):k=="twice"?60.+174.*m.unit(t/4826.):234.;
+        report(q,put,ease,f,king);
+        if(k=="past"){
+            local host=r.lionPortrait(q,"host","EP578");
+            if(host)put(host,14.628,5.019,12.616,-2.971);
+            local u=m.unit(t/1940.),v=m.unit((t-1940.)/1227.);
+            local x=16.309-2.473*u-.393*v,z=11.906-1.492*v;
+            local h=-Math.HPI-1.322*ease((t-1677.)/472.)+2.551*ease((t-3129.)/480.);
+            step(a,t<3167.);
+            put(a,x,5.019+.040*ease((t-1750.)/155.),z,h);
+            q.aim=[x-.322,5.826,z+.368,2.607,-16.,28.];
+        }else{
+            step(a,false);put(a,13.443,5.05908,10.414,-.341);
+            if(k=="spread")q.aim=[13.,5.589,11.271,.455,7.,56.];
+            else if(k=="twice")q.aim=[13.,5.739,11.409,.879,7.,26.];
+            else if(k=="answer" || k=="my_lord")q.aim=[13.437,6.144,10.414,.909,-154.,18.];
+            else if(k=="still")q.aim=[13.251,5.821,11.076,1.796,74.,21.];
+            else q.aim=[13.027,5.839,11.578,.747,-23.,12.];
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.twiceRead<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M514" || !st.mainevent)return;
+    local id=st.mainevent==st.getEvent(15)?15:16;
+    r.holdRoadVisit(st,id,d,k,holds,k=="past");
+};

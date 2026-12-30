@@ -1,0 +1,135 @@
+// The old post is the existing stone lantern at (46.2,11.65). The pair at
+// the post and the woman who follows are owned only during their own beats.
+local r=::Rokugan,m=r.roadMotion;
+local holds={eyes=2138.,wick=6629.};
+local d={motion={light="native_environment/hana_lamp"},cover=[],prefix="hana_",
+    props=["dry","lit","fire","oil","stream","flint","steel","sparks"]};
+local pan=function(q,lit){
+    m.prop(lit?q.props.lit:q.props.dry,46.2,2.457,11.65,.08,0.);
+};
+local pour=function(g,p){
+    local x=45.897-p.x,y=2.422-p.y,z=11.674-p.z;
+    local l=Math.sqrt(x*x+z*z);
+    m.prop(g,p.x,p.y,p.z,Math.atan2(x,z),0.);
+    g.rot.setHPB(Math.atan2(x,z),-Math.atan2(y,l),0.);
+    g.scale(.03125,.03125,.03125*Math.sqrt(l*l+y*y));
+};
+local moving=function(a,walk){
+    local k=walk?"walk":"stand",u=a.animlayers.layers[0];
+    if(!u || u.id!=k)a.anime2({id=k});
+};
+local lamp=function(q){
+    if(q["light"])return q.light;
+    local l=Light();
+    l.ch=1;l.type=2;l.k1=.963;l.color=0xffae4aff;l.power=0.;
+    l.spotout=-1.;l.spotsharp=1.;
+    l.setMatrix(Matrix().translate(45.887,2.533,11.458));
+    q.court<-::rpgstage.scn;
+    q.court.addLight(l);
+    q.light<-l;
+    return l;
+};
+d.releaseCourt<-function(q){
+    if(q["light"]){
+        q.light.power=0.;
+        q.court.removeLight(q.light);
+        q.light=null;q.court=null;
+    }
+};
+local frameShot=function(q,which,p){
+    if(q.aim && q["shot"]!=which){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+            dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=146,easing=2});
+    }
+    q.shot<-which;q.aim=p;
+};
+d.direct<-function(q,put,ease){
+    local t=q.ms,a=q.cast,h=a.walker,o=q.props;
+    local move=@(start,duration)ease((t-start)/duration);
+    if(q.key=="eyes"){
+        local step=move(0.,2060.);
+        put(a.pack,45.164,2.035,11.132,-2.302+.315*step);
+        put(a.leader,47.056,2.035,11.147,-2.83-.195*step);
+        pan(q,false);
+        q.aim=[46.01,2.554,11.147,2.623-.228*step,7.,18.];
+        return;
+    }
+    if(!a["hana"]){
+        local b=r.createNativeChara({mdlid="EP332"});
+        if(!b || !b["nativeBody"])return;
+        b.b3body=null;b.anime2({id="stand"});
+        b.setVisible(false);a.hana<-b;
+        ::rpgstage.scn.addObject(b);
+    }
+    local b=a.hana,part=move(0.,990.),enter=move(314.,1357.);
+    moving(h,t<993.);
+    put(h,45.817-.846*part,2.012,10.829+.133*part,-1.41+2.255*move(871.,532.));
+    local lit=t>=4328.;
+    pan(q,lit);
+    if(t<1625.){
+        moving(b,true);
+        put(b,44.433+1.023*enter,2.012,11.609,Math.HPI);
+    }else{
+        local frame=Math.min(211.,(t-1625.)*.0519);
+        put(b,45.456,2.012,11.609,Math.HPI,q.bank.light,frame);
+        local p=m.joint(b,"handF"),s=m.joint(b,"handN");
+        if(frame<112.){
+            local tip=move(2224.,489.)-move(3002.,318.);
+            m.prop(o.oil,p.x+.023,p.y-.009,p.z,0.,-1.138*tip);
+            o.oil.updateMatrix();o.oil.matdirty=true;
+            if(tip>.738)pour(o.stream,Vector3D(1.438,2.8,0.).transform(o.oil.gmat));
+        }else if(frame<185.){
+            m.prop(o.flint,p.x+.031,p.y-.014,p.z-.011,.321,.21);
+            m.prop(o.steel,s.x+.009,s.y-.005,s.z+.017,-.259,-.41);
+        }
+    }
+    if(lit){
+        local strength=move(4328.,277.),pulse=1.+.06*Math.sin(t/63.);
+        if(t<4678.){
+            local radial=.007+.030*move(4328.,279.);
+            o.sparks.scale(radial);
+            m.prop(o.sparks,45.900,2.438,11.674,0.,0.);
+        }
+        o.fire.scale(.028,.03125*strength*pulse,.028);
+        m.prop(o.fire,45.900,2.439,11.674,0.,0.);
+        lamp(q).power=strength*pulse*1.041;
+    }
+    if(t<1721.)frameShot(q,1,[45.594,2.678,11.08,2.23,9.,19.]);
+    else if(t<4825.)frameShot(q,2,[45.874,2.577,11.607,.674,13.,14.]);
+    else frameShot(q,3,[45.755,2.68,11.352,1.568,11.,9.]);
+};
+r.hanaPost<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M203" || !::rpgstat.members[0])return;
+    local reader=::rpgstat.members[0].dataid;
+    if(::rpgvar.G1321)foreach(i,a in ::rpgstat.members)if(a && a.dataid=="P101")reader=a.dataid;
+    local route=clone d;
+    route.slot<-"hana_"..reader;
+    route.roles<-{walker=reader,pack="EP440",leader="EP440"};
+    r.holdRoadVisit(st,87,route,k,holds,k!="end");
+};
+// Once Hana leaves, the lamp belongs to this one room. There is no extra
+// light source or persistent actor, including when loading an older quest.
+::RPGStage.rtHanaWick<-null;
+::RPGStage.beforeHanaWick<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeHanaWick(dt);
+    if(this!=::rpgstage || mapid!="M203" || !rtEnvironmentKit || !player3d)return;
+    local q=rtForestRoad;
+    local live=!!::rpgvar.G2530 && (!q || !q.owner || q.key!="wick");
+    if(live && !rtHanaWick){
+        local pan=rtEnvironmentKit.add("hana_lit",46.2,2.457,11.65,.03125,.08);
+        local flame=rtEnvironmentKit.add("hana_fire",45.900,2.439,11.674,.03125,0.);
+        rtHanaWick={pan=pan,flame=flame,ms=0.};
+    }
+    local a=rtHanaWick;
+    if(!a)return;
+    if(a.pan.visible!=live)a.pan.setVisible(live);
+    if(a.flame.visible!=live)a.flame.setVisible(live);
+    if(live){
+        a.ms+=Math.min(dt,80.);
+        a.flame.scale(.028,.03125*(1.+.06*Math.sin(a.ms/63.)),.028);
+        a.flame.matdirty=true;
+    }
+};

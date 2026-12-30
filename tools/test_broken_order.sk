@@ -1,0 +1,63 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtorder_"));
+if(!arg)throw "Missing waystation observation";
+local name=arg.slice(3);
+local read=function(tag){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,crew="",cast="",shown=0,ym=0.;
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q && q.dir.slot=="broken_order"){
+        foreach(id in ["reader","P102","P105","P101","P100","P107","ijako"]){
+            local b=q.cast[id];
+            if(b && b.visible)cast+=id;
+            if(id=="ijako" && b && b.nativeMask)ym=b.nativeMask.pos.y;
+        }
+        foreach(id,b in q.props)if(b && b.visible)shown++;
+    }
+    if(q && q.owner && q.key=="path")printf("[ORDER-PATH] %S X%.4f Z%.4f H%.4f\n",tag,q.cast.reader.pos.x,q.cast.reader.pos.z,q.cast.reader.dir);
+    printf("[ORDER] %S Q%d M%d G%d%d T%d W%d C%S K%d Y%.3f A%S\n",
+        tag,int(!!q && !!q.owner),int(!!st.player3d.visible),int(!!v.G525),int(v.G527||0),
+        int(v.G1227||0),int(v.G1398||0),crew,shown,ym,cast);
+};
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["sleetSave"]){
+    r.sleetSave<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rtOrderMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,u=::rpgvar;
+            if(st.mapid!="M268" || u.G1398!=2268 || !u.G525 || (u.G527!=1 && u.G527!=2))throw "Unexpected waystation prompt";
+            read("saving");
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+        }
+        return this._rtOrderMenu(cmd);
+    };
+}
+read("field");
+if(!r["sleetPath"]){
+    r.sleetPath<-true;
+    local seen={};
+    local times=[["seal",813],["seal",1432],["seal",2421],["seal",3416],["cracked",646],["read",587],
+        ["read",1019],["read",1626],["read",2496],["order",796],["P102",575],["P105",575],
+        ["P101",575],["P100",575],["P107",575],["path",400],["path",2417],["path",4926],["shrine",411],["shrine",1174],["shrine",1863],
+        ["shrine",2490],["shrine",3347],["shrine",4624],["hilt",831],["answer",596]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M268"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir.slot!="broken_order")continue;
+            foreach(v in times){
+                local key=v[0]..v[1];
+                if(v[0]!=q.key || v[1]>q.ms || seen[key])continue;
+                seen[key]<-true;
+                read(key);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..key..".raw");
+                if(name.endsWith("_stop") && key=="shrine2490"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

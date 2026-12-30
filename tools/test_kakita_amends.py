@@ -73,6 +73,8 @@ class Amends(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.world = json.loads((ROOT / "data/map.json").read_bytes())
+        import tide_toast
+        cls.world["M220"]=tide_toast.original(cls.world["M220"])
         cls.idx = json.loads((ROOT / "resource/voice_en/index.json").read_bytes())["lines"]
 
     def test_source_and_original_event(self):

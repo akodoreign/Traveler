@@ -1,0 +1,44 @@
+// The existing offer and repeat pages remain ordinary field conversations.
+local r=::Rokugan,m=r.roadMotion,ratio=.982/.991;
+local d={slot="picnic_siege",roles={courier="P103"},cover=[28],prefix="",
+    props=["sorrow_tent","matsu_ties","matsu_standard","valley_welcome_board","valley_welcome_soup"],
+    motion={cup="native_environment/valley_welcome_courtesy"}};
+local holds={alone=4656.,welcome=1362.,yours=1134.,coast=3130.,niece=1198.,north=2413.,
+    told=1266.,stops=2106.,blue=1604.,moved=1563.,gone=2589.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,x=30.838,z=9.581;
+    prop(p.sorrow_tent,x,2.,z);
+    prop(p.matsu_ties,x,2.,z);
+    prop(p.valley_welcome_board,x,2.015,z-.435*ratio,Math.HPI);
+    if(k!="gone"){
+        local b=r.lionPortrait(q,"general","EP1148");
+        if(!b)return;
+        local f=k=="alone"?129.*m.unit((t-231.)/4112.):
+            k=="coast"?129.*m.unit(t/3065.):
+            k=="north"?59.*m.unit(t/2241.):k=="told"?59.:
+            k=="stops"?59.+70.*m.unit((t-533.)/1422.):129.;
+        local u=ease((f-21.)/46.)*(1.-ease((f-91.)/38.));
+        prop(p.matsu_standard,x+.772,2.,z-1.182);
+        local o=p.valley_welcome_soup;
+        o.scale.x=o.scale.z=.03125*ratio;
+        prop(o,x-.021*(1.-u)*ratio,2.365+.12675*u,z-(.384-.016*u)*ratio);
+        put(b,x,2.0194,z,Math.PI,q.bank.cup,224.+f);
+        if(k!="alone")put(q.cast.courier,x-.628,2.,z-1.371,.449);
+        if(k=="alone" || k=="coast")q.aim=[x+.008,2.500,z-.311,1.129,32.,18.];
+        else if(k=="welcome")q.aim=[x+.121,2.887,z-.728,2.212,-13.,14.];
+        else if(k=="yours" || k=="niece" || k=="told")q.aim=[x-.567,3.131,z-1.265,1.049,132.,18.];
+        else if(k=="moved")q.aim=[x-.276,2.779,z-.639,1.863,77.,19.];
+        else q.aim=[x,2.569,z-.256,.893,-34.,9.];
+    }else{
+        prop(p.valley_welcome_soup,x-.021*ratio,2.365,z-.384*ratio);
+        q.aim=[x+.121,2.887,z-.728,2.212,-13.,14.];
+    }
+    r.roadSpeaker(q);
+};
+r.picnicSiege<-function(k){
+    r.holdRoadVisit(::rpgstage,28,d,k,holds,k=="alone");
+};

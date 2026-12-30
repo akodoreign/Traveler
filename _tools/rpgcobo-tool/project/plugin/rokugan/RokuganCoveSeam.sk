@@ -1,0 +1,62 @@
+// Both shipwright pages own exactly two short views. Nothing survives the
+// repair fade or the sailing choice. Use the original EP488 where it stands.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={press="native_environment/quay_check"},cover=[],prefix="quay_",
+         props=["timber","keg","spikes","patch","splice","pad"],
+         mesh=@(k)k.startsWith("tar")?"pitch":k};
+for(local i=0;i<=20;i++)d.props.append("tar"..i);
+local holds={materials=2637.,test=6119.};
+d.releaseCourt<-r.returnHarbourResident;
+local shot=function(q,key,v){
+    if(q.aim && q["take"]!=key){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=192,easing=2});
+    }
+    q.take<-key;q.aim=v;
+};
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,b=r.harbourResident(st,q,1);
+    if(!b){r.forestRoad("end");return;}
+    local t=q.ms;
+    if(q.key=="materials"){
+        local x=15.584,z=7.771;
+        local p=q.props;
+        put(q.cast.lead,x-.777,2.014,z,Math.HPI);
+        put(b,x+.772,2.014,z,-Math.HPI);
+        local anim=t<636.?"point":"point_hold";
+        if(b.animlayers.layers[0].id!=anim)b.anime2({id=anim});
+        m.prop(p.timber,x,2.014,z-.084,-.012,0.);
+        m.prop(p.keg,x+.197,2.014,z-.448,.26,0.);
+        m.prop(p.spikes,x-.151,2.014,z-.387,-.067,0.);
+        q.aim=[x,2.726,z-.019,2.131,7.,31.];
+    }else{
+        local f=164.*m.unit((t-91.)/5680.);
+        local z=4.23,x=16.518,y=2.014+.686+.188*ease((f-88.)/64.);
+        local top=y+.101*(1.-ease((f-6.)/32.));
+        local stroke=.250*ease((f-45.)/41.)-.159*ease((f-94.)/23.);
+        local grip=1.-ease((f-130.)/21.),press=ease((f-97.)/11.)-ease((f-115.)/11.);
+        put(b,x,2.014,z,Math.PI,q.bank.press,f);
+        m.prop(q.props.patch,x,y,z-.29,0.,0.);
+        m.prop(q.props.splice,x,top,z-.29,0.,0.);
+        local a=x+.187*(1.-grip)+(.039+stroke)*grip;
+        local c=2.6832*(1.-grip)+(top+.0023)*grip+.179*Math.sin(Math.PI*grip);
+        m.prop(q.props.pad,a,c,z-.153-.208*grip-.019*press,0.,0.);
+        for(local i=0;i<=20;i++){
+            if(.0125*i>.250*ease((f-45.)/41.) || f<44.)continue;
+            m.prop(q.props["tar"..i],x+.039+.0125*i,top+.00017,z-.361,0.,0.);
+        }
+        foreach(k,o in q.props)if(o.visible){o.updateMatrix();o.matdirty=true;}
+        if(f<127.)shot(q,1,[x+.034,y+.078+.033*(1.-ease(f/44.)),z-.392,.812,-16.,44.]);
+        else shot(q,2,[x,y+.213,z-.229,1.664,-82.,27.]);
+    }
+    r.roadSpeaker(q);
+};
+r.coveSeam<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M222" || !::rpgstat.members[0])return;
+    local who=r.harbourReader(),route=clone d;
+    route.roles<-{lead=who};
+    route.slot<-"quay_seam_"..who;
+    r.holdRoadVisit(st,1,route,k,holds,k!="end");
+};

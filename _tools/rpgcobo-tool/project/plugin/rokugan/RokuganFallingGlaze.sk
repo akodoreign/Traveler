@@ -1,0 +1,173 @@
+// M453 after the last earned road. The names, replies and silence between
+// Gendo's lines belong to the existing script. Only this cast is temporary.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion,prior=d.direct;
+local x=23.,z=8.83,ground=2.0132;
+local paths={shifting=1,admit=1,reply=1,pause=1,filed=1,voided=1,impact=1,soulsup=1,sunrise=1};
+local setup=function(st,q){
+    if(q["pieces"])return;
+    q.pieces<-{};
+    q.bank.caught<-::getMotionData(::getResource("/resource/native_environment/court_jade_caught.mot"));
+    foreach(n,id in {bride="EP370",servant="EP379",scorpion="EP1154"}){
+        local b=::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(n,tag){
+        local o=st.rtEnvironmentKit.add("court_jade_"..tag,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[n]<-o;
+        q.pieces[n]<-o;
+    };
+    add("porcelainL","porcelainL");
+    add("porcelainR","porcelainR");
+    local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+    local puff=function(n){
+        local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+        local f=o.mesh.face[0],a=f.m=clone f.m;
+        a.tec=skFXFindTechnique("decal.def");a.tex0=tex;
+        a.blend=SK_MIX;
+        a.visiblemask=SK_VISIBLE_DECAL;a.depthmask=false;
+        a.alphatest=false;a.cullface=SK_OFF;a.Kd=0;
+        o.updateSortOffset();o.setVisible(false);
+        q.props[n]<-o;
+        q.pieces[n]<-o;
+        st.scn.addObject(o);
+    };
+    for(local i=0;i<54;i++)puff("ink"..i);
+    for(local i=0;i<25;i++){
+        add("shard"..i,"orison");
+        puff("soft"..i);
+    }
+};
+local haze=function(o,x,y,z,w,h,a,col){
+    o.pos(x,y,z);
+    o.rot.setHPB(0.,.08,a);
+    o.mesh.face[0].m.Kd=col;
+    o.scale(w,h,1.);
+    o.matdirty=true;
+    o.setVisible(true);
+};
+local curtain=function(q,strength,y,t,wisp){
+    if(strength<.011)return;
+    // Narrow veils cross just her face. The ground and the light stay still.
+    for(local i=0;i<54;i++){
+        local j=(i%9)-4,r=t*.00039+i*.427;
+        r-=Math.floor(r);
+        local u=.223+Math.sin(3.14159*r);
+        local f=q.clock*.0043+i*1.65;
+        local dx=.029*j+.057*Math.sin(f)+.047*(r-.5);
+        local lift=(r-.5)*(wisp?.527:1.382);
+        local span=(wisp?.196:.372)+u*.235;
+        local alpha=int(strength*(wisp?182.:233.)*(.5+.5*Math.sin(3.14159*r)));
+        haze(q.pieces["ink"..i],x+dx*(wisp?1.:2.),y+lift,8.881+.063*Math.cos(f)+(q.key=="impact"?.306*m.unit(q.ms/261.):0.),
+            span*.864,span*1.34,.12*Math.cos(f),((i%5==1)?0x311d3800:0x0e0d1a00)|alpha);
+    }
+};
+local porcelain=function(q,fall,crack,size,stamp){
+    // 1.18 m fall in 491 ms. The halves separate only after the rim has
+    // landed. Both share the same footprint and nose contour until then.
+    local complete=fall>=1.;
+    local y=1.18*(1.-fall*fall);
+    local split=crack*(2.-crack);
+    local lift=complete?.037*Math.abs(Math.sin(crack*6.283))*(1.-crack):0.;
+    foreach(i,name in ["porcelainL","porcelainR"]){
+        local side=i==0?-1.:1.,o=q.pieces[name];
+        local dx=side*.045*split, dz=.109*(1.-fall)+.014*side*split;
+        local left=.027819,right=.00637,s=.186*side*split;
+        local grade=ground+left*dx+right*dz;
+        local tilt=-1.474*(1.-fall);
+        local pitch=tilt-(left*Math.sin(s)+right*Math.cos(s));
+        local bank=left*Math.cos(s)-right*Math.sin(s);
+        o.pos(x+dx,y+grade+lift,z+dz);
+        o.rot.setHPB(s,pitch,bank);
+        o.scale(.03125*size);
+        o.matdirty=true;
+        o.setVisible(true);
+    }
+    q.breakPoint<-{age=stamp,down=fall,seam=crack,lift=lift,scale=size};
+};
+local release=function(q,t,ease){
+    local piece=1.-ease((t-243.)/898.);
+    if(piece>.012)porcelain(q,1.,1.,piece,t);
+    for(local i=0;i<25;i++){
+        local v=m.unit((t-i*39.)/2691.);
+        if(v<=.002 || v>=.997)continue;
+        local r=ease(v),phase=i*2.417+q.clock*.000523;
+        local radius=.063+(i%5)*.235*r+.227*r;
+        local px=x+radius*Math.sin(phase);
+        local py=ground+.04+(2.73+i%3*.379)*v;
+        local pz=z+.86*radius*Math.cos(phase);
+        local amount=Math.sin(3.14159*v),s=(.11+.86*amount)*ease(v/.19);
+        local o=q.pieces["shard"..i];
+        o.pos(px,py,pz);
+        o.scale(.03125*s);
+        o.rot.setHPB(.087,.0,.283*Math.sin(phase));
+        o.matdirty=true;
+        o.setVisible(true);
+        haze(q.pieces["soft"..i],px,py,pz+.041,.303*s,.648*s,phase,
+            (i%4==0?0xffd56800:0x80d6ff00)|int(184.*amount));
+    }
+};
+local stand=[[21.12,1.99392,7.864],[21.454,2.0087,7.045],[22.64,2.0246,6.415],[21.925,2.024,6.397],
+             [23.365,2.0228,6.15],[24.075,2.0122,6.397],[24.546,2.0081,7.045],[24.88,2.0177,7.864]];
+local group=function(q,put){
+    local k=q.key,t=q.ms;
+    foreach(i,pt in stand){
+        local speaking=i==2 && (k=="reply" || k=="pause" || k=="filed");
+        local a=speaking?(k=="pause"?166.:k=="filed"?166.+73.*m.unit(t/1221.):120.+46.*m.unit(t/834.)):240.;
+        if(k=="impact")a+=36.*m.unit(t/951.);
+        if(k=="soulsup")a+=36.+83.*m.unit(t/3042.);
+        if(k=="sunrise")a=359.-71.*m.unit(t/1620.);
+        put(q.cast["P10"..i],pt[0],pt[1],pt[2],Math.atan2(x-pt[0],9.129-pt[2]),q.bank.caught,a);
+    }
+};
+local guise=function(q,put,ease){
+    local k=q.key,t=q.ms,switching=k=="shifting";
+    local level=.0,which="empress";
+    if(switching){
+        local identities=["bride","servant","scorpion","empress"];
+        foreach(j,name in identities){
+            local v=t-868.-977.*j;
+            if(v>=0.)which=name;
+            if(Math.abs(v)<363.)level=1.-ease(Math.abs(v)/363.);
+        }
+    }
+    local b=q.cast[which],frame=switching?119.*m.unit(t/4412.):119.;
+    put(b,x,2.021,9.129,3.25,q.bank.caught,frame);
+    if(which=="empress")d.brokenFace(q,t,true);
+    if(switching){
+        curtain(q,level,3.172,t,true);
+        q.aim=[x,3.139,9.059,.836,7.,3.];
+    }else if(k=="admit"){
+        q.aim=[x,3.128,9.039,.632,18.,4.];
+    }else if(k=="voided"){
+        curtain(q,ease(t/833.),2.725,t,false);
+        q.aim=[x,2.809,9.021,1.166,0.,7.];
+    }else{
+        q.aim=[22.633,3.093,6.434,1.214,180.,31.];
+    }
+};
+d.direct=function(q,put,ease){
+    if(!(q.key in paths)){prior(q,put,ease);return;}
+    setup(::rpgstage,q);
+    d.veilFace(q);
+    q.breakPoint<-null;
+    group(q,put);
+    local t=q.ms;
+    if(q.key=="impact"){
+        local u=m.unit((t-402.)/491.),v=m.unit((t-1056.)/613.);
+        local h=ease((t-416.)/611.);
+        curtain(q,1.-ease((t-115.)/1014.),2.728,t+1272.,false);
+        porcelain(q,u,v,1.,t);
+        q.aim=[x,3.154-1.052*h,z,.884,-12.,27.];
+    }else if(q.key=="soulsup"){
+        release(q,t,ease);
+        q.aim=[x,2.465+1.821*ease(t/3171.),z,1.49,0.,35.];
+    }else if(q.key=="sunrise"){
+        q.aim=[23.,2.733,7.814,4.127,0.,39.];
+    }else guise(q,put,ease);
+};
+::Rokugan.glazeFalls <- function(k){::Rokugan.forestRoad(k);};

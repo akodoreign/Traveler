@@ -1,0 +1,162 @@
+// The last six paths before Nashiko stands alone. Each scene borrows
+// the same glade while its own original conversation is running.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion,previous=d.direct;
+local company={
+    bronze={pearlScout="EP107"},
+    climbers={hanae="EP1141",ren="EP1142",aoi="EP1143",kei="EP1144",sen="EP1145"},
+    warrant={rui="EP631"},
+    listen={ashimita="EP318"},
+    summit={snakeElder="EP1152",orderEast="EP1302",orderWest="EP1302"},
+    embers={}
+};
+local prepare=function(st,q,k){
+    if(!q["ridge"])q.ridge<-{};
+    if(q.ridge[k])return;
+    if(!q.bank["mountain"])q.bank.mountain<-::getMotionData(::getResource("/resource/native_environment/court_jade_mountain.mot"));
+    foreach(n,id in company[k]){
+        local b=id=="EP107"?::Rokugan.createNativeFoe({mdlid=id}):
+            id=="EP1302"?::Rokugan.createFieldHumanoidFoe({mdlid=id}):
+            ::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(n,mesh){
+        local o=st.rtEnvironmentKit.add("court_jade_"..mesh,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[n]<-o;
+    };
+    if(k=="bronze"){
+        q.bank.spear<-::getMotionData(::getResource("/resource/native_environment/court_jade_spear.mot"));
+        local body=q.cast.pearlScout.nativeBody.mesh;
+        local skin=::getModelData(::getResource("/resource/native_environment/court_jade_spear.mdl"));
+        local section=clone skin.face[0];
+        section.m=body.face[0].m;
+        q.spearBase<-{points=body.vtx,face=body.face,other=skin.vtx,ring=[section]};
+    }
+    if(k=="climbers")for(local i=0;i<5;i++)add("coil"..i,"coil");
+    if(k=="warrant"){
+        add("paperRoll","warrant");
+        add("ruiLamp","march");
+    }
+    if(k=="summit")for(local i=0;i<3;i++)add("snake"..i,"serpent");
+    if(k=="embers"){
+        local cloud=::getTexture(::getResource("/resource/town/smoke.png"));
+        for(local i=0;i<90;i++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local section=o.mesh.face[0],p=section.m=clone section.m;
+            p.tec=skFXFindTechnique("decal.def");
+            p.tex0=cloud;
+            p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;
+            p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+            o.updateSortOffset();o.setVisible(false);
+            st.scn.addObject(o);
+            q.props["akari"..i]<-o;
+        }
+    }
+    q.ridge[k]<-true;
+};
+local reset=function(q){
+    if(!q || !q["spearBase"])return;
+    local body=q.cast.pearlScout.nativeBody.mesh,base=q.spearBase;
+    body.vtx=base.points;
+    body.face=base.face;
+};
+local previousRelease=d.releaseCourt;
+d.releaseCourt=function(q){
+    reset(q);
+    previousRelease(q);
+};
+local across=function(q,put,ease){
+    local b=q.cast.pearlScout,view=b.nativeBody.mesh,s=q.spearBase;
+    if(view.vtx!=s.other){
+        view.vtx=s.other;
+        view.face=s.ring;
+    }
+    put(b,23.066,2.028,7.41,2.141,q.bank.spear,90.*m.unit(q.ms/1878.));
+    q.aim=[23.031,2.808,7.452,2.065,-12.,8.];
+};
+local bone=function(b,name){
+    local r=b.nativeBody,v=r.findBone(name).mat.getTranslation(Vector3D());
+    local x=v.x*r.scale.x,z=v.z*r.scale.z,s=Math.sin(b.dir),c=Math.cos(b.dir);
+    return Vector3D(b.pos.x+x*s-z*c,b.pos.y-(b["fieldSupport"]||0.)+v.y*r.scale.y,b.pos.z+x*c+z*s);
+};
+local ridge=function(q,put,ease){
+    local u=ease(q.ms/1702.);
+    foreach(i,n in ["ren","aoi","hanae","kei","sen"]){
+        local s=i-2,v=ease((q.ms-127.*Math.abs(s))/1173.),b=q.cast[n];
+        local h=3.14159+s*.157;
+        put(b,23.+s*.695,2.027,7.758-v*.814+Math.abs(s)*.404,h,q.bank.time,2.+43.*v);
+        local shoulder=bone(b,"upperF");
+        m.prop(q.props["coil"..i],shoulder.x+.033*Math.cos(h),shoulder.y-.037,shoulder.z-.033*Math.sin(h),h+.051*Math.sin(q.ms*.005+i),.063*(v-.5));
+    }
+    q.aim=[23.021,2.948,7.828-.704*u,3.12,-2.,11.];
+};
+local writ=function(q,put,ease){
+    local b=q.cast.rui;
+    put(b,23.,2.028,7.265,3.178,q.bank.mountain,89.*m.unit(q.ms/1856.));
+    foreach(i,side in ["F","N"]){
+        local g=bone(b,"hand"..side),j=bone(b,"middle"..side.."1");
+        m.prop(q.props[i==0?"paperRoll":"ruiLamp"],.317*g.x+.683*j.x,.317*g.y+.683*j.y,.317*g.z+.683*j.z,
+            b.dir+(i==0?.079:-.112),.041*Math.sin(q.clock*.006+2.71*i));
+    }
+    q.aim=[22.987,3.003,7.118,1.516,6.,6.];
+};
+local listen=function(q,put,ease){
+    local v=ease(q.ms/1994.);
+    put(q.cast.ashimita,23.,2.027,7.242,3.111,q.bank.mountain,90.+89.*m.unit(q.ms/2106.));
+    q.aim=[23.036-.127*v,3.11-.035*v,7.122,1.509+.153*v,-6.,5.];
+};
+local pass=function(q,put,ease){
+    local t=q.ms,u=ease(t/1638.);
+    local x=22.184,z=6.313,c=q.cast;
+    put(c.P107,x,2.031,z,Math.atan2(23.124-x,7.956-z),q.bank.time,11.+17.*u);
+    foreach(i,n in ["snakeElder","orderEast","orderWest"]){
+        local b=c[n],s=i==1?1.:-1.,v=ease(t/1299.);
+        if(i==0)put(b,23.124,2.024,7.956,Math.atan2(x-23.124,z-7.956),q.bank.mountain,180.+79.*m.unit(t/2264.));
+        else put(b,23.124+s*(1.415-v*.474),2.027,8.492-.271*v,3.14159+s*.197,q.bank.time,6.+32.*v);
+        local h=bone(b,"handF"),r=bone(b,"foreF");
+        local a=h.x-r.x,y=h.y-r.y,w=h.z-r.z;
+        m.prop(q.props["snake"..i],h.x-.172*a,h.y-.172*y,h.z-.172*w,Math.atan2(-w,a),Math.atan2(y,Math.sqrt(a*a+w*w)));
+    }
+    q.aim=[23.01,2.879,7.387,2.56,51.,13.];
+};
+local fire=function(q,put,ease){
+    local t=q.ms,u=ease(t/1872.);
+    for(local i=0;i<90;i++){
+        local o=q.props["akari"..i],group=i%5;
+        local spark=i>=70,core=i>=40&&i<70;
+        local rise=t*(.000711+(i%11)*.000047)+i*.3927;
+        rise-=Math.floor(rise);
+        local wind=.178*Math.sin(group+t*.0038)+.098*Math.cos(i+t*.0032);
+        local width=spark?.026:(core?.199:.298)*(1.-rise*.61);
+        local h=spark?.059:(core?.37:.554)*(.795+.196*Math.cos(t*.006+i));
+        local x=29.596+(i%3)*.128-(core?.204:0.);
+        local y=2.108+rise*(spark?1.94:core?.784:1.381)*(.759+.241*u);
+        local z=9.948+(group-2)*.303+wind*rise+.184*rise*rise;
+        local a=(spark?246.:core?221.:161.)*(1.-rise*rise)*(.721+.279*u);
+        o.pos(x,y,z);
+        o.scale(width,h,1.);
+        o.rot.setHPB(1.571,0.,-.126-wind);
+        o.mesh.face[0].m.Kd=(spark?0xffd35600:core?0xffc13900:rise>.77?0x69433500:rise>.46?0xe3410900:0xff731400)|int(a);
+        o.matdirty=true;
+        o.setVisible(true);
+    }
+    q.aim=[28.95,2.881,10.,2.046,90.,8.];
+};
+d.direct=function(q,put,ease){
+    local k=q.key;
+    if(!(k in company)){previous(q,put,ease);return;}
+    prepare(::rpgstage,q,k);
+    if(k=="bronze")across(q,put,ease);
+    else if(k=="climbers")ridge(q,put,ease);
+    else if(k=="warrant")writ(q,put,ease);
+    else if(k=="listen")listen(q,put,ease);
+    else if(k=="summit")pass(q,put,ease);
+    else fire(q,put,ease);
+};
+::Rokugan.lastRoads <- function(k){
+    ::Rokugan.forestRoad(k);
+};

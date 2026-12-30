@@ -1,0 +1,56 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rttube_"));
+if(!arg)throw "Missing audience case";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad;
+    local visible=0,n=0,gap=0.,x=0.;
+    if(q && q.dir.slot=="sealed_audience"){
+        foreach(i,o in q.props)if(o.visible)visible++;
+        foreach(i,o in q.cast)if(o.visible)n++;
+        gap=q.props.right.pos.z-q.props.left.pos.z;
+        x=q.props.tube.pos.x;
+    }
+    printf("[TUBE] %S G%d%d W%d O%d Q%d M%d A%d P%d I%d X%.5f D%.5f C%.5f\n",k,
+        int(!!v.G542),int(!!v.G519),int(v.G1398||0),int(v.G1227||0),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),n,visible,::rpgstat.countItems("I159",false),x,gap,q && q.cast["courier"]?q.cast.courier.pos.x:0.);
+};
+local mark=::arguments.indexOf("-rtsavepass");
+if(mark>=0 && !r["officeSave"]){
+    r.officeSave<-true;
+    local file=::arguments[mark+1];
+    ::RPGStageEventRunner._rtTubeMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local st=::rpgstage,u=::rpgvar;
+            if(st.mapid!="M514" || u.G1398!=1053 || !u.G519 || !u.G542)throw "Unexpected audience prompt";
+            read("saving");
+            ::rpgstat.stagemap[st.mapid] <- st.getSnapshot();
+            ::rpgstat.mapid=st.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+        }
+        return this._rtTubeMenu(cmd);
+    };
+}
+if(::rpgstage.mapid=="M514")read("field");
+if(!r["traceAudience"]){
+    r.traceAudience<-true;
+    local seen={},shots=[["offer",235],["offer",2991],["chief",596],["take",736],["take",1426],
+        ["accept",1156],["close",345],["close",831],["close",1484],["seal",1297],["look",717],["why",849]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M514"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="sealed_audience")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="close831"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

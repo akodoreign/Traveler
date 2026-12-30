@@ -1,0 +1,41 @@
+local r=::Rokugan,st=::rpgstage;
+local arg=::arguments.find(@(e)e.startsWith("-rttoast_"));
+if(!arg)throw "Missing common room visit";
+local name=arg.slice(3);
+local read=function(q,tag){
+    local crew="",cast="",bits="",live=!!q && !!q.owner;
+    foreach(a in ::rpgstat.members)if(a)crew+=a.dataid;
+    if(live){
+        foreach(k in ["lead","watch","mate"]){
+            local a=q.cast[k];
+            if(a && a.visible)cast+=a.nativeKey;
+        }
+        foreach(k in ["honour","watch","mate","tray"])bits+=q.props[k].visible?"1":"0";
+    }
+    printf("[TOAST] %S G%d Z%d C%S Q%d M%d P%S A%S\n",tag,int(::rpgvar.G404||0),
+            int(::rpgstat.money),crew,int(live),int(!!st.player3d.visible),bits,cast);
+};
+read(st.rtForestRoad,"idle");
+if(!r["cupProof"]){
+    r.cupProof<-true;
+    local seen={};
+    newthread().start(@(){
+        while(st==::rpgstage){
+            sleep(18);
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("port_toast_"))continue;
+            foreach(num in [423,1548,2375,3514,4571]){
+                local tag=q.key..num;
+                if(q.ms<num || seen[tag])continue;
+                seen[tag]<-true;
+                read(q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && num==2375){
+                    r.forestRoad("end");
+                    read(q,"cut");
+                    break;
+                }
+            }
+        }
+    });
+}

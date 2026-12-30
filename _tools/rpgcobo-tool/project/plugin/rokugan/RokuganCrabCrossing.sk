@@ -1,0 +1,49 @@
+// Each pair is the same size and species as the two foes in its own wave.
+// Fit them one behind the other between the two rails.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="coast_bridge",cover=[],roles={front="EP104",rear="EP104"},
+    motion={},prefix="",props=[]};
+local holds={low=2874.,next=2254.,credit=2621.};
+d.direct<-function(q,put,ease){
+    local second=q.key=="next",side=second?-1.:1.,t=q.ms;
+    local duration=second?1862.:2532.;
+    local lead=ease((t-43.)/duration),tail=ease((t-236.)/duration);
+    foreach(tag,b in q.cast){
+        local k=b.animlayers.layers[0];
+        if(!k || k.id!="walk")b.anime2({id="walk"});
+    }
+    local front=second?5.08-.212*lead:4.87+.212*lead;
+    local rear=second?3.007-.206*tail:2.78+.206*tail;
+    put(q.cast.front,43.+side*(.375-.75*lead),2.0074,front,Math.PI);
+    put(q.cast.rear,43.-side*(.33-.66*tail),2.0074,rear,Math.PI);
+    q.aim=second?[43.,2.357,4.091,3.972,174.,53.]:[43.,2.271,4.02,4.322,7.,54.];
+};
+local visit={cover=[],motion={},props=["coast","fold"],prefix="daidoji_"};
+visit.releaseCourt<-r.returnHarbourResident;
+visit.direct<-function(q,put,ease){
+    local c=r.harbourResident(::rpgstage,q,96);
+    if(!c){r.forestRoad("end");return;}
+    local u=ease((q.ms-422.)/1086.);
+    local b=c.animlayers.layers[0];
+    if(q.ms<420. || q.ms>2029.){
+        if(q.ms<420.)q.greeted<-false;
+        if(!b || b.id!="stand")c.anime2({id="stand"});
+    }else if(!q["greeted"]){c.anime2({id="nod"});q.greeted<-true;}
+    put(q.cast.reader,27.473,2.,9.805,Math.HPI);
+    put(c,28.509,2.,9.805,-Math.HPI);
+    m.prop(q.props.coast,28.,2.,9.805,0.,0.);
+    m.prop(q.props.fold,27.986,2.832,9.821,-.84,0.);
+    q.aim=[28.069+.087*u,2.893+.117*u,9.805,1.416,9.,14.];
+};
+r.crabCrossing<-function(k){
+    local st=::rpgstage;
+    if(!st || !::rpgstat.members[0])return;
+    if(st.mapid=="M216"){
+        r.holdRoadVisit(st,82,d,k,holds,k!="end");
+    }else if(st.mapid=="M210"){
+        local who=r.harbourReader(),scene=clone visit;
+        scene.slot<-"coast_credit_"..who;
+        scene.roles<-{reader=who};
+        r.holdRoadVisit(st,96,scene,k,holds,k=="credit");
+    }
+};

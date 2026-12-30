@@ -1,0 +1,37 @@
+// The existing resin pot is drawn by i577_repair_supply throughout the scene.
+// Only the private field beetle borrows the two jaw tracks. The original #6
+// has its own mesh, position, and stand animation before and after the cue.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="pitch_hinges",motion={rise="native_environment/pitch_hinges"},roles={shell="EP2690"},
+    cover=[6],prefix="pitch_",props=[]};
+local holds={rise=4820.};
+d.releaseCourt<-function(q){
+    local swap=q["jaw"];
+    if(!swap)return;
+    if(swap.mesh.vtx==swap.pose)swap.mesh.vtx=swap.idle;
+};
+d.direct<-function(q,put,ease){
+    local b=q.cast.shell,body=b.nativeBody.mesh;
+    if(!q["jaw"]){
+        local skin=::getModelData(::getResource("/resource/native_environment/pitch_hinges.mdl"));
+        q.jaw<-{mesh=body,idle=body.vtx,pose=skin.vtx};
+    }
+    body.vtx=q.jaw.pose;
+    local t=q.ms;
+    local f=43.*m.unit((t-717.)/1246.)+12.*m.unit((t-1963.)/297.)+70.*m.unit((t-2614.)/2092.);
+    put(b,46.405,2.01172,24.,-Math.HPI,q.bank.rise,f);
+    local first=t<2624.;
+    local p=first?[45.106,2.417+.168*ease(t/1901.),24.,1.178,62.,42.]:
+                [46.007,2.555,24.,2.116,28.,23.];
+    if(q.aim && q["near"]!=first){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+            dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=171,easing=2});
+    }
+    q.near<-first;q.aim=p;
+};
+r.pitchbackSnap<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M495")return;
+    r.holdRoadVisit(st,4,d,k,holds,k=="rise");
+};

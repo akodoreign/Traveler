@@ -1,0 +1,144 @@
+// The notebook and the case are the room's own. Only the loose leaf,
+// the two wall pictures and the magistrate's acting belong to #12.
+local m=::Rokugan.roadMotion;
+local d={motion={count="native_environment/kitsuki_count"},roles={gendo="P102"},
+         prefix="kitsuki_",props=["page","saviour","orchard","hinge"],cover=[]};
+::Rokugan.forestRoads.M528<-d;
+local holds={murmur=868.,saying=818.,count=1932.,plus=1632.,frown=1872.,akuro=907.,
+             saviour=1329.,burn=2334.,turn=2312.,paper=1827.,capital=2208.,orchard=1437.};
+local view=function(st,p,ms){
+    local a=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+        dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=ms,easing=2});
+};
+local reset=function(b){
+    local layer=b.animlayers.layers[0];
+    if(layer)layer.locked=0;
+    b.anime2({id="stand"});
+};
+d.releaseCourt<-function(q){
+    reset(q.cast.gendo);
+    q.burned<-false;
+    q.folded<-false;
+    q.portrait<-false;
+};
+local pose=function(q,put,frame,expression){
+    local b=q.cast.gendo,standing=frame>=202. && frame<=310.;
+    local layer=b.animlayers.layers[0];
+    if(!layer || layer.id!=expression){
+        if(layer)layer.locked=0;
+        layer=b.anime2({id=expression});
+        if(layer)layer.id=expression;
+    }
+    if(standing)put(b,12.87,5.01904,14.284,0.);
+    else put(b,11.83,5.05908,13.191,0.);
+    if(layer){
+        layer.partsmap=q.bank.count.partsmap;
+        layer.frametime=frame;
+        layer.weight=1.;
+        layer.animating=false;
+        b.animlayers.layers[1]=null;
+        b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+        b.updateTravelerWidth();
+        b.animating=b.nativeBody.animating=true;
+        if(b.nativeOutfit)b.nativeOutfit.animating=true;
+        if(b.nativeFace)b.nativeFace.animating=true;
+    }
+};
+local keep=function(q,ease,frame){
+    local k=q.key,t=q.ms,p=q.props;
+    if(::rpgvar.G814)m.prop(p.orchard,10.49,5.958,14.898,0.,0.);
+    if(::rpgvar.G819){
+        // Pintles are fixed. Paper and all painted details turn in one plane.
+        m.prop(p.hinge,12.966,6.041,14.646,0.,0.);
+        local turn=k=="turn"?ease((frame-247.)/53.):q["folded"]?1.:0.;
+        m.prop(p.saviour,12.966,6.041,14.646,Math.PI*turn,0.);
+        if(k=="burn" && t>=183. && t<1267.){
+            local s=ease((t-183.)/276.)*(1.-ease((t-1082.)/185.));
+            for(local i=0;i<8;i++){
+                local f=p["light"..i];
+                local h=s*(.76+.18*Math.sin(t*.009+i*1.1)+.08*Math.sin(t*.015+i*.72));
+                local x=12.966+(i<4?-1.:1.)*(.081+.017*(i%4));
+                m.prop(f,x,6.02+.052*h,14.63-.00089*i,0.,.039*Math.sin(i+t*.014));
+                f.scale(.0142,.03125*h,.03125);
+            }
+        }
+    }
+    if(k=="paper" || q["burned"]){
+        local leaf=k=="paper"?ease((frame-331.)/51.):1.;
+        m.prop(p.page,11.747,5.582-.0052*ease(leaf),13.738,0.,Math.PI*leaf);
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,frame=0.,e="stand";
+    local st=::rpgstage;
+    if(!q.props["light0"]){
+        for(local i=0;i<8;i++){
+            local f=st.rtEnvironmentKit.add("kitsuki_flame",0.,0.,0.,.03125,0.);
+            f.setVisible(false);
+            q.props["light"..i]<-f;
+        }
+    }
+    if(k=="seated" || k=="murmur"){
+        if(k=="murmur")frame=24.*m.unit(t/1014.);
+        q.aim=[11.743,5.603,13.484,2.185,-34.,32.];
+    }else if(k=="saying"){
+        frame=24.+9.*m.unit(t/986.);e="think";
+        q.aim=[11.83,5.681,13.35,.937,131.,29.];
+    }else if(k=="count" || k=="plus"){
+        if(k=="count")frame=33.+51.*m.unit(t/1866.);
+        else{
+            frame=84.+50.*m.unit(t/1612.);
+            e=t<866.?"think":"surprise";
+        }
+        q.aim=[11.83,5.623,13.454,.433,169.,31.];
+    }else if(k=="frown" || k=="akuro"){
+        e=t<799. && k=="frown"?"guard":"laugh";
+        frame=k=="frown"?134.+55.*m.unit(t/1740.):189.+12.*m.unit(t/872.);
+        q.aim=k=="frown"?[11.83,5.708,13.349,.743,-134.,28.]:[11.83,5.708,13.349,.587,-146.,21.];
+        // The original zoom request is for player zero. Keep the close view
+        // on his seated performance rather than the hidden travel position.
+        if(k=="akuro" && ::Rokugan.closeup.zoomed==0){
+            ::Rokugan.closeupRelease(q.owner);
+            view(st,q.aim,380);
+        }
+    }else if(k=="saviour" || k=="burn"){
+        frame=474.;
+        local blink=k=="burn" && t>=1202. && t<1726.;
+        e=blink && t>1298. && t<1512.?"sleep":"stand";
+        q.aim=blink?[11.854,5.729,13.347,.488,-144.,19.]:[12.966,6.041,14.642,.822,0.,5.];
+    }else if(k=="turn"){
+        frame=202.+108.*m.unit(t/2267.);
+        q.folded<-true;
+        q.aim=[12.954,6.016,14.533,1.124,-45.,12.];
+    }else if(k=="paper" || k=="capital"){
+        frame=k=="paper"?311.+98.*m.unit(t/1803.):409.+64.*m.unit(t/2125.);
+        e="think";
+        q.burned<-true;
+        q.aim=k=="paper"?[11.746,5.639,13.735,.734,3.,71.]:[11.857,5.701,13.302,.947,-118.,29.];
+    }else{
+        frame=q["burned"]?473.:201.;
+        q.aim=[10.49,5.958,14.89,.436,0.,3.];
+    }
+    pose(q,put,frame,e);
+    keep(q,ease,frame);
+    if(k=="burn"){
+        local blink=t>=1202. && t<1726.;
+        if(blink!=!!q["portrait"]){
+            q.portrait<-blink;
+            view(st,q.aim,148);
+        }
+    }
+};
+::Rokugan.kitsukiDesk<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M528" || !st.mainevent)return;
+    local q=st.rtForestRoad,owner=st.mainevent;
+    if(q && q.owner && (q.key in holds)){
+        for(local i=0;i<220 && q.owner && q.ms<holds[q.key];i++){
+            if(q.owner!=owner || st.mainevent!=owner)return;
+            sleep(17);
+        }
+    }
+    if(st==::rpgstage && st.mainevent==owner && !st.battle)::Rokugan.forestRoad(key);
+};

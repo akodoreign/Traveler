@@ -1,0 +1,46 @@
+local r=::Rokugan,m=r.roadMotion,st=::rpgstage;
+local arg=::arguments.find(@(e)e.startsWith("-rtgrudge_"));
+if(!arg)throw "Missing clearing case";
+local name=arg.slice(3);
+local read=function(s,q,tag){
+    local n=0,v=::rpgvar,a="-",b="-",p=0;
+    if(q){
+        foreach(k,g in q.cast)if(g.visible)n++;
+        if(q.props.collar.visible)p++;
+        if(q.cast.walker.visible)a=q.cast.walker.nativeKey;
+        if(q.cast.boar.visible)b=q.cast.boar.nativeKey;
+    }
+    printf("[GRUDGE] %S %S G%d%d%d M%d U%d A%d P%d %S %S\n",
+        tag,s.mapid,int(!!v.G2535),int(!!v.G2536),int(!!v.G1321),int(!!s.player3d.visible),
+        int(!!q && !!q.owner),n,p,a,b);
+    if(q && b!="-"){
+        local h=m.joint(q.cast.boar,"head"),z=m.joint(q.cast.boar,"root"),u=q.props.collar.pos;
+        local o=m.joint(q.cast.walker,"head");
+        printf("[GRUDGE-FIT] %S H%.4f %.4f %.4f R%.4f %.4f %.4f P%.4f %.4f %.4f T%.4f %.4f %.4f\n",
+            tag,h.x,h.y,h.z,z.x,z.y,z.z,u.x,u.y,u.z,o.x,o.y,o.z);
+    }
+};
+if(st.mapid=="M204")read(st,st.rtForestRoad,"read");
+if(!r["grudgeCapture"]){
+    r.grudgeCapture<-true;
+    local seen={},samples=[["stake",554],["stake",1604],["honour",411],["honour",1435],
+        ["honour",2134],["honour",3140],["honour",4258],["honour",5490]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local s=::rpgstage,q=s && s.mapid=="M204"?s.rtForestRoad:null;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("boar_"))continue;
+            foreach(v in samples){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;
+                read(s,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="honour2134"){
+                    r.forestRoad("end");
+                    read(s,q,"stop");
+                }
+            }
+        }
+    });
+}

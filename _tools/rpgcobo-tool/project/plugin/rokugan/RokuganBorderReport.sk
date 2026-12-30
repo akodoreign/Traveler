@@ -1,0 +1,173 @@
+::RPGStage.rtReport <- null;
+local m=::Rokugan.roadMotion;
+local conceal=function(a){if(a && a.visible)a.setVisible(false);};
+local init=function(st){
+    local q={owner=null,hero=null,former=[],waiting=null,key="",ms=0.,clock=0.,frames=0,
+        props={},aim=null,shown=true,footpath=[],doubles=[],cast={},named=true,partner=null,crab=false};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/report_room.mot"));
+    local b=::Rokugan.createNativeChara({mdlid="EP305"});
+    if(!q.pose || !b)return null;
+    b.b3body=null;
+    b.anime2({id="stand"});
+    conceal(b);
+    q.doubles.append(b);
+    st.scn.addObject(b);
+    q.props.board<-st.rtEnvironmentKit.add("report_board",0.,0.,0.,.03125,0.);
+    conceal(q.props.board);
+    st.rtReport=q;
+    return q;
+};
+local feet=function(a,x,y,z,h){
+    m.place(a,x,y+(a["fieldSupport"] || 0.),z,h);
+    if(!a.visible)a.setVisible(true);
+};
+local hold=function(q,a){
+    if(!a || !a.alive)return;
+    foreach(x in q.former)if(x.a==a)return;
+    q.former.append({a=a,pos=Vector3D(a.pos),dir=a.dir,scale=a.fieldNpcScale,
+                     shown=a.visible,blade=a["nativeWeapon"] && a.nativeWeapon.visible});
+    a.setFieldNpcScale(1.);
+    conceal(a["nativeWeapon"]);
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(row in q.former){
+        local a=row.a;
+        if(!a.alive)continue;
+        m.release(a);
+        a.setFieldNpcScale(row.scale);
+        m.place(a,row.pos.x,row.pos.y,row.pos.z,row.dir);
+        a.setVisible(row.shown);
+        if(a["nativeWeapon"])a.nativeWeapon.setVisible(row.blade);
+    }
+    q.former.resize(0);
+    if(q.hero && q.hero!=st.player3d){
+        conceal(q.hero);
+        st.scn.removeObject(q.hero);
+    }
+    if(q.partner){
+        conceal(q.partner);
+        st.scn.removeObject(q.partner);
+        q.partner=null;
+    }
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.waiting);
+    q.hero=null;q.waiting=null;q.aim=null;q.key="";
+    foreach(n,o in q.props)conceal(o);
+    foreach(o in q.footpath)if(o.alive)o.setVisible(true);
+    q.footpath.resize(0);
+    foreach(o in q.doubles)conceal(o);
+    st.resetCamerawork({fade=245,easing=2});
+};
+local start=function(st,q){
+    local p=st.player3d,r=::Rokugan;
+
+    q.owner=st.mainevent;
+    st.mainevent._setstopfunc("rt_report",@()rest(st,q));
+    q.shown=p.visible;
+    q.waiting=r.pauseStageFollowers(st);
+    q.hero=p;
+    if(p["nativeKey"]!="trav_rensei" && (r.journalPartyHas("P101") || q.named)){
+        local who=::rpgstat.playermap.P101;
+        q.hero=r.createNativeChara(who.data,who);
+        q.hero.rpgobj=who;
+        q.hero.b3body=null;
+        st.scn.addObject(q.hero);
+        q.hero.anime2({id="stand"});
+        conceal(p);
+    }
+
+    hold(q,q.hero);
+    if(q.hero==st.player3d)q.owner.setManualAction(q.hero);
+    foreach(b in q.doubles)hold(q,b);
+    q.crab=::Rokugan.journalPartyHas("P100");
+    local person=::rpgstat.playermap[q.crab?"P100":"P123"];
+    // Goro accompanies the crossing even with all eight slots taken.
+    // A field appearance here never changes the formation.
+    q.partner=r.createNativeChara(person.data,person);
+    q.partner.b3body=null;
+    q.partner.rpgobj=person;
+    st.scn.addObject(q.partner);
+    q.partner.anime2({id="stand"});
+    hold(q,q.partner);
+    foreach(i in [6]){
+        local a=m.actor(st,i);
+        if(a && a.alive && a.visible){q.footpath.append(a);conceal(a);}
+    }
+};
+local smooth=@(x)x*x*(3.-2.*x);
+
+local act=function(st,q){
+    local a=q.hero,v=q.partner,b=q.doubles[0],k=q.key,t=q.ms;
+    local f=@(ms,delay=0.)smooth(m.unit((t-delay)/ms));
+    local pose=function(g,x,z,h,n){
+        feet(g,x,1.022,z,h);
+        m.pose(g,q.pose,n);
+        conceal(g["nativeWeapon"]);
+    };
+    foreach(o in q.footpath)conceal(o);
+    local moving=k=="part" || k=="pair";
+    local part=k=="part"?f(1217.):0.;
+    local pair=k=="pair"?f(1137.):0.;
+    local look=k=="witness" || k=="parallel";
+    local r=k=="listen"?56.*f(922.):k=="cup"?124.+32.*f(945.):
+         k=="camps"?188.+47.*f(1166.):moving?256.+50.*(part+pair):0.;
+    local s=k=="parallel"?188.+46.*f(991.):k=="recognize"?263.+48.*f(761.):
+            k=="witness"?63.+46.*f(542.):look?108.:62.;
+    local p=k=="witness"?125.+57.*f(634.):moving?257.+47.*(part+pair):0.;
+    pose(a,9.54+.151*part,6.534-.252*(part+pair),-.033-.621*pair+.667*part,r);
+    pose(b,9.534,7.571,3.184,s);
+    pose(v,8.799-.351*part+.062*pair,7.036-.319*part-.667*pair,1.592+.371*part-.769*pair,p);
+    m.prop(q.props.board,9.529,1.024,7.048,0.,0.);
+    if(k=="room")q.aim=[9.38,1.76,7.009,3.031,-63.,16.];
+    if(k=="listen")q.aim=[9.443,1.919,6.708,1.829,65.,15.];
+    if(k=="cup")q.aim=[9.446,1.891,6.829,1.792,50.,22.];
+    if(k=="witness")q.aim=[8.962,1.928,7.059,1.625,-69.,9.];
+    if(k=="parallel")q.aim=[9.559,1.877,7.337,1.813,-16.,15.];
+    if(k=="recognize")q.aim=[9.498,2.023,7.527,1.493,-27.,5.];
+    if(k=="camps")q.aim=[9.51,1.768,7.047,1.335,129.,55.];
+    if(moving)q.aim=[9.227,1.794,6.862,2.666,-64.,21.];
+};
+::Rokugan.reportBeat <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M217" || !st.player3d || !st.mainevent)return;
+    if(k=="end"){if(st.rtReport)rest(st,st.rtReport);return;}
+    local q=null;
+    for(local i=0;i<326;i++){
+        q=st.rtReport;
+        if(q && q.frames>=6 && !::rootview.findChild("wipe1"))break;
+        sleep(16);
+    }
+    if(!q)return;
+    foreach(b in q.doubles)if(!b.alive)return;
+    if(!q.owner)start(st,q);
+    if(!q.hero || q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    if(!d)return;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=217,easing=2});
+};
+::RPGStage.rtBeforeReport <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeReport(dt);
+    if(mapid!="M217" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtReport;
+    if(!q && ::rpgvar.G351 && !::rpgvar.G352 && ::rpgvar.G1321)q=init(this);
+    if(!q)return;
+    q.clock+=Math.min(dt,80.);
+    if(q.frames<9){
+        if(dt>166 || ::rootview.findChild("wipe1"))q.frames=0;
+        else q.frames++;
+    }
+    if(!q.owner)return;
+    if(q.owner!=mainevent){rest(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

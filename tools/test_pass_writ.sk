@@ -1,0 +1,43 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtwrit_"));
+if(!arg)throw "Missing writ observation";
+local name=arg.slice(3);
+local read=function(st,q,tag){
+    local v=::rpgvar, crew="",actors=0,props=0,field=0,ronin=0;
+    foreach(b in ::rpgstat.members)if(b)crew+=b.dataid;
+    if(q){
+        foreach(id,a in q.cast)if(a.visible){
+            actors++;
+            if(id=="west" || id=="middle" || id=="east")ronin++;
+        }
+        foreach(id,o in q.props)if(o.visible)props++;
+    }
+    foreach(i in [3,4,5]){
+        local b=r.roadMotion.actor(st,i);
+        if(b && b.visible)field++;
+    }
+    printf("[WRIT] %S G%d%d I%d Q%d M%d A%d P%d V%d R%d T%d C%S\n",tag,
+        int(!!v.G529),int(!!v.G530),::rpgstat.countItems("I160",false),int(!!q && !!q.owner),
+        int(!!st.player3d.visible),actors,props,field,ronin,int(v.G1227),crew);
+};
+if(::rpgstage.mapid=="M270")read(::rpgstage,::rpgstage.rtForestRoad,"read");
+if(!r["snowTrail"]){
+    r.snowTrail<-true;
+    local seen={},shots=[["boots",733],["boots",2015],["threat",678],["reply",734],["snow",569],
+        ["snow",1995],["snow",3861],["folio",496],["folio",1681],["compare",887],["letter",771],["deny",651]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M270"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="pass_writ")continue;
+            foreach(v in shots){
+                local k=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[k])continue;
+                seen[k]<-true;read(st,q,k);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+                if(name.endsWith("_stop") && k=="snow3861"){
+                    r.forestRoad("end");read(st,q,"cut");break;
+                }
+            }
+        }
+    });
+}

@@ -1,0 +1,53 @@
+local r=::Rokugan;
+local snap=function(tag){
+    local st=::rpgstage,v=::rpgvar,team="",f="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(n in ["G1695","G1178","G1184","G1187","G1190","G1197","G051","G1342"])f+=int(!!v[n]);
+    local q=st["rtDryCave"],p=st["player3d"],count=0,d=st.searchdst;
+    if(q)foreach(n,a in q.cast)if(a.visible)count++;
+    local dst=d && d["event"] ? d.event.evid:-1;
+    local shown=function(n){
+        local e=st.getEvent(n),o=e ? e["rp3d"]:null;
+        if(st.mapid=="M446" && o && o.alive && o.visible && o["nativeBody"])
+            printf("[CAVE-SKIN] %S D%d %S I%d H%.3f\n",tag,n,o.nativeKey,o.nativeBody.mesh.face[0].len,o.dir);
+        return o && o.alive && o.visible?1:0;
+    };
+    local m=r.mkGoal(st.mapid,r.mkRoad(st.mapid));
+    printf("[CAVE] %S %S %.3f %.3f D%d B%d %S G%S O%d E%d M%d U%d A%d V%d%d%d F%S %.2f %.2f\n",
+        tag,st.mapid,p.pos.x,p.pos.z,dst,r.fBits(),team,f,int(v.G1227||0),int(v.ERROR||0),int(!!p && !!p.visible),int(!!q && !!q.owner),count,
+        shown(3),shown(4),shown(6),m?m[0].slice(1):"-",m?m[1]:0.,m?m[2]:0.);
+};
+local ready=0;
+for(local i=0;i<501;i++){
+    local st=::rpgstage;
+    if(st && (st.mapid=="M446" || st.mapid=="M447") && st.player3d && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        if(++ready>=18)break;
+    }else ready=0;
+    sleep(76);
+}
+if(ready<18)throw "Shinomen stage unavailable";
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtcave_"));
+if(!arg || r["rtCavePreview"])return;
+r.rtCavePreview<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(18);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtDryCave"];
+        if(!q || !q.owner)continue;
+        foreach(z in [["green",541],["bound",360],["bound",844],["plead",527],["small",669],["why",422],["again",571],
+            ["rush",355],["rush",1199],["eggs",407],["answer",416],["refuse",633],["kneel",751],
+            ["cut",318],["cut",494],["cut",607],["cut",903],["friends",887],["cave",752],["forest",822]]){
+            local tag=z[0]..z[1];
+            if(q.key!=z[0] || q.ms<z[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,a in q.cast)if(a.visible)printf("[CAVE-ACT] %S %S %S %.3f %.3f %.3f I%d\n",tag,n,a.nativeKey,a.pos.x,a.pos.y,a.pos.z,a.nativeBody.mesh.face[0].len);
+            foreach(n,o in q.props)if(o.visible)printf("[CAVE-PROP] %S %S %.4f %.4f %.4f\n",tag,n,o.pos.x,o.pos.y,o.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+        }
+    }
+});

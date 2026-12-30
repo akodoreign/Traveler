@@ -1,0 +1,99 @@
+// The party transition belongs to the original page. The white truce fan
+// changes hands here. The crossing at dawn follows the return to Gusai.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="truce_post",roles={lead="P103",crane="P101"},cover=[3,4,5],
+    props=["post","fan","reeds","reeds2","fire","fire2","flag","bank","ripple"],
+    prefix="",motion={send="native_environment/truce_fan"}};
+d.mesh<-function(k){
+    if(k=="flag" || k=="bank")return "sorrow_"..k;
+    if(k=="reeds2")k="reeds";
+    if(k=="fire2")k="fire";
+    return "truce_"..k;
+};
+local holds={fires=2214.,seat=2208.,crane=1890.,player=1296.,who=1308.,road=2211.,
+    wade=5455.,reeds=2304.,asked=1428.,fan=4833.,come=1715.,pledge=2259.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local glow=function(q,k,x){
+    if(!q[k]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.745;l.color=0xff9c45ff;l.spotout=-1.;l.spotsharp=1.;
+        l.setMatrix(Matrix().translate(x,1.949,-.728));
+        q.court<-::rpgstage.scn;
+        q.court.addLight(l);
+        q[k]<-l;
+    }
+    q[k].power=1.318+.084*Math.sin(q.clock*.018+x);
+};
+d.releaseCourt<-function(q){
+    foreach(k in ["west","east"])if(q[k]){
+        q[k].power=0.;
+        q.court.removeLight(q[k]);
+        q[k]=null;
+    }
+};
+local pace=function(b,moving){
+    local layer=b.animlayers.layers[0],id=moving?"walk":"stand",now=layer?layer.id:"";
+    if(now!=id && now!=id.."_f" && now!=id.."_b"){
+        if(layer)layer.locked=0;
+        b.anime2({id=id});
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,b=q.cast.lead,c=q.cast.crane;
+    if(k=="fires" || k=="wade"){
+        prop(p.bank,27.,0.,-.457);
+        prop(p.flag,26.255,1.18,-1.296);
+        prop(p.fire,25.995,1.18,-.867,Math.sin(t*.003)*.116);
+        prop(p.fire2,28.067,1.18,-.867,-Math.cos(t*.004)*.124);
+        glow(q,"west",25.995);glow(q,"east",28.067);
+        if(k=="wade"){
+            local u=m.unit((t-174.)/5072.),x=27.063+.081*Math.sin(u*5.),z=5.514-5.406*u;
+            pace(c,u<1.);
+            put(c,x,.454,z,Math.PI);
+            prop(p.ripple,x,.893+.004*Math.sin(t*.021),z,t*.002);
+            q.aim=[27.023,1.551,1.737,3.307,182.,20.];
+        }else q.aim=[26.827,1.798,.781,4.023,184.,27.];
+    }else{
+        prop(p.reeds,25.574,2.,12.970);
+        prop(p.reeds2,27.451,2.,13.336);
+        prop(p.post,27.451,2.,12.882);
+        if(k=="fan" || k=="come" || k=="pledge"){
+            local chief=r.lionPortrait(q,"uncle","EP311");
+            if(!chief)return;
+            local f=k=="fan"?179.*m.unit(t/4724.):179.;
+            put(b,26.316,2.,12.417,Math.HPI,q.bank.send,f);
+            put(chief,27.05,2.,12.417,-Math.HPI,q.bank.send,f+180.);
+            local u=ease((f-5.)/43.),v=ease((f-116.)/53.);
+            prop(p.fan,26.683+.086*(1.-u)-.133*v,2.995-.025*u+.104*v,12.239);
+            if(k=="fan")q.aim=[26.683,2.972,12.346,1.13,1.,18.];
+            else if(k=="come")q.aim=[27.035,3.044,12.424,.938,52.,14.];
+            else q.aim=[26.675,2.679,12.389,1.763,8.,12.];
+        }else if(k=="reeds" || k=="asked"){
+            local a=r.lionPortrait(q,"scout","EP315");
+            if(!a)return;
+            local u=k=="reeds"?m.unit((t-193.)/1504.):1.;
+            pace(a,u>0. && u<1.);
+            put(a,25.624+.724*u,2.,13.479-1.036*u,2.555-.924*ease((u-.761)/.239));
+            put(b,27.232,2.,12.120,-1.163);
+            q.aim=k=="reeds"?[26.239,2.713,12.804,2.171,-4.,16.]:[26.42,3.,12.436,1.042,-43.,17.];
+        }else{
+            put(b,26.562,2.,12.228,1.146);
+            if(::rpgvar.G1235){
+                pace(c,false);
+                put(c,27.154,2.00334,12.585,-2.35619,q.bank.send,360.+57.*m.unit(t/1943.));
+            }
+            if(k=="seat")q.aim=[27.354,2.458,12.796,1.13,46.,13.];
+            else if(k=="crane" || k=="road")q.aim=[27.303,2.794,12.764,.851,32.,15.];
+            else if(k=="who")q.aim=[26.785,2.64,12.443,1.977,-27.,35.];
+            else q.aim=[26.58,3.078,12.251,.918,-66.,12.];
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.trucePost<-function(k){
+    local start=k=="fires" || k=="seat" || k=="who" || k=="road" || k=="wade" || k=="reeds" || k=="fan";
+    r.holdRoadVisit(::rpgstage,6,d,k,holds,start);
+};

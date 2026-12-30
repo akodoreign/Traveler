@@ -86,11 +86,21 @@ local look = function( b){
 		S.cheerAt = now + 9000;
 		local x = l[int( ::rnd.nextf( 0.0, length( l) * 1.0)) % length( l)], stage = ::rpgstage;
 		S.last = x[2];
+		local notify = null;
+		try{
+			if( "observeGladeCheer" in this) notify = this.observeGladeCheer( stage);
+		}catch( observerError){}
 		newthread().start( function(){
 			sleep( x[1]);
 			if( ::rpgstage != stage) return;
 			if( ::Rokugan.voiceNow && ::Rokugan.voiceNow.isPlaying()) return;
-			if( ::Rokugan.voiceSay( c.name, x[2], 1.2)) log( "cheer %S: %S" % [c.name, x[2]]);
+			local sp = ::Rokugan.voiceSay( c.name, x[2], 1.2);
+			if( sp){
+				log( "cheer %S: %S" % [c.name, x[2]]);
+				if( notify){
+					try{ notify( sp); }catch( observerError){}
+				}
+			}
 		});
 	}catch( ex){ printexception( ex); }
 };

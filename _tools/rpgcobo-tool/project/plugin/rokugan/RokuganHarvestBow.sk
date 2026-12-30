@@ -1,0 +1,71 @@
+// A hand tool and four roots are scenery, not extra quest items.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={giver="native_environment/harvest_gift",taking="native_environment/harbour_hand",
+                bow="native_environment/cedar_read"},cover=[156,157,158],props=["block","mallet","tray"],prefix="harvest_"};
+local holds={gift=5820.,town=3317.};
+local seat={P100=1,P101=2,P102=3,P103=4,P104=5,P105=6,P106=7,P107=8};
+local actor=function(q,tag,id){
+    if(q.cast[tag])return q.cast[tag];
+    local a=r.createNativeChara({mdlid=id});
+    if(!a || !a["nativeBody"])return null;
+    a.b3body=null;a.anime2({id="stand"});a.setVisible(false);
+    ::rpgstage.scn.addObject(a);
+    q.cast[tag]<-a;
+    return a;
+};
+local shot=function(q,index,v){
+    if(q.aim && q["take"]!=index){
+        local st=::rpgstage,b=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+             dpos=[v[0]-b.x,v[1]-b.y-.9,v[2]-b.z],fade=158,easing=2});
+    }
+    q.take<-index;q.aim=v;
+};
+// Town runs after G2537 changes the next Check to p4. The event runner
+// still holds p3 until after the bow. Release only this unchanged farmer.
+d.showFarmer<-function(st,q,finished){
+    if(!finished || !st || st.mapid!="M202" || st.rtForestRoad!=q || q.key!="town")return;
+    local e=st.getEvent(158),b=q.visible[158];
+    if(!e || e!=q.owner || st.mainevent!=e || e.stage!=st)return;
+    if(!b || !b.alive || b!=e["rp3d"] || b.visible || b["nativeKey"]!="side_iuchifarmer")return;
+    if(e.page!=e.pagelist[3] || e.selectPage()!=e.pagelist[4])return;
+    b.setVisible(true);
+};
+d.releaseCourt<-function(q){d.showFarmer(::rpgstage,q,!!::rpgvar.G2537);};
+d.direct<-function(q,put,ease){
+    local farmer=actor(q,"isao","EP698"),t=q.ms,items=q.props;
+    if(!farmer)return;
+    local x=42.,z=13.864,y=2.0127;
+    if(q.key=="gift"){
+        local f=237.*m.unit((t-186.)/5445.),handoff=Math.max(0.,f-90.);
+        local place=ease((f-7.)/35.),lift=ease((handoff-8.)/54.),lower=ease((handoff-85.)/56.);
+        put(farmer,x+.43,y,z,-Math.HPI,q.bank.giver,f);
+        put(q.cast.reader,x-.43,y,z,Math.HPI,q.bank.taking,148.*q.dir.which+handoff);
+        m.prop(items.block,x+.158,y,z-.312,0.,0.);
+        m.prop(items.mallet,x+.222-.064*place,y+.570+.140*(1.-place),z-.312,-.196,0.);
+        m.prop(items.tray,x+.107*(1.-lift)-.096*lower,y+.846+.054*lift-.021*lower,z,0.,0.);
+        foreach(p in [items.mallet,items.tray]){p.updateMatrix();p.matdirty=true;}
+        if(t<1873.)shot(q,1,[42.269,2.875,13.663,1.268,-29.,19.]);
+        else if(t<3460.)shot(q,2,[41.987,2.829,13.889,1.816,6.,16.]);
+        else if(t<5018.)shot(q,3,[42.,2.904,13.844,.684,7.,52.]);
+        else shot(q,4,[41.939,2.917,13.879,1.557,17.,20.]);
+    }else{
+        local a=actor(q,"hana","EP332"),b=actor(q,"porter","EP495");
+        if(!a || !b)return;
+        // One hesitant bow. The porter starts late, Hana recovers first.
+        local pose=@(delay,duration)190.+54.*m.unit((t-delay)/duration);
+        put(a,x-.895,y,z+.133,2.884,q.bank.bow,pose(491.,1533.));
+        put(farmer,x,y,z,Math.PI,q.bank.bow,pose(431.,2167.));
+        put(b,x+.873,y,z+.139,-2.898,q.bank.bow,pose(840.,1969.));
+        q.aim=[42.,2.794,13.966,2.162,7.,17.];
+    }
+};
+r.harvestBow<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M202" || !::rpgstat.members[0])return;
+    local who=r.harbourReader(),route=clone d;
+    route.slot<-"harvest_"..who;
+    route.which<-seat[who] || 2;
+    route.roles<-{reader=who};
+    r.holdRoadVisit(st,158,route,k,holds,k!="end");
+};

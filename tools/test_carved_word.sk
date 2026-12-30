@@ -1,0 +1,40 @@
+local r=::Rokugan;
+local ok=0;
+for(local i=0;i<674;i++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M448" && st.player3d && st.rtCarvedWord && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        if(++ok>=18)break;
+    }else ok=0;
+    sleep(70);
+}
+if(ok<18)throw "M448 arrival timed out";
+local snap=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],g=::rpgvar,team="",count=0,s=st.rtCarvedWord;
+    foreach(i,p in ::rpgstat.members)if(p)team+=i..p.dataid;
+    if(q)foreach(n,a in q.cast)if(a.visible)count++;
+    local d=st.searchdst;
+    printf("[CARVE] %S M448 %S B%d G%d%d%d O%d E%d M%d A%d C%d%d D%d\n",tag,team,r.fBits(),int(!!g.G1178),int(!!g.G1180),int(!!g.G1187),
+        int(g.G1227||0),int(g.ERROR||0),int(!!st.player3d.visible),count,int(!!s.cut.visible),int(!!s.dried.visible),
+        d && d["event"]?d.event.evid:-1);
+};
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtcarving_"));
+if(!arg || r["rtCarvingSeen"])return;
+r.rtCarvingSeen<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local st=::rpgstage,q=st && st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent || st.mapid!="M448")continue;
+        foreach(u in [["bark",727],["words",674],["crab",378],["crane",387],["dragon",396],["lion",405],["phoenix",414],
+                      ["scorpion",423],["unicorn",432],["walker",560],["onward",473],["onward",1927],["onward",3970]]){
+            local tag=u[0]..u[1];
+            if(seen[tag] || q.key!=u[0] || q.ms<u[1])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,b in q.cast)if(b.visible)printf("[CARVE-ACT] %S %S %S %.4f %.4f %.4f\n",tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+        }
+    }
+});

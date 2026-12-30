@@ -110,10 +110,29 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 		"Help the charcoal-burner onto the marked mat.", "Find a quiet mat for the Lion.",
 		"Ask the ronin to stand watch at the door."][patient]];
 };
+// The well is a side journey. Do not choose or track another road for the player.
+::Rokugan.afterHiroText <- function(){
+	local cured = "Hiro is cured.";
+	if( !::rpgstage || !::rpgvar["G1801"] || !("journeyGoal" in this)) return cured;
+	local reachable = null, next = null;
+	foreach( q in this.JOURNAL_SIDE){
+		if( q.id < 11 || q.id > 15 || q.id == 14 || !this.journalSideOpen( q, true)) continue;
+		if( !reachable) reachable = this.journalReachable();
+		local goal = this.journeyGoal( q.id, ::rpgstage.mapid, reachable);
+		if( !goal || !this.journalLocationOpen( goal[0], reachable)) continue;
+		if( next) return "Hiro is cured. Choose your next journey under Available in the Journal.";
+		next = q;
+	}
+	return next ? this.journalSideText( next) : cured;
+};
 ::Rokugan.journalMainText <- function(){
 	local focus = this.forcedObjective() || this.wardObjective();
 	if( focus) return focus[1];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
+	if( oi == 174 && !this.fBits()) return "Go east to the stockade gate when you're ready. Hold it for seven waves. Once the fighting starts, the wounded will fill the pilgrim hall.";
+	if( oi == 177 && ::rpgvar["G1187"]) return objs[178];
+	if( oi == 177 && !::rpgvar["G1178"]) return "Continue to the glade.";
+	if( oi == 248 && ::rpgvar["G1803"]) return this.afterHiroText();
 	return (oi >= 0 && oi < length( objs)) ? objs[oi] : "No objective yet. Talk to the people around you.";
 };
 ::Rokugan.lastWatchGoal <- function(){

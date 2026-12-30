@@ -1,0 +1,48 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtpost_"));
+if(!arg)throw "Missing post trial";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar;
+    local n=0,p=0,y=0.,z=0.,l=0,fan=0,x=0.,a="",vis="",count=0;
+    foreach(b in ::rpgstat.members)if(b){a+=b.dataid;if(b.dataid=="P101")count++;}
+    if(q && q.dir.slot=="truce_post"){
+        foreach(i,b in q.cast)if(b.visible)n++;
+        foreach(i,o in q.props)if(o.visible)p++;
+        foreach(i in ["west","east"])if(q[i] && q[i].power>0.)l++;
+        fan=int(!!q.props.fan.visible);
+        x=q.props.fan.pos.x;
+        y=q.cast.crane.pos.y;z=q.cast.crane.pos.z;
+    }
+    foreach(i in [3,4,5]){
+        local e=st.getEvent(i);
+        vis+=(e && e["rp3d"] && e.rp3d.alive && e.rp3d.visible)?"1":"0";
+    }
+    local guests=::rpgstat.etc["crossGuests"];
+    printf("[POST] %S G%d%d%d W%d O%d Q%d M%d A%d P%d V%S L%d F%d B%d I%d X%.4f Y%.4f Z%.4f C%S\n",
+        k,int(!!v.G584),int(!!v.G558),int(!!v.G555),int(v.G556||0),int(v.G1227||0),
+        int(!!q && !!q.owner),int(!!st.player3d.visible),n,p,vis,l,fan,int(!!guests && ("P101" in guests)),
+        count,x,y,z,a);
+};
+if(::rpgstage.mapid=="M275")read("field");
+if(!r["traceTruce"]){
+    r.traceTruce<-true;
+    local shots=[["fires",1128],["seat",889],["crane",769],["who",823],["road",746],
+        ["wade",523],["wade",2756],["wade",4978],["reeds",434],["reeds",2086],["asked",742],
+        ["fan",427],["fan",2157],["fan",4037],["come",839],["pledge",1555]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M275"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="truce_post")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="fan2157" || name.endsWith("_wake") && tag=="wade2756"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

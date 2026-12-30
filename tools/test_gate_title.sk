@@ -1,0 +1,10 @@
+// This is a private observer only. M000's title event is always active.
+for(local n=0;n<1080;n++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M000" && !st["battle"] && !::rootview.findChild("wipe1")){
+        printf("[GATE-TITLE] M000 menu %d after %d polls\n",int(!!st.mainevent),n);
+        return;
+    }
+    sleep(200);
+}
+throw "After defeat the title did not load";

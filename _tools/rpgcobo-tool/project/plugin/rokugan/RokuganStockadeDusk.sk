@@ -1,0 +1,228 @@
+// Bind only for the first answer to the first wave. These are witnesses
+// at the wall. Fighters for X154 are the unchanged actual roster.
+::RPGStage.rtStockadeDusk <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local n=m.unit(v);return n*n*(3.-2.*n);};
+local point=function(b,n){
+    local body=b.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local grip=function(b){
+    local l=point(b,"handF"),r=point(b,"handN");
+    return Vector3D((l.x+r.x)*.5,(l.y+r.y)*.5,(l.z+r.z)*.5);
+};
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,clock=0.,cast={},raiders=[],aim=null,props={},
+        party=null,shown=true,breath=0,drop=null};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/first_watch.mot"));
+    q.step<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
+    if(!q.pose || !q.step)return null;
+    local actors=["P100"];
+    if(::rpgvar.G1660){actors.append("P101");actors.append("monk");}
+    if(::rpgvar.G949){actors.append("P102");actors.append("P105");}
+    if(::rpgvar.G570){actors.append("P103");actors.append("P104");}
+    foreach(n in actors){
+        local p=n=="monk"?null: ::rpgstat.playermap[n];
+        local b=p?::Rokugan.createNativeChara(p.data,p): ::Rokugan.createNativeChara({mdlid="EP1159"});
+        if(!b || !b["nativeBody"])return null;
+        b.b3body=null;b.anime2({id="stand"});hide(b);q.cast[n]<-b;
+    }
+    for(local i=0;i<4;i++){
+        local b=::Rokugan.createNativeFoe({mdlid="EP110",name="Goblin Raider"});
+        if(!b)return null;
+        b.b3body=null;b.anime2({id="walk"});hide(b);q.raiders.append(b);
+    }
+    foreach(n,a in q.cast)st.scn.addObject(a);
+    foreach(a in q.raiders)st.scn.addObject(a);
+    foreach(k in ["cup","scrap","kettle","steam","stream","seat","lid","carry","quiver","allies","stone","book"]){
+        local o=st.rtEnvironmentKit.add("first_watch_"..k,0.,0.,0.,.03125,0.);
+        hide(o);q.props[k]<-o;
+    }
+    st.rtStockadeDusk=q;
+    return q;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(n,b in q.cast){hide(b);m.release(b);}
+    foreach(a in q.raiders)hide(a);
+    foreach(n,o in q.props)hide(o);
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.key="";q.aim=null;q.ms=0.;
+    st.resetCamerawork({fade=186,easing=2});
+};
+local frame=@(shot,t)60.*shot+58.*m.unit(t);
+local act=function(st,q){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    hide(st.player3d);
+    foreach(n,o in p)hide(o);
+    foreach(n,b in c)hide(b);
+    foreach(b in q.raiders)hide(b);
+    local set=function(a,x,z,h,f,step=false){
+        m.place(a,x,2.019+(a["fieldSupport"]||0.),z,h);
+        show(a);m.pose(a,step?q.step:q.pose,f);hide(a["nativeWeapon"]);
+    };
+    local first=k=="walk",corner=k=="corner",pour=k=="kettle",blow=k=="blow",sip=k=="drink";
+    local start=first || corner || k=="paper" || k=="luck";
+    if(k=="truce"){
+        m.prop(p.allies,59.28,2.019,12.928,0.,0.);
+        q.aim=[59.23,2.977,12.92,2.695,79.,9.];
+    }else if(k=="count" || k=="nod"){
+        local counting=k=="count",n=counting?0.:m.unit(t/1201.);
+        local dx=counting?1.52*m.unit(t/1946.):1.52+1.47*m.unit(t/1896.);
+        set(c.P102,57.42,11.624,3.126,frame(7,n));
+        set(c.P105,55.58+dx,12.438,1.571,frame(counting?13:14,counting?t/1946.:t/1896.));
+        local page=grip(c.P102),b=point(c.P105,"handF");
+        m.prop(p.book,page.x,page.y+.027,page.z,0.,0.);
+        m.prop(p.carry,b.x,b.y,b.z,0.,0.);
+        m.prop(p.seat,57.326,2.019,11.128,0.,0.);
+        m.prop(p.quiver,57.306,2.296,11.129,1.571,0.);
+        q.aim=counting?[57.006,2.624,11.704,2.413,12.,26.]:[57.627,2.802,11.957,1.776,-23.,18.];
+    }else if(["crate","stone","lid","flat","joke","white"].contains(k)){
+        local lean=k=="crate"?m.unit(t/751.):k=="stone"?1.-m.unit(t/916.):0.;
+        local x=58.031,z=12.496;
+        m.prop(p.seat,x,2.019,z,0.,0.);
+        set(c.P104,x,z,3.142,frame(k=="joke"?10:9,t/869.));
+        set(c.P103,x-.183,z-.702,.339,frame(11,lean));
+        local h=grip(c.P104),g=point(c.P103,"handF");
+        local y=h.y+.021;
+        m.prop(p.lid,h.x,y,h.z,0.,0.);
+        // The first intersection moves with the lid as Haruki shifts his palms.
+        if(k=="crate" || q.drop){
+            local s=k=="crate"?ease((t-585.)/259.):1.;
+            q.drop=[h.x-.152,h.z-.152];
+            m.prop(p.stone,g.x+(q.drop[0]-g.x)*s,g.y-.028+(y+.0268-g.y+.028)*s,g.z+(q.drop[1]-g.z)*s,0.,0.);
+        }
+        if(k=="crate")q.aim=[57.968,2.545,12.181,1.735,74.,34.];
+        if(k=="stone" || k=="white")q.aim=[57.915,2.675,12.083,1.375,117.,22.];
+        if(k=="lid" || k=="joke")q.aim=[58.006,2.688,12.258,1.62,45.,17.];
+        if(k=="flat")q.aim=[58.017,2.493,12.175,.981,134.,59.];
+    }else if(k=="drums" || k=="tradition"){
+        if(k=="drums"){
+            foreach(i,b in q.raiders){
+                local u=m.unit((t-61.*i)/1602.);
+                m.place(b,70.45+.45*Math.sin(i*2.)-3.299*u,2.019,8.23+.911*i,-1.571);
+                show(b);
+            }
+            q.aim=[69.47-1.58*m.unit(t/1550.),2.612,9.533,3.487,86.,12.];
+        }else{
+            set(c.P100,58.022,11.537,1.356,frame(12,t/788.));
+            q.aim=[58.05,2.91,11.568,1.466,-148.,15.];
+        }
+    }else{
+        local raising=corner?m.unit(t/897.):first?0.:1.;
+        local pulse=0.,breath=0;
+        for(local i=0;i<3;i++){
+            local a=(t-86.-i*817.)/696.;
+            if(a>0. && blow){
+                breath=i+1;
+                if(a<=1.)pulse=Math.sin(a*3.14159);
+            }
+        }
+        q.breath=breath;
+        local drink=sip?ease(t/716.)*(1.-ease((t-923.)/202.)):0.;
+        local lower=k=="drink"?ease((t-1125.)/304.):0.;
+        local done=k=="agree" || k=="strange";
+        local cup=frame(1,raising);
+        if(k=="hot")cup=frame(4,.905*ease(t/875.));
+        if(blow)cup=frame(4,.905+.083*pulse);
+        if(sip)cup=lower>0.?frame(4,1.-lower):frame(5,drink);
+        if(done)cup=frame(6,t/774.);
+        set(c.P100,58.022,11.537,0.,cup);
+        set(c.P101,58.802,11.612,-.39,frame(first?0:2,first?t/903.:corner?raising:1.));
+        local tilt=sip?drink*(1.-lower)*.489:0.;
+        local h=grip(c.P100),x=h.x;
+        local y=h.y-.008*Math.cos(tilt)+.036*Math.sin(tilt),z=h.z+.036*Math.cos(tilt)+.008*Math.sin(tilt);
+        m.prop(p.cup,x,y,z,0.,0.);
+        p.cup.rot.setHPB(0.,-tilt,0.);p.cup.matdirty=true;
+        if(!first){
+            local s=point(c.P101,"handF");
+            m.prop(p.scrap,s.x,s.y+.024,s.z,-.421,0.);
+            p.scrap.scale(.03125*(.46+.54*raising),.03125,.03125);
+        }
+        local pass=first?m.unit(t/1461.):1.;
+        local walk=first && pass<1.;
+        local leave=k=="steam";
+        local dist=leave?m.unit(t/818.):0.;
+        local fill=pour?Math.sin(3.14159*m.unit(t/1508.)):0.;
+        if(start || pour || (leave && dist<1.)){
+            local actor=c.monk;
+            local mx=58.022-1.428*(1.-pass)+1.008*dist;
+            local mz=12.191+.313*(1.-pass)+.57*dist;
+            set(actor,mx,mz,3.14159-1.979*(1.-ease((pass-.62)/.38))+1.977*dist,walk?frame(15,pass):leave?frame(16,dist):frame(3,fill));
+            local b=grip(actor);
+            m.prop(p.kettle,b.x,b.y-.037,b.z+.011*fill,actor.dir,0.);
+            p.kettle.rot.setHPB(actor.dir,.329*fill,0.);p.kettle.matdirty=true;
+            if(fill>.714){
+                local spout=b.z+.011*fill-.160*Math.cos(.329*fill)+.015*Math.sin(.329*fill);
+                local span=b.y-.037-.015*Math.cos(.329*fill)-.16*Math.sin(.329*fill)-y-.021;
+                m.prop(p.stream,x,y+.021,spout,0.,0.);
+                p.stream.scale(.03125,.03125*span,.03125);
+            }
+        }
+        if((pour && t>794.) || leave || k=="hot" || blow || (sip && t<815.)){
+            m.prop(p.steam,x,y+.057,z,1.571,-.162+.246*Math.sin(q.clock/296.)+.876*pulse);
+        }
+        if(first)q.aim=[58.114,2.863,11.955,2.623,-82.,23.];
+        if(corner)q.aim=[58.484,2.869,11.688,1.665,133.,28.];
+        if(k=="paper" || k=="agree")q.aim=[58.673,2.917,11.697,1.312,-145.,21.];
+        if(k=="luck" || k=="hot" || k=="strange")q.aim=[58.238,2.925,11.599,1.389,157.,14.];
+        if(pour)q.aim=[58.021,2.838,11.912,.869,-86.,32.];
+        if(k=="steam")q.aim=[58.251,2.912,11.710,1.453,-140.,14.];
+        if(blow || sip)q.aim=[58.008,3.178,11.589,1.003,109.,8.];
+    }
+};
+
+::Rokugan.stockadeDusk <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M445" || !st.mainevent)return;
+    local q=st.rtStockadeDusk;
+    if(k=="end"){
+        if(q)stop(st,q);
+        return;
+    }
+    local ready=false;
+    for(local i=0;i<357;i++){
+        if(!q && st.rtEnvironmentKit){q=init(st);if(!q)return;}
+        if(q && st.player3d && q.frames>=7 && !::rootview.findChild("wipe1")){
+            ready=true;
+            foreach(n,b in q.cast)if(!b.alive)ready=false;
+            foreach(b in q.raiders)if(!b.alive)ready=false;
+            if(ready)break;
+        }
+        sleep(18);
+    }
+    if(!ready)return;
+    local initial=!q.owner;
+    if(initial){
+        q.owner=st.mainevent;q.owner._setstopfunc("rt_dusk",@()stop(st,q));
+        q.party=::Rokugan.pauseStageFollowers(st);
+        q.shown=st.player3d.visible;
+    }
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=174,easing=2});
+    if(initial)for(local n=0;n<96 && q.owner && q.ms<255.;n++)sleep(18);
+};
+::RPGStage.rtBeforeWatch <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeWatch(dt);
+    if(!rtStockadeDusk || !player3d || this["battle"])return;
+    local q=rtStockadeDusk;
+    if(q.frames<8 && dt<175)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.clock+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
+    }
+};

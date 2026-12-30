@@ -1,0 +1,62 @@
+local r=::Rokugan;
+local ok=0;
+for(local i=0;i<1300;i++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M452" && st.player3d && st.rtEnvironmentKit && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        if(++ok>=24)break;
+    }else ok=0;
+    sleep(70);
+}
+if(ok<24)throw "M452 did not settle";
+local snap=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar,team="",count=0,bits="",symbols="";
+    foreach(i,p in ::rpgstat.members)if(p)team+=i..p.dataid;
+    if(q)foreach(n,b in q.cast)if(b.visible)count++;
+    foreach(n in ["G051","G1178","G1695","G1187"])bits+=int(!!v[n]);
+    local a=r.roadMotion.actor(st,4);
+    local kit=st.rtEnvironmentKit.storyPlacements;
+    foreach(e in kit)symbols+=int(!!e[0].visible);
+    printf("[DUTY] %S M452 %S B%d G%S O%d E%d M%d A%d V%d S%S I%d\n",
+        tag,team,r.fBits(),bits,int(v.G1227||0),int(v.ERROR||0),int(!!st.player3d.visible),
+        count,int(!!a && !!a.alive && !!a.visible),symbols,::rpgstat.countItems("I443",false));
+};
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtduty_"));
+if(!arg || r["rtDutyView"])return;
+r.rtDutyView<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M452" || !st["player3d"])continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(u in [["pool",1018],["lion",849],["know",971],["draw",391],["draw",974],
+                    ["draw",1836],["draw",2876],["carry",738],["guide",620],
+                    ["wait",529],["cave",553],["run",524],["run",1483],["run",2903]]){
+            local tag=u[0]..u[1];
+            if(seen[tag] || q.key!=u[0] || q.ms<u[1])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,b in q.cast)if(b.visible){
+                printf("[DUTY-ACT] %S %S %S %.4f %.4f %.4f %.4f\n",tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z,b.dir);
+                if(n=="guide"){
+                    local cuffs=0;
+                    foreach(mark in b.nativeDecals || [])if(mark.visible)cuffs++;
+                    printf("[DUTY-GUIDE] %S I%d C%d\n",tag,b.nativeBody.mesh.face[0].len,cuffs);
+                }
+                if(n=="lion"){
+                    local p=st.rtEnvironmentKit.storyPlacements[0][0].pos;
+                    foreach(k in ["handF","handN"]){
+                        local body=b.nativeBody,h=body.findBone(k).mat.getTranslation(Vector3D()),size=body.scale;
+                        printf("[DUTY-PALM] %S %S %.5f %.5f %.5f\n",tag,k,
+                            p.x-b.pos.x+h.z*size.z,p.y-b.pos.y+(b["fieldSupport"]||0.)-h.y*size.y,
+                            p.z-b.pos.z-h.x*size.x);
+                    }
+                }
+            }
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+        }
+    }
+});

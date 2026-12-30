@@ -1,0 +1,69 @@
+// The opposite bank and the three Crane standards belong to the river view.
+// The road remains open as soon as the original event releases the camera.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="camp_arrival",roles={courier="P103"},cover=[11,13,14,15,16],
+    motion={camp="native_environment/sorrow_camp"},prefix="sorrow_",
+    props=["bank","flag","flag1","flag2","tent","blade","stone"],
+    mesh=@(k)k.startsWith("flag")?"flag":k};
+local holds={river=2275.,bank=1744.,pace=3374.,edge=3852.,calm=1400.,banner=1610.,memory=1287.,
+    counsel=1618.,think=1320.,sit=3227.,peace=1323.,letters=1232.,smile=1444.};
+local prop=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,p=q.props,t=q.ms,a=q.cast.courier;
+    if(k=="river"){
+        prop(p.bank,20.,0.,0.);
+        prop(p.flag,18.14,1.18,-.55);
+        prop(p.flag1,20.,1.18,-.55);
+        prop(p.flag2,21.84,1.18,-.55);
+        q.aim=[20.15+.408*ease(t/2100.),1.887,.466,4.207,182.,25.];
+    }else if(k=="pace"){
+        local b=r.lionPortrait(q,"cousin","EP554");
+        if(!b)return;
+        local l=b.animlayers.layers[0];
+        if(!l || !l.id.startsWith("walk")){
+            if(l)l.locked=0;
+            b.anime2({id="walk"});
+        }
+        local x=28.+2.*(m.unit(t/1502.)-m.unit((t-1747.)/1502.));
+        put(b,x,2.,10.728,Math.HPI-Math.PI*ease((t-1396.)/460.));
+        q.aim=[29.,2.756,10.728,1.955,8.,14.];
+    }else if(k=="edge"){
+        local b=r.lionPortrait(q,"marshal","EP618");
+        if(!b)return;
+        local f=102.*m.unit((t-166.)/3518.);
+        put(b,39.,2.,8.,0.,q.bank.camp,f);
+        prop(p.blade,39.,2.,8.282);
+        prop(p.stone,39.134-.111*Math.cos(2.*Math.PI*f/51.),2.7805,8.282);
+        q.aim=[39.074,2.893,8.21,1.329-.384*ease((t-1140.)/1872.),158.,26.];
+    }else{
+        prop(p.tent,20.5,2.,11.42);
+        local chief=r.lionPortrait(q,"uncle","EP311");
+        if(!chief)return;
+        local seated=k=="sit" || k=="peace" || k=="letters" || k=="smile";
+        local advice=k=="counsel" || k=="think";
+        put(chief,19.718,2.,10.267,2.296);
+        put(a,21.089,2.,9.262,seated?-.292:advice?.852:-.937);
+        if(advice){
+            local old=r.lionPortrait(q,"master","EP579");
+            if(old)put(old,22.067,2.,10.184,-2.415);
+            q.aim=k=="think"?[22.04,3.084,10.135,.861,29.,14.]:[21.573,2.805,9.755,1.911,-28.,19.];
+        }else if(seated){
+            local guest=r.lionPortrait(q,"observer","EP321");
+            if(!guest)return;
+            local f=111.+100.*(k=="sit"?m.unit((t-246.)/2732.):1.);
+            r.lionSmile(guest,put,q.bank.camp,f,20.5,2.015,11.27,2.936);
+            if(k=="sit")q.aim=[20.499,2.642,11.205,1.648,10.,14.];
+            else if(k=="letters")q.aim=[21.045,3.203,9.281,.864,147.,18.];
+            else q.aim=[20.506,2.629,11.163,.803,-12.,11.];
+        }else if(k=="bank")q.aim=[20.326,2.861,9.812,2.38,11.,18.];
+        else if(k=="banner")q.aim=[21.071,3.137,9.302,1.027,141.,20.];
+        else q.aim=[19.768,3.028,10.249,.916,-29.,12.];
+    }
+    r.roadSpeaker(q);
+};
+r.campArrival<-function(k){
+    r.holdRoadVisit(::rpgstage,17,d,k,holds,k=="river");
+};

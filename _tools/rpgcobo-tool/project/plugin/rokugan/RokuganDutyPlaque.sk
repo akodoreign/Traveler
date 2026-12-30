@@ -1,0 +1,69 @@
+// M452. Use the nailed Lion plaque in the clearing, including its original
+// engraving and pivots. G1187 is already set by the time the party sees it.
+local m=::Rokugan.roadMotion;
+local point=function(b,n){
+    local body=b.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local tablet=function(q,b,carried){
+    local marks=::rpgstage.rtEnvironmentKit.storyPlacements;
+    local x=31.2,y=2.925,z=9.347;
+    if(carried){
+        local f=point(b,"handF"),n=point(b,"handN");
+        x=(f.x+n.x)*.5;y=(f.y+n.y)*.5+.0133;z=(f.z+n.z)*.5+.059;
+    }
+    m.prop(marks[0][0],x,y,z,3.14159,0.);
+    m.prop(marks[1][0],x-31.2,y-2.925,z-9.347,0.,0.);
+    marks[2][0].setVisible(z<9.319 || x<31.);
+    q.plaque<-true;
+};
+::Rokugan.forestRoads.M452 <- {
+    roles={lion="P103",crab="P100",guide="EP357"},
+    farewell=true,cover=[4],prefix="",props=[],
+    motion={carry="native_environment/lion_carry",hands="native_environment/mamoru_hands"},
+    retire=@(n)n==4 && ::rpgvar.G1187,
+    direct=function(q,put,ease){
+        local k=q.key,t=q.ms,c=q.cast;
+        local first=k=="pool" || k=="lion" || k=="know" || k=="draw";
+        local depart=k=="run";
+        local frame=k=="draw"?41.+171.*m.unit(t/2829.):k=="know"?41.*ease(t/1158.):first?0.:212.;
+        if(k!="pool" && k!="lion"){
+            put(c.lion,first?31.20:30.60,2.032,first?8.943:8.762,0.,q.bank.carry,frame);
+        }
+        tablet(q,c.lion,frame>=88.);
+        if(!first){
+            put(c.crab,29.656,2.026,9.117,-1.421,q.bank.hands,420.+53.*(k=="wait"?ease(t/909.):0.));
+        }
+        if(c["guide"] && !first){
+            local u=depart?m.unit((t-260.)/3189.):0.;
+            local x=28.763-6.145*u,z=9.468+.036*Math.sin(4.*u);
+            local running=u>0. && u<1.;
+            if(running!=!!q["running"]){
+                q.running<-running;c.guide.anime2({id=running?"walk":"stand"});
+            }
+            put(c.guide,x,2.022,z,1.88-3.448*(depart?ease(t/428.):0.));
+        }
+        if(k=="pool")q.aim=[36.73,2.82,9.,2.89,-96.,11.];
+        if(k=="lion")q.aim=[31.2,3.37,9.225,1.58,0.,9.];
+        if(k=="know")q.aim=[31.2,3.145,9.156,2.346,53.,10.];
+        if(k=="draw")q.aim=[31.20,3.184,9.105,2.435,66.,13.];
+        if(k=="carry")q.aim=[30.60,3.06,8.93,1.654,70.,12.];
+        if(k=="guide")q.aim=[29.151,2.822,9.374,2.858,9.,17.];
+        if(k=="wait")q.aim=[29.506,2.815,9.152,2.153,-52.,13.];
+        if(k=="cave")q.aim=[28.763,2.775,9.468,1.994,67.,15.];
+        if(depart)q.aim=[28.749-5.258*ease((t-417.)/3283.),2.584,9.511,3.924,39.,19.];
+    }
+};
+::RPGStage.rtBeforeLionPlaque <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeLionPlaque(dt);
+    local q=rtForestRoad;
+    if(mapid!="M452" || !q || !q["plaque"] || q.owner || !rtEnvironmentKit)return;
+    local marks=rtEnvironmentKit.storyPlacements;
+    m.prop(marks[0][0],31.2,2.925,9.347,3.14159,0.);
+    m.prop(marks[1][0],0.,0.,0.,0.,0.);
+    foreach(e in marks)e[3]=null;
+    rtEnvironmentKit.syncStoryPlacements();
+    q.plaque=false;
+};

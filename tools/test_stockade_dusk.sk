@@ -1,0 +1,59 @@
+local r=::Rokugan;
+local snap=function(tag){
+    local st=::rpgstage,v=::rpgvar,team="",other="",f="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(i,x in r.fReserve())if(x)other+=i..x.dataid;
+    foreach(n in ["G1801","G1162","G1172","G1173","G1163","G1164","G1170","G570","G1660","G949"])f+=int(!!v[n]);
+    local q=st["rtStockadeDusk"],p=st["player3d"],count=0,d=st.searchdst;
+    if(q){
+        foreach(n,a in q.cast)if(a.visible)count++;
+        foreach(n,b in q.raiders)if(b.visible)count++;
+        foreach(n,o in q.props)if(o.visible)count++;
+    }
+    local dst=d && d["event"] ? d.event.evid:-1;
+    printf("[WATCH] %S %S D%d %S %S B%d G%S O%d J%d E%d M%d U%d A%d\n",tag,st.mapid,dst,team,other==""?"-":other,
+        r.fBits(),f,int(v.G1227||0),int(v.G232||0),int(v.ERROR||0),int(!!p && !!p.visible),int(!!q && !!q.owner),count);
+};
+local gateFrames=0;
+local first=!r["rtWatchProbe"],ok=false;
+for(local i=0;i<720;i++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M445" && st.player3d && !st.mainevent && !st["battle"] && !::rootview.findChild("wipe1")){
+        local dst=st.searchdst;
+        if(!first || (dst && dst["event"] && dst.event.evid==17 && ++gateFrames>=47)){ok=true;break;}
+    }
+    sleep(91);
+}
+if(!ok)throw "M445 gate or player unavailable";
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtwatch_"));
+if(!arg || !first)return;
+r.rtWatchProbe<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(18);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtStockadeDusk"];
+        if(!q || !q.owner)continue;
+        foreach(z in [["truce",765],["walk",394],["walk",1235],["corner",1067],["paper",616],["luck",490],
+                      ["kettle",424],["kettle",814],["steam",371],["hot",495],["blow",437],["blow",1247],["blow",2079],
+                      ["drink",788],["agree",405],["strange",378],["count",446],["count",1483],["nod",611],
+                      ["crate",315],["crate",1081],["stone",1096],["lid",428],["flat",403],["joke",395],["white",385],
+                      ["drums",461],["drums",1106],["tradition",441]]){
+            local tag=z[0]..z[1];
+            if(q.key!=z[0] || q.ms<z[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,a in q.cast)if(a.visible){
+                local j=r.roadMotion.joint,h=j(a,"head"),l=j(a,"handF"),f=j(a,"handN");
+                printf("[WATCH-ACT] %S %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f N%.3f %.3f %.3f\n",
+                    tag,n,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z,f.x,f.y,f.z);
+            }
+            foreach(i,b in q.raiders)if(b.visible)printf("[WATCH-FOE] %S %d %.3f %.3f %.3f\n",tag,i,b.pos.x,b.pos.y,b.pos.z);
+            foreach(n,o in q.props)if(o.visible)printf("[WATCH-PROP] %S %S %.4f %.4f %.4f B%d\n",tag,n,o.pos.x,o.pos.y,o.pos.z,q.breath);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+        }
+    }
+});

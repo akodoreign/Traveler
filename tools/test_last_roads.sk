@@ -1,0 +1,94 @@
+// Witness the staged commands. Only panel runs change histories. These run
+// in an isolated, disposable map copy on the automated test bench.
+local r=::Rokugan;
+local arg=::arguments.find(@(v)v.startsWith("-rtorbit_"));
+if(!arg)throw "Arrival checks are not armed";
+local name=arg.slice(3),panel=name.startsWith("orbit_ridge");
+if(r["rtRidgeState"]){
+    local state=r.rtRidgeState;
+    if(panel){
+        for(local i=0;i<4400 && state.rounds<8;i++)sleep(100);
+        if(state.rounds!=8)throw "Ridge panels did not finish";
+    }
+    printf("[RIDGE] finish %d %d\n",state.rounds,state.closed);
+    return;
+}
+local mask=function(){
+    local v=::rpgvar;
+    return int(!!v.G1153)*32+int(!!v.G1112)*16+int(!!v.G865)*8+int(!!v.G462)*4+int(!!v.G1076)*2+int(!!v.G1154);
+};
+local state={rounds=0,closed=0,started=false};
+r.rtRidgeState<-state;
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,p=0,w=0,face=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                if(n=="snakeElder"){
+                    local person=q.cast.P107,dx=person.pos.x-b.pos.x,dz=person.pos.z-b.pos.z;
+                    local dot=(dx*Math.sin(b.dir)+dz*Math.cos(b.dir))/Math.sqrt(dx*dx+dz*dz);
+                    printf("[RIDGE-BOW] %d %S %d\n",mask(),tag,int(dot>.999));
+                }
+                printf("[RIDGE-ACT] %d %S %S %S %.4f %.4f %.4f\n",mask(),tag,n,b["nativeKey"]||"EP107",b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+            if(b["nativeMask"] && b.nativeMask.visible)face++;
+        }
+        foreach(k,o in q.props)if(o.visible)p++;
+    }
+    local equipped=false;
+    if(q && q["spearBase"]){
+        local view=q.cast.pearlScout.nativeBody.mesh;
+        equipped=view.vtx!=q.spearBase.points || view.face!=q.spearBase.face;
+    }
+    printf("[RIDGE-GRIP] %d %S %d\n",mask(),tag,int(equipped));
+    printf("[RIDGE-READ] %d %S %S G%d%d A%d P%d W%d M%d U%d E%d\n",
+           mask(),tag,st.mapid,int(!!v.G1194),int(!!v.G1197),a,p,w,face,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(panel){
+    r.rtRidgePanel<-function(bits){
+        if(bits<0){
+            read("checked");
+            state.rounds++;
+            return;
+        }
+        local v=::rpgvar;
+        v.G1153=!!(bits & 32);v.G1112=!!(bits & 16);v.G865=!!(bits & 8);
+        v.G462=!!(bits & 4);v.G1076=!!(bits & 2);v.G1154=!!(bits & 1);
+        read("before");
+    };
+}
+local prev=r.lastRoads;
+r.lastRoads<-function(tag){
+    if(!panel && !state.started){read("before");state.started=true;}
+    prev(tag);
+    if(tag=="end")state.closed++;
+    read(tag);
+    if(!panel && tag=="end"){
+        local v=::rpgvar;
+        local n=int(!!v.G1153)+int(!!v.G1112)+int(!!v.G865)+int(!!v.G462)+int(!!v.G1076)+int(!!v.G1154);
+        if(state.closed==n){
+            read("checked");
+            state.rounds++;
+        }
+    }
+};
+newthread().start(@(){
+    local seen={};
+    while(!panel || state.rounds<8){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453")continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(pair in [["bronze", 398], ["bronze", 1037], ["bronze", 1948], ["climbers", 531], ["climbers", 1734], ["warrant", 536], ["warrant", 1699], ["listen", 624], ["listen", 1758], ["summit", 389], ["summit", 1530], ["summit", 2167], ["embers", 475], ["embers", 1727]]){
+            local tag=pair[0]..pair[1];
+            if(q.key!=pair[0] || q.ms<pair[1] || seen[tag])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

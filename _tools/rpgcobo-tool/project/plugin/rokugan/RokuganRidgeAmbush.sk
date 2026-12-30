@@ -1,0 +1,60 @@
+// The Seppun encounter follows tea on the high route. It comes before
+// the visit to the hermit on the route with the karo's request.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="ridge_ambush",roles={lion="P103",duelist="EP137",left="EP505",right="EP505"},
+    motion={sit="native_environment/pass_rest",hold="native_environment/sleet_read"},
+    cover=[],prefix="",props=["ambush_west","ambush_east","pass_writ","pass_crane"]};
+local holds={rocks=2914.,orders=1651.,defy=1158.,blade=1476.,hurt=2358.,knows=1123.,spare=2153.,letters=2200.};
+local hand=function(b){
+    if(b["nativeWeapon"] && !b.nativeWeapon.visible)b.nativeWeapon.setVisible(true);
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,p=q.props,c=q.cast,t=q.ms,high=::rpgstage.mapid=="M271";
+    local x=high?25.966:47.14,y=high?2.:1.50,z=high?7.261:11.475;
+    local pre=k=="rocks" || k=="orders" || k=="defy" || k=="blade";
+    local a=c.lion,b=c.duelist;
+    local gx=x-.973,gz=z+.765;
+    local angle=2.25;
+    if(high){
+        m.prop(p.ambush_west,24.87,2.,4.6,0.,0.);
+        m.prop(p.ambush_east,27.,2.,4.31,0.,0.);
+    }
+    if(pre){
+        put(c.left,high?24.87:46.5,y+1.,high?4.60:8.,-.073);
+        put(c.right,high?27.:47.92,y+1.,high?4.31:8.,-.41);
+        hand(c.left);hand(c.right);
+        put(a,gx,y,gz,angle);
+        if(k=="blade" && b.animemap["guard"]){
+            local layer=b.animlayers.layers[0];
+            if(!layer || layer.id!="guard"){
+                if(layer)layer.locked=0;
+                b.anime2({id="guard"});
+            }
+        }
+        put(b,x,y,z,-.861);
+        hand(b);
+        if(k=="rocks")q.aim=[x-.312,y+1.231,z-1.117,3.64,high?265.:225.,high?34.:30.];
+        else if(k=="orders")q.aim=[x-.057,y+1.211,z+.049,1.054,223.,12.];
+        else if(k=="defy")q.aim=[gx+.055,y+.975,gz-.061,1.166,-36.,14.];
+        else q.aim=[x-.469,y+.861,z+.351,1.993,245.,21.];
+    }else if(k=="letters"){
+        put(a,gx,y,gz,0.,q.bank.hold,109.);
+        m.prop(p.pass_writ,gx-.052,y+.910,gz+.258,0.,0.);
+        m.prop(p.pass_crane,gx+.052,y+.910,gz+.258,0.,0.);
+        q.aim=[gx,y+.936,gz+.164,.732,148.,37.];
+    }else{
+        local down=k=="hurt"?78.+22.*m.unit(t/1643.):100.;
+        put(b,x,y,z,-.861,q.bank.sit,down);
+        put(a,gx,y,gz,k=="spare"?angle+.299*ease(t/1522.):angle);
+        if(k!="spare")hand(a);
+        if(k=="hurt")q.aim=[x-.377,y+.619,z+.367,1.714,235.,25.];
+        else if(k=="knows")q.aim=[gx,y+.974,gz,1.177,-35.,14.];
+        else q.aim=[x-.184,y+.653,z+.211,1.193,236.,22.];
+    }
+    r.roadSpeaker(q);
+};
+r.ridgeAmbush<-function(k){
+    local st=::rpgstage;
+    if(!st || (st.mapid!="M271" && st.mapid!="M270"))return;
+    r.holdRoadVisit(st,st.mapid=="M271"?3:9,d,k,holds,k=="rocks" || k=="hurt");
+};

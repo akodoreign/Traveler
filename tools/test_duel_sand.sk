@@ -1,0 +1,102 @@
+local r=::Rokugan;
+local sample=function(k){
+    local st=::rpgstage,v=::rpgvar,team="",flags="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(n in ["G1647","G429","G430","G431","G439","G434","G608","G609"])flags+=int(!!v[n]);
+    local hero=st["player3d"],d=st["rtDuelSand"],b=st["battle"],fighters="",count=-1;
+    if(b && b["members"]){
+        foreach(i,x in b.members)if(x)fighters+=i..x.dataid;
+        if(k=="battle" && fighters!="")count=length(r.callables(b.members[0]));
+    }
+    local hidden=0;
+    if(d){
+        foreach(a in d.doubles)if(a.visible)hidden++;
+        foreach(a in d.wardrobe)if(a.visible)hidden++;
+        foreach(n,a in d.props)if(a.visible)hidden++;
+    }
+    local path=hero?hero["nativeTailoring"]:null;
+    printf("[DUEL] %S %S %S G%S I%d B%S C%d T%S U%d D%d E%d H%d/%d\n",k,st.mapid,team,flags,
+           ::rpgstat.countItems("I147",false),fighters,count,path||"-",int(!!d && !!d.owner),hidden,
+           int(v.ERROR||0),int(v.G293||0),int(v.G294||0));
+    if(k=="read" && hero && hero.pos)
+        printf("[DUEL-PLACE] %S %.3f %.3f K%d A%d\n",st.mapid,hero.pos.x,hero.pos.z,
+            int(v["G1635"]||0),int(!!v["G432"]));
+};
+if(::rpgstage.mapid=="M228" && r["rtGateLoaded"]!=::rpgstage){
+    local clear=0;
+    for(local i=0;i<512;i++){
+        local a=::rpgstage;
+        if(a.player3d && a.player3d.visible && a.rtEnvironmentKit && !a.mainevent &&
+           r.town && r.town.stage==a && !::rootview.findChild("wipe1")){
+            if(++clear>=31){r.rtGateLoaded<-a;printf("[DUEL-READY] M228 %d polls\n",i+1);break;}
+        }else clear=0;
+        sleep(91);
+    }
+    if(r["rtGateLoaded"]!=::rpgstage)throw "M228 city not ready";
+}
+if(::rpgstage.mapid=="M228" && ::rpgvar.G293==19 && !::rpgvar.G608 && ::rpgstage.player3d.pos.x>47.){
+    local ready=false;
+    for(local i=0;i<306;i++){
+        local dst=::rpgstage.searchdst;
+        if(dst && dst["event"] && dst.event.evid==100){
+            printf("[DUEL-YOSAI] D100\n");
+            ready=true;break;
+        }
+        sleep(78);
+    }
+    if(!ready)throw "M228/Yosai not available";
+}
+if(::rpgstage.mapid=="M235" && ::rpgvar.G1647 && !r["rtReadyToWalk"]){
+    for(local i=0;i<504;i++){
+        local d=::rpgstage["rtDuelSand"];
+        if(d && d.frames>=5 && !::rootview.findChild("wipe1")){
+            r.rtReadyToWalk<-true;
+            break;
+        }
+        sleep(88);
+    }
+    if(!r["rtReadyToWalk"])throw "M235 sand readiness timeout";
+}
+sample("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtduel_"));
+if(!arg || r["rtSandCheck"])return;
+r.rtSandCheck<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || !st["player3d"])continue;
+        local b=st["battle"];
+        if(!seen["battle"] && b && b["enemies"] && b["members"] &&
+            b.enemies.find(@(e)e && !!e.data["rt_firstblood"])){
+            seen["battle"]<-true;
+            sample("battle");
+        }
+        if(!seen["land"] && st.mapid=="M509"){
+            seen["land"]<-true;
+            sample("arrival");
+        }
+        local t=st["rtDuelSand"];
+        if(!t || !t.owner || b)continue;
+        foreach(k in [["sand",533],["advance",337],["advance",1255],["left",352],["left",910],["guards",814],
+                      ["red",742],["sleeve",445],["sleeve",1299],["sheathe",482],["sheathe",748],["sheathe",1147],
+                      ["throat",408],["throat",997],["lower",755],["open",609],
+                      ["give",391],["give",722],["give",1324],["sanae",545],["court",818],["court",1348]]){
+            local tag=k[0]..k[1];
+            if(t.key!=k[0] || t.ms<k[1] || seen[tag])continue;
+            seen[tag]<-true;
+            sample(tag);
+            foreach(i,a in t.doubles){
+                if(!a || !a.visible || !a["nativeBody"])continue;
+                local j=r.roadMotion.joint;
+                local h=j(a,"head"),p=j(a,"footF"),n=j(a,"footN"),g=j(a,"handF"),f=j(a,"handN");
+                printf("[DUEL-ACT] %S %S C%d/%d H%.4f %.4f %.4f F%.4f %.4f %.4f N%.4f %.4f %.4f L%.4f %.4f %.4f R%.4f %.4f %.4f\n",
+                       tag,a.nativeKey,int(!!t.wardrobe[i].visible),int(!!a.nativeOutfit.visible),
+                       h.x,h.y,h.z,p.x,p.y,p.z,n.x,n.y,n.z,g.x,g.y,g.z,f.x,f.y,f.z);
+            }
+            foreach(n,o in t.props)if(o.visible)printf("[DUEL-PROP] %S %S %.4f %.4f %.4f\n",tag,n,o.pos.x,o.pos.y,o.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

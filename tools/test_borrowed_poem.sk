@@ -1,0 +1,47 @@
+local r=::Rokugan,v=::rpgvar;
+local label=::arguments.find(@(x)x.startsWith("-rtpacket_"));
+if(!label)throw "No packet route";
+local name=label.slice(3);
+local read=function(st,q,tag){
+    local active=0,parts=0,u="",gear=0;
+    if(q){
+        foreach(k,b in q.cast)if(b.visible){
+            active++;u+=b.nativeKey;
+            if(b.nativeWeapon && b.nativeWeapon.visible)gear++;
+        }
+        foreach(k,b in q.props)if(b.visible)parts++;
+    }
+    local b=st.mapid=="M210"?r.roadMotion.actor(st,96):null;
+    printf("[PACKET] %S %S G%d%d%d T%d Q%d C%d W%d V%d M%d J%d Z%d I%d %S E%d\n",
+           tag,st.mapid,int(!!v.G1256),int(!!v.G1257),int(!!v.G1258),int(v.G1244||0),
+           int(!!q && !!q.owner),active,gear,parts,int(!!st.player3d && !!st.player3d.visible),
+           int(!!b && !!b.visible),int(::rpgstat.money),int(::rpgstat.countItems("I001",false)),u,int(v.ERROR||0));
+};
+read(::rpgstage,::rpgstage.rtForestRoad,"field");
+if(!r["heldPacket"]){
+    r.heldPacket<-r.borrowedPoem;
+    r.borrowedPoem<-function(k){
+        this.heldPacket(k);
+        if(k=="end")read(::rpgstage,::rpgstage.rtForestRoad,"end");
+    };
+    local seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st?st["rtForestRoad"]:null;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("coast_"))continue;
+            foreach(v in [["patrol",496],["patrol",1754],["patrol",2923],["patrol",3663],
+                          ["receipt",584],["receipt",1804],["receipt",3211]]){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;
+                read(st,q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && (tag=="patrol1754" || tag=="receipt1804")){
+                    r.forestRoad("end");
+                    read(st,q,"stop");
+                }
+            }
+        }
+    });
+}

@@ -1,0 +1,129 @@
+// The first uncharted voyage. Hand the tiller over, show the breaker and
+// the sprung seam. The original choices, fades and navigation stay in #3.
+::RPGStage.rtFirstSwell <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local stage=function(st){
+    local who=::rpgstat.members[0];
+    local pilot=::Rokugan.createNativeChara(who.data,who);
+    local master=::Rokugan.createNativeChara({mdlid="EP488"});
+    if(!pilot || !master)return null;
+    local q={owner=null,key="",ms=0.,time=0.,frames=0,shown=true,live=null,
+             hero=pilot,master=master,props={},aim=null,party=null};
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/swell_helm.mot"));
+    if(!q.pose)return null;
+    foreach(a in [pilot,master]){
+        a.b3body=null;
+        a.anime2({id="stand"});
+        hide(a);
+        st.scn.addObject(a);
+    }
+    foreach(tag in ["tiller","wave","seam","spurt","rain"]){
+        q.props[tag]<-st.rtEnvironmentKit.add("swell_"..tag,0.,0.,0.,.03125,0.);
+        hide(q.props[tag]);
+    }
+    st.rtFirstSwell=q;
+    return q;
+};
+local rest=function(st,q){
+    if(!q.owner)return;
+    q.owner=null;
+    foreach(a in [q.hero,q.master]){hide(a);m.release(a);}
+    foreach(k,o in q.props)hide(o);
+    if(q.live && q.live.alive)q.live.setVisible(true);
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.live=null;q.key="";q.aim=null;q.ms=0.;q.time=0.;
+    st.resetCamerawork({fade=177,easing=2});
+};
+local begin=function(st,q){
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_first_swell",@()rest(st,q));
+    q.party=::Rokugan.pauseStageFollowers(st);
+    q.shown=st.player3d.visible;
+    q.live=m.actor(st,2);
+    hide(q.live);hide(st.player3d);
+};
+local ease=function(v){local x=m.unit(v);return x*x*(3.-2.*x);};
+local act=function(st,q){
+    local k=q.key,t=q.ms,o=q.props;
+    local first=k=="helm",surge=k=="wave",crack=k=="seam";
+    local swing=surge?ease(t/1560.):first?0.:1.;
+    local seam=crack?ease((t-125.)/726.):k=="shallows"?1.:0.;
+    local motion=first?75.*m.unit(t/1364.):surge?75.+35.*swing:110.+44.*seam;
+    // The lever is fastened to the deck. Both palms come to the same
+    // timber from opposite sides, with separate grips along its length.
+    local helmX=35.086,helmZ=7.416;
+    local pose=function(a,b){
+        local reach=25.*a.nativeBody.scale.x;
+        m.place(a,helmX+(b?reach:-reach),2.014+(a["fieldSupport"]||0.),helmZ+(b?.089:-.112),
+                b?-1.570796:1.570796);
+        if(!a.visible)a.setVisible(true);
+        m.pose(a,q.pose,motion+(b?155.:0.));
+        hide(a["nativeWeapon"]);
+    };
+    pose(q.hero,false);pose(q.master,true);
+    m.prop(o.tiller,helmX,2.013,helmZ,0.,0.);
+    if(surge){
+        local curl=ease((t-1036.)/715.);
+        local h=.051+1.142*swing-.61*curl;
+        m.prop(o.wave,35.998,1.031,1.060+1.713*swing+.892*curl,0.,0.);
+        o.wave.scale(.03125,.03125*h,.03125);
+    }else hide(o.wave);
+    if(crack || k=="shallows"){
+        local x=35.811,z=7.273;
+        local jet=crack?ease((t-285.)/573.)*(1.-.559*ease((t-1048.)/534.)):.441;
+        if(seam>.01){
+            m.prop(o.seam,x,2.016,z,0.,0.);
+            o.seam.scale(.03125*(.5+.5*seam),.03125*seam,.03125*seam);
+        }
+        if(jet>.01){
+            m.prop(o.spurt,x,2.025,z,0.,0.);
+            o.spurt.scale(.03125*seam,.03125*jet*(1.+.144*Math.sin(q.time*.028)),.03125);
+        }
+    }
+    if(!first){
+        local rain=q.time/332.,fall=rain-Math.floor(rain);
+        m.prop(o.rain,35.3-.498*fall,2.114-.627*fall,7.153+.124*fall,0.,0.);
+    }
+    if(first)q.aim=[35.135,2.842,7.287,1.903,198.,16.];
+    if(surge)q.aim=[35.350,2.84+.153*swing,6.350,2.26,199.,8.-3.*swing];
+    if(crack)q.aim=[35.575,2.494,7.278,1.94,202.,29.];
+    if(k=="shallows")q.aim=[35.486,2.617,7.179,1.877,198.,22.];
+};
+::Rokugan.firstSwell <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M221" || !st.player3d || !st.mainevent)return;
+    local q=st.rtFirstSwell;
+    if(k=="end"){if(q)rest(st,q);return;}
+    if(::rpgvar.G392 || ::rpgvar.G1760)return;
+    for(local i=0;i<241;i++){
+        if(!q && st.rtEnvironmentKit)q=stage(st);
+        if(q && q.frames>=5 && q.hero.alive && q.master.alive && !::rootview.findChild("wipe1"))break;
+        sleep(16);
+    }
+    if(!q || !q.hero.alive || !q.master.alive)return;
+    if(!q.owner)begin(st,q);
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    if(!d)return;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=184,easing=2});
+};
+::RPGStage.rtBeforeFirstSwell <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeFirstSwell(dt);
+    if(mapid!="M221" || !rtFirstSwell || !player3d || this["battle"])return;
+    local q=rtFirstSwell;
+    if(q.frames<6 && dt<166)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent){rest(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.time+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos,d=q.aim;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};

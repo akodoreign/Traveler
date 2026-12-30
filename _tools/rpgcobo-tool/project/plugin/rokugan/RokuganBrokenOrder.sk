@@ -1,0 +1,128 @@
+// Only the original Rest arm reaches this overnight stop.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="broken_order",roles={reader="P103"},cover=[4],prefix="sleet_",
+    motion={order="native_environment/sleet_read",kneel="native_environment/sleet_kneel"},
+    props=["hearth","note","lid","cap","spark","water"]};
+local holds={seal=4261.,cracked=1366.,read=2971.,order=1639.,shrine=4936.,hilt=1823.,answer=1237.,
+    dark=295.,path=5397.,P102=1340.,P105=1221.,P101=1413.,P100=1286.,P107=1270.};
+local role=function(q,k){
+    if(q.cast[k])return q.cast[k];
+    local person=k=="ijako"?null: ::rpgstat.playermap[k];
+    local b=person?r.createNativeChara(person.data,person):r.createNativeChara({mdlid="EP312"});
+    if(!b || !b["nativeBody"])return null;
+    b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+    ::rpgstage.scn.addObject(b);
+    q.cast[k]<-b;
+    return b;
+};
+local prop=function(o,x,y,z,bank=0.){
+    m.prop(o,x,y,z,0.,bank);
+    o.updateMatrix();o.matdirty=true;
+};
+local raise=function(q,v){
+    local j=q.cast.ijako,o=j?j["nativeMask"]:null;
+    if(!o)return;
+    if(!q["maskStart"])q.maskStart<-[o.pos.x,o.pos.y,o.pos.z];
+    o.pos.x=q.maskStart[0]+.471*v;
+    o.pos.y=q.maskStart[1]+6.72*v;
+    o.matdirty=true;
+    o.updateMatrix();
+    o.matdirty=true;
+};
+d.releaseCourt<-function(q){
+    if(q.key=="dark" && q.ms<holds.dark && ::rpgstage && ::rpgstage.rtForestRoad==q)
+        ::rpgstage.screenfx.screenEffectOff({sfxbits=1,time=1});
+    raise(q,0.);
+    q.maskStart<-null;
+    q.kneeling<-false;
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(k=="path" || k=="answer" || k=="dark"){
+        local j=role(q,"ijako");
+        if(!j)return;
+        local heading=k=="path",u=heading?m.unit((t-234.)/4646.):1.;
+        local a=q.cast.reader,targetX=35.696;
+        local x=26.766+(targetX-26.766)*u;
+        local z=8.898-.31*ease(u/.12)+1.131*ease((u-.741)/.259);
+        local h=(1.609-.557*ease((u-.764)/.185)+.210*ease((u-.96)/.04))*(heading?ease(t/349.):1.);
+        local walk=heading && u>.001 && u<.999,layer=a.animlayers.layers[0];
+        local action=walk?"walk":"stand",current=layer?layer.id:"";
+        if(current!=action && current!=action.."_f" && current!=action.."_b"){
+            if(layer)layer.locked=0;
+            a.anime2({id=action});
+        }
+        put(a,x,2.,z,h);
+        put(j,36.468,2.,9.983,0.,q.bank.kneel,heading?0.:142.);
+        raise(q,heading?0.:1.);
+        prop(p.water,36.475,2.,10.711);
+        if(heading){
+            prop(p.hearth,26.766,2.,9.235);
+            prop(p.spark,26.101,2.675+.006*Math.sin(q.clock*.019),9.235);
+            prop(p.lid,26.783,2.6772,9.318,Math.HPI);
+            prop(p.cap,26.783,2.6772,9.152,Math.HPI);
+            q.aim=[x+.541,2.748,z+.145,2.891,12.,29.];
+        }else q.aim=[35.922,2.949,9.731,1.342,108.,15.];
+    }else if(k=="shrine" || k=="hilt"){
+        local j=role(q,"ijako");
+        if(!j)return;
+        local f=k=="shrine"?142.*m.unit(t/4736.):142.;
+        put(j,36.468,2.,9.983,0.,q.bank.kneel,f);
+        put(q.cast.reader,35.696,2.,9.719,1.262);
+        raise(q,ease((f-32.)/40.));
+        prop(p.water,36.475,2.,10.711);
+        if(k=="shrine"){
+            if(f<78.)q.aim=[36.468,3.081,10.007,.836,168.,9.];
+            else{
+                q.aim=[36.47,2.674-.212*ease((f-79.)/54.),10.211,1.685,112.,29.];
+                if(!q["kneeling"]){
+                    q.kneeling<-true;
+                    local st=::rpgstage,a=st.player3d.pos,o=q.aim;
+                    st.setCamerawork({type=1,target=0,viewport=o[3],hpb=[o[4],o[5],0.],
+                        dpos=[o[0]-a.x,o[1]-a.y-.9,o[2]-a.z],fade=201,easing=2});
+                }
+            }
+        }else q.aim=[36.46,2.497,10.301,1.522,57.,24.];
+    }else{
+        local sealed=k=="seal",read=k=="read",before=sealed || k=="cracked";
+        local f=before?0.:read?142.*m.unit(t/2724.):142.;
+        local crack=sealed?ease((t-967.)/655.):1.;
+        local slide=sealed?ease((t-1760.)/1522.):1.;
+        local take=ease((f-24.)/31.),lift=ease((f-68.)/41.),turn=ease((f-111.)/29.);
+        local x=26.766,z=8.898;
+        put(q.cast.reader,x,2.,z,0.,q.bank.order,f);
+        prop(p.hearth,x,2.,z+.337);
+        prop(p.spark,x-.665,2.675+.006*Math.sin(q.clock*.019),z+.337);
+        local roll=sealed?Math.HPI*ease((t-1316.)/496.):Math.HPI;
+        local dx=x-.094+.024*crack+.087*Math.sin(roll);
+        local top=2.773-.0257*crack-.0701*(1.-Math.cos(roll));
+        prop(p.lid,dx,top,z+.337+.083*crack,roll);
+        prop(p.cap,dx,top,z+.337-.083*crack,roll);
+        prop(p.note,x-.203+.120*slide+.197*take-.114*lift,
+            2.773+.137*lift-.011*turn,z+.337-.079*lift);
+        if(sealed)q.aim=[26.477,2.744,9.245,1.022,159.,41.];
+        else if(read)q.aim=[26.704,2.83,9.175,.861,205.,29.];
+        else if(k.startsWith("P")){
+            local b=role(q,k);
+            if(b)put(b,27.638,2.,9.185,-1.903);
+            q.aim=[27.206,2.944,9.073,1.634,190.,14.];
+        }else q.aim=[26.758,2.99,9.022,.809,157.,12.];
+    }
+    r.roadSpeaker(q);
+};
+r.brokenOrder<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M268")return;
+    local current=st.mainevent,closing=k=="end",q=st.rtForestRoad;
+    local owned=closing && q && q.owner==current && current && q.dir.slot==d.slot;
+    r.holdRoadVisit(st,4,d,closing?"dark":k,holds,k=="seal");
+    if(st!=::rpgstage || !current || current!=st.mainevent || current!=st.getEvent(4))return;
+    // Preserve the station's final fade, rest prompt and save continuation.
+    // A stop between beats leaves the field visible.
+    if(k=="seal" && st.rtForestRoad && st.rtForestRoad.owner==current && st.rtForestRoad.dir.slot==d.slot)
+        st.screenfx.screenEffectOff({sfxbits=1,time=341});
+    if(owned && q.owner==current && q.key=="dark"){
+        st.screenfx.screenEffectOn({sfxid="color0",color=255,time=266});
+        r.holdRoadVisit(st,4,d,"end",holds,false);
+    }
+};

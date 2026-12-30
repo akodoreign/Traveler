@@ -1,0 +1,58 @@
+local r=::Rokugan;
+local snap=function(tag){
+    local st=::rpgstage,v=::rpgvar,team="",flags="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(n in ["G1800","G1801","G1162","G1363","G608","G1172"])flags+=int(!!v[n]);
+    local d=st["rtEightRoads"],count=0,hero=st["player3d"];
+    if(d){
+        foreach(n,a in d.cast)if(a.visible)count++;
+        foreach(n,a in d.props)if(a.visible)count++;
+        if(d.cart && d.cart.visible)count++;
+        if(d.horse && d.horse.visible)count++;
+    }
+    printf("[REUNION] %S %S %S B%d G%S O%d E%d M%d U%d A%d\n",tag,st.mapid,team,r.fBits(),flags,
+        int(v.G1227||0),int(v.ERROR||0),int(!!hero && !!hero.visible),int(!!d && !!d.owner),count);
+};
+if(::rpgstage.mapid=="M120" || ::rpgstage.mapid=="M444"){
+    local done=false;
+    for(local i=0;i<708;i++){
+        local st=::rpgstage;
+        if(st && st.player3d && !st.mainevent && !::rootview.findChild("wipe1") &&
+           (!st["rtEightRoads"] || !st.rtEightRoads.owner)){done=true;break;}
+        sleep(88);
+    }
+    if(!done)throw "M120/M444 reunion still active";
+}
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtreunion_"));
+if(!arg || r["rtGatherCheck"])return;
+r.rtGatherCheck<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || !st["player3d"])continue;
+        local t=st["rtEightRoads"];
+        if(!t || !t.owner)continue;
+        foreach(k in [["gather",546],["gather",1227],["welcome",329],["natsuko",512],["roads",528],["roads",1070],["ink",573],["return",556],
+                       ["march",394],["march",1397],["sky",466],["meet",386],["meet",1192],["meet",1877],["circle",614],
+                       ["smoke",358],["crane",398],["map",689],["stone",487],["book",389],["last",419],["cart",493],["ember",491],
+                       ["eyes",515],["jade",494],["cup",576],["points",565],["archive",524],["page",561],["cakes",606],
+                       ["together",527],["seven",502],["extra",496],["ninth",472]]){
+            local tag=k[0]..k[1];
+            if(t.key!=k[0] || t.ms<k[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,a in t.cast){
+                if(!a || !a.visible || !a["nativeBody"])continue;
+                local j=r.roadMotion.joint;
+                local h=j(a,"head"),g=j(a,"handF"),f=j(a,"handN");
+                printf("[REUNION-ACT] %S %S %S H%.4f %.4f %.4f L%.4f %.4f %.4f R%.4f %.4f %.4f\n",
+                       tag,n,a.nativeKey,h.x,h.y,h.z,g.x,g.y,g.z,f.x,f.y,f.z);
+            }
+            foreach(n,o in t.props)if(o.visible)printf("[REUNION-PROP] %S %S %.4f %.4f %.4f\n",tag,n,o.pos.x,o.pos.y,o.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

@@ -1,0 +1,85 @@
+// The 48 test histories run on a disposable copy of M453. Only the
+// panel harness writes test flags. Normal play uses the original guards.
+local r=::Rokugan;
+local arg=::arguments.find(@(v)v.startsWith("-rtorbit_"));
+if(!arg)throw "No farm road in this visit";
+local name=arg.slice(3),panel=name.startsWith("orbit_plums");
+if(r["rtPlumState"]){
+    local state=r.rtPlumState;
+    if(panel){
+        for(local i=0;i<4400 && state.rounds<8;i++)sleep(100);
+        if(state.rounds!=8)throw "Missing fruit growers";
+    }
+    printf("[PLUM] finish %d %d\n",state.rounds,state.closed);
+    return;
+}
+local mask=function(){
+    local v=::rpgvar;
+    return (int(!!v.G1004)*8+int(!!v.G818)*4+int(!!v.G715)*2+int(!!v.G499))*3+int(v.G505||0);
+};
+local state={rounds=0,closed=0,started=false};
+r.rtPlumState<-state;
+local read=function(tag){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar;
+    local a=0,p=0,w=0;
+    if(q){
+        foreach(n,b in q.cast){
+            if(b.visible){
+                a++;
+                printf("[PLUM-ACT] %d %S %S %S %.4f %.4f %.4f\n",mask(),tag,n,b.nativeKey,b.pos.x,b.pos.y,b.pos.z);
+            }
+            if(b["nativeWeapon"] && b.nativeWeapon.visible)w++;
+        }
+        foreach(k,o in q.props)if(o.visible){
+            p++;
+            printf("[PLUM-PROP] %d %S %S %.4f %.4f %.4f\n",mask(),tag,k,o.pos.x,o.pos.y,o.pos.z);
+        }
+    }
+    printf("[PLUM-READ] %d %S %S G%d%d A%d P%d W%d U%d E%d\n",
+           mask(),tag,st.mapid,int(!!v.G1194),int(!!v.G1197),a,p,w,int(!!q && !!q.owner),int(v.ERROR||0));
+};
+if(panel){
+    r.rtPlumPanel<-function(bits){
+        if(bits<0){
+            read("checked");
+            state.rounds++;
+            return;
+        }
+        local v=::rpgvar,n=int(bits/3);
+        v.G1004=!!(n & 8);v.G818=!!(n & 4);
+        v.G715=!!(n & 2);v.G499=!!(n & 1);v.G505=bits%3;
+        read("before");
+    };
+}
+local prev=r.farmRoad;
+r.farmRoad<-function(tag){
+    if(!panel && !state.started){read("before");state.started=true;}
+    prev(tag);
+    if(tag=="end")state.closed++;
+    read(tag);
+    if(!panel && tag=="end"){
+        local v=::rpgvar;
+        local count=int(!!v.G1004)+int(!!v.G818)+int(!!v.G715)+int(!!v.G499)+int(v.G505==1);
+        if(state.closed==count){
+            read("checked");
+            state.rounds++;
+        }
+    }
+};
+newthread().start(@(){
+    local seen={};
+    while(!panel || state.rounds<8){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || st.mapid!="M453")continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(pair in [["blades",471],["blades",1561],["counted",644],["shout",842],["orchard",397],["orchard",1642],["names",1049],["promise",1428]]){
+            local tag=pair[0]..pair[1];
+            if(q.key!=pair[0] || q.ms<pair[1] || seen[tag])continue;
+            seen[tag]<-true;
+            read(tag);
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

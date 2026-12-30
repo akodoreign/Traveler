@@ -1,0 +1,59 @@
+local r=::Rokugan;
+local snap=function(tag){
+    local st=::rpgstage,v=::rpgvar,team="",f="";
+    foreach(i,x in ::rpgstat.members)if(x)team+=i..x.dataid;
+    foreach(n in ["G1801","G1162","G1172","G1079","G1173","G1163"])f+=int(!!v[n]);
+    local q=st["rtShrineWelcome"],p=st["player3d"],count=0,g=0;
+    if(q){
+        foreach(n,a in q.cast)if(a.visible)count++;
+        if(q.props["linen"] && q.props.linen.visible)count++;
+        foreach(n in ["north","south","postS","postN"])if(q.props[n].visible)g++;
+    }
+    printf("[WEST] %S %S %S B%d G%S O%d J%d E%d M%d U%d A%d L%d %.3f %.3f\n",tag,st.mapid,team,
+        r.fBits(),f,int(v.G1227||0),int(v.G232||0),int(v.ERROR||0),int(!!p && !!p.visible),
+        int(!!q && !!q.owner),count,g,p?p.pos.x:0.,p?p.pos.z:0.);
+};
+if(::rpgstage.mapid=="M445"){
+    local done=false;
+    for(local i=0;i<602;i++){
+        local s=::rpgstage,q=s["rtShrineWelcome"];
+        if(q && q.frames>=6 && s.player3d && !s.mainevent && !q.owner && !::rootview.findChild("wipe1")){
+            done=true;break;
+        }
+        sleep(96);
+    }
+    if(!done)throw "West gate readiness timed out";
+}
+snap("read");
+local arg=::arguments.find(@(e)e.startsWith("-rtwest_"));
+if(!arg || r["rtWestProbe"])return;
+r.rtWestProbe<-true;
+local name=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local s=::rpgstage;
+        if(!s || !s["player3d"])continue;
+        local q=s["rtShrineWelcome"];
+        if(!q || !q.owner)continue;
+        foreach(z in [["walls",484],["walls",861],["lift",277],["lift",672],["lift",1012],["lift",1421],
+                      ["wavegirl",414],["wavegirl",929],["sayo",752],["jinnai",507],["abbot",813]]){
+            local tag=z[0]..z[1];
+            if(q.key!=z[0] || q.ms<z[1] || seen[tag])continue;
+            seen[tag]<-true;
+            snap(tag);
+            local visible=0;
+            foreach(i in [3,4,9,10]){
+                local a=r.roadMotion.actor(s,i);
+                if(a && a.visible && a.alive)visible++;
+            }
+            printf("[WEST-CAST] %S extras%d\n",tag,visible);
+            foreach(n,a in q.cast)if(a.visible && a["nativeBody"]){
+                local j=r.roadMotion.joint,h=j(a,"head"),l=j(a,"handF"),f=j(a,"handN");
+                printf("[WEST-ACT] %S %S %S H%.3f %.3f %.3f F%.3f %.3f %.3f N%.3f %.3f %.3f\n",
+                    tag,n,a.nativeKey,h.x,h.y,h.z,l.x,l.y,l.z,f.x,f.y,f.z);
+            }
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+        }
+    }
+});

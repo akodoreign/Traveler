@@ -64,7 +64,8 @@ class Returns(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         world = json.loads((PROJECT / "data/map.json").read_bytes())
-        cls.board = world["M200"]["event"]["#11#"]
+        import first_stance
+        cls.board = first_stance.authored(world["M200"]["event"]["#11#"])
         cls.cedar = world["M205"]["event"]["#128#"]
         cls.idx = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
 

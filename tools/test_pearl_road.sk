@@ -1,0 +1,52 @@
+local r=::Rokugan;
+local ok=0;
+for(local i=0;i<633;i++){
+    local st=::rpgstage;
+    if(st && st.mapid=="M447" && st.player3d && !st.mainevent && !::rootview.findChild("wipe1")){
+        if(++ok>=18)break;
+    }else ok=0;
+    sleep(71);
+}
+if(ok<18)throw "M447 arrival";
+local snap=function(shot){
+    local st=::rpgstage,q=st["rtForestRoad"],v=::rpgvar,team="",seen=0,bits="";
+    foreach(i,p in ::rpgstat.members)if(p)team+=i..p.dataid;
+    foreach(n in ["G1153","G1695","G1178","G1179","G1187"])bits+=int(!!v[n]);
+    if(q){
+        foreach(n,b in q.cast)if(b.visible)seen++;
+        foreach(n,b in q.props)if(b.visible)seen++;
+    }
+    local actor=function(n){
+        local a=r.roadMotion.actor(st,n);
+        return int(!!a && !!a.alive && !!a.visible);
+    };
+    printf("[NAGA] %S %S %S B%d G%S O%d E%d M%d A%d V%d%d\n",shot,st.mapid,team,r.fBits(),bits,
+        int(v.G1227||0),int(v.ERROR||0),int(!!st.player3d.visible),seen,actor(4),actor(5));
+};
+snap("reading");
+local arg=::arguments.find(@(e)e.startsWith("-rtpearlroad_"));
+if(!arg || r["rtNagaView"])return;
+r.rtNagaView<-true;
+local file=arg.slice(3),seen={};
+newthread().start(@(){
+    while(1){
+        sleep(17);
+        local st=::rpgstage;
+        if(!st || !st["player3d"])continue;
+        local q=st["rtForestRoad"];
+        if(!q || !q.owner || q.owner!=st.mainevent)continue;
+        foreach(u in [["trace",658],["awaken",647],["mountain",519],["bow",252],["bow",936],["bow",1609],["slip",833],["word",588]]){
+            local tag=u[0]..u[1];
+            if(seen[tag] || q.key!=u[0] || q.ms<u[1])continue;
+            seen[tag]<-true;
+            snap(tag);
+            foreach(n,b in q.cast)if(b.visible){
+                local h=r.roadMotion.joint(b,"head");
+                printf("[NAGA-ACT] %S %S %S H%.4f %.4f %.4f I%d\n",
+                     tag,n,b.nativeKey,h.x,h.y,h.z,b.nativeBody.mesh.face[0].len);
+            }
+            foreach(n,b in q.props)if(b.visible)printf("[NAGA-PROP] %S %S %.4f %.4f %.4f\n",tag,n,b.pos.x,b.pos.y,b.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..file.."_"..tag..".raw");
+        }
+    }
+});

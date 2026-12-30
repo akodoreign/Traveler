@@ -1,0 +1,51 @@
+// The party sees the entire garden before the pan settles on its two guests.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={dance="native_environment/garden_rain_pose",nod="native_environment/cedar_read"},
+    prefix="garden_rain_",props=["east","west","blue","red","folded"],cover=[]};
+local holds={garden=4806.,blue=4831.};
+local frameShot=function(q,which,p){
+    if(q.aim && q["shot"]!=which){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
+            dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=198,easing=2});
+    }
+    q.shot<-which;q.aim=p;
+};
+local spin=function(b,p,h,a){
+    local c=m.joint(b,"handF");
+    m.prop(p,c.x+.054*Math.sin(h),c.y+.003,c.z+.054*Math.cos(h),a,0.);
+    p.updateMatrix();p.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local t=q.ms,p=q.props,c=q.cast;
+    local u=ease((t-690.)/2439.);
+    if(q.key=="garden"){
+        m.prop(p.west,38.,2.,9.442,0.,0.);
+        m.prop(p.east,48.,2.,9.442,0.,0.);
+        local f=Math.min(119.,t*.026),s=Math.sin(f*.157);
+        local h=2.207-.139*s;
+        put(c.mate,42.119,2.,9.435,h,q.bank.dance,f);
+        spin(c.mate,p.red,h,t*.004);
+        h=-2.272-.097*s;
+        put(c.bandit,43.851,2.,9.397,h,q.bank.dance,119.-f);
+        spin(c.bandit,p.blue,h,-t*.0051);
+        if(t<1822.)frameShot(q,0,[43.,2.812,9.425,12.54,1.,77.]);
+        else frameShot(q,1,[43.021,3.094,9.38,2.794,7.,19.]);
+    }else{
+        m.prop(p.folded,43.,2.,10.035,0.,0.);
+        local f=120.+93.*m.unit((t-887.)/3145.);
+        put(c.bandit,43.792,2.,9.332,-Math.HPI,q.bank.dance,f);
+        spin(c.bandit,p.blue,-Math.HPI,.42+.48*u);
+        put(c.reader,42.264,2.,9.332,Math.HPI,q.bank.nod,190.+54.*ease((t-2606.)/1732.));
+        if(t<1377.)frameShot(q,2,[43.,2.464,10.03,1.298,17.,57.]);
+        else frameShot(q,3,[43.037,3.077,9.345,2.512,-9.,12.]);
+    }
+};
+r.paperRain<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M201" || !::rpgstat.members[0])return;
+    local person=r.harbourReader(),route=clone d;
+    route.slot<-"garden_rain_"..person;
+    route.roles<-{reader=person,mate="EP400",bandit="EP400"};
+    r.holdRoadVisit(st,85,route,k,holds,k!="end");
+};

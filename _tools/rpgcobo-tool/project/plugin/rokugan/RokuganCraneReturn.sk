@@ -1,0 +1,127 @@
+// Four independent witnesses under the original Crane conditions.
+// Build only the earned company when its first appearance is requested.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion;
+local previous=d.direct;
+local hide=function(o){if(o && o.visible)o.setVisible(false);};
+local keyset={litter=true,family=true,proud=true,again=true,house=true,lights=true,merchant=true};
+local prepare=function(st,q){
+    if(q["craneReady"])return;
+    local v=::rpgvar;
+    local names={sanae="EP305"};
+    if(!v.G429)names.masanori<-"EP306";
+    if(v.G311){
+        names.imuro<-"EP465";
+        names.one<-"EP501";
+        names.two<-"EP501";
+        names.three<-"EP501";
+    }
+    if(v.G316)names.depura<-"EP320";
+    foreach(n,id in names){
+        local b=id=="EP501"?::Rokugan.createFieldHumanoidFoe({mdlid=id}):
+            ::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        hide(b);
+        st.scn.addObject(b);
+        q.cast[n]<-b;
+    }
+    local add=function(tag,mesh,size=.03125){
+        local o=st.rtEnvironmentKit.add(mesh,0.,0.,0.,size,0.);
+        hide(o);
+        q.props[tag]<-o;
+    };
+    if(v.G429){
+        foreach(n in ["norimono","sheet","hibachi"])add(n,"court_jade_"..n);
+        for(local i=0;i<3;i++)add("tongue"..i,"field_flame",1.);
+    }
+    if(v.G311){
+        q.bank.paper<-::getMotionData(::getResource("/resource/native_environment/ram_road.mot"));
+        for(local i=0;i<4;i++)add("lamp"..i,"court_jade_march");
+    }
+    if(v.G316){
+        q.bank.slip<-::getMotionData(::getResource("/resource/native_environment/lion_dismissal.mot"));
+        add("cloak","depura_cloak");
+    }
+    q.craneReady<-true;
+};
+local hand=function(b){
+    local body=b.nativeBody,s=body.scale;
+    local near=body.findBone("handN").mat.getTranslation(Vector3D());
+    local far=body.findBone("handF").mat.getTranslation(Vector3D());
+    local x=(near.x+far.x)*s.x*.5,z=(near.z+far.z)*s.z*.5;
+    local sn=Math.sin(b.dir),cs=Math.cos(b.dir);
+    return Vector3D(b.pos.x+sn*x-cs*z,b.pos.y-(b["fieldSupport"]||0.)+(near.y+far.y)*s.y*.5,b.pos.z+cs*x+sn*z);
+};
+local mantle=function(b,o){
+    local body=b.nativeBody,s=body.scale;
+    local near=body.findBone("upperN").mat.getTranslation(Vector3D());
+    local far=body.findBone("upperF").mat.getTranslation(Vector3D());
+    local dx=(far.x-near.x)*s.x,dz=(far.z-near.z)*s.z;
+    local front=(far.x+near.x)*.5*s.x,right=-(far.z+near.z)*.5*s.z;
+    local sn=Math.sin(b.dir),cs=Math.cos(b.dir);
+    local heading=b.dir+Math.atan2(dx,dz);
+    local bank=Math.atan2((near.y-far.y)*s.y,Math.sqrt(dx*dx+dz*dz));
+    m.prop(o,b.pos.x+sn*front+cs*right,b.pos.y+(near.y+far.y)*.5*s.y,
+           b.pos.z+cs*front-sn*right,heading,bank);
+};
+local family=function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,c=q.cast;
+    local seated=!!::rpgvar.G429,first=k=="litter" || k=="family";
+    local x=seated?23.042:23.423;
+    local f=first?ease(t/2017.):1.;
+    if(seated){
+        m.prop(p.norimono,x,2.029,7.154,0.,0.);
+        m.prop(p.hibachi,24.725,2.018,7.713,0.,0.);
+        local rest=.03125*(1.454-.719*f);
+        p.sheet.scale(.042,rest,.03125);
+        m.prop(p.sheet,24.757,2.542,7.672,-.197,-.066-.309*f);
+        for(local i=0;i<3;i++){
+            local b=p["tongue"..i];
+            local w=Math.sin(q.clock*.012+2.174*i);
+            local scale=.433+.056*w;
+            b.scale(scale,.385+.086*w+(i==1?.179:.0),scale);
+            m.prop(b,24.719+.094*(i-1),2.536,(i==1?7.794:7.665)+.026*Math.sin(2.595*i),i*2.251,.113*w);
+        }
+        put(c.sanae,x,2.442,7.263,3.139,q.bank.court,
+            first?72.:72.+33.*m.unit(t/943.));
+        if(first)q.aim=[23.74,2.934,7.164,2.828,-8.,15.];
+    }else{
+        put(c.sanae,x,2.024,7.216,3.297,q.bank.time,7.+15.*f);
+        put(c.masanori,22.521,2.021,7.285,2.998,q.bank.time,10.+12.*f);
+        if(first)q.aim=[22.997,2.947,7.26,2.043,11.,10.];
+    }
+    if(!first){
+        local z=k=="again"?1.035:1.354;
+        q.aim=[x,seated?3.074:3.096,7.095,z,seated?-9.:19.,6.];
+    }
+};
+local lamps=function(q,put,ease){
+    local marks=[[22.969,6.395],[21.555,6.701],[22.215,7.393],[24.163,6.956]];
+    foreach(i,n in ["imuro","one","two","three"]){
+        local b=q.cast[n],xy=marks[i],v=ease((q.ms-181.*i)/1448.);
+        put(b,xy[0],2.025,xy[1],3.14159+(xy[0]-23.)*.102,q.bank.paper,61.+55.*v);
+        local h=hand(b);
+        m.prop(q.props["lamp"..i],h.x,h.y,h.z,b.dir,.067*Math.sin(q.clock*.006+2.28*i));
+    }
+    q.aim=[22.928,2.853,6.925,2.889,13.,17.];
+};
+local merchant=function(q,put,ease){
+    local b=q.cast.depura,t=q.ms;
+    local a=m.unit(t/2398.),x=24.323-2.831*a;
+    local walk=b.animemap.walk,cycle=(a*2.398*walk.spd)/(walk.en-walk.st);
+    put(b,x,2.031,7.759,-1.571,q.bank.slip,325.+63.*(cycle-Math.floor(cycle)));
+    mantle(b,q.props.cloak);
+    local h=ease((t-462.)/711.);
+    put(q.cast.P101,23.425,2.031,6.218,1.212+h*(Math.atan2(x-23.425,1.541)-1.212),q.bank.time,10.+19.*h);
+    put(q.cast.P102,24.274,2.031,6.376,1.328,q.bank.time,11.);
+    put(q.cast.P100,22.164,2.026,6.012,2.823,q.bank.time,22.);
+    q.aim=[23.115-.217*a,2.943,6.897,3.112,-17.,19.];
+};
+d.direct=function(q,put,ease){
+    if(!(q.key in keyset)){previous(q,put,ease);return;}
+    prepare(::rpgstage,q);
+    if(q.key=="lights")lamps(q,put,ease);
+    else if(q.key=="merchant")merchant(q,put,ease);
+    else family(q,put,ease);
+};
+::Rokugan.craneReturn <- function(k){::Rokugan.forestRoad(k);};

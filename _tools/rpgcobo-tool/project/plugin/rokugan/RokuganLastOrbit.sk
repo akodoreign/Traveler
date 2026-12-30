@@ -1,0 +1,95 @@
+// X168 ends in the starfield. The authored menu alone selects the final party.
+local m=::Rokugan.roadMotion;
+local d=::Rokugan.forestRoads.M453;
+local before=d.direct,release=d.releaseCourt,mesh=d.mesh;
+d.motion.mask<- "native_environment/court_jade_mask";
+d.mesh=@(tag)tag.startsWith("last_")?"pin":mesh(tag);
+local lights=[[-1.31,.79],[.57,-.42],[-.275,.531],[1.134,.302],[-1.043,-.06],
+    [.187,-.778],[1.679,-.41],[-.523,-.236],[.73,.715],[-1.492,-.699],[.018,.167]];
+for(local j=0;j<length(lights);j++)d.props.append("last_"..j);
+local marks=[[21.12,7.864],[21.454,7.045],[21.925,6.397],[22.635,6.15],
+    [23.365,6.15],[24.075,6.397],[24.546,7.045],[24.88,7.864]];
+local conceal=function(q){
+    if(!q["flare"])return;
+    foreach(k,o in q.flare)o.setVisible(false);
+};
+d.releaseCourt=function(q){
+    conceal(q);
+    q.selected<-null;
+    release(q);
+};
+local mask=function(q,t,last){
+    if(!q["flare"]){
+        q.flare<-{};
+        foreach(tag in ["sockets","ember"]){
+            local b=q.cast.empress.addNativePart("/resource/native_environment/court_jade_"..tag);
+            if(b){
+                b.setVisible(false);
+                local sec=b.mesh.face[0];
+                sec.m=clone sec.m;
+                q.flare[tag]<-b;
+            }
+        }
+    }
+    foreach(tag,o in q.flare){
+        local on=last || t>=(tag=="sockets"?991.:642.);
+        o.setVisible(on);
+        if(on){
+            local wave=.5+.5*Math.sin(t*(tag=="ember"?.0122:.0063)-.84);
+            local y=int(104.+151.*wave);
+            o.mesh.face[0].m.Kd=tag=="ember"?((y<<24)|(y<<16)|0xeeff):(0xeeee00ff|(y<<8));
+        }
+    }
+};
+d.brokenFace<-mask;
+d.veilFace<-conceal;
+d.direct=function(q,put,ease){
+    local k=q.key,c=q.cast,p=q.props,t=q.ms;
+    if(k!="dimming" && k!="glade" && k!="unmask" && k!="cry"){
+        before(q,put,ease);
+        return;
+    }
+    conceal(q);
+    if(k=="dimming"){
+        local y=16.17;
+        m.prop(p.night,23.,y,8.1,.284,0.);
+        foreach(i,xy in lights){
+            local f=1.-ease((t-391.-i*116.)/157.);
+            if(f<.001)continue;
+            local s=.03125*f*(.773+.274*Math.sin(q.clock*.005+.863*i));
+            local v=p["last_"..i];
+            v.scale(s);
+            m.prop(v,23.+xy[0],y+xy[1],8.133,.0,.0);
+        }
+        q.aim=[23.,y,8.1,2.178,0.,0.];
+        return;
+    }
+    local last=k=="cry",face=k=="unmask";
+    local a=face?95.*m.unit(t/2264.):last?96.+59.*m.unit(t/1644.):0.;
+    m.prop(p.mat,23.,2.057,7.91,0.,0.);
+    put(c.empress,23.,2.057,9.129,3.14159,q.bank.mask,a);
+    if(face || last)mask(q,t,last);
+    if(face){
+        q.aim=[23.,3.197,9.102,.463,-7.,-5.];
+        return;
+    }
+    if(!q["selected"]){
+        q.selected<-[];
+        if(last){
+            foreach(member in ::rpgstat.members)if(member && member.dataid in c)q.selected.append(member.dataid);
+        }else{
+            for(local j=0;j<8;j++)q.selected.append("P10"..j);
+        }
+    }
+    local n=length(q.selected);
+    foreach(i,id in q.selected){
+        local slot=n==4?[1,3,4,6][i]:i;
+        local xy=marks[slot];
+        local turn=Math.atan2(23.-xy[0],9.129-xy[1]);
+        local ready=ease((t-i*79.)/1164.);
+        put(c[id],xy[0],2.057,xy[1],turn,q.bank.time,ready*(last?29.:14.));
+    }
+    if(last)q.aim=[23.,2.931,7.824,3.384,23.,22.];
+    else q.aim=[23.,2.742,7.814,4.271,-12.,29.];
+};
+::Rokugan.lastCourt <- function(k){::Rokugan.forestRoad(k);};

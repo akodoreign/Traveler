@@ -1,0 +1,150 @@
+// Shiro no Kamatori. Keep the garden's one existing Mieko at the table.
+local m=::Rokugan.roadMotion;
+local d={motion={ink="native_environment/phoenix_shade_leaf"},roles={writer="P104"},
+         prefix="phoenix_shade_",props=["table","camellia","brush","bottle"],cover=[]};
+local lines=[[1,1,1,9],[1,1,8,1],[8,1,8,9],[2,5,8,5],[1,9,8,9],
+             [1,13,1,22],[1,13,3,13],[3,13,2,16],[2,16,3,18],[3,18,2,19],
+             [6,12,3,15],[6,12,9,15],[5,15,7,15],[4,16,8,16],[8,16,7,17],
+             [4,18,8,18],[3,19,9,19],[6,19,4,21],[4,21,8,21],[7,20,9,22]];
+foreach(i,v in lines)d.props.append("line"..i);
+d.mesh<-@(n)n.startsWith("line")?"mark":n;
+::Rokugan.forestRoads.M281<-d;
+local cuts={garden=[0.,0.,0.],volume=[0.,96.,2893.],flowers=[96.,166.,1896.],
+            white=[166.,218.,1463.],write=[218.,412.,5667.],shade=[412.,442.,1031.],
+            quiet=[442.,451.,1158.],yet=[451.,470.,915.],still=[470.,487.,1116.]};
+local reset=function(a){
+    if(!a || !a.alive)return;
+    local layer=a.animlayers.layers[0];
+    if(layer)layer.locked=0;
+    a.animlayers.layers[0]=null;
+    a.anime2({id="stand"});
+};
+d.releaseCourt<-function(q){
+    reset(q.cast.writer);
+    local pair=q["reader"];
+    if(!pair)return;
+    q.reader=null;
+    local b=pair.body,st=pair.stage;
+    if(!b || !b.alive)return;
+    local event=st.getEvent(5);
+    if(!event || event["rp3d"]!=b)return;
+    b.setFieldNpcScale(pair.scale);
+    b.animlayers.layers[0]=pair.front;
+    b.animlayers.layers[1]=pair.back;
+    b.manuaction=pair.manual;
+    m.place(b,pair.x,pair.y,pair.z,pair.h);
+    if(b.nativeWeapon && b.nativeWeapon==pair.gear)b.nativeWeapon.setVisible(pair.shown && b.visible);
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.animating=b.nativeBody.animating=true;
+};
+local borrow=function(st,q,b){
+    local p=b.pos,v=b.animlayers.layers;
+    q.reader<-{stage=st,body=b,scale=b.fieldNpcScale,x=p.x,y=p.y,z=p.z,h=b.dir,manual=b.manuaction,front=v[0],back=v[1],
+               gear=b.nativeWeapon,shown=!!b.nativeWeapon && !!b.nativeWeapon.visible};
+    b.setFieldNpcScale(1.);
+    // Retain the exact event layers, including their previous playback times.
+    v[0]=null;v[1]=null;
+    b.anime2({id="stand"});
+    if(!q.props["book"]){
+        local book=st.rtEnvironmentKit.add("camellia_book",0.,0.,0.,1.,0.);
+        q.props.book<-book;
+    }
+};
+local pose=function(b,put,q,t,guest){
+    local layer=b.animlayers.layers[0];
+    if(!layer)layer=b.anime2({id="stand"});
+    if(guest)put(b,22.51,1.9893,7.,-Math.PI*.5);
+    else put(b,21.49,2.0006,7.,Math.PI*.5);
+    if(!layer)return;
+    layer.partsmap=q.bank.ink.partsmap;
+    layer.frametime=(guest?488.:0.)+t;
+    layer.weight=1.;
+    layer.animating=false;
+    b.animlayers.layers[1]=null;
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.updateTravelerWidth();
+    b.animating=b.nativeBody.animating=true;
+    if(b.nativeOutfit)b.nativeOutfit.animating=true;
+    if(b.nativeFace)b.nativeFace.animating=true;
+};
+local point=@(u,v)[21.874-.0045*v,2.3226,6.984-.0045*u];
+local rest=[21.844,2.362,6.744];
+local slide=function(a,b,u,h){
+    return [Math.lerp(a[0],b[0],u),Math.lerp(a[1],b[1],u)+h,Math.lerp(a[2],b[2],u)];
+};
+local nib=function(t,ease){
+    if(t<248. || t>=407.)return rest;
+    if(t<268. || t>=388.){
+        local u=ease(t<268.?(t-248.)/20.:1.-(t-388.)/19.);
+        return slide(rest,t<268.?point(1,1):point(9,22),ease((u-.14)/.78),.34*u*(1.-u));
+    }
+    local i=int((t-268.)/6.),p=lines[i],u=t-268.-i*6.;
+    local b=point(p[2],p[3]);
+    if(u<=4.)return slide(point(p[0],p[1]),b,ease(u*.25),0.);
+    if(i==19)return b;
+    local a=lines[i+1],v=ease((u-4.)*.5);
+    return slide(b,point(a[0],a[1]),v,.032*v*(1.-v));
+};
+local ink=function(p,t,ease){
+    local u=ease((t-22.)/50.),a=nib(t,ease);
+    m.prop(p.table,22.,2.,7.,0.,0.);
+    m.prop(p.camellia,22.10,2.,7.725,0.,0.);
+    m.prop(p.book,21.925+.198*u,2.346-.002*ease((u-.722)/.092),7.055,-Math.PI*.5,0.);
+    m.prop(p.bottle,21.844,2.32,6.744,0.,0.);
+    m.prop(p.brush,a[0],a[1],a[2],0.,0.);
+    // Hand poses have already advanced. Draw the book and nib on the same tick.
+    foreach(o in [p.book,p.brush]){o.updateMatrix();o.matdirty=true;}
+    foreach(i,line in lines){
+        local v=ease((t-268.-i*6.)*.25);
+        if(v<=0.)break;
+        local s=point(line[0],line[1]),f=point(line[2],line[3]),o=p["line"..i];
+        local x=f[0]-s[0],z=f[2]-s[2];
+        o.scale(.03125,.03125,.03125*v*Math.sqrt(x*x+z*z));
+        m.prop(o,s[0],2.32245,s[2],Math.atan2(x,z),0.);
+        o.updateMatrix();o.matdirty=true;
+    }
+};
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,b=m.actor(st,5);
+    if(!b || !b.alive || (q["reader"] && q.reader.body!=b)){
+        // The field event went away. Give the player and followers back now.
+        q.dismissed<-true;
+        if(st.rtForestRoad==q && st.mainevent==q.owner)::Rokugan.forestRoad("end");
+        return;
+    }
+    if(!q["reader"])borrow(st,q,b);
+    local k=q.key,c=cuts[k],u=c[2]?m.unit(q.ms/c[2]):0.;
+    local t=Math.lerp(c[0],c[1],u);
+    pose(q.cast.writer,put,q,t,false);
+    pose(b,put,q,t,true);
+    ink(q.props,t,ease);
+    if(k=="garden" || k=="volume")q.aim=[22.,2.49,7.07,1.49,9.,27.];
+    else if(k=="flowers")q.aim=[22.,2.54,7.27,1.162,12.,25.];
+    else if(k=="white")q.aim=[22.31,2.663,7.37,.988,49.,19.];
+    else if(k=="write")q.aim=[21.892,2.393,6.954,.475,-13.,62.];
+    else if(k=="quiet" || k=="yet")q.aim=[22.448,2.698,7.,.756,48.,20.];
+    else q.aim=[21.723,2.595,7.,.921,-48.,22.];
+};
+::Rokugan.phoenixShade<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M281" || st.mainevent!=st.getEvent(6))return;
+    local q=st.rtForestRoad,owner=st.mainevent;
+    if(!owner)return;
+    if(q && q.owner && (q.key in cuts)){
+        for(local i=0;i<480 && q.owner && q.ms<cuts[q.key][2];i++){
+            if(q.owner!=owner || st.mainevent!=owner)return;
+            sleep(17);
+        }
+    }
+    if(st!=::rpgstage || st.mainevent!=owner || st.mapid!="M281")return;
+    if(key=="end"){
+        if(q && q.owner==owner)::Rokugan.forestRoad(key);
+        return;
+    }
+    if(q && q["dismissed"])return;
+    if(key=="garden" && !::rpgvar.G1203){
+        for(local i=0;i<146 && !m.actor(st,5) && st.mainevent==owner;i++)sleep(17);
+    }
+    if(!::rpgvar.G1203 && st==::rpgstage && st.mainevent==owner && !st.battle && m.actor(st,5))
+        ::Rokugan.forestRoad(key);
+};

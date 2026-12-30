@@ -1,0 +1,187 @@
+// The guide's leash stays visible while the player walks to the post.
+::RPGStage.rtDryCave <- null;
+local m=::Rokugan.roadMotion;
+local hide=function(a){if(a && a.visible)a.setVisible(false);};
+local show=function(a){if(a && !a.visible)a.setVisible(true);};
+local ease=function(v){local n=m.unit(v);return n*n*(3.-2.*n);};
+local point=function(b,n){
+    local body=b.nativeBody,v=body.findBone(n).mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+local init=function(st){
+    local q={owner=null,key="",ms=0.,frames=0,clock=0.,cast={},props={},aim=null,
+        party=null,shown=true,seen={},ready=false,walk=false,sprint=false};
+    foreach(tag in ["bindings","turn","knot","loose","discarded","knife"]){
+        local o=st.rtEnvironmentKit.add("shinomen_"..tag,0.,0.,0.,.03125,0.);
+        hide(o);q.props[tag]<-o;
+    }
+    st.rtDryCave=q;
+    return q;
+};
+local place=function(q,sag,severed,drop){
+    local p=q.props;
+    if(drop<1.)m.prop(p.bindings,36.64,2.019-.622*drop,8.25,0.,0.);
+    else hide(p.bindings);
+    if(drop>=1.)m.prop(p.discarded,36.64,2.019,8.25,0.,0.);
+    else hide(p.discarded);
+    m.prop(p.turn,36.64,2.019,8.25,0.,0.);
+    if(!severed){
+        m.prop(p.knot,36.64,2.019+sag,8.25,0.,0.);hide(p.loose);
+    }else{
+        hide(p.knot);m.prop(p.loose,36.64,2.019,8.25,0.,0.);
+    }
+};
+local idle=function(st,q){
+    local b=m.actor(st,3);
+    if(!::rpgvar.G1178 && b && b.alive && b.visible){
+        b.dir=0.;b.matdirty=true;
+        place(q,0.,false,0.);
+    }else foreach(k,o in q.props)hide(o);
+};
+local create=function(st,q){
+    local p=::rpgstat.playermap.P100;
+    q.pose<-::getMotionData(::getResource("/resource/native_environment/shinomen_hands.mot"));
+    if(!q.pose || !p)return;
+    local cast={guide=::Rokugan.createNativeChara({mdlid="EP357"}),
+        squeak=::Rokugan.createNativeChara({mdlid="EP351"}),
+        scout=::Rokugan.createNativeChara(p.data,p)};
+    foreach(k,b in cast){
+        if(!b || !b["nativeBody"])return;
+        b.b3body=null;b.anime2({id="stand"});hide(b);
+    }
+    foreach(n,b in cast)st.scn.addObject(b);
+    q.cast=cast;q.ready=true;q.frames=0;
+};
+local stop=function(st,q){
+    if(!q.owner)return;
+    ::Rokugan.releaseCompany(q);
+    q.owner=null;
+    foreach(k,b in q.cast)hide(b);
+    m.release(q.cast.scout);
+    foreach(n,b in q.seen)if(b && b.alive)show(b);
+    q.seen={};
+    hide(q.props.knife);
+    if(st.player3d)st.player3d.setVisible(q.shown);
+    ::Rokugan.resumeStageFollowers(q.party);
+    q.party=null;q.key="";q.aim=null;q.ms=0.;
+    idle(st,q);
+    st.resetCamerawork({fade=197,easing=2});
+};
+local act=function(st,q){
+    local k=q.key,t=q.ms,g=q.cast.guide,s=q.cast.squeak,a=q.cast.scout;
+    hide(st.player3d);
+    foreach(n in [3,4,6]){
+        local b=m.actor(st,n);
+        if(b && b.alive && b.visible){q.seen[n]<-b;hide(b);}
+    }
+    local rescue=k=="kneel" || k=="cut";
+    local loose=k=="friends" || k=="cave" || k=="forest";
+    local nearing=k=="rush",first=k=="forest",known=!!::rpgvar.G051;
+    local drop=loose?1.:k=="cut"?ease((t-569.)/467.):0.;
+    local move=first?1.:loose?m.unit((t-51.)/1111.):0.;
+    local u=k=="kneel"?ease(t/934.):0.;
+    local v=k=="cut"?m.unit(t/1134.):0.;
+    local now=loose || (k=="cut" && t>=569.);
+    local treble=loose?0.:Math.sin(.029*q.clock)*.0042;
+    place(q,treble*.32,now,drop);
+    show(g);show(a);
+    local walking=move>.001 && move<.999;
+    if(q.walk!=walking){q.walk=walking;g.anime2({id=walking?"walk":"stand"});}
+    local angle=.27*ease(move*7.)-.27*ease((move-.76)/.24);
+    local look=k=="eggs" || k=="answer" || k=="refuse"?-.353:k=="plead"?-.117:0.;
+    m.place(g,36.64+treble+.36*move,2.019,8.25+1.25*move,angle+look+treble*3.);
+    local calls=known && (nearing || k=="eggs" || k=="answer" || k=="refuse" || loose || rescue);
+    if(calls){
+        local t0=nearing?m.unit((t-102.)/1325.):1.;
+        local running=t0>.001 && t0<.999;
+        if(running!=q.sprint){q.sprint=running;s.anime2({id=running?"walk":"stand"});}
+        local x=35.64+.07*t0+.238*move,z=10.31-1.41*t0+.763*move;
+        show(s);
+        m.place(s,x,2.019,z,3.1-1.04*ease((t0-.63)/.37)-1.53*move);
+    }else hide(s);
+    local answer=k=="answer" || k=="refuse" || k=="why";
+    local bow=k=="refuse"?1.:k=="answer"?.48:0.;
+    local f=rescue?(k=="kneel"?120.+59.*u:180.+59.*v):
+        answer?60.+59.*ease(t/695.):27.+22.*Math.sin(q.clock*.0021);
+    local retreat=loose?ease(t/605.):0.;
+    if(first)retreat=1.;
+    m.place(a,rescue?37.106:loose?37.106+.65*retreat:36.274,
+        2.019+(a["fieldSupport"]||0.),rescue?8.982:loose?8.982+.156*retreat:9.744,
+        rescue?3.142:loose?3.142+1.94*retreat:2.934+.109*bow);
+    m.pose(a,q.pose,f);hide(a["nativeWeapon"]);
+    local knife=q.props.knife;
+    if(rescue && (k=="kneel"?u>.13:v<.951)){
+        local h=point(a,"handN");
+        local height=.136+.061*(1.-u)-.223*ease((v-.254)/.322);
+        if(k=="cut")height-=.061;
+        local x=36.957-h.x,z=8.526-h.z,y=2.713+height-h.y;
+        m.prop(knife,h.x,h.y,h.z,Math.atan2(-z,x),Math.atan2(y,Math.sqrt(x*x+z*z)));
+    }else hide(knife);
+    ::Rokugan.holdCompany(q,calls);
+    if(k=="green")q.aim=[36.154,2.792,9.625,4.028,176.,34.];
+    if(k=="bound")q.aim=[36.864,2.759,8.31,1.952,198.,11.];
+    if(k=="plead")q.aim=[36.673,2.917,8.35,1.756,154.,11.];
+    if(k=="small")q.aim=[36.633,3.032,8.272,1.279,177.,8.];
+    if(k=="why" || k=="refuse")q.aim=[36.307,3.013,9.661,1.709,22.,10.];
+    if(k=="again")q.aim=[36.669,3.03,8.271,1.35,150.,8.];
+    if(nearing)q.aim=[36.01,2.771,9.227,2.773,91.,21.];
+    if(k=="eggs")q.aim=[36.105,2.866,8.533,2.011,193.,16.];
+    if(k=="answer")q.aim=[36.288,2.82,8.96,2.715,82.,21.];
+    if(k=="kneel")q.aim=[36.927,2.741,8.558,1.917,74.,21.];
+    if(k=="cut")q.aim=[36.927,2.698,8.508,1.234,103.,26.];
+    if(loose)q.aim=[36.77,2.793,9.078,2.837,188.,22.];
+    if(first)q.aim=[36.96,2.877,9.358,2.472,195.,15.];
+};
+::Rokugan.dryCave <- function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M446" || !st.mainevent)return;
+    local q=st.rtDryCave;
+    if(k=="end"){
+        if(q)stop(st,q);
+        return;
+    }
+    local ok=false;
+    for(local i=0;i<356;i++){
+        if(!q && st.rtEnvironmentKit)q=init(st);
+        if(q && !q.ready){create(st,q);if(!q.ready)return;}
+        if(q && st.player3d && q.frames>=7 && !::rootview.findChild("wipe1")){
+            ok=true;
+            foreach(n,a in q.cast)if(!a.alive)ok=false;
+            if(ok)break;
+        }
+        sleep(18);
+    }
+    if(!ok)return;
+    local initial=!q.owner;
+    if(initial){
+        q.owner=st.mainevent;q.owner._setstopfunc("rt_dry_cave",@()stop(st,q));
+        q.party=::Rokugan.pauseStageFollowers(st);
+        ::Rokugan.forestCompany(st,q);
+        q.shown=st.player3d.visible;
+    }
+    if(q.owner!=st.mainevent)return;
+    q.key=k;q.ms=0.;act(st,q);
+    local p=st.player3d.pos,d=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=174,easing=2});
+    if(initial)for(local n=0;n<96 && q.owner && q.ms<255.;n++)sleep(18);
+};
+::RPGStage.rtBeforeDryCave <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeDryCave(dt);
+    if(mapid!="M446" || !player3d || this["battle"] || !rtEnvironmentKit)return;
+    if(!rtDryCave && ::rpgvar.G1178)return;
+    if(!rtDryCave)init(this);
+    local q=rtDryCave;
+    if(q.frames<8 && dt<175)q.frames++;
+    if(!q.owner){idle(this,q);return;}
+    if(q.owner!=mainevent){stop(this,q);return;}
+    q.ms+=Math.min(dt,80.);q.clock+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
+    }
+};

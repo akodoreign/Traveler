@@ -1,0 +1,142 @@
+// The last five figures in this group enter on the original earned lines.
+// Each body, including Shogen's locally dressed mesh, belongs to this scene.
+local d=::Rokugan.forestRoads.M453,m=::Rokugan.roadMotion;
+local previous=d.direct;
+local company={
+    barefoot={shogen="EP579"},
+    warding={mieko="EP582"},
+    bells={keiki="EP580",westBell="EP564",eastBell="EP564"},
+    inquest={michio="EP380",goro="EP381",takeo="EP382",sakura="EP385",mai="EP383",fujio="EP384"},
+    foxes={hana="EP630",kitsune="EP637",youngFox="EP634"}
+};
+local fit=function(b){
+    if(!b["nativeOutfit"] || !b.nativeBody || length(b.nativeOutfit.mesh.face)!=3)return;
+    local layer=b.nativeOutfit.mesh.face[2],leg=b.nativeBody.mesh.face[0];
+    local name=layer.len==43884?"L_ward":(layer.len==47484?"L_shugenja":null);
+    if(!name || (leg.len!=2868 && leg.len!=2595))return;
+    local piece=function(tag){
+        local data=::getResource("/resource/native_environment/court_jade_"..name.."_"..tag..".tri");
+        if(!data)return null;
+        if(!data.userdata){
+            local bb=data.loadData(),polygon=PolygonFace();
+            polygon.loadPolygonFace(bb);
+            data.flush();
+            data.userdata=[polygon];
+        }
+        return data.userdata[0];
+    };
+    local hem=piece("hem"),soles=piece("soles");
+    if(!hem || !soles)return;
+    foreach(i,dst in [layer,leg]){
+        local src=i==0?hem:soles;
+        dst.idx=src.idx;
+        dst.len=src.len;
+        dst.mode=src.mode;
+    }
+};
+local gather=function(st,q,k){
+    if(!q["votives"])q.votives<-{};
+    if(q.votives[k])return;
+    if(!q.bank["border"])q.bank.border<-::getMotionData(::getResource("/resource/native_environment/ram_road.mot"));
+    foreach(n,id in company[k]){
+        local b=::Rokugan.createNativeChara({mdlid=id});
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        if(n=="shogen")fit(b);
+        q.cast[n]<-b;
+        st.scn.addObject(b);
+    }
+    local add=function(n,mesh){
+        local o=st.rtEnvironmentKit.add(mesh,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[n]<-o;
+    };
+    if(k=="warding")add("waterSeal","shrine_relief_seal");
+    if(k=="bells")foreach(i in [0,1])add("bronze"..i,"court_jade_bell");
+    q.votives[k]<-true;
+};
+local hand=function(b){
+    local body=b.nativeBody,v=body.findBone("handF").mat.getTranslation(Vector3D()),s=body.scale;
+    local x=v.x*s.x,z=v.z*s.z,h=b.dir,t=Math.sin(h),u=Math.cos(h);
+    return Vector3D(b.pos.x+t*x-u*z,b.pos.y-(b["fieldSupport"]||0.)+v.y*s.y,b.pos.z+u*x+t*z);
+};
+// The face player reads the live clip name. Give just Shogen the
+// existing laugh expression and keep the same measured foot pose.
+local release=d.releaseCourt;
+d.releaseCourt=function(q){
+    local b=q.cast["shogen"];
+    if(b){
+        local layer=b.animlayers.layers[0];
+        if(layer && layer.id=="laugh"){
+            layer.locked=0;
+            b.anime2({id="stand"});
+        }
+    }
+    release(q);
+};
+local monk=function(q,put,ease){
+    local u=ease((q.ms-652.)/874.);
+    local b=q.cast.shogen;
+    local layer=b.animlayers.layers[0];
+    if(!layer || layer.id!="laugh"){
+        if(layer)layer.locked=0;
+        layer=b.anime2({id="laugh"});
+    }
+    put(b,22.994,2.013,7.121,3.313);
+    if(layer){
+        layer.partsmap=q.bank.time.partsmap;
+        layer.animating=false;
+        layer.frametime=8.+22.*ease(q.ms/1472.);
+        layer.weight=1.;
+        b.animlayers.layers[1]=null;
+        b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+        b.updateTravelerWidth();
+        b.animating=b.nativeBody.animating=true;
+        if(b.nativeOutfit)b.nativeOutfit.animating=true;
+        if(b.nativeFace)b.nativeFace.animating=true;
+    }
+    q.aim=[22.994,2.205+1.033*u,7.071,.851+.424*u,27.-27.*u,20.-15.*u];
+};
+local seal=function(q,put,ease){
+    local u=ease(q.ms/1072.);
+    put(q.cast.mieko,23.023,2.021,7.294,3.14159,q.bank.border,122.+39.*u);
+    m.prop(q.props.waterSeal,23.016,2.268+.392*u,6.824,-1.571,q.ms*.00072);
+    q.aim=[23.01,3.002,7.028,2.405,19.-6.*u,7.];
+};
+local sound=function(q,put,ease){
+    put(q.cast.keiki,23.004,2.024,7.111,3.147,q.bank.time,9.+24.*ease(q.ms/1192.));
+    foreach(i,n in ["westBell","eastBell"]){
+        local b=q.cast[n],s=i==0?-1.:1.,w=Math.sin(q.ms*.00713+.184+1.04*i);
+        put(b,23.01+.847*s,2.02,7.433,3.14159+.305*s,q.bank.border,139.+10.*w);
+        local h=hand(b);
+        m.prop(q.props["bronze"..i],h.x,h.y,h.z,b.dir,.223*w);
+    }
+    q.aim=[23.0,2.943,7.2,2.121,-6.,8.];
+};
+local close=function(q,put,ease){
+    foreach(i,n in ["takeo","mai","michio","goro","sakura","fujio"]){
+        local s=i-2.5,u=ease((q.ms-67.*i)/1118.);
+        put(q.cast[n],21.275+.69*i,2.021,6.735+Math.abs(s)*.204+.327*(1.-u),3.142-.134*s,
+            q.bank.border,125.+22.*u);
+    }
+    q.aim=[23.0,2.959,7.002,2.897,4.,9.];
+};
+local family=function(q,put,ease){
+    local u=ease(q.ms/1141.);
+    put(q.cast.hana,22.976,2.022,7.057,3.156,q.bank.time,12.+18.*u);
+    put(q.cast.kitsune,22.151,2.019,7.499,3.478,q.bank.border,303.+17.*u);
+    put(q.cast.youngFox,23.798,2.024,7.557,2.858,q.bank.time,9.+21.*u);
+    q.aim=[22.987,2.961,7.342,2.144,11.,11.];
+};
+d.direct=function(q,put,ease){
+    local k=q.key;
+    if(!(k in company)){previous(q,put,ease);return;}
+    gather(::rpgstage,q,k);
+    if(k=="barefoot")monk(q,put,ease);
+    else if(k=="warding")seal(q,put,ease);
+    else if(k=="bells")sound(q,put,ease);
+    else if(k=="inquest")close(q,put,ease);
+    else family(q,put,ease);
+};
+::Rokugan.votiveRoad <- function(k){::Rokugan.forestRoad(k);};

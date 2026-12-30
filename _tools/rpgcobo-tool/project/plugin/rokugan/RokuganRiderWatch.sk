@@ -1,0 +1,33 @@
+// His gaze stays fixed past the listener. The ordinary camp actor keeps
+// its original animation and is never used to perform this patrol.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="rider_watch",roles={lion="P103"},cover=[15],motion={},props=[],prefix=""};
+local holds={walk=3327.,charge=3270.,answer=1734.};
+d.releaseCourt<-function(q){
+    if(q["gaze"])q.gaze.face.next=q.gaze.tick;
+    q.gaze<-null;
+};
+d.direct<-function(q,put,ease){
+    local b=r.lionPortrait(q,"guard","EP618");
+    if(!b)return;
+    local k=q.key,t=q.ms,l=b.animlayers.layers[0];
+    if(!l || !l.id.startsWith("walk")){
+        if(l)l.locked=0;
+        b.anime2({id="walk"});
+    }
+    if(b.faceTake && !q["gaze"]){
+        q.gaze<-{face=b.faceTake,tick=b.faceTake.next};
+        b.faceTake.next=skGetTime(b.faceTake.started)+60000;
+    }
+    local v=k=="walk"?m.unit(t/3300.):k=="charge"?1.+m.unit(t/3230.):2.+.51*m.unit(t/1700.);
+    local x=41.58-3.842*v,z=9.713+.046*Math.sin(Math.PI*v);
+    put(b,x,2.,z,-Math.HPI);
+    put(q.cast.lion,37.791,2.,10.745,Math.PI-.545+1.17*ease((v-.74)/.553));
+    if(k=="walk")q.aim=[x-.282,2.703,9.778,2.02,19.,16.];
+    else if(k=="charge")q.aim=[x-.061,3.132,z,.791,68.,10.];
+    else q.aim=[37.737,3.083,10.727,.883,22.,17.];
+    r.roadSpeaker(q);
+};
+r.riderWatch<-function(k){
+    r.holdRoadVisit(::rpgstage,14,d,k,holds,k=="walk");
+};

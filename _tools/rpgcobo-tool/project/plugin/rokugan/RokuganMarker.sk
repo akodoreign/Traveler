@@ -114,8 +114,9 @@
         // The forest encounters are touch events. Guide the player onward
         // from their current stretch even if they went around a previous one.
         if( !v["G1187"]){
+            if( cur=="M446" && v["G1184"]) return ["M452",27.,9.5];
             local trail = [
-                ["M446",33.,9.5,"G1178"], ["M447",33.,9.,"G1179"],
+                ["M446",v["G1695"] ? 36.64 : 33.,v["G1695"] ? 8.25 : 9.5,"G1178"], ["M447",33.,9.,"G1179"],
                 ["M448",38.,7.,"G1180"], ["M449",35.,11.,"G1181"],
                 ["M450",43.,9.,"G1183"], ["M451",28.5,9.5,"G1184"],
                 ["M452",27.,9.5,"G1187"]
@@ -509,10 +510,30 @@
 	}
     // A party with a different traveler in front can still deliver the letter.
     // The tracked quest and ordinary destination have first refusal.
-    if(!best && !tid && cur=="M212" && ::rpgvar["G1227"]==25 && ::rpgvar["G377"]
-            && !::rpgvar["G378"] && !::rpgvar["G351"] && !::rpgvar["G362"]
-            && !::rpgvar["G1207"] && ("M219" in road.dist) && this.journalPartyHas("P101"))
+    if(!best && !tid && (cur=="M212" || cur=="M213" || cur=="M219")
+            && ::rpgvar["G1227"]==25 && ::rpgvar["G377"] && !::rpgvar["G378"]
+            && !::rpgvar["G351"] && !::rpgvar["G352"] && !::rpgvar["G379"]
+            && !::rpgvar["G358"] && !::rpgvar["G361"] && !::rpgvar["G362"]
+            && !::rpgvar["G385"] && !::rpgvar["G434"] && !::rpgvar["G1207"]
+            && ("M219" in road.dist) && this.journalPartyHas("P101"))
         return ["M219",11.5,5.5];
+    // A crossing companion can return with Rensei behind. Keep the
+    // current tracked objective and any ordinary marker ahead of this.
+    if(!best && !tid && (cur=="M212" || cur=="M213" || cur=="M219")
+            && ::rpgvar["G1227"]==25 && ::rpgvar["G377"] && ::rpgvar["G378"]
+            && !::rpgvar["G351"] && !::rpgvar["G352"] && !::rpgvar["G379"]
+            && !::rpgvar["G358"] && !::rpgvar["G361"] && !::rpgvar["G362"]
+            && !::rpgvar["G385"] && !::rpgvar["G434"] && !::rpgvar["G1207"]
+            && ("M219" in road.dist) && this.journalPartyHas("P101"))
+        return ["M219",9.,9.5];
+    // Return to Sanae with the report when another captain is in front.
+    if(!best && !tid && (cur=="M219" || cur=="M213" || cur=="M212" ||
+            cur=="M236" || cur=="M210" || cur=="M211") && ::rpgvar["G1227"]==28 &&
+            ::rpgvar["G351"] && !::rpgvar["G352"] && !::rpgvar["G379"] &&
+            !::rpgvar["G358"] && !::rpgvar["G361"] && !::rpgvar["G362"] &&
+            !::rpgvar["G385"] && !::rpgvar["G434"] && !::rpgvar["G1207"] &&
+            ::rpgvar["G1321"] && this.journalPartyHas("P101") && ("M217" in road.dist))
+        return ["M217",9.5,6.];
 	if( !best) return null;
 	local g = [best[0], best[1], best[2]];
 	local rg = this.mkRestGoal( cur, g, road);							//	(a rest: the nearest innkeeper)

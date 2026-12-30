@@ -74,6 +74,8 @@ class Lecterns(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         data = json.loads((PROJ / "data/map.json").read_bytes())["M233"]["event"]
+        import falcon_read
+        data = falcon_read.original({"event": data})["event"]
         cls.events = {k: data[k] for k in PAGES}
         cls.bindings = json.loads((PROJ / "resource/voice_en/index.json").read_bytes())["lines"]
 

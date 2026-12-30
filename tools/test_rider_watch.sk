@@ -1,0 +1,38 @@
+local r=::Rokugan,arg=::arguments.find(@(e)e.startsWith("-rtroam_"));
+if(!arg)throw "Missing patrol tag";
+local name=arg.slice(3);
+local read=function(k){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar,e=st.getEvent(15);
+    local n=0,x=0.,face=-1;
+    if(q && q.dir.slot=="rider_watch"){
+        foreach(i,a in q.cast)if(a.visible)n++;
+        local b=q.cast["guard"];
+        if(b){x=b.pos.x;if(b.faceTake)face=b.faceTake.last;}
+    }
+    local vis=e && e["rp3d"] && e.rp3d.alive && e.rp3d.visible;
+    printf("[ROAM] %S G%d%d%d O%d Q%d M%d A%d V%d B%d F%d X%.4f\n",k,int(!!v.G558),int(!!v.G579),
+        int(!!v.G561),int(v.G1227||0),int(!!q && !!q.owner),int(!!st.player3d.visible),n,int(!!vis),
+        int(!!q && !!q["gaze"]),face,x);
+};
+if(::rpgstage.mapid=="M274")read("field");
+if(!r["watchRider"]){
+    r.watchRider<-true;
+    local shots=[["walk",566],["walk",1645],["walk",3082],["charge",514],["charge",1736],
+        ["charge",2860],["answer",937]],seen={};
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M274"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir["slot"]!="rider_watch")continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(q.key!=v[0] || q.ms<v[1] || seen[tag])continue;
+                seen[tag]<-true;read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="charge514"){
+                    r.forestRoad("end");read("cut");break;
+                }
+            }
+        }
+    });
+}

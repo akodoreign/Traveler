@@ -1,0 +1,45 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local arg=::arguments.find(@(v)v.startsWith("-rtmoss_"));
+if(!arg)throw "Missing waterfall condition";
+local name=arg.slice(3);
+local read=function(tag){
+    local q=st.rtForestRoad,who="-",props="",active=0;
+    if(q){
+        foreach(n,a in q.cast)if(a.visible){who=a.nativeKey;active++;}
+        foreach(b in ["shale","stone","inro","cap","first","last"])props+=q.props[b].visible?"1":"0";
+    }
+    local dst=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+    printf("[MOSS] %S %S D%d G%d%d%d X%d P%d W%d %S M%d U%d I%d S%d E%d\n",
+        tag,st.mapid,dst,int(!!v.G322),int(!!v.G337),int(!!v.G1321),int(!!st.searchpush),active,
+        int(length(props)),who,int(!!st.player3d.visible),int(!!q && !!q.owner),::rpgstat.countItems("I142",false),
+        ::rpgstat.countItems("I133",false),int(v.ERROR||0));
+    if(q && q.owner){
+        local a=q.cast.reader,p=m.joint(a,"handF"),u=m.joint(a,"handN"),o=q.props.inro.pos;
+        printf("[MOSS-ACT] %S %S V%S F%.4f %.4f %.4f N%.4f %.4f %.4f I%.4f %.4f %.4f\n",
+            tag,who,props,p.x,p.y,p.z,u.x,u.y,u.z,o.x,o.y,o.z);
+    }else if(q && props!="000000")throw "Residual waterfall prop";
+};
+read("read");
+if(!r["mossTrial"]){
+    r.mossTrial<-true;
+    local shots={};
+    newthread().start(@(){
+        while(st==::rpgstage){
+            sleep(16);
+            local q=st.rtForestRoad;
+            if(!q || !q.owner)continue;
+            foreach(x in [["moss",313],["moss",1281],["lift",456],["lift",1490],
+                    ["stone",663],["letter",681],["letter",1120],["letter",2216],["unsent",849]]){
+                local k=x[0]..x[1];
+                if(q.key!=x[0] || q.ms<x[1] || shots[k])continue;
+                shots[k]<-true;
+                read(k);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+                if(name.endsWith("_stop") && k=="lift456"){
+                    r.forestRoad("end");
+                    read("interrupted");
+                }
+            }
+        }
+    });
+}

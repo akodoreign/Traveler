@@ -1,0 +1,42 @@
+local r=::Rokugan,s=::rpgstage;
+local arg=::arguments.find(@(e)e.startsWith("-rtsilent_"));
+if(!arg)throw "Missing forest edge group";
+local name=arg.slice(3);
+local read=function(tag){
+    local q=s.rtDryCave,crew="",visitor="",hero=0,guide=0,rat=0;
+    foreach(p in ::rpgstat.members)if(p)crew+=p.dataid;
+    if(q && q["company"]){
+        foreach(pid,b in q.company)if(b.visible)visitor+=pid;
+        hero=int(!!q.cast.scout.visible);
+        guide=int(!!q.cast.guide.visible);
+        rat=int(!!q.cast.squeak.visible);
+    }
+    printf("[TREELINE] %S G%d%d%d A%d%d%d Q%d M%d C%S V%S\n",tag,int(!!::rpgvar.G1178),
+       int(!!::rpgvar.G1695),int(!!::rpgvar.G051),hero,guide,rat,int(!!q && !!q.owner),
+       int(!!s.player3d.visible),crew,visitor);
+};
+read("field");
+if(!r["forestAtDawn"]){
+    r.forestAtDawn<-true;
+    local shots=[["green",518],["green",955],["bound",951],["plead",759],["small",746],
+        ["why",580],["again",674],["rush",623],["eggs",454],["answer",550],["refuse",631]];
+    local seen={};
+    newthread().start(@(){
+        while(s==::rpgstage){
+            sleep(18);
+            local q=s.rtDryCave;
+            if(!q || !q.owner)continue;
+            foreach(v in shots){
+                local tag=v[0]..v[1];
+                if(v[0]!=q.key || v[1]>q.ms || seen[tag])continue;
+                seen[tag]<-true;
+                read(tag);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(name.endsWith("_stop") && tag=="green518"){
+                    r.dryCave("end");
+                    read("cut");break;
+                }
+            }
+        }
+    });
+}

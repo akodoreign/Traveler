@@ -1,0 +1,30 @@
+// No replacement tower. The two uprights, cross pieces, platform, and roof
+// all come from m222_cove_fort_town. The same fitted post path runs in reverse.
+local r=::Rokugan,m=r.roadMotion;
+local d={motion={up="native_environment/cove_posts"},cover=[],prefix="asahina_",
+    props=["left","right"],mesh=@(tag)"blot"};
+local holds={climb=5516.,stash=2061.,down=3718.};
+local way={P100=0,P101=1,P102=2,P103=3,P104=4,P105=5,P106=6,P107=7};
+d.direct<-function(q,put,ease){
+    local t=q.ms,b=q.cast.reader,k=q.key;
+    local f=k=="climb"?160.*m.unit((t-457.)/4717.):k=="stash"?160.+26.*ease((t-724.)/1166.):
+                    186.-26.*ease(t/541.)-160.*m.unit((t-541.)/3022.);
+    local y=2.158+2.28*m.unit(f/160.);
+    put(b,48.85,y,16.808,0.,q.bank.up,187.*q.dir.bank+f);
+    if(k!="down"){
+        m.prop(q.props.left,48.722,5.329,17.366,Math.HPI,0.);
+        m.prop(q.props.right,48.978,5.329,17.366,Math.HPI,0.);
+    }
+    if(k=="stash")q.aim=[48.857,5.413,17.361,.719,57.,17.];
+    else if(k=="climb")q.aim=[48.85,Math.min(5.13,y+.692),17.116,2.154,48.,7.];
+    else q.aim=[48.85,Math.min(5.13,y+.692),17.116,2.139,-48.,8.];
+};
+r.covePosts<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M222" || !::rpgstat.members[0])return;
+    local who=r.harbourReader(),route=clone d;
+    route.slot<-"cove_posts_"..who;
+    route.bank<-way[who]==null?1:way[who];
+    route.roles<-{reader=who};
+    r.holdRoadVisit(st,5,route,k,holds,k=="climb");
+};

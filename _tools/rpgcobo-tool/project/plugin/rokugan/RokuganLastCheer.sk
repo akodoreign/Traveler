@@ -1,0 +1,73 @@
+// M453 #3 returns directly from X169 into the pursuit. Let its own victory
+// recording end before the next line. No handle is stored in an event or save.
+local turn = { current = null };
+local close = function( q){
+    if( turn.current == q) turn.current = null;
+    q.open = false;
+    q.sp = null;
+};
+local here = function( event){
+    local st = ::rpgstage;
+    return st && st.mapid == "M453" && event.stage == st && st.mainevent == event &&
+        event.evid == 3 && st.getEvent( 3) == event;
+};
+local silent = function(){
+    return ::Rokugan.rtfast || ::isNoSound() ||
+        ("vovol" in ::clientconf.sound && ::clientconf.sound.vovol <= 0);
+};
+
+// Called at selection, before the original thread sleeps. Only the exact
+// returned SoundPlayable can be claimed. Late callbacks cannot cross victories.
+::Rokugan.observeGladeCheer <- function( stage){
+    local q = turn.current;
+    if( !q || !q.open || !stage || stage != ::rpgstage || stage.mapid != "M806") return null;
+    return function( sp){
+        if( turn.current == q && q.open && ::rpgstage == stage && sp && ::Rokugan.voiceNow == sp)
+            q.sp = sp;
+    };
+};
+local finish = function( event, q){
+    q.open = false;
+    local sp = q.sp;
+    local live = function(){
+        return sp && turn.current == q && ::Rokugan.voiceNow == sp &&
+            here( event) && !silent() && sp.isPlaying();
+    };
+    if( ::rpgvar.RESULT != 1 || !live()) return;
+    local mouse = ::rootview.mouses[0], start = skGetTime();
+    if( mouse.isPressing( 400)) return;
+    // Use the same skip controls as ordinary dialogue, with a six-second limit.
+    ::RPGMain.uiLoop( {
+        click = @() true,
+        back = @() true,
+        tab = @() true,
+        idle = @(){
+            if( skGetTime( start) >= 6000 || !live() || mouse.isPressing( 400)) return true;
+        }
+    });
+};
+local endQuietly = function( event, q){
+    try{ finish( event, q); }catch( ex){}
+};
+::RPGStageEventRunner._rt_glade_battle <- ::RPGStageEventRunner.enterBattle;
+::RPGStageEventRunner.enterBattle <- function( cmd){
+    if( cmd["gid"] != 169 || cmd["mapid"] != "M001" || !here( this) || silent())
+        return this._rt_glade_battle( cmd);
+    local q = { open = true, sp = null };
+    turn.current = q;
+    this._setstopfunc( "gladeCheer", @() close( q));
+    local ret = null, failed = false, reason = null;
+    try{
+        ret = this._rt_glade_battle( cmd);
+    }catch( ex){
+        failed = true;
+        reason = ex;
+    }
+    if( failed){
+        close( q);
+        throw reason;
+    }
+    endQuietly( this, q);
+    close( q);
+    return ret;
+};
