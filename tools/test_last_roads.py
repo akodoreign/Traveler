@@ -95,7 +95,13 @@ def verify(k):
 class Ridge(unittest.TestCase):
     def test_spear(self):
         import naga_stand
-        naga_stand.inspect(PROJ/"resource/native_environment")
+        from tempfile import TemporaryDirectory
+        from human_fit import read
+        with TemporaryDirectory() as folder:
+            for ext in ("mdl","mot"):
+                name="court_jade_spear."+ext
+                (Path(folder)/name).write_bytes(read("resource/native_environment/"+name))
+            naga_stand.inspect(Path(folder))
     def test_arms(self):
         maps=json.loads((PROJ/"data/map.json").read_bytes())
         import falling_glaze,morning_root

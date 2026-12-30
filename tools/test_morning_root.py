@@ -4,14 +4,13 @@ from copy import deepcopy
 from pathlib import Path
 import re
 import sys
-import tempfile
 import unittest
 import uuid
 
 import playbot
 import morning_root as cue
 import test_last_orbit as choice
-from motfile import load
+from human_fit import motion
 from test_pearl_road import CAMP,FULL,OUT,PROJ,check
 
 TRACE="evalf "+str(Path(__file__).resolve().with_suffix(".sk"))
@@ -108,12 +107,7 @@ class Root(unittest.TestCase):
             self.assertEqual(trial["M453"],room)
 
     def test_root_motion(self):
-        path=PROJ/"resource/native_environment/court_jade_root.mot"
-        with tempfile.TemporaryDirectory()as folder:
-            out=Path(folder)/"root.mot"
-            out.write_bytes(path.read_bytes())
-            motion=load(out)
-        bones={p["name"]:p for p in motion["parts"]}
+        bones={p["name"]:p for p in motion("native_environment/court_jade_root")}
         self.assertEqual(len(bones["pelvis"]["keys"]),337)
         for k in ["pelvis","footN","footF","spine","thighN","thighF"]:self.assertIn(k,bones)
         frames=bones["pelvis"]["keys"]

@@ -29,7 +29,7 @@ class NezumiGuide(unittest.TestCase):
         self.assertEqual(first,g.assets())
         self.assertEqual(len(first),3)
         for name,raw in first.items():
-            self.assertEqual(raw,(h.PROJECT/"resource/native_environment"/name).read_bytes())
+            self.assertEqual(raw,h.read("resource/native_environment/"+str(name)))
         mesh=h.Mesh(first[g.WRAP+".mdl"])
         self.assertEqual(mesh.bones,g.source().bones)
         self.assertTrue(np.all(mesh.weights()[:,mesh.bones.index("arm1")]==1.))

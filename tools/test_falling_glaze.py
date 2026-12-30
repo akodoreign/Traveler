@@ -10,7 +10,7 @@ from collections import Counter
 import numpy as np
 import playbot
 import falling_glaze as cue
-from human_fit import Mesh
+from human_fit import Mesh,read
 from test_pearl_road import CAMP,FULL,OUT,PROJ,check
 import test_last_orbit as choice
 
@@ -114,10 +114,9 @@ class Glaze(unittest.TestCase):
             self.assertEqual(replay["M453"],room)
         for k in PANELS:self.assertEqual(cue.route(rehearsal(room,k))[1:],current[FIRST:END])
     def test_shell(self):
-        root=PROJ/"resource/native_environment"
         pieces=[]
         for side in ("L","R"):
-            g=Mesh((root/f"court_jade_porcelain{side}.mdl").read_bytes())
+            g=Mesh(read(f"resource/native_environment/court_jade_porcelain{side}.mdl"))
             p=g.points/32.
             tri=g.faces[0]
             self.assertEqual(p[:,1].min(),0.)
@@ -127,7 +126,7 @@ class Glaze(unittest.TestCase):
             self.assertTrue(all(k==edges[b,a]==1 for (a,b),k in edges.items()))
             pieces.append(set(map(tuple,p)))
         self.assertEqual(len(pieces[0]&pieces[1]),122)
-        lights=Mesh((root/"court_jade_orison.mdl").read_bytes())
+        lights=Mesh(read("resource/native_environment/court_jade_orison.mdl"))
         self.assertEqual(25*len(lights.faces[0])//2,1000)
 if __name__=="__main__":
     if "--engine"in sys.argv:
