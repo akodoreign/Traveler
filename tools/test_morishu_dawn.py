@@ -155,7 +155,7 @@ def engine(k):
     try:
         _,late=playbot._launch(name,mid,x,z,[s.replace("@name",name)for s in steps],
             vars_=flags,choice=choice,lead=lead,party=party,lv="1" if k in ("loss","fall")else"58",
-            hidden=True,laptop=True,quiet=True,fast=True,extra=args,secs=225)
+            hidden=True,laptop=True,quiet=True,fast=True,extra=args,secs=225,mini="lose" if k in ("loss","fall") else None)
         assert not late
         p=Path(playbot.TOOL)/path
         if p.is_file():
@@ -176,10 +176,10 @@ def verify(k):
     print(k,*rows,sep="\n",flush=True)
     assert not re.search(r"AN ERROR|BOT evalf .* threw|BOT jump|BOT STUCK|NOT reached|\(auto\):|EventRunner ERROR",s)
     if k in ("loss","fall"):
-        assert "DEFEATED"in s and "Kakita Yasurugi: ...Better." not in s
+        assert "LOSS actorP101"in s and "Kakita Yasurugi: ...Better." not in s
         assert "victory bonus" not in s and "BOT finished"in s
         assert s.count("[DAWN-RESULT] lose")==1
-        assert s.index("DEFEATED")<s.index("[DAWN-RESULT] lose")<s.index("BOT MAP M000")
+        assert s.index("LOSS actorP101")<s.index("[DAWN-RESULT] lose")<s.index("BOT MAP M000")
         assert "[DAWN-RESULT] lose G10000 K0 H"+("1"if k=="loss"else"4")+" I1 Z70"in s
         assert " F208 "in rows[0] if k=="loss"else" F209 "in rows[0]
         assert " G10000 K0 "in rows[0] and " I1 "in rows[0]

@@ -128,6 +128,8 @@ if __name__ == "__main__":
     raw, old = load("armor.json")
     new = copy.deepcopy(old)
     new["A219"] = dict(copy.deepcopy(old["A218"]), **ROBE)
+    new["A220"] = dict(new["A219"], name="River Wind Kimono", PDEF=46, MDEF=26,
+                       desc="Sayo's dueling kimono. A patterned haori over bound sleeves. Earned for a clean Hard draw.")
     save("armor.json", raw, old, new)
     raw, old = load("map.json")
     new = copy.deepcopy(old)

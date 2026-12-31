@@ -413,7 +413,7 @@ local arms = armIndex ? decodeJSON( armIndex.loadData()) : null;
 		if( !item) continue;
 		if( item.data["rt_costume_head"]){ wear.shinobiHead = true; continue; }
 		if( item.data["rt_costume"]){ wear.costume = item.data.rt_costume; wear.costumeItem = item.dataid; wear.body = wear.costume == "clerk" ? "A127" : wear.costume == "pilgrim" ? "A111" : "A100"; wear.starterBody = true; continue; }
-		local slot = gear.items[item.dataid];
+		local slot = item.dataid == "A220" ? "body" : gear.items[item.dataid];
 		if( !slot) continue;
 		if( slot == "head" && item.data.eqtype == 16){
 			if( !wear.headAccessory) wear.headAccessory = item.dataid;
@@ -1938,7 +1938,11 @@ class RokuganNativePicture extends RPG3DPicture
 			local wearerFit = person && wear.body ? tailored( "wearerBodyFits", key .. ":" .. wear.body) : null;
 			local fitted = !wear.costume && !yosaishaori ? (ownTailoring ? defaultOutfit :
 				wearerFit || tailored( "items", wear.body)) : null;
-			if( costume || fitted) setTailoredOutfit( costume || fitted, clan);
+			if( key == "trav_sayo" && wear.body == "A220" && !ring){
+                nativeOutfit = addSewn(["L_kimonohaori","mantis_3","t_miko_1"],{lighting=3},clan);
+                nativeTailoring = "L_kimonohaori";
+                wearUnder(nativeTailoring);
+            }else if( costume || fitted) setTailoredOutfit( costume || fitted, clan);
 			else if( wear.costume && personal.contains( wear.costume)) nativeOutfit = addNativePart( ornamentRoot .. key .. "_" .. wear.costume);
 			else if( yosaishaori) nativeOutfit = addNativePart( ROOT .. key .. "_outfit");
 			else if( wear.body) nativeOutfit = addNativePart( GEAR .. wear.body, palette);
@@ -1983,7 +1987,7 @@ class RokuganNativePicture extends RPG3DPicture
 			else if( wear.cape) nativeCape = addNativePart( GEAR .. wear.cape, palette);
 			if( gear["decals"]){
 				foreach( item in [wear.body, head, wear.mask, wear.cape]){
-					if( !item || ((costume || fitted) && item == wear.body) ||
+					if( !item || item == "A220" || ((costume || fitted) && item == wear.body) ||
 						(generatedHat && item == head) || (generatedFacewear && item == wear.mask) ||
 						(generatedCape && item == wear.cape)) continue;
 					if( wear.costume && personal.contains(wear.costume) && item == wear.body) continue;

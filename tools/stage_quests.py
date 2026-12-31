@@ -193,6 +193,7 @@ import poisoned_tea
 import silk_pier
 import muika_dump
 import kumpei_boathouse
+import iaijutsu_advice
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -441,6 +442,7 @@ def apply(maps, gvars):
     silk_pier.apply(maps, gvars)
     muika_dump.apply(maps, gvars)
     kumpei_boathouse.apply(maps, gvars)
+    iaijutsu_advice.stage(maps)
 
 
 def retain_coast(mid, fresh, previous):

@@ -1,0 +1,451 @@
+// Kakita story duels. Preserve the encounter's arena, victory awards and event result.
+// The draw replaces the command loop, never the player's equipment or skill list.
+local r=::Rokugan;
+local bouts={
+    [27]={enemy="E300",arena="M820",title="The final lesson",bars=1,period=2400.},
+    [31]={enemy="E313",arena="M823",title="The castle yard",bars=2,period=1310.},
+    [32]={enemy="E313",arena="M824",title="Before dawn",bars=2,period=1310.},
+    [47]={enemy="E347",arena="M832",title="First blood",bars=3,period=1070.},
+    [177]={enemy="E209",arena="M883",title="First blood at Cakon",bars=1,period=2400.,sayo=true,name="Quayside bushi"},
+    [178]={enemy="E314",arena="M825",title="The rope line",bars=2,period=1350.,wood=true},
+    [179]={enemy="E662",arena="M822",title="Ninety-nine umbrellas",bars=1,period=1570.,wood=true},
+    [180]={enemy="E206",arena="M888",title="The river school",bars=2,period=1350.,sayo=true,name="Sparrow Ronin",wood=true}
+};
+local gold=0xffd681ff,white=0xf7f2e6ff,red=0xff937bff,blue=0x97dce7ff;
+local calls=["Set your feet. Focus!","Keep moving. Watch his hands.","Ready your attack. Watch the marker.","Strike in the red!","Too wide. Try again.","Sloppy. Aim for the center."];
+local bell=function(s){ if(!::isNoSound())::playSound(s); };
+local ease=function(x){x=Math.clamp(x,0.,1.);return x*x*(3.-2.*x);};
+class IaiCamera extends RPGCameraMotion {
+    aim=null; push=0.;
+    function update(dt){}
+    function modifyCamera(cw){
+        cw.to.add(Vector3D(aim).sub(cw.to));
+        cw.zoom*=.435-.041*push;
+    }
+}
+local camera=IaiCamera;
+class KakitaDraw extends RTMini {
+    spec=null; training=false; father=false; sayo=false; dock=false; wood=false; pc=null; enemy=null;
+    hero=null; rival=null; b=null; cam=null; basepoint=null; moved=null; hidden=null; practice=null;
+    rank=1; shortBlade=false; readyBlade=false; win=false;
+    cue=null; sub=null; ring=null; portrait=null; meter=null; keysLabel=null;
+    leftName=null; rightName=null; coachName=null; coachLine=null; progress=null;
+    autoMode=null; voice=null; help=null; bank=null; arm=false;
+    taps=0; charge=0.; perBar=6; cursor=null; zones=null; width=0.; period=0.;
+    clean=0.; margin=0.; deviation=0.; grade=""; score=0; slide=0.; beat=0;
+    feet=null; marker=null; penalty=null; penaltyBox=null; tolerance=0.; slips=0; baseClean=0.; baseMargin=0.;
+    first=false; drift=0.; radius=1.67; startAngle=0.; seek=0.; drawTime=0.;
+    constructor(rootView){
+        super(rootView,0x00000000);
+        game="iaijutsu"; moved=[];hidden=[];practice=[];meter=[];zones=[];
+    }
+    function picture(path){
+        local img=::getResource(path).getContent();
+        img.premultAlpha();
+        local tex=Texture();tex.load(img,0);
+        local sprite=Sprite(tex);sprite.blend=SK_PMAMIX;
+        local v=::SKImageView(sprite);v.enabled=false;root.addChild(v);views.append(v);
+        return v;
+    }
+    function setUp(battle,cfg,player){
+        b=battle;spec=clone cfg;pc=player;enemy=b.enemies[0];
+        hero=b.getChara3D(pc);rival=b.getChara3D(enemy);
+        sayo=!!spec["sayo"];dock=sayo && spec.bars==1;
+        training=enemy.dataid=="E300";wood=training || !!spec["wood"];father=enemy.dataid=="E347";
+        rank=Math.clamp(r.insight(pc),1,5);
+        shortBlade=hero.nativeWeaponKind=="tanto";
+        readyBlade=!sayo && r.hasPerk(pc,"J115");
+        // Only explicit unattended test runs simulate hands. Auto-battle stays out of the duel.
+        autoMode=aiMode();
+        if(!autoMode && ::arguments.indexOf("-rtauto")>=0)autoMode="win";
+        basepoint=Vector3D(hero.pos).add(rival.pos).scale(.5);
+        cam=camera({});cam.aim=Vector3D(basepoint).add(0,training?.91:.76,0);
+        b.stage.camwork.addMotion(cam);
+        foreach(a in ::RTU.concat(b.chara3ds,r.backrow)){
+            if(a==hero || a==rival)continue;
+            if(a && a.visible){hidden.append(a);a.setVisible(false);}
+        }
+        help=::RPGMain.buttonhelp(null);
+        bank=::getMotionData(::getResource("/resource/native_environment/iai_draw.mot"));
+        foreach(a in [hero,rival]){
+            moved.append({obj=a,p=Vector3D(a.pos),h=a.dir,map=a.animemap,
+                          visible=a.nativeWeapon && a.nativeWeapon.visible});
+            if(a.nativeWeapon)a.nativeWeapon.setVisible(false);
+            local small=a==hero && shortBlade && !wood;
+            local blade=prop(wood?"iai_wood":a==hero?"duel_son":"duel_father");
+            local cover=prop("duel_saya");
+            practice.append({a=a,blade=blade,cover=cover,size=small?.61:1.,side=a==hero?1.:-1.});
+        }
+        b.battleui.setVisible(false);
+        if(training || dock)chosen(0);
+        else{
+            state="intro";
+            position();
+            if(autoMode && !aiq)chosen(0);
+            else{
+                buildPanel();
+                showPanel(true,spec.title,[
+                    "Easy     /     "..spec.bars..(spec.bars==1?" Focus bar":" Focus bars")..", wider scoring zones",
+                    "Hard     /     "..(spec.bars+1).." Focus bars, narrower red and yellow",
+                    sayo?"Win cleanly on Hard to earn the River Wind Kimono.":
+                    wood?"Wooden swords. One touch.":father?"First blood. One cut.":"Defeat ends the game. One cut.",
+                    "Red wins cleanly. Yellow wins for less. Green loses."
+                ],["Easy","Hard"]);
+            }
+        }
+    }
+    function chosen(i){
+        hard=i==1;
+        if(hard)spec.bars++;
+        clean=spec.bars==1?.168:spec.bars==2?.098:spec.bars==3?.065:.046;
+        if(hard)clean*=.82;
+        margin=clean+(hard?.059:.105);
+        baseClean=clean;baseMargin=margin;
+        tolerance=training || dock?.39:hard?.24:.31;
+        period=spec.period+(rank-1)*47.+(shortBlade && !wood?115.:0.)+(readyBlade?90.:0.);
+        printf("[IAI] X%d %S rank%d short%d bars%d hard%d\n",b.battledata.gid,enemy.name,rank,int(shortBlade),spec.bars,int(hard));
+        buildHud();resetBout();
+    }
+    function prop(tag){
+        local o=SK3DObject("/resource/native_environment/"..tag..".pm");
+        b.stage.scn.addObject(o);
+        return o;
+    }
+    function buildHud(){
+        local x=W*.5;
+        rect(0,0,W,101,0x0c1628ee);rect(0,99,W,2,0xc19455ff);
+        label(0,9,W,25,16,gold,1).setText((sayo?"R O N I N":"K A K I T A").."     /     I A I J U T S U");
+        label(0,33,W,48,31,white,1).setText(spec.title);
+        leftName=label(18,21,W*.33,41,25,white,1);
+        rightName=label(W*.67-18,21,W*.33,41,25,white,1);
+        leftName.setText(spec["name"] || enemy.name);rightName.setText(pc.name);
+        progress=label(18,59,W*.33,26,17,blue,1);
+        label(W*.67-18,59,W*.33,26,17,blue,1).setText("Insight "..rank..(shortBlade && !wood?"   /   Short blade":"")..(readyBlade?"   /   Ready Blade":""));
+        rect(0,H-157,W,157,0x0a1529ef);rect(0,H-157,W,2,0xd5ac6cff);
+        cue=label(x-330,H-149,660,37,26,gold,1);
+        sub=label(0,H-111,W,27,18,white,1);
+        keysLabel=label(0,H-44,W,27,18,blue,1);
+        width=Math.min(560.,W*.56);
+        local cell=width/spec.bars;
+        for(local i=0;i<spec.bars;i++){
+            local l=x-width*.5+cell*i;
+            meter.append(rect(l+3,H-76,cell-6,18,0x374864ff));
+            meter.append(rect(l+3,H-76,0,18,0x526788ff));
+        }
+        feet=[];
+        for(local i=0;i<spec.bars;i++){
+            local w=(cell-6)/perBar,l=x-width*.5+cell*i+3;
+            for(local j=0;j<perBar;j++)
+                feet.append(rect(l+w*(j+.5-tolerance),H-76,w*tolerance*2,18,gold));
+        }
+        marker=rect(x-width*.5,H-83,4,32,white);
+        penaltyBox=rect(x-212,H-200,424,43,0x0a1529ee);
+        penalty=label(x-212,H-195,424,32,19,red,1);
+        zones.append(rect(x-width*.5,H-76,width,18,0x3a996eff));
+        zones.append(rect(x-width*margin,H-76,width*margin*2,18,0xf7c84bff));
+        zones.append(rect(x-width*clean,H-76,width*clean*2,18,0xe33537ff));
+        cursor=rect(x-width*.5,H-83,5,32,white);zones.append(cursor);
+        if(training || dock){
+            rect(x-299,117,598,78,0x0d172bde);
+            rect(x-299,117,3,78,gold);
+            if(training)portrait=picture("/resource/efx/portrait/side_masanori.png");
+            if(portrait)portrait.setRect(x-291,119,75,75);
+            coachName=label(x-204,125,480,23,16,gold);coachName.setText(dock?"RONIN DUELIST   /   FIRST BLOOD":"KAKITA MASANORI   /   FATHER");
+            coachLine=label(x-204,151,490,34,23,white);
+            ring=picture("/resource/efx/tutorial/ring.png");
+        }
+    }
+    function coaching(){
+        return voice && (st<180. || voice.isPlaying());
+    }
+    function phase(k,title,tip,col,n=-1){
+        state=k;st=0.;arm=false;voice=null;
+        cue.setText(title);cue.setColor(col);sub.setText(tip);
+        if(k=="focus")showCharge();
+        if(dock)coachLine.setText(k=="focus"?"Tap on gold to circle.":k=="back"?"Make room to draw.":k=="ready"?"Press Attack to start the timing bar.":k=="aim"?"Strike once. Aim for red.":"First blood settles it.");
+        if(training && n>=0){
+            coachLine.setText(calls[n]);
+            voice=r.voiceSay("Kakita Masanori",calls[n]);
+        }
+        local aim=k=="aim" || k=="draw";
+        foreach(v in zones)v.setVisible(aim);
+        foreach(v in meter)v.setVisible(!aim);
+        foreach(v in feet)v.setVisible(!aim);
+        marker.setVisible(k=="focus");
+        penaltyBox.setVisible(slips>0);penalty.setVisible(slips>0);
+        refreshHints();point();shot(k);
+    }
+    function point(){
+        if(!ring)return;
+        local x=W*.5,s=3.*Math.sin(st*.006);
+        ring.setVisible(state!="draw");
+        if(state=="aim")ring.setRect(x-width*clean-13-s,H-85-s,width*clean*2+26+2*s,36+2*s);
+        else ring.setRect(x-175-s,H-54-s,350+2*s,50+2*s);
+    }
+    function refreshHints(){
+        if(!keysLabel)return;
+        local key=haspad?ctl("fire"):"Space / Z";
+        keysLabel.setText(coaching()?"Listen to Masanori":state=="focus"?"Tap  "..key.."  on gold":
+            state=="aim"?"Press  "..key.."  to strike":state=="ready"?"Attack    "..key:state=="back"?"Step back":"");
+    }
+    function resetBout(){
+        slips=0;clean=baseClean;margin=baseMargin;
+        zones[1].setRect(W*.5-width*margin,H-76,width*margin*2,18);
+        zones[2].setRect(W*.5-width*clean,H-76,width*clean*2,18);
+        foreach(v in feet)v.setColor(gold);
+        taps=0;charge=0.;radius=1.67;drift=0.;cam.push=0.;beat=0;first=false;
+        showCharge();state="focus";position();
+        phase("focus","Footwork","Tap on each gold mark. Missteps shrink red and yellow.",gold,0);
+    }
+    function showCharge(){
+        local cell=width/spec.bars;
+        for(local i=0;i<spec.bars;i++){
+            local f=Math.clamp(charge/perBar-i,0.,1.);
+            meter[2*i+1].setRect((W-width)*.5+cell*i+3,H-76,(cell-6)*f,18);
+        }
+        local frac=charge/perBar-beat;
+        marker.setRect((W-width)*.5+cell*beat+1+(cell-6)*frac,H-83,4,32);
+        progress.setText((wood?"Bokken":father || dock?"First blood":"To the death").."   /   Focus "..int(taps/perBar).."/"..spec.bars..(hard?"   Hard":""));
+    }
+    // Palm center in the current pose. Both fighters use a local +X forward axis.
+    function palm(a,s){
+        local body=a.nativeBody,p=Vector3D(0.);
+        foreach(bone in ["middle","ring"])foreach(j in ["1","3"])
+            p.add(body.findBone(bone..s..j).mat.getTranslation(Vector3D()));
+        p.scale(.25*body.scale.x);
+        local sn=Math.sin(a.dir),cs=Math.cos(a.dir);
+        return Vector3D(a.pos.x+sn*p.x-cs*p.z,a.pos.y+p.y,a.pos.z+cs*p.x+sn*p.z);
+    }
+    function mount(o,p,h,angle,size){
+        o.scale(.03125*size,.03125,.03125);
+        ::RTU.sceneProp(o,p.x,p.y,p.z,h,angle);
+    }
+    function pose(q,frame,distance,angle){
+        local a=q.a,side=q.side,sn=Math.sin(angle),cs=Math.cos(angle);
+        a.pos(basepoint.x+cs*side*distance,basepoint.y,basepoint.z+sn*side*distance);
+        a.setDir(-side*Math.HPI-angle);
+        a.matdirty=true;
+        r.roadMotion.pose(a,bank,frame);
+        local hand=palm(a,"N"),hip=palm(a,"F");
+        local h=side>0.?0.:Math.PI;
+        local yaw=h-angle,tilt=-.13;
+        local pull=ease((frame-96.)/31.),arc=ease((frame-127.)/24.),finish=ease((frame-151.)/28.);
+        if(frame>=192.){pull=0.;arc=0.;finish=0.;}
+        local sheathe=Vector3D(hand).add((hip.x-hand.x-.17*side)*pull,(hip.y-hand.y)*pull,(hip.z-hand.z)*pull);
+        mount(q.cover,sheathe,yaw,tilt,q.size);
+        // Rotate outward on the draw side. The short blade clears the scabbard earlier.
+        local swing=frame>=192.?0.:q.size<1.?ease((frame-120.)/31.):arc;
+        local turn=yaw+Math.PI*swing+.47*finish;
+        local pitch=tilt+.16*pull+.06*swing+.21*finish;
+        mount(q.blade,hand,turn,pitch,q.size);
+        return hand;
+    }
+    function position(){
+        local u=charge/perBar;
+        local step=charge*32.;
+        local angle=.41*Math.sin(u*2.51)-.19;
+        local start=beat==0?1.67:1.58;
+        local dist=start-(start-1.06)*(u-beat);
+        if(state=="back" || state=="ready" || state=="aim"){
+            dist=1.06+.52*(state=="back"?ease(st/570.):1.);
+            step=64.+32.*(state=="back"?ease(st/570.):1.);
+        }
+        drift=angle;radius=dist;
+        foreach(i,q in practice){
+            local f=state=="focus"?((step+i*32.)%64.):step;
+            pose(q,f,dist,angle);
+        }
+    }
+    function attack(){
+        local label=grade=="red"?"Clean strike":grade=="yellow"?"Sloppy strike":"Miss";
+        win=grade!="green";
+        score=win?int((grade=="red"?1000.-240.*deviation/clean:460.-180.*(deviation-clean)/(margin-clean))*spec.bars):0;
+        local text=training?(win?"One touch":"Try again"):wood?(win?"Touch":"Touch conceded"):father || dock?"First blood":win?"Victory":"Defeat";
+        if(win && sayo && hard && grade=="red" && !::rpgstat.etc["riverWindWon"])text="Earned the River Wind Kimono";
+        phase("draw",label,text.."   /   "..score.." pts",win?gold:red,training && !win?4:training && grade=="yellow"?5:-1);
+        printf("[IAI] strike %S bars%d score%d\n",grade,spec.bars,score);
+    }
+    function cut(){
+        local attacker=win?0:1,defender=1-attacker;
+        local a=practice[attacker],d=practice[defender];
+        // Compress the last step into a quick cut, then hold the extension briefly.
+        if(!first && st>345.)st=345.;
+        local t=Math.min(1.,st/345.),rush=ease(t),swing=ease((t-.49)/.51);
+        local after=ease((st-535.)/405.);
+        local frame=96.+31.*ease(t/.49)+24.*swing+28.*after;
+        local angle=drift*(1.-rush);
+        local at=pose(a,frame,0.,angle);
+        local forward=(at.x-basepoint.x)*(-a.side);
+        // Solve the actual blade tip against the opponent's near side, including
+        // the shorter steel and each actor's own arm length, not a fixed dash.
+        local span=forward+.79*a.size+.105;
+        local space=radius*2.+(span-radius*2.)*rush+.15*after;
+        local bias=(win?1.:-1.)*.09*rush;
+        local half=space*.5;
+        local near=pose(a,frame,half-bias*a.side,angle);
+        pose(d,st<345.?96.:192.+33.*ease((st-345.)/325.),half-bias*d.side,angle);
+        // Align the cutting plane with the opponent's torso in depth as well.
+        if(rush>0.){
+            local dz=(basepoint.z-near.z)*rush;
+            foreach(obj in [a.a,a.cover,a.blade]){obj.pos.z+=dz;obj.matdirty=true;}
+        }
+        if(!first && t>=1.){
+            first=true;
+            bell(wood?"SE200":"SE111");
+            b.stage.screenfx.screenEffectOn({sfxid="flash0",time=90,color=0x262418ff,num=1});
+            printf("[IAI] touch span %.3f weapon %.2f\n",space,a.size);
+            shot("touch");
+        }
+        if(st>2100. && !coaching()){
+            if(training && !win){
+                round++;
+                if(aiq)autoMode=aiMode();
+                resetBout();
+            }else{result=win?1:-1;done=true;}
+        }
+    }
+    // Resolve one footfall per marked interval against the cursor last displayed.
+    // Empty intervals count too. Holding the button cannot bank a second step.
+    function footfall(ok){
+        feet[taps].setColor(ok?blue:red);
+        taps++;
+        if(!ok){
+            slips++;
+            local factor=Math.max(.38,1./(1.+.12*slips));
+            clean=baseClean*factor; margin=baseMargin*factor;
+            zones[1].setRect(W*.5-width*margin,H-76,width*margin*2,18);
+            zones[2].setRect(W*.5-width*clean,H-76,width*clean*2,18);
+            penaltyBox.setVisible(true);penalty.setVisible(true);
+            penalty.setText("Missteps  "..slips.."     /     Strike window  "..int(factor*100.+.5).."%");
+            bell("SE002");
+            printf("[IAI] misstep %d clean %.5f margin %.5f\n",slips,clean,margin);
+        }
+    }
+    function footwork(dt,press){
+        local interval=training || dock?770.:hard?425.:540.;
+        local limit=(beat+1)*perBar;
+        local offset=charge-taps;
+        if(autoMode)press=offset>=.45 && !(taps==0 && ::arguments.indexOf("-rtminislip")>=0);
+        if(st>=(beat==0?850.:370.) && taps<limit && offset>=0. && press)
+            footfall(Math.abs(offset-.5)<=tolerance);
+        // Give each rendered frame a bounded share of a beat, even on a slow GPU.
+        if(st>=(beat==0?850.:370.))charge=Math.min(float(limit),charge+Math.min(dt,interval*.18)/interval);
+        if(taps<limit && charge>=taps+1.)footfall(false);
+        position();showCharge();
+        cam.push=charge/(perBar*spec.bars);
+        if(charge>=limit){
+            beat++;
+            bell("SE003");
+            phase("back","Make space","Reset your stance.",blue,training?1:-1);
+        }
+    }
+    function step(dt){
+        if(!b || state=="intro")return;
+        if(state=="draw"){cut();return;}
+        if(voice){
+            if(coaching())return;
+            voice=null;st=0.;arm=false;refreshHints();
+            printf("[IAI] coach finished %S\n",state);
+        }
+        point();
+        local down=isDown("fire"),press=hit["fire"] && arm;
+        if(!down)arm=true;
+        if(autoMode)press=false;
+        if(state=="focus"){
+            footwork(dt,press);
+        }else if(state=="back"){
+            position();
+            if(st>=570.){
+                if(beat<spec.bars)phase("focus","Footwork","Tap on each gold mark. Keep circling.",gold);
+                else phase("ready","Attack","Start the timing bar. Your next strike decides the duel.",gold,2);
+            }
+        }else if(state=="ready"){
+            if(press || (autoMode && st>660.)){
+                cursor.setRect((W-width)*.5-2,H-83,5,32);
+                phase("aim","One strike","RED   Clean        YELLOW   Sloppy        GREEN   Miss",white,3);
+            }
+        }else if(state=="aim"){
+            // Judge the position the player actually saw, even after a slow render.
+            local pos=1.-Math.abs(1.-((st-dt>0.?st-dt:0.)/period)%2.);
+            deviation=Math.abs(pos-.5);
+            if(autoMode)press=st>100. && (autoMode=="lose" || (autoMode=="yellow"?deviation<clean+(margin-clean)*.8:deviation<clean*.85));
+            if(press){
+                grade=deviation<=clean?"red":deviation<=margin?"yellow":"green";
+                attack();
+            }else{
+                local u=1.-Math.abs(1.-(st/period)%2.);
+                cursor.setRect((W-width)*.5+width*u-2,H-83,5,32);
+            }
+        }
+    }
+    function close(){
+        if(cam && b.stage.camwork.cammots)b.stage.camwork.cammots.removeValue(cam);
+        if(voice && voice==r.voiceNow)r.voiceStop();
+        foreach(q in practice){
+            b.stage.scn.removeObject(q.blade);b.stage.scn.removeObject(q.cover);
+        }
+        foreach(o in moved){
+            local a=o.obj;
+            r.roadMotion.release(a);
+            a.animemap=o.map;
+            a.pos(o.p);a.setDir(o.h);a.matdirty=true;a.anime2({id="stand"});
+            if(a.nativeWeapon)a.nativeWeapon.setVisible(o.visible);
+        }
+        foreach(a in hidden)if(a.alive)a.setVisible(true);
+        if(help)::RPGMain.buttonhelp(help);
+        super.close();
+    }
+}
+local gameClass=KakitaDraw;
+::TurnBattleRunner.rtIaiNormalTurn <- ::TurnBattleRunner.battleTurn;
+::TurnBattleRunner.battleTurn <- function(){
+    local cfg=battledata?bouts[battledata["gid"]]:null;
+    if(!cfg || stage.mapid!=cfg.arena || length(enemies)!=1 || enemies[0].dataid!=cfg.enemy ||
+        r.arenaActive())return rtIaiNormalTurn();
+    local pc=members.find(@(p)p && p.dataid==(cfg["sayo"]?"P107":"P101"));
+    if(!pc)return rtIaiNormalTurn();
+    local game=gameClass(::rootview.findChild("stageui")),fail=null;
+    try{
+        game.setUp(this,cfg,pc);
+        while(!game.done){
+            sleep(20);
+            if(game.shotreq){
+                local path=game.shotreq;game.shotreq=null;
+                r.rtshot(path);
+            }
+        }
+    }catch(ex){fail=ex;}
+    game.close();
+    if(fail || game.err){
+        if(fail)printexception(fail);
+        printf("[IAI] FAILED\n");
+        stopBattle(-1);checkBattleEnd();
+    }
+    local e=enemies[0],won=game.result==1;
+    printf("[IAI] resolved X%d %S actor%S\n",battledata.gid,won?"WIN":"LOSS",pc.dataid);
+    if(won && game.sayo && game.hard && game.grade=="red" && !::rpgstat.etc["riverWindWon"]){
+        ::rpgstat.addItemID("A220",1,1);
+        ::rpgstat.etc.riverWindWon<-true;
+        printf("[IAI] River Wind Kimono awarded\n");
+    }
+    if(!won){
+        pc.HP=game.wood || game.dock || game.father?Math.max(1,pc.HP-1):0;
+        stopBattle(-1);checkBattleEnd();
+    }
+    e.HP=Math.max(1,e.HP-1);
+    if(game.dock || (game.wood && !game.training)){
+        stopBattle(1);checkBattleEnd();
+    }
+    if(game.father){
+        r.firstBlood(e,"iaijutsu");
+        e.escaped=true;
+        r.state(e).surrendered<-true;
+        printf("[RT] Masanori yields\n");
+    }
+    r.yieldPose(this,e);
+    // Nonlethal victory. Let the normal awards screen handle experience and drops once.
+    result=1;
+    showVictoryUI();
+    printf("VICTORY!!!!!!!!!!!!!!!\n");
+    throw "battleend";
+};

@@ -100,7 +100,7 @@ well.direct<-function(q,put,ease){
     }else if(k=="drink")q.aim=[44.5,2.859,9.008,1.052,-131.,18.];
     else if(k=="scars"){
         local reveal=ease((f-193.)/9.);
-        if(reveal>0.)show(f<231.?p.scar:p.healed,x+.137,y+.621,z+.253,2.02,0.,0.,reveal);
+        if(reveal>0.)show(f<231.?p.scar:p.healed,x+.16,y+.635,z+.253,.59,0.,0.,.47*reveal);
         q.aim=[44.637,2.726,9.073,.493,-141.,39.];
     }else q.aim=[44.5,3.05,8.944,1.081,149.,8.];
     light(q,44.56,3.467,9.468,1.22,0xb8e2ffff);

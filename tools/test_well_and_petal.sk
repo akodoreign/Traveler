@@ -1,0 +1,25 @@
+// Watch the actual event owner, its visible pieces and field cleanup.
+local r=::Rokugan;
+if(::rpgstage.mapid=="M903"){
+    r.fJoinAll();
+    newthread().start(@(){
+        local seen={}, shots={water=890,warn=700,tiger=950,drink=2500,scars=1490,quiet=820,answer=650,
+                              cold=600,ask=660,wait=1860,petal=1660,half=720};
+        while(true){
+            sleep(24);
+            local st=::rpgstage;
+            if(!st || st.battle || (st.mapid!="M421" && st.mapid!="M615"))continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !shots[q.key] || seen[q.key] || q.ms<shots[q.key])continue;
+            local n=0;
+            foreach(k,p in q.props)if(p.visible)n++;
+            seen[q.key]<-true;
+            printf("[PILGRIM] %S %S props%d reader%d\n",st.mapid,q.key,n,int(!!q["reader"] && q.reader.body.visible));
+            r.rtshot("tmp/rt_shot/bot_pilgrim_"..q.key..".raw");
+        }
+    });
+}else{
+    local st=::rpgstage,q=st.rtForestRoad,n=0;
+    if(q)foreach(parts in [q.props,q.cast])foreach(k,p in parts)if(p.visible)n++;
+    printf("[PILGRIM] %S clear%d objects%d hero%d party%d\n",st.mapid,int(!q || (!q.owner && !q["reader"])),n,int(st.player3d.visible),r.partyCount());
+}

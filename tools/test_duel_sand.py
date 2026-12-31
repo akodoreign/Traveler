@@ -81,7 +81,7 @@ def engine(k):
         with slot.open("xb") as f:f.write(raw)
     try:
         _,late=playbot._launch(tag,*loc,plan,vars_=flags,lead=leader,party=party,lv=level,
-                hidden=True,laptop=True,quiet=True,fast=True,choice=choice,extra=args,secs=327)
+                hidden=True,laptop=True,quiet=True,fast=True,choice=choice,extra=args,secs=327,mini="lose" if k in ("fall","prior") else None)
         assert not late
         if k in SAVE_AT:
             p=Path(playbot.TOOL)/file
@@ -146,7 +146,7 @@ def verify(k):
     assert re.search(r" G(\d+) ",data[-1])[1][4:6]=="10"
     assert data[-1].startswith("read M509 ") and " U0 D0 E0 "in data[-1]
     assert re.search(r" T(\S+) ",data[0])[1]==re.search(r" T(\S+) ",data[-1])[1]
-    for text,yes in [("Your left foot still hesitates.",True),("open his guard",True),
+    for text,yes in [("Your left foot still hesitates.",True),("One cut for first blood",True),
                     ("You gave me the play.",prior),("goes in the brazier tonight",not prior),
                     ("looks at the red line",win),("The foot didn't hesitate",win),
                     ("He sheathes his sword.",win),("The play stays in Rensei's sleeve.",win and not prior),

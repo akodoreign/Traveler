@@ -53,7 +53,7 @@ def stage(maps):
     assert ev["#7#"]["mdlid"]=="EP306" and ev["#3#"]["mdlid"]=="EP305"
     assert rows[0]==setv("G430") and rows[1]["text"].startswith("White sand.")
     assert "left foot" in rows[2]["text"]
-    alert,=(i for i,c in enumerate(rows) if c.get("text","").startswith("A formal duel."))
+    alert,=(i for i,c in enumerate(rows) if c.get("text","").startswith(("A formal duel.", "Watch his guard. One cut for first blood.")))
     battle,=(c for c in rows if c["cmd"]=="cmd_battle1")
     assert (battle["gid"],battle["losefunc"])==(47,1)
     result=rows[-3]
