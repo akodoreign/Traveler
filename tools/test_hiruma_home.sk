@@ -20,11 +20,11 @@ local observe=function(key){
 if(::rpgstage.mapid!="M903")observe("field");
 if(!r["watchHeir"]){
     r.watchHeir<-true;
-    if(tag=="heir_eight" && ::rpgstage.mapid=="M903"){
+    if(["heir_eight","heir_gather","heir_rematch","heir_return"].indexOf(tag)>=0 && ::rpgstage.mapid=="M903"){
         r.fJoinAll();
         if(!::rpgvar.G1363 || r.fBits() || r.partyCount()!=8)throw "Incomplete reunion";
     }
-    if(tag=="heir_rapid" || tag=="heir_retry" || tag=="heir_ashstop"){
+    if(tag=="heir_rapid" || tag=="heir_retry" || tag=="heir_ashstop" || tag=="heir_rematch"){
         ::RPGStageEventRunner._heirBattle<-::RPGStageEventRunner.enterBattle;
         ::RPGStageEventRunner.enterBattle<-function(cmd){
             local st=::rpgstage;

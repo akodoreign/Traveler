@@ -65,13 +65,17 @@ local line=function(q,x,y,z,f,ease){
 };
 local bailey={slot="oiled_map",roles={heir="P100",sayo="P107"},cover=[],prefix="heir_",
     props=["bag","map","left","right","stone"],mesh=mesh,motion={work="native_environment/heir_hands"},releaseCourt=release};
+local atGate=[[7.37,4.5,11.29,1.09],[6.53,4.5,11.12,1.19],[5.77,4.5,11.57,1.36],
+              [7.41,4.5,12.97,2.24],[6.61,4.5,13.31,2.09],[5.81,4.5,13.06,1.97]];
 bailey.direct<-function(q,put,ease){
     local k=q.key,t=q.ms,x=8.46,y=4.5,z=11.82;
     show(q.props.stone,x,y,z);
     put(q.cast.sayo,x+.89,y,z+.34,-1.887);
     if(k=="gate"){
         put(q.cast.heir,x,y,z,-1.72+1.72*ease((t-814.)/750.));
-        q.aim=[7.19,y+1.12,12.25,4.35,-69.,21.];return;
+        q.aim=r.reunionWitnesses(q,put,atGate)?[7.31,y+.92,12.13,4.78,-31.,28.]:
+                                                [7.19,y+1.12,12.25,4.35,-69.,21.];
+        return;
     }
     local f=k=="open"?127.*m.unit(t/4010.):k=="years"?127.+7.*m.unit(t/1370.):
         k=="bones"?134.:k=="right"?134.+22.*ease(t/1440.):156.;
@@ -154,9 +158,12 @@ local smoke=function(q,t){
     }
 };
 local hall={slot="empty_throne",roles={heir="P100",judge="P102",oni="EP196"},
-    cover=[2],prefix="heir_",props=["bag","map","left","right","armour","hare","board","coal","ink0","ink1","ink2","ink3"],
+    cover=[2],prefix="heir_",props=["bag","map","left","right","armour","hare","gilt","board","coal","ink0","ink1","ink2","ink3"],
     mesh=mesh,motion={work="native_environment/heir_hands",fall="native_foe/EP196"},
     releaseCourt=release,retire=@(id)id==2 && ::rpgvar.G1218};
+local steps=[[18.77,4.525,12.32,.31],[21.25,4.525,12.21,-.31],
+             [18.28,4.525,11.46,.37],[21.76,4.525,11.39,-.35],
+             [19.23,4.525,11.25,.16],[20.8,4.525,11.19,-.15]];
 hall.direct<-function(q,put,ease){
     local k=q.key,t=q.ms,a=q.cast.heir,b=q.cast.oni,g=q.cast.judge,p=q.props;
     local x=20.,y=5.5,z=16.015;
@@ -172,7 +179,8 @@ hall.direct<-function(q,put,ease){
             k=="file"?481.+16.*m.unit(t/1210.):497.;
         show(p.armour,19.27,5.5,15.917,-.24);
         show(p.board,x,y,z);
-        show(p.hare,x-.143,y+.497+.193*ease((f-382.)/42.),z+.355,0.,Math.PI*ease((f-432.)/49.));
+        foreach(o in [p.hare,p.gilt])
+            show(o,x-.143,y+.497+.193*ease((f-382.)/42.),z+.355,0.,Math.PI*ease((f-432.)/49.));
         put(a,x,y,z,0.,q.bank.work,f);
         put(g,20.93,5.5,15.56,-1.04);
         smallLight(q,20.3,6.53,16.36,1.32);
@@ -199,9 +207,12 @@ hall.direct<-function(q,put,ease){
         r.roadSpeaker(q);return;
     }
     put(b,20.,5.5,16.,Math.PI);
-    put(a,19.617,4.5,12.889,.127);
-    put(g,20.458,4.5,12.642,-.121);
-    if(k=="dais" || k=="again")q.aim=[20.,5.681,14.73,3.556,12.,11.];
+    put(a,19.617,4.525,12.889,.127);
+    put(g,20.458,4.525,12.642,-.121);
+    if(k=="dais" || k=="again"){
+        q.aim=r.reunionWitnesses(q,put,steps)?[20.,5.756,13.55,4.793,7.,19.]:
+                                               [20.,5.681,14.73,3.556,12.,11.];
+    }
     else if(k=="sweet" || k=="laugh")q.aim=[20.,6.798,15.93,1.721,16.,7.];
     else{
         if(k=="stand" && !q["pointed"]){q.pointed<-true;a.anime2({id="point"});}

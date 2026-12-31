@@ -43,9 +43,36 @@
 	}
 };
 
+//	Older saves made after revisiting a road marker could lose the other seven on the way back
+//	to Hoshi. Restore only empty slots in an already reunited party. Never replace a companion,
+//	move a traveler, or interfere with a duel, a coda or a saved reserve.
+::Rokugan.restoreJoinedTravelers <- function(){
+	local v = ::rpgvar;
+	if( !v["G1801"] || !v["G1363"] || this.fBits() || (v["G1208"] && !v["G1206"]) ||
+		this.solo_party || this.sumai_party || this.pathsWalked() != 8) return false;
+	local m = ::rpgstat.members, map = ::rpgstat.playermap;
+	if( length( m) != this.PARTY_SLOTS || !m[0] || m.indexOf( null) < 0) return false;
+	local missing = [];
+	foreach( pid in this.TRAVELERS){
+		local p = map[pid];
+		if( !p || p.dataid != pid) return false;
+		if( m.indexOf( p) < 0) missing.append( p);
+	}
+	if( length( missing) != length( m.filter( @( p) !p))) return false;
+	local j = 0;
+	foreach( i, p in m) if( !p) m[i] = missing[j++];
+	printf( "[RT] Restored %d missing travelers after the reunion\n", j);
+	return true;
+};
+
 ::RPGStage._rt_launch_party <- ::RPGStage.launch;
 ::RPGStage.launch <- function( opt = null){
-	try{ ::Rokugan.fitParty(); ::Rokugan.partysig = ""; ::Rokugan.partyFlags(); }catch( ex){ printexception( ex); }
+	try{
+		::Rokugan.fitParty();
+		if( !this["battle"] && ::Rokugan.restoreJoinedTravelers()) ::Rokugan.fitParty();
+		::Rokugan.partysig = "";
+		::Rokugan.partyFlags();
+	}catch( ex){ printexception( ex); }
 	return this._rt_launch_party( opt);
 };
 ::RPGStage._rt_body_party <- ::RPGStage.updateStageBody;

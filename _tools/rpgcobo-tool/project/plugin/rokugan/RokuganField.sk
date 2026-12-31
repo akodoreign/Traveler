@@ -1765,8 +1765,9 @@ local returningToCourt = { stage = null };
 	this._rt_body_resume( dt);
 	try{ ::Rokugan.resumeTick( this); }catch( ex){ printexception( ex); }
 };
-//	The finale: the traveler who walked last leads (fJoinAll brings the other seven on the plain).
+//	The last traveler leads to Hoshi. Its reunion only runs once, even on a return via a chapter marker.
 ::Rokugan.pathFinale <- function(){
+	if( ::rpgvar["G1801"]) return;
 	this.combineRoadBags();
 	local p = ::rpgstat.members.find( @( v) v && ::Rokugan.TRAVELERS.indexOf( v.dataid) >= 0);
 	if( p) for( local i = 0; i < length( ::rpgstat.members); i++) ::rpgstat.members[i] = i == 0 ? p : null;
@@ -1804,8 +1805,7 @@ local returningToCourt = { stage = null };
 	local a = ::rpgstat.members.filter( @( v) v).map( @( v) v.dataid), b = this.fReserve().map( @( v) v.dataid);
 	printf( "[RT] party A %S | B %S\n", a.join( ","), b.join( ","));
 };
-//	F01: everyone arrives. Story companions go home (Yosai to the Guest call); Party A = the traveler who walked here
-//	plus the next three; the rest wait in Party B.
+//	Everyone arrives in two rows of four. Older saves can still have travelers in reserve.
 ::Rokugan.fJoinAll <- function(){
 	this.combineRoadBags();
 	local T = this.TRAVELERS, lead = ::rpgstat.members.find( @( v) v && T.indexOf( v.dataid) >= 0) || ::rpgstat.playermap["P100"];
@@ -1820,6 +1820,7 @@ local returningToCourt = { stage = null };
 	}
 	::rpgvar["G1160"] = b;
 	::rpgvar["G1363"] = true;										//	RokuganParty: 8 places from here on
+	this.fitParty();
 	this.fRefresh();
 };
 //	The epilogue (E01): one traveler walks their coda alone; the other seven wait in the reserve.

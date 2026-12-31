@@ -1,0 +1,47 @@
+// Set the strength of a scripted encounter once, before its first turn.
+// The room, group and enemy must all match. A four-member save, a guest
+// in a traveler slot or an interrupted solo coda retains its original fight.
+local fights = {
+    M808 = {gid=172, foes={E606={hp=82000}}},
+    M809 = {gid=173, foes={E607={hp=235000}}},
+    M886 = {gid=175, foes={E960={hp=41000, speed=188}}},
+    M814 = {gid=176, foes={E588={hp=8400, speed=275}, E589={hp=10560,n=2}}}
+};
+local roster = function(members) {
+    if(!::rpgvar.G1363 || ::Rokugan.fBits() || length(members)!=8)return false;
+    local seen={};
+    foreach(p in members){
+        if(!p || ::Rokugan.TRAVELERS.indexOf(p.dataid)<0 || seen[p.dataid])return false;
+        seen[p.dataid]<-true;
+    }
+    return true;
+};
+::Rokugan.hasReunionParty <- roster;
+::TurnBattleRunner.rtReunionChecked <- false;
+::TurnBattleRunner.rtReunionFight <- function(){
+    if(rtReunionChecked)return;
+    rtReunionChecked=true;
+    local row=fights[stage.mapid];
+    if(!row || !battledata || battledata["gid"]!=row.gid || !roster(members) || ::Rokugan.arenaActive())return;
+    local actual={};
+    foreach(e in enemies){
+        if(!e || !row.foes[e.dataid] || e.HP!=e.MAXHP)return;
+        actual[e.dataid]<-(actual[e.dataid]||0)+1;
+    }
+    foreach(id,t in row.foes)if(actual[id]!=(t["n"]||1))return;
+    foreach(e in enemies){
+        // RPGEnemy creates this private base score table in setDataID.
+        // updateScoreMap reuses it when effects change or a traveler falls.
+        local k=row.foes[e.dataid], base=e.basescoremap;
+        base.MAXHP=k.hp;
+        if(k["speed"])base.AGI=k.speed;
+        e.updateScoreMap();
+        e.HP=e.MAXHP;
+        printf("[RT] reunion %S X%d %S HP%d AGI%d\n",stage.mapid,row.gid,e.dataid,e.MAXHP,e.AGI);
+    }
+};
+::TurnBattleRunner.rtBeforeReunion <- ::TurnBattleRunner.setupCharas;
+::TurnBattleRunner.setupCharas <- function(){
+    this.rtBeforeReunion();
+    this.rtReunionFight();
+};

@@ -18,6 +18,10 @@ local read=function(key){
 if(::rpgstage.mapid=="M464")read("field");
 if(!r["watchOrochi"]){
     r.watchOrochi<-true;
+    if(name=="deep_eight" && ::rpgstage.mapid=="M903"){
+        r.fJoinAll();
+        if(!::rpgvar.G1363 || r.fBits() || r.partyCount()!=8)throw "Incomplete reunion";
+    }
     if(name=="deep_rail" || name=="deep_wreck"){
         ::RPGStageEventRunner._deepBattle <- ::RPGStageEventRunner.enterBattle;
         ::RPGStageEventRunner.enterBattle <- function(cmd){

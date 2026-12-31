@@ -204,9 +204,42 @@ def sword(folder):
     (folder/"heir_hare.pm").write_bytes(native.replace(b"W157.mdl",b"heir_hare.mdl"))
 
 
+def gilt_hare(folder):
+    """Field close-up only. The relief fits the outer ring of the actual W157 guard."""
+    g=Mesh()
+    # Millimetres in the plane of the turned tsuba. The vertical post at the
+    # centre, two feet and the rim just behind the tail anchor the silhouette.
+    def stud(z,y,r,col=GOLD,h=.0387,flat=1.):
+        g.tube("ink",(.0355,-y*.001,z*.001),(h,-y*.001,z*.001),r*.001,16,col=col,squash=flat)
+    def bar(z,y,s,t,r,col=GOLD,h=.037):
+        g.tube("ink",(h,-y*.001,z*.001),(h,-t*.001,s*.001),r*.001,10,col=col)
+    stud(-20,21,2.7,PAPER)
+    bar(-14,20,-6,23,4.)
+    bar(-6,23,6,22,4.5)
+    stud(-12,21,6.1,(248,183,74),.041)
+    bar(-13,18,-19,14,1.7)
+    bar(-19,14,-25,15,1.6)
+    bar(-10,17,-23,11,1.3)
+    bar(2,19,10,15,1.6)
+    bar(10,15,21,16,1.4)
+    bar(5,20,17,17.5,1.4)
+    bar(17,17.5,25,19,1.2)
+    stud(10,23,5.1,(250,193,86),.041)
+    stud(14,22,2.6)
+    bar(8,26,-4,30,1.6,PAPER)
+    bar(9,25,-4,26,1.4)
+    stud(11,24,1.12,DARK,.042)
+    stud(16,22,.82,DARK,.04)
+    name="heir_gilt"
+    data,lo,hi=smdl(precise(g),["ink"])
+    (folder/(name+".mdl")).write_bytes(data)
+    (folder/(name+".pm")).write_text(pm(name,lo,hi,[("ink",.48,TEX["ink"])]),encoding="utf-8")
+
+
 def build(overlay):
     folder = Path(overlay)/"resource/native_environment"
     folder.mkdir(parents=True,exist_ok=True)
+    gilt_hare(folder)
     parts = {"stone":split_stone(), "bag":bag(), "roller":roller(), "map":chart(),
              "shelf":shelf(), "board":board(), "coal":bar(True), "line":bar(False), "armour":armour(), "ash":ash()}
     parts.update({f"tablet{i}":tablet(i) for i in range(4)})

@@ -1,0 +1,23 @@
+// Show the current party at wide establishing shots. The close cameras
+// stay with their speakers. Cached members have the same lifetime as q.cast.
+local r=::Rokugan;
+r.reunionWitnesses<-function(q,put,marks){
+    if(!r.hasReunionParty(::rpgstat.members))return false;
+    local i=0;
+    foreach(p in ::rpgstat.members){
+        local lead=false;
+        foreach(key,id in q.dir.roles)if(id==p.dataid)lead=true;
+        if(lead || i>=length(marks))continue;
+        local tag="rear_"..p.dataid;
+        local b=q.cast[tag],a=marks[i++];
+        if(!b){
+            b=r.createNativeChara(p.data,p);
+            if(!b || !b.nativeBody)continue;
+            b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+            ::rpgstage.scn.addObject(b);
+            q.cast[tag]<-b;
+        }
+        put(b,a[0],a[1],a[2],a[3]);
+    }
+    return true;
+};

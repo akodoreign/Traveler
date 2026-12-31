@@ -106,6 +106,8 @@ import orochi_return
 import shrine_return
 import hiruma_home
 import hiruma_return
+import shahai_promise
+import well_and_petal
 import camp_fire
 import stockade_dusk
 import shrine_welcome
@@ -365,6 +367,8 @@ def apply(maps, gvars):
     shrine_return.stage(maps)
     hiruma_home.stage(maps)
     hiruma_return.stage(maps)
+    shahai_promise.stage(maps)
+    well_and_petal.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)
     first_stance.stage(maps)

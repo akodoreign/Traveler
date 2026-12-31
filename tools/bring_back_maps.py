@@ -10,6 +10,8 @@ STEP, CORD, ASKED, PAID = ("G1691", "G1692", "G1693", "G1694")
 SEARCH, PAUSE, RETURN, SURVEY, CHART = range(1, 6)
 SCOUT = "EP659"
 ORIGINAL = "Nobody's gone this deep since the Hiruma lost their castle. Bring back maps. Bring back yourselves."
+# The same guard speaks before and after the travelers find Shiro Hiruma.
+GREETING = "Fifteen generations since we lost Shiro Hiruma. Bring back maps. Bring back yourselves."
 
 
 def speech(key):
@@ -53,7 +55,7 @@ def stage(n):
 
 def offer():
     return [either([flag(ASKED)], speech("offer_repeat"),
-            [msg(ORIGINAL), *beat("ask", 790), *speech("offer"), setv(ASKED)]),
+            [msg(GREETING), *beat("ask", 790), *speech("offer"), setv(ASKED)]),
             prompt("offer", [*beat("point", 1380), *speech("accept"),
                               either([flag("G1244", 0)], [setv("G1244", 17)]), *stage(SEARCH)],
                    speech("decline"))]
@@ -70,10 +72,30 @@ def report(chart):
                 code(f'::Rokugan.hudNotice("Bring Back Maps complete. {pay:,} zeni.",6300);')])]
 
 
-def wall(rows):
+def guard(rows):
     old = rows["#3#"]
-    if old.get("msg") != ORIGINAL or old["mdlid"] != "EP347" or old["pos"] != [56, 3, 19, 2]:
+    if old.get("msg") not in (ORIGINAL, GREETING) or old["mdlid"] != "EP347" or old["pos"] != [56, 3, 19, 2]:
         raise ValueError("Check wall watch")
+    return old
+
+
+def refresh_greeting(rows):
+    """Update the two existing greetings without rebuilding the expedition."""
+    def greetings(block):
+        for c in block:
+            if c["cmd"] == "cmd_showmsg" and not c["name"] and c["text"] in (ORIGINAL, GREETING):
+                yield c
+            for child in c.get("cmdblocks", []):
+                yield from greetings(child)
+
+    line, = greetings(rows["#81#"]["page"][0]["cmdblock"])
+    guard(rows)["msg"] = GREETING
+    line["text"] = GREETING
+
+
+def wall(rows):
+    old = guard(rows)
+    old["msg"] = GREETING
     old["reqs0"] = [flag("G1207", False)]
     turn = [*speech("turn_back"), prompt("turn_back", stage(RETURN), speech("survey_reminder"))]
     check(rows, 80, [59.15, 3, 18.15, 2], SCOUT, [flag(STEP, RETURN, ">=")], [
@@ -129,3 +151,5 @@ def apply(maps, gvars):
             fn(rows)
         elif len(taken) != len(ids) or any(x.get("memo") != TAG for x in taken):
             raise ValueError("Occupied or incomplete Bring Back Maps events in " + mid)
+        elif mid == "M457":
+            refresh_greeting(rows)

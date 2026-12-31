@@ -32,6 +32,12 @@ FAST = False
 CSV = ""
 
 
+def reunion(level):
+    """fJoinAll fills both combat rows. Share the starter kits with the derived maps."""
+    gear = {(pid, slot): item for pid in ec.ALL8 for slot, item in zip((0, 3), ec.FKIT[pid])}
+    return level, ec.format_spec(ec.ALL8[0], ec.ALL8[1:], gear), "G1162=1,G1363=1"
+
+
 # map -> (Natsuko's expected level, companions present) - the join/leave points in gen_maps
 PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
          "M140": (18, "P123"), "M148": (21, "P123,P124,P120"), "M149": (22, "P123,P124,P120"),
@@ -77,23 +83,10 @@ PARTY = {"M102": (2, ""), "M130": (5, ""), "M131": (6, ""), "M132": (7, ""),
          "M419": (5, "lead P107", "G1039=1"), "M420": (6, "lead P107", "G1039=1"),
          # Ronin Ch4: Sayo alone on the pilgrim road (Excellent Katana from the Ch3 outfitter)
          "M437": (41, "lead P107;equip P107+0+W134", "G1039=1,G1092=4"),
-         # the finale: Party A of four travelers in the arrival kits (plugin FKIT), at the road's level
-         "M444": (51, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         # the finale, Act 2: the Shinomen (Party A in the arrival kits, a level or two on from the shrine)
-         "M447": (56, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         # the post-game deep Shadowlands (P1): Party A of the clear save, Lv 61-65, still in the arrival kits
-         "M458": (61, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         "M459": (63, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         "M461": (69, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         "M462": (72, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
-         "M460": (65, "party P101,P102,P103;equip P100+0+W127,P100+3+A116,P101+0+W131,P101+3+A141,P102+0+W144,"
-                      "P102+3+A141,P103+0+W134,P103+3+A135", "G1162=1"),
+         # At reunion and on the return to the Shadowlands all eight travel together.
+         "M444": reunion(51), "M447": reunion(56),
+         "M458": reunion(61), "M459": reunion(63), "M460": reunion(65),
+         "M461": reunion(69), "M462": reunion(72),
          "M254": (21, "lead P103;equip P103+0+W100"), "M261": (22, "lead P103;equip P103+0+W137"),
          "M266": (27, "lead P103;equip P103+0+W137,P103+4+A119"), "M269": (29, "lead P103;equip P103+0+W137,P103+4+A119", "G232=8"),
          "M270": (29, "lead P103;equip P103+0+W137,P103+4+A119", "G232=8"),

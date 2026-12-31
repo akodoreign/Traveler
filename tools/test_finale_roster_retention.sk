@@ -1,0 +1,91 @@
+// Isolated playbot checks. Only the checkpoint case writes a temporary test snapshot.
+local r = ::Rokugan, st = ::rpgstage, v = ::rpgvar, stat = ::rpgstat;
+local m = stat.members, pool = stat.playermap, ids = r.TRAVELERS;
+local arg = ::arguments.find(@(s) s.startsWith("-rtretain_"));
+if(!arg) throw "No roster test selected";
+local tag = arg.slice(10);
+local roster = @() m.map(@(p) p ? p.dataid : "-").join(",");
+if(st.mapid=="M151"){
+    local e=st.getEvent(89), a=e && e["rp3d"] ? e.rp3d : null;
+    local pos=st.player3d.pos;
+    printf("[RETAIN-CHECK] D%d at %.3f %.3f %.3f target %.3f %.3f %.3f\n",
+        st.searchdst && st.searchdst["event"] ? st.searchdst.event.evid : -1,
+        pos.x,pos.y,pos.z,a ? a.pos.x : -1.,a ? a.pos.y : -1.,a ? a.pos.z : -1.);
+}
+if(st.mapid=="M903" && tag=="masks"){
+    local initial=clone m;
+    local seed=function(i){
+        for(local n=0;n<8;n++) m[n]=null;
+        m[0]=pool[ids[i]];
+    };
+    local excluded=function(name){
+        local a=roster();
+        if(r.restoreJoinedTravelers() || roster()!=a) throw name;
+        printf("[RETAIN-EXCLUDE] %S\n",name);
+    };
+    foreach(i,pid in ids){
+        seed(i);
+        local other=pool[ids[(i+3)%8]];
+        m[6]=other;
+        if(!r.restoreJoinedTravelers() || m[0]!=pool[pid] || m[6]!=other) throw "Changed player slot";
+        foreach(t in ids) if(m.indexOf(pool[t])<0) throw "Traveler not present";
+        excluded("full-"..pid);
+    }
+    seed(4);
+    foreach(f in ["G1801","G1363","G1234","G1235","G1236","G1237","G1238","G1239","G1240","G1241"]){
+        local was=v[f];
+        v[f]=false;
+        excluded(f);
+        v[f]=was;
+    }
+    v["G1160"]=15;
+    excluded("reserve");
+    v["G1160"]=0;
+    v["G1208"]=true;
+    excluded("coda");
+    v["G1208"]=false;
+    r.solo_party=clone initial;
+    excluded("duel");
+    r.solo_party=null;
+    r.sumai_party=[clone initial,0,0,0];
+    excluded("sumai");
+    r.sumai_party=null;
+    m[2]=pool["P141"];
+    if(!m[2]) throw "Companion missing";
+    excluded("guest");
+    m[2]=m[0];
+    excluded("duplicate");
+    m[2]=null;
+    m[0]=null;
+    excluded("empty");
+    foreach(i,p in initial) m[i]=p;
+    printf("[RETAIN] guards complete\n");
+}else if(st.mapid=="M903" && tag=="again"){
+    r.fJoinAll();
+    local a=m[1];
+    m[1]=m[7]; m[7]=a;
+    r.fitParty();
+}else if(st.mapid=="M151" && tag=="saved"){
+    // Reproduce the old marker save before selecting the finale again.
+    if(r.partyCount()!=1 || m[0]!=pool["P104"]) throw "Unexpected old party";
+    foreach(f in ["G1800","G1801","G1363"]) v[f]=true;
+    v["G1398"]=4;
+    stat.stagemap[st.mapid] <- st.getSnapshot();
+    stat.mapid=st.mapid;
+    stat.savetime=Date.currentTime();
+    FileRef(::arguments[::arguments.indexOf("-rtretaindata")+1]).save(ObjectOutput.encode(stat));
+    v["G1398"]=0;
+    printf("[RETAIN] saved M151\n");
+}
+if(st.mapid=="M120"){
+    local mismatch=false;
+    foreach(i,id in ids){
+        local p=pool[id], k=m.indexOf(p);
+        local active=!!v["G%d"%(1320+i)];
+        printf("[RETAIN-SLOT] %S k%d v%d row%d\n",id,k,int(active),p.formation);
+        if(k<0 || !active || p.formation!=(k>=4 ? 1 : 0)) mismatch=true;
+    }
+    if(mismatch) throw "Traveler missing or stale";
+}
+printf("[RETAIN] %S %S G%d%d%d B%d N%d %S\n",tag,st.mapid,int(!!v["G1800"]),
+    int(!!v["G1801"]),int(!!v["G1363"]),r.fBits(),r.partyCount(),roster());

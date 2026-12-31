@@ -9,6 +9,7 @@ import uuid
 
 import bring_back_maps as d
 from postgame_maps_lines import LINES, MOODS
+from pack_voices import key
 import playbot
 from test_garden_night import OUT, PROJ, SAVE
 
@@ -155,7 +156,7 @@ def verify(k):
     if k in ("bend","home"):mark("M458 0.500 10.000")
     if k in ("home","reward","cut"):mark("M457 28.000 9.500")
     if k=="early":
-        assert end[1]=="3" and d.ORIGINAL in b and "Shinomen gate guard:" not in b
+        assert end[1]=="3" and d.GREETING in b and "Shinomen gate guard:" not in b
         return
     if k=="leave":assert LINES["reminder_found"][0][1] in b
     def images(*tags):
@@ -225,7 +226,7 @@ class MapsTests(unittest.TestCase):
         gate=self.maps["M445"]["event"]
         self.assertEqual(gate["#20#"]["reqs0"],[d.flag("G1207")])
         self.assertEqual(gate["#500#"]["reqs0"],[d.flag("G1801"),d.flag("G1207",False)])
-        self.assertEqual(self.wall["#3#"]["msg"],d.ORIGINAL)
+        self.assertEqual(self.wall["#3#"]["msg"],d.GREETING)
         self.assertEqual(self.wall["#3#"]["reqs0"],[d.flag("G1207",False)])
         self.assertEqual(self.wall["#3#"]["pos"],self.wall["#81#"]["pos"])
         self.assertEqual(self.wall["#3#"]["mdlid"],self.wall["#81#"]["mdlid"])
@@ -259,10 +260,33 @@ class MapsTests(unittest.TestCase):
                 if row.get("memo")==d.TAG:
                     self.assertEqual(row,target["event"][slot])
                 elif mid=="M457" and slot=="#3#":
-                    self.assertEqual(row["msg"],d.ORIGINAL)
+                    self.assertEqual(row["msg"],d.GREETING)
                     self.assertEqual(row["reqs0"],[d.flag("G1207",False)])
                 else:
                     self.assertEqual(row,before[slot])
+
+    def test_returning_expedition(self):
+        def announcement(wall):
+            intro, = [turn for turn in rows(wall["#81#"]["page"][0]["cmdblock"])
+                      if turn.get("text") in (d.ORIGINAL, d.GREETING)]
+            self.assertEqual(intro["name"], "")
+            return intro
+
+        original = deepcopy(self.maps)
+        wall = original["M457"]["event"]
+        wall["#3#"]["msg"] = announcement(wall)["text"] = d.ORIGINAL
+        expected = deepcopy(original)
+        wall = expected["M457"]["event"]
+        wall["#3#"]["msg"] = announcement(wall)["text"] = d.GREETING
+        for _ in range(2):
+            d.apply(original, deepcopy(self.vars))
+            self.assertEqual(original, expected)
+        voice = PROJ / "resource/voice_en"
+        index = json.loads((voice / "index.json").read_bytes())["lines"]
+        events = json.loads((voice / "events.json").read_bytes()).get("M457", {})
+        self.assertTrue({"3", "81"}.isdisjoint(events))
+        for line in (d.ORIGINAL, d.GREETING):
+            self.assertNotIn(key("", line), index)
 
     def test_dialogue(self):
         expected={(who,text,mood)for k,section in LINES.items()
@@ -272,7 +296,7 @@ class MapsTests(unittest.TestCase):
             for e in table.values():
                 if e.get("memo")==d.TAG:
                     for turn in rows(e["page"][0]["cmdblock"]):
-                        if turn["cmd"]=="cmd_showmsg" and turn["text"]!=d.ORIGINAL:
+                        if turn["cmd"]=="cmd_showmsg" and turn["text"]!=d.GREETING:
                             actual.add((turn["name"],turn["text"],turn.get("emo")))
         self.assertEqual(actual,expected)
         self.assertEqual(len(actual),31)

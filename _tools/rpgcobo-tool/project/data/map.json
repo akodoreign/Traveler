@@ -52953,7 +52953,7 @@
                               "y": 380
                             },
                             "text0": "Send her back with Daiyu.",
-                            "text1": "Keep her close."
+                            "text1": "Keep her close. Promise a rice cake."
                           }
                         ],
                         [
@@ -197305,11 +197305,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"cold\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Togashi Yosai",
                 "text": "Akuro taught me to sit still. He tried to change what he saw coming, and killed for it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"ask\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -197319,11 +197329,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"wait\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "At the High House of Light, Yosai waits on the cold stone. The Kami gives no answer.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"petal\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -197333,11 +197353,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"half\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Togashi Yosai",
                 "text": "That's either yes, or a very strange coincidence. I'll count it as half.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -853788,6 +853818,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"water\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -853795,11 +853830,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"warn\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Hiro",
                 "text": "Something's guarding it. I can feel it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wellAndPetal(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -853819,11 +853864,31 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"tiger\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The tiger spirit bows its head and fades. Hiro drinks the clean water; the red marks turn white.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"drink\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"scars\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"quiet\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -853833,11 +853898,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"answer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Sayo",
                             "text": "Good. I'd hate to have to Remedy a tiger.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wellAndPetal(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -930725,7 +930800,7 @@
         "mdlid": "EP347",
         "moveaction": "stop",
         "movespd": 4,
-        "msg": "Nobody's gone this deep since the Hiruma lost their castle. Bring back maps. Bring back yourselves.",
+        "msg": "Fifteen generations since we lost Shiro Hiruma. Bring back maps. Bring back yourselves.",
         "name": "*villager-3",
         "pop": null,
         "pos": [
@@ -932722,7 +932797,7 @@
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
-                                        "text": "Nobody's gone this deep since the Hiruma lost their castle. Bring back maps. Bring back yourselves.",
+                                        "text": "Fifteen generations since we lost Shiro Hiruma. Bring back maps. Bring back yourselves.",
                                         "uiclose": 2
                                       },
                                       {

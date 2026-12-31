@@ -1,0 +1,136 @@
+// The last two pilgrimages. Both actors belong to the current room's #500.
+// The quest keeps its original clock, battle, decision and completion checks.
+local r=::Rokugan,m=r.roadMotion;
+local cuts={water=[0.,0.,1760.],warn=[0.,0.,1170.],tiger=[0.,0.,2780.],
+    drink=[0.,164.,4550.],scars=[164.,269.,3070.],quiet=[269.,327.,1680.],answer=[327.,327.,1160.],
+    cold=[328.,352.,1170.],ask=[352.,382.,1240.],wait=[382.,459.,2830.],
+    petal=[459.,539.,2910.],half=[539.,588.,1580.]};
+local holds={};
+foreach(k,c in cuts)holds[k]<-c[2];
+local well={slot="old_stones",prefix="hush_",roles={sayo="P107",tiger="EP2610"},cover=[],
+    props=["well","ripple","cup","scar","healed"],
+    motion={palms="native_environment/hush_palms",bow="native_environment/hush_tiger"}};
+local stone={slot="cold_stone",prefix="hush_",roles={},cover=[],props=["slab","petal"],
+    motion={palms="native_environment/hush_palms"}};
+local show=function(o,x,y,z,h=0.,a=0.,b=0.,w=1.){
+    o.scale(.03125*w,.03125*w,.03125*w);o.pos(x,y,z);o.rot.setHPB(h,a,b);
+    o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local light=function(q,x,y,z,w,c){
+    if(!q["ray"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.88;l.spotout=-1.;
+        q.court<-::rpgstage.scn;q.court.addLight(l);q.ray<-l;
+    }
+    q.ray.setMatrix(Matrix().translate(x,y,z));q.ray.power=w;q.ray.color=c;
+};
+local release=function(q){
+    if(q["ray"]){q.ray.power=0.;q.court.removeLight(q.ray);q.ray=null;}
+    if(q["tiger"]){
+        local skin=q.tiger;
+        if(skin.mesh.vtx==skin.newskin)skin.mesh.vtx=skin.oldskin;
+        local a=q.cast.tiger;
+        a.fxtype=0;a.fxw=0.;a.fxspd=0.;q.tiger=null;
+    }
+    local p=q["reader"];
+    if(!p)return;
+    q.reader=null;
+    local b=p.body,st=p.stage,e=st.getEvent(500);
+    if(st!=::rpgstage || st.rtForestRoad!=q || !b || !b.alive || !e ||
+       e!=q.owner || e["rp3d"]!=b || e.page!=p.page)return;
+    b.setFieldNpcScale(p.scale);
+    b.animlayers.layers[0]=p.a;b.animlayers.layers[1]=p.b;b.manuaction=p.manual;
+    m.place(b,p.x,p.y,p.z,p.h);
+    if(b.nativeWeapon && b.nativeWeapon==p.gear)b.nativeWeapon.setVisible(p.shown && b.visible);
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.animating=b.nativeBody.animating=true;
+};
+local seat=function(q,put,x,y,z,f){
+    local st=::rpgstage,a=m.actor(st,500);
+    if(!a || !a.alive || (q["reader"] && q.reader.body!=a)){
+        if(st.rtForestRoad==q && st.mainevent==q.owner)r.forestRoad("end");
+        return false;
+    }
+    if(!q["reader"]){
+        local p=a.pos,v=a.animlayers.layers;
+        q.reader<-{stage=st,page=q.owner.page,body=a,scale=a.fieldNpcScale,
+            x=p.x,y=p.y,z=p.z,h=a.dir,a=v[0],b=v[1],manual=a.manuaction,gear=a.nativeWeapon,
+            shown=!!a.nativeWeapon && !!a.nativeWeapon.visible};
+        a.setFieldNpcScale(1.);
+        v[0]=null;v[1]=null;a.anime2({id="stand"});
+    }
+    put(a,x,y-(a["fieldSupport"]||0.),z,0.,q.bank.palms,f);
+    return true;
+};
+well.releaseCourt<-release;
+stone.releaseCourt<-release;
+local bank=[[42.55,2.106,8.38,1.13],[43.36,2.106,8.05,.83],[44.15,2.106,7.95,.31],
+            [44.92,2.106,7.95,-.28],[45.69,2.106,8.05,-.69],[46.41,2.106,8.36,-1.03],
+            [46.61,2.106,9.13,-1.27]];
+well.direct<-function(q,put,ease){
+    local k=q.key,p=q.props,t=q.ms,c=cuts[k],u=m.unit(t/c[2]),f=Math.lerp(c[0],c[1],u);
+    local x=44.5,y=2.10547,z=8.82;
+    if(!seat(q,put,x,y,z,f))return;
+    show(p.well,x,y,z+.82);
+    local wave=(q.clock%1740.)/1740.;
+    show(p.ripple,x,y+.291,z+.82,1.3*wave,0.,0.,.38+1.05*wave);
+    local h=ease((f-27.)/49.)-ease((f-113.)/49.);
+    local sip=ease((f-73.)/17.)-ease((f-99.)/17.);
+    show(p.cup,x,y+.5295+.291*h+.026*sip,z+.417-.205*h,0.,-.67*sip);
+    if(k=="water" || k=="warn" || k=="answer"){
+        put(q.cast.sayo,45.418,y,9.253,-2.14);
+        if(k=="water"){
+            q.aim=r.reunionWitnesses(q,put,bank)?[44.52,2.72,8.97,4.3,163.,36.]:
+                                                  [44.7,2.595,9.43,2.25,154.,48.];
+        }else if(k=="warn")q.aim=[44.54,2.98,8.92,1.23,162.,14.];
+        else q.aim=[45.378,3.25,9.26,1.33,69.,11.];
+    }else if(k=="tiger"){
+        local a=q.cast.tiger;
+        if(!q["tiger"]){
+            local body=a.nativeBody.mesh;
+            local skin=::getModelData(::getResource("/resource/native_environment/hush_tiger.mdl"));
+            q.tiger<-{mesh=body,oldskin=body.vtx,newskin=skin.vtx};
+            body.vtx=skin.vtx;
+        }
+        if(t<2560.){
+            put(a,42.82,2.124,9.25,Math.HPI,q.bank.bow,70.*m.unit(t/2270.));
+            a.fxtype=1;a.fxspd=0.;a.fxw=ease((t-1580.)/980.);
+        }
+        q.aim=[43.68,2.696,9.05,2.204,-163.,18.];
+    }else if(k=="drink")q.aim=[44.5,2.859,9.008,1.052,-131.,18.];
+    else if(k=="scars"){
+        local reveal=ease((f-193.)/9.);
+        if(reveal>0.)show(f<231.?p.scar:p.healed,x+.137,y+.621,z+.253,2.02,0.,0.,reveal);
+        q.aim=[44.637,2.726,9.073,.493,-141.,39.];
+    }else q.aim=[44.5,3.05,8.944,1.081,149.,8.];
+    light(q,44.56,3.467,9.468,1.22,0xb8e2ffff);
+    r.roadSpeaker(q);
+};
+stone.direct<-function(q,put,ease){
+    local c=cuts[q.key],u=m.unit(q.ms/c[2]),f=Math.lerp(c[0],c[1],u);
+    local x=35.,y=2.07,z=15.;
+    if(!seat(q,put,x,y,z,f))return;
+    show(q.props.slab,x,2.,z);
+    local a=ease((f-382.)/77.);
+    light(q,x-1.37+2.83*a,3.632,z+.64,1.72, a<.5 ? 0xffebc2ff : 0xffbd72ff);
+    if(q.key=="cold")q.aim=[35.,2.81,15.06,2.02,140.,18.];
+    else if(q.key=="ask")q.aim=[35.,3.121,15.047,1.09,-164.,9.];
+    else if(q.key=="wait")q.aim=[35.,2.663,15.013,2.31,138.,22.];
+    else{
+        local v=m.unit((f-459.)/68.),fall=1.-v;
+        local dx=.24*fall*Math.cos(v*10.);
+        show(q.props.petal,x+dx+.016,y+.449+1.003*fall,z+.247+.174*fall*Math.sin(v*8.),
+            v*9.,.84*Math.sin(v*10.)*fall,2.31*fall);
+        if(q.key=="petal")q.aim=[x+dx,y+.449+1.003*fall,z+.23,.756,158.,34.];
+        else q.aim=[35.,3.066,15.12,1.24,163.,9.];
+    }
+    r.roadSpeaker(q);
+};
+r.wellAndPetal<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || (st.mapid!="M421" && st.mapid!="M615"))return;
+    local d=st.mapid=="M421"?well:stone;
+    local first=k=="water" || k=="tiger" || k=="cold";
+    if(first && !m.actor(st,500))return;
+    r.holdRoadVisit(st,500,d,k,holds,first);
+};

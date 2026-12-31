@@ -19,16 +19,17 @@ WIN=("ash480 ash1510 ash2928 guard845 turn407 turn1823 turn2650 turn3718 file848
      "draw611 draw2822 draw4001 draw5186 draw6350 draw7218 draw7727 father1393 home990").split()
 CHECK=["wait 3120","face 48 32","wait 855","hold z 105"]
 MID=["wait 2260",TRACE]
+FULL=("eight","gather","rematch","return")
 
 
 def engine(k):
     import playbot
-    assert k in ("road","stop","prior","hall","eight","loss","retry","rapid","ashstop")
+    assert k in ("road","stop","prior","hall","loss","retry","rapid","ashstop",*FULL)
     tag="heir_"+k
     flags="G060=12,G1207,G1801,G1215"
-    if k=="eight":flags+=",G1162=1"
+    if k in FULL:flags+=",G1162=1"
     steps=["wait 6314",TRACE]
-    if k in ("road","stop","prior"):
+    if k in ("road","stop","prior","gather"):
         if k=="prior":flags+=",G1216,G1219"
         steps+=["warp M461 10 24","wait 3022","until G1216 22800","untilmap M461 40220",*MID,
                 "warp M462 48 30.8",*CHECK,"wait 1704","until G1219 31500","untilmap M462 30550",*MID]
@@ -36,7 +37,7 @@ def engine(k):
             steps+=["warp M461 10 24","wait 3819",TRACE,"warp M462 48 30.8",*CHECK,"wait 2651",TRACE]
     else:
         flags+=",G1216,G1219"
-        if k=="retry":
+        if k in ("retry","rematch"):
             flags+=",G1217"
             steps+=["warp M463 40 28","wait 3317","face 40 29","wait 914","hold z 112"]
         else:
@@ -48,7 +49,7 @@ def engine(k):
         steps+=["untilmap M463 402000",*MID]
     steps+=["shot "+tag+"_return","wait 620"]
     _,late=playbot._launch(tag,"M903",27.5,22.5,steps,vars_=flags,lead="P100",
-            party="" if k in ("loss","eight") else "P107,P102",lv={"loss":"1","eight":"75"}.get(k,"99"),
+            party="" if k=="loss" or k in FULL else "P107,P102",lv="75" if k in FULL else "1" if k=="loss" else "99",
             quiet=True,fast=True,hidden=True,laptop=True,secs=562,
             extra=[tag,"clock 11.5","encinc 0"]+(["tank"] if k=="hall" else []))
     assert not late
@@ -66,28 +67,31 @@ def verify(k):
     fields=[x for x in rows if x.startswith("field ")]
     released=[x for x in rows if x.startswith("released ")]
     assert all(" A0 P0 Q0 M1 " in x for x in fields+released)
-    party={"loss":"P100","eight":"P100P101P102P103P104P105P106P107"}.get(k,"P100P107P102")
+    party="P100P101P102P103P104P105P106P107" if k in FULL else "P100" if k=="loss" else "P100P107P102"
     assert all(x.endswith(" C"+party) for x in rows)
-    if k=="eight":
+    if k in FULL:
         assert "party A P100,P101,P102,P103,P104,P105,P106,P107 | B " in log
         assert not any("tank" in x for x in log.splitlines() if "[RT] arg " in x)
-    assert log.count("[HEIR-PROBE]")==int(k in ("rapid","retry","ashstop"))
-    if k in ("road","stop","prior"):
+        shot={"gather":"gate711","rematch":"again712"}.get(k,"dais815")
+        assert any(x.startswith(shot+" ") and (" A8 " if k=="gather" else " A9 ") in x for x in rows),rows[0]
+    assert log.count("[HEIR-PROBE]")==int(k in ("rapid","retry","ashstop","rematch"))
+    if k in ("road","stop","prior","gather"):
         assert len(fields)==(4 if k=="road" else 2)
         assert all((" K1 " in x)==(" M462 " in x) for x in fields)
         assert log.count("Thirty years of work.")==int(k!="prior")
         assert log.count("It takes a long time.")==int(k!="prior")
-        assert log.count("The Hiruma tablets stand in their rows again.")==int(k!="stop")
+        assert log.count("The Hiruma tablets stand in their rows again.")==int(k in ("road","prior"))
         expected=[] if k=="prior" else ROAD[:3]+KEEP[:4] if k=="stop" else ROAD+KEEP
         assert "G1100" in fields[-1]
     else:
         assert len(fields)==1
-        assert log.count("[RT] ARRIVE M808")==int(k in ("hall","eight","loss"))
+        assert log.count("[RT] ARRIVE M808")==int(k in ("hall","eight","loss","return"))
+        if k=="return":assert log.count("[RT] reunion M808 X172 E606")==1
         assert log.count("Got the Hare Sword.")==int(k!="loss")
-        assert log.count("You brought a map.")==int(k!="retry")
+        assert log.count("You brought a map.")==int(k not in ("retry","rematch"))
         assert log.count("It leads home.")==int(k!="loss")
         assert ("G1110" if k=="loss" else "G1111") in fields[-1]
-        expected=(["again712"] if k=="retry" else HALL)+(
+        expected=(["again712"] if k in ("retry","rematch") else HALL)+(
             ["laugh861"] if k=="loss" else WIN[:2] if k=="ashstop" else WIN)
     assert len(released)==(2 if k=="stop" else int(k=="ashstop"))
     actual=[x.split()[0] for x in rows if x not in fields+released]
