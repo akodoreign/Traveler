@@ -1,0 +1,64 @@
+// The two short hall controls inject a test result at the actual call site.
+// 'hall' and 'loss' use the unmodified combat runner.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtheir_"));
+if(!arg)throw "Hiruma tag missing";
+local tag=arg.slice(3);
+local observe=function(key){
+    local st=::rpgstage,v=::rpgvar,q=st.rtForestRoad,N=0,P=0,C="",tablets=0;
+    if(q){
+        foreach(k,b in q.cast)if(b.visible)N++;
+        foreach(k,b in q.props)if(b.visible){
+            P++;
+            if(k.startsWith("tablet"))tablets++;
+        }
+    }
+    foreach(b in ::rpgstat.members)if(b)C+=b.dataid;
+    printf("[HEIR] %S %S G%d%d%d%d A%d P%d Q%d M%d T%d K%d C%S\n",key,st.mapid,
+        int(!!v.G1216),int(!!v.G1219),int(!!v.G1217),int(!!v.G1218),
+        N,P,int(!!q && !!q.owner),int(!!st.player3d.visible),tablets,int(!!st.rtHirumaNames),C);
+};
+if(::rpgstage.mapid!="M903")observe("field");
+if(!r["watchHeir"]){
+    r.watchHeir<-true;
+    if(tag=="heir_eight" && ::rpgstage.mapid=="M903"){
+        r.fJoinAll();
+        if(!::rpgvar.G1363 || r.fBits() || r.partyCount()!=8)throw "Incomplete reunion";
+    }
+    if(tag=="heir_rapid" || tag=="heir_retry" || tag=="heir_ashstop"){
+        ::RPGStageEventRunner._heirBattle<-::RPGStageEventRunner.enterBattle;
+        ::RPGStageEventRunner.enterBattle<-function(cmd){
+            local st=::rpgstage;
+            if(!st || st.mapid!="M463" || st.mainevent!=this ||
+                (st.getEvent(3)!=this && st.getEvent(4)!=this) ||
+                cmd["mapid"]!="M001" || cmd["gid"]!=172)return this._heirBattle(cmd);
+            ::RPGStageEventRunner.enterBattle<-::RPGStageEventRunner._heirBattle;
+            ::rpgvar.RESULT=1;
+            printf("[HEIR-PROBE] Simulated X172 win %S\n",tag);
+        };
+    }
+    local seen={},shots={
+        gate=[711],open=[754,1689,2713,3862],years=[691],bones=[374,1690],right=[1248],finish=[939],
+        scattered=[690],names=[614,1737,3480,5194,6920],bow=[803],warm=[1228],
+        dais=[815],sweet=[641],still=[778],champion=[1193],stand=[566],again=[712],
+        ash=[480,1510,2928],guard=[845],turn=[407,1823,2650,3718],file=[848],kept=[236],
+        draw=[611,2822,4001,5186,6350,7218,7727],father=[1393],home=[990],laugh=[861]
+    };
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && (st.mapid=="M461" || st.mapid=="M462" || st.mapid=="M463")?st.rtForestRoad:null;
+            if(!q || !q.owner || !shots[q.key])continue;
+            foreach(t in shots[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                observe(name);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if((tag=="heir_stop" && (name=="names3480" || name=="open1689")) ||
+                   (tag=="heir_ashstop" && name=="ash1510")){
+                    r.forestRoad("end");observe("released");break;
+                }
+            }
+        }
+    });
+}

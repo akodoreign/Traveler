@@ -97,6 +97,8 @@ def verify_assets(directory, roster):
         expected.add("kakita_void.mot")
     if (directory / "spear_void.mot").is_file():
         expected.add("spear_void.mot")
+    if (directory / "razor_dive.mot").is_file():
+        expected.add("razor_dive.mot")
     if (directory / "heart_listens.mot").is_file():
         expected.add("heart_listens.mot")
     if (directory / "ide_song.mot").is_file():

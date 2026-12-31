@@ -103,6 +103,9 @@ import river_table
 import shinomen_trace
 import orochi_water
 import orochi_return
+import shrine_return
+import hiruma_home
+import hiruma_return
 import camp_fire
 import stockade_dusk
 import shrine_welcome
@@ -359,6 +362,9 @@ def apply(maps, gvars):
     shinomen_trace.stage(maps)
     orochi_water.stage(maps)
     orochi_return.stage(maps)
+    shrine_return.stage(maps)
+    hiruma_home.stage(maps)
+    hiruma_return.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)
     first_stance.stage(maps)

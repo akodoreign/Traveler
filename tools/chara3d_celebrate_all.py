@@ -13,6 +13,7 @@ import tempfile
 from chara3d_sheet import blender_exe
 from rig3d import ROOT
 import celebrations as show
+import celebration_cloth as cloth
 
 OUT = ROOT / "_tools/rpgcobo-tool/project/resource/native_celebrate"
 
@@ -40,7 +41,7 @@ def verify():
         raise ValueError(f"Missing celebration assets {sorted(expected - actual)}; unexpected {sorted(actual - expected)}")
     for name in banks:
         with (OUT / name).open("rb") as stream:
-            if stream.read(4) != b"SMOT":
+            if not cloth.PANELS.issubset(cloth.split(stream.read())[0]):
                 raise ValueError(f"Invalid motion file: {name}")
     for name in prop_names():
         if f'modeldata = "{name}.mdl"' not in (OUT / f"{name}.pm").read_text() or not (OUT / f"{name}.mdl").stat().st_size:
@@ -65,12 +66,14 @@ def verify():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--solver", type=Path, default=ROOT / "tools/cpp/bin/cloth_motion.exe")
     args = parser.parse_args()
     if not args.check:
         OUT.mkdir(parents=True, exist_ok=True)
         blender({"out": str(OUT), "groups": list(show.GROUPS)})
         (OUT / "index.json").write_text(json.dumps(show.index(), indent=1, sort_keys=True) + "\n", encoding="utf-8",
                                         newline="\n")
+        cloth.build(OUT.parents[1], args.solver, OUT)
     else:
         blender({"out": str(OUT), "groups": list(show.GROUPS), "check_only": True})
     verify()

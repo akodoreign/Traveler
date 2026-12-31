@@ -1,0 +1,70 @@
+// Exercise the actual result-screen animation selector, weapon group and live skin.
+sleep(1800);
+local b=::rpgstage.battle, lead=b.getChara3D(b.members[0]), foe=b.getChara3D(b.enemies[0]);
+local center=Vector3D(lead.pos).add(foe.pos).scale(.5);
+lead.setVisible(false); foe.setVisible(false);
+class VictoryProbeCamera extends RPGCameraMotion {
+    aim=null;
+    function update(dt){}
+    function modifyCamera(cw){cw.to.add(Vector3D(aim).sub(cw.to));cw.zoom*=.39;}
+}
+local cam=VictoryProbeCamera({});
+cam.aim=Vector3D(center).add(0,.95,0);
+::rpgstage.camwork.addMotion(cam);
+local clips=0, samples=0, variants=0;
+foreach(row, ids in [["P100","P101","P102","P103"],["P104","P105","P106","P107"]]){
+    local actors=[];
+    foreach(slot,id in ids){
+        local actor=RPG3DObject.create3DObject(::rpgstat.playermap[id].data);
+        ::rpgstage.scn.addObject(actor);
+        actors.append(actor);
+        actor.pos(center.x+(slot-1.5)*1.65,center.y,center.z);
+        actor.setDir(2.85);
+        local body=actor.nativeBody, hip=body.findBone("pelvis"), pick=null;
+        foreach(name,variant in actor.celebration.variants){
+            ::Rokugan.celebrationForce<-name;
+            if(!pick || name=="drop" || name=="recount")pick=name;
+            actor.anime2(#{id="stand"});
+            actor.celebrationRun=null;
+            local layer=actor.anime2(#{id="victory"});
+            foreach(i,segment in variant.chain){
+                if(i>0){
+                    actor.celebrationRun.i=i;
+                    layer=actor.playCelebration();
+                }
+                if(!layer || layer.id!=("_native_victory_"..segment))throw Exception("WAIST FAIL clip "..id);
+                local spec=actor.celebration.segments[segment];
+                layer.locked=1; layer.weight=1.;
+                actor.animlayers.layers[1]=null;
+                foreach(t in [0.,.25,.5,.75,1.]){
+                    layer.frametime=spec.st+(spec.en-spec.st)*t;
+                    actor.animlayers.integrateBonePoses(body.bones,body.gmat,true);
+                    actor.updateTravelerWidth();
+                    local inv=Matrix();
+                    hip.mat.invert34u(inv);
+                    for(local j=0;j<8;j++){
+                        local panel=body.findBone("skirt"..j.."a");
+                        local p=panel.mat.getTranslation(Vector3D()).transform(inv);
+                        if(Math.abs(p.y+3.)>.04 || p.length()<9. || p.length()>14.)
+                            throw Exception("WAIST FAIL "..id.." "..segment.." "..j.." at "..p);
+                        samples++;
+                    }
+                }
+                layer.locked=0;
+                clips++;
+            }
+            variants++;
+        }
+        actor.anime2(#{id="stand"});
+        actor.celebrationRun=null;
+        ::Rokugan.celebrationForce<-pick;
+        actor.anime2(#{id="victory"});
+        printf("[WAIST] %S %S %S\n", id, actor.celebration.key, pick);
+    }
+    sleep(1150);
+    ::Rokugan.rtshot("tmp/rt_shot/bot_waist_"..(row?"second":"first")..".raw");
+    foreach(a in actors)a.setVisible(false);
+}
+::Rokugan.celebrationForce<-null;
+if(variants<17)throw Exception("WAIST FAIL missing variants");
+printf("[WAIST] COMPLETE %d variants %d clips %d anchors\n",variants,clips,samples);

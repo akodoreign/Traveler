@@ -61,9 +61,149 @@ local trail = function( stage, point){
 	fx.startParticle();
 };
 
+// Dancing the Razor's Edge. The clip, arc, hit and camera share one frame clock.
+// The Akodo school still uses the original running thrust.
+local diveMotion = "/resource/native_chara/razor_dive.mot";
+local diveTips = decodeJSON( ::getResource( "/resource/native_chara/ability/weapon-tips.json").loadData());
+local divePose = function( rp, layer, frame){
+	layer.frametime = frame;
+	rp.animlayers.integrateBonePoses( rp.nativeBody.bones, rp.nativeBody.gmat, true);
+	rp.updateTravelerWidth();
+};
+
+// Freeze the equipped shaft at the instant of purchase. The copy is a visual
+// child of the striker's stationary battle anchor, outside her moving skeleton.
+local leaveYari = function( rp, body, weapon){
+	local id = rp.nativeWeaponPath;
+	local path = "/resource/native_weapons/fitted/" .. rp.nativeKey .. "/" .. id;
+	if( !::getResource( path .. ".pm") || !::getResource( path .. ".mdl")) path = "/resource/native_weapons/" .. id;
+	if( id == "trav_natsuko_weapon") path = "/resource/native_chara/" .. id;
+	if( id == "weapon_yari") path = "/resource/native_gear/" .. id;
+	if( !::getResource( path .. ".pm")) return null;
+	local fixed = SK3DObject( path .. ".pm"), bones = [];
+	foreach( material in fixed.getMaterials()){
+		if( material.mtype == 0) material.mtype = 3;
+	}
+	foreach( source in weapon.mesh.bones){
+		local b = Bone();
+		b.parts = source.parts;
+		b.name = source.name;
+		b.invbindpose = source.invbindpose;
+		b.mat = Matrix();
+		b.mat.set( source.mat);
+		bones .. b;
+	}
+	fixed.mesh.bones = bones;
+	fixed.pos( body.pos);
+	fixed.scale << body.scale;
+	fixed.rot << body.rot;
+	fixed.matdirty = true;
+	rp.addChild( fixed);
+	return fixed;
+};
+
+::SkillCommand._rt_razorDive <- function( dmg, battle, rp, dst, plan){
+	local stage = ::rpgstage, body = rp.nativeBody, weapon = rp.nativeWeapon;
+	local row = diveTips[rp.nativeWeaponPath];
+	if( !weapon || !row || !length( weapon.mesh.bones)) return false;
+	local home = Vector3D( body.pos), homeRot = Quaternion(), inverse = Matrix();
+	homeRot << body.rot;
+	rp.gmat.invert34u( inverse);
+	local target = @() ::Rokugan.bodyPoint( dst).sub( rp.pos).transform0( inverse);
+	local ray = target(), dist = Math.sqrt( ray.x * ray.x + ray.z * ray.z);
+	if( dist < .1) return false;
+	local dx = ray.x / dist, dz = ray.z / dist, yaw = Math.atan2( -dx, -dz);
+	local bank = ::getMotionData( ::getResource( diveMotion));
+	local layer = rp.anime2( plan.ani);
+	if( !layer) return false;
+	local cw = stage.camwork, shot = null, pin = null, err = null, hit = false;
+	local shown = weapon.visible, atk = skill["atkact"], contact = null;
+	try{
+		layer.partsmap = bank.partsmap;
+		layer.locked = 1;
+		layer.animating = false;
+		layer.weight = 1.;
+		rp.animlayers.layers[1] = null;
+		// Solve the root from the actual posed tip, including the current
+		// Traveler proportions and the length of the equipped yari.
+		divePose( rp, layer, 34.);
+		local rod = weapon.mesh.bones[0];
+		local tip = Vector3D( row.a[0], row.a[1], row.a[2]).transform( rod.invbindpose).transform( rod.mat);
+		tip.scale( body.scale.x, body.scale.y, body.scale.z);
+		local offset = Vector3D( dx*tip.x - dz*tip.z, tip.y, dz*tip.x + dx*tip.z);
+		local rise = Math.clamp( dst.bnd.s*.24, .06, .30);
+		if( cw instanceof RPGCameraworkFixed){
+			shot = spearCameraMotion( {});
+			cw.addMotion( shot);
+		}
+		local start = skGetTime(), liftFX = 0, planted = null, anchor = null;
+		while( ::rpgstage == stage && stage.battle == battle && rp.nativeBody == body){
+			local f = Math.clamp( (skGetTime()-start)*60. / plan.duration, 0., 60.);
+			// Never step over contact on a slow frame.
+			if( !hit && f >= 34.) f = 34.;
+			local drive = .09*beat( f, 4., 11.) + .91*beat( f, 11., 35.);
+			local back = beat( f, 38., 58.);
+			local air = Math.clamp( (f-11.)/23., 0., 1.);
+			local arc = 4.*air*(1.-air)*1.70 + 4.*back*(1.-back)*.87;
+			if( f >= 34.) drive = 1.;
+			if( !hit) contact = target().add( 0, rise, 0);
+			local finish = Vector3D( contact).sub( offset);
+			local u = drive*(1.-back);
+			body.pos( Vector3D( home).add( finish.sub( home).scale( u)).add( 0, arc, 0));
+			body.rot.setHPB( Math.HPI + yaw*beat( f, 0., 9.)*(1.-beat( f, 51., 60.)), 0., 0.);
+			body.matdirty = true;
+			divePose( rp, layer, f);
+			if( shot){
+				shot.push = beat( f, 6., 19.)*(1.-beat( f, 40., 58.));
+				shot.focus = Vector3D( rp.pos).add( (dst.pos-rp.pos).scale( .28+.63*u)).add( 0, .72 + body.pos.y*.73, 0);
+			}
+			if( (liftFX == 0 && f >= 15.) || (liftFX == 1 && f >= 23.)){
+				liftFX++;
+				trail( stage, Vector3D( body.pos).transform( rp.gmat).add( 0, .98, 0));
+			}
+			if( !hit && f >= 34.){
+				if( atk["atkefx"]) rp.effect( atk.atkefx);
+				if( atk["atksnd"]) rp.playSound( atk.atksnd);
+				hit = true;
+				anchor = target();
+				pin = leaveYari( rp, body, weapon);
+				if( pin){
+					planted = Vector3D( body.pos);
+					weapon.setVisible( false);
+				}
+				this.hitAction( dmg);
+			}
+			if( pin && pin.alive){
+				if( !dst.alive || !dst.visible || dmg.dst.isDead() || f >= 57.){
+					pin.kill();
+					pin = null;
+				}else{
+					pin.pos( target().sub( anchor).add( planted));
+					pin.matdirty = true;
+				}
+			}
+			if( f >= 47. && !weapon.visible && shown) weapon.setVisible( true);
+			if( f >= 60.) break;
+			sleep( 12);
+		}
+	}catch( ex){ err = ex; }
+	if( pin && pin.alive) pin.kill();
+	if( weapon.alive) weapon.setVisible( shown);
+	if( shot && cw.cammots) cw.cammots.removeValue( shot);
+	body.pos( home);
+	body.rot << homeRot;
+	body.matdirty = true;
+	layer.locked = 0;
+	layer.animating = false;
+	if( ::rpgstage == stage && stage.battle == battle && rp.nativeBody == body) rp.anime2( #{ id="stand" });
+	if( err) throw err;
+	return true;
+};
+
 ::SkillCommand._rt_schoolSpearVoid <- function( dmg, battle, rp, plan){
 	local stage = ::rpgstage, dst = battle.getChara3D( dmg.dst), body = rp.nativeBody;
 	if( !dst || !body || !stage) return false;
+	if( dmg.src.dataid == "P100" && rp.nativeWeapon && this._rt_razorDive( dmg, battle, rp, dst, plan)) return true;
 	local inverse = Matrix();
 	rp.gmat.invert34u( inverse);
 	local world = dst.pos - rp.pos;

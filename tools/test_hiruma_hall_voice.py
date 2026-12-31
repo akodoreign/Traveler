@@ -8,6 +8,7 @@ import unittest
 
 import apply_dialog_fixes as dialogue
 from apply_script_edits import apply
+import hiruma_home
 from pack_voices import key
 from test_frost_voices import check_pack
 from test_nezumi_guards import PROJECT, ROOT, VO, load, messages
@@ -28,7 +29,7 @@ class HallVoice(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.maps = load(PROJECT / "data/map.json")
-        cls.room = cls.maps["M463"]["event"]
+        cls.room = hiruma_home.original(cls.maps["M463"], "M463")["event"]
         cls.intro = cls.room["#3#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
         cls.again = cls.room["#4#"]["page"][0]["cmdblock"]
 
@@ -46,6 +47,41 @@ class HallVoice(unittest.TestCase):
         self.assertEqual((line["emo"], line["act"], line["rtfx"]), ("worried", "think", TAG))
         self.assertEqual(line["text"], "Akuma. That's who she means. He stole the Jade Champion's name and used it to make her.")
         self.assertEqual(self.again[1]["cmdblocks"][0][3]["emo"], "neutral")
+
+    def test_journey_voices(self):
+        # Check the installed words and the new performances separately. The
+        # recording key includes the speaker, even for the unnamed narrator.
+        paths = {"M461": [(2, 1)], "M462": [(2, 0), (2, 1)], "M463": [(3, 1), (4, 0), (4, 1)]}
+        staged = {mid: deepcopy(self.maps[mid]) for mid in paths}
+        hiruma_home.stage(staged)
+        idx = load(VO / "index.json")["lines"]
+        silent = {"811241966", "1128554388"}  # Sword pickup and area-clear notices.
+        for mid, pages in paths.items():
+            for event, ix in pages:
+                with self.subTest(mid=mid, event=event, page=ix):
+                    def lines(world):
+                        return list(messages(world[mid]["event"][f"#{event}#"]["page"][ix]))
+                    before = lines(self.maps)
+                    self.assertEqual(lines(staged), before)
+                    unrecorded = {k for m in before if (k := key(m["name"], m["text"])) not in idx}
+                    self.assertEqual(unrecorded, silent if mid == "M463" and (event, ix) != (4, 1) else set())
+        self.assertEqual(keys(staged["M461"]["event"]["#2#"]), ["484528523", "1771430912", "891380718"])
+        self.assertEqual(keys(staged["M462"]["event"]["#2#"]), ["-2108782046"])
+
+    def test_spoken_probe(self):
+        # Mirror the read-only SK probe. The battle and its reward never play
+        # during the seven-line sample, even with new calls before those lines.
+        staged = {"M463": deepcopy(self.maps["M463"])}
+        hiruma_home.stage(staged)
+        events = staged["M463"]["event"]
+        intro = events["#3#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
+        retry = events["#4#"]["page"][0]["cmdblock"]
+        def spoken(block):
+            return keys([c for c in block if c["cmd"] == "cmd_showmsg"])
+        def victory(block):
+            result, = (c for c in block if c["cmd"] == "cmd_if" and c["reqs"][0]["lvar"] == "RESULT")
+            return spoken(result["cmdblocks"][0])[:2]
+        self.assertEqual(spoken(intro)[2:] + victory(intro) + victory(retry), OPENING[2:] + SWORD + SWORD)
 
     def test_entrance_and_rematch(self):
         boss = self.room["#2#"]
@@ -68,6 +104,8 @@ class HallVoice(unittest.TestCase):
         self.assertEqual(keys(lose), ["-1967785532"])
         self.assertEqual([c["num"] for c in win if c.get("itemid") == "W157"], [1])
         self.assertEqual(win[9], dict(cmd="cmd_compute", lvar="G1218", op="=", rvar=True))
+        self.assertEqual(win[10]["reqs"], [dict(lvar=g, op="==", rvar=g != "G1208")
+                                          for g in ("G1800", "G1197", "G1218", "G1221", "G1803", "G1804", "G1208")])
         self.assertEqual(win[10]["cmdblocks"][0][-1]["dest"]["mapid"], "M453")
         self.assertFalse(any(c["cmd"] in ("cmd_itemop", "cmd_compute") for c in lose))
 

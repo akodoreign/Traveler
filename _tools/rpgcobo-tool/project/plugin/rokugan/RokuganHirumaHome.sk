@@ -1,0 +1,222 @@
+// The same pair of rollers comes out of the bag at the gate and in the hall.
+// All locations are on the three measured castle floors. Field and retry
+// events retain their own locks, rewards, spent flags and destinations.
+local r=::Rokugan,m=r.roadMotion;
+local holds={gate=1710.,open=4130.,years=1460.,bones=2390.,right=1540.,finish=1440.,
+    scattered=1470.,names=7210.,bow=1540.,warm=1690.,dais=1800.,sweet=1310.,
+    still=1260.,champion=1630.,stand=1620.,again=1480.,ash=3190.,guard=1620.,
+    turn=3970.,file=1380.,kept=440.,draw=7950.,father=1750.,home=1770.,laugh=1540.};
+local show=function(o,x,y,z,h=0.,a=0.,b=0.,u=1.,w=1.){
+    o.scale(.03125*u,.03125,.03125*w);
+    o.pos(x,y,z);o.rot.setHPB(h,a,b);
+    o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local view=function(q,k,v){
+    if(q.aim && q["cut"]!=k){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=0});
+    }
+    q.cut<-k;q.aim=v;
+};
+local smallLight=function(q,x,y,z,power){
+    if(!q["lamp"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.95;l.color=0xffbf77ff;l.spotout=-1.;l.spotsharp=1.;
+        q.court<-::rpgstage.scn;q.court.addLight(l);q.lamp<-l;
+    }
+    q.lamp.setMatrix(Matrix().translate(x,y,z));q.lamp.power=power;
+};
+local release=function(q){
+    if(q["lamp"]){
+        q.lamp.power=0.;q.court.removeLight(q.lamp);q.lamp=null;
+    }
+};
+local mesh=function(k){
+    if(k=="left" || k=="right")return "roller";
+    if(k.startsWith("ink"))return "line";
+    return k;
+};
+local chart=function(q,x,y,z,f,ease){
+    local p=q.props,u=ease((f-26.)/40.),v=ease((f-71.)/56.);
+    show(p.bag,x+.31,y,z-.061);
+    local side=.03+.181*v,cx=x+.31*(1.-u),cy=y+.426+.064*u+.704*u*(1.-u),cz=z-.061+.421*u;
+    if(v>0.)show(p.map,x,y+.46,z+.36,0.,0.,0.,side/.211);
+    show(p.left,cx-side,cy,cz);show(p.right,cx+side,cy,cz);
+};
+// Each segment grows behind the charcoal tip. HOME in tools/hiruma_props.py
+// is also the route solved into the right wrist in heir_hands.mot.
+local path=[[-.026,.308],[.024,.323],[.048,.377],[.097,.36],[.14,.40]];
+local line=function(q,x,y,z,f,ease){
+    local cx=.186,cz=.319,cy=.468;
+    for(local i=0;i<4;i++){
+        local a=path[i],b=path[i+1],dx=b[0]-a[0],dz=b[1]-a[1];
+        local t=m.unit((f-548.-18.*i)/18.);
+        if(t<=0.)continue;
+        show(q.props["ink"..i],x+a[0],y+.468,z+a[1],Math.atan2(dx,dz),0.,0.,1.,t*Math.sqrt(dx*dx+dz*dz));
+        cx=a[0]+dx*t;cz=a[1]+dz*t;
+    }
+    if(f<548. || f>=620.){
+        local v=f<548.?ease((f-520.)/28.):1.-ease((f-620.)/30.),a=f<548.?path[0]:path[4];
+        cx=.186+(a[0]-.186)*v;cz=.319+(a[1]-.319)*v;cy+=.28*v*(1.-v);
+    }
+    local rest=1.-ease((f-500.)/18.)+ease((f-650.)/25.);
+    show(q.props.coal,x+cx,y+cy,z+cz,0.,-.611+2.182*rest);
+};
+local bailey={slot="oiled_map",roles={heir="P100",sayo="P107"},cover=[],prefix="heir_",
+    props=["bag","map","left","right","stone"],mesh=mesh,motion={work="native_environment/heir_hands"},releaseCourt=release};
+bailey.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,x=8.46,y=4.5,z=11.82;
+    show(q.props.stone,x,y,z);
+    put(q.cast.sayo,x+.89,y,z+.34,-1.887);
+    if(k=="gate"){
+        put(q.cast.heir,x,y,z,-1.72+1.72*ease((t-814.)/750.));
+        q.aim=[7.19,y+1.12,12.25,4.35,-69.,21.];return;
+    }
+    local f=k=="open"?127.*m.unit(t/4010.):k=="years"?127.+7.*m.unit(t/1370.):
+        k=="bones"?134.:k=="right"?134.+22.*ease(t/1440.):156.;
+    put(q.cast.heir,x,y,z,0.,q.bank.work,f);
+    chart(q,x,y,z,f,ease);
+    smallLight(q,x-.45,y+1.25,z+.62,.84);
+    if(k=="open"){
+        if(f<62.)view(q,1,[x+.135,y+.54,z+.084,1.27,151.,29.]);
+        else view(q,2,[x,y+.52,z+.348,.729,159.,56.]);
+    }else if(k=="bones")q.aim=[x-.033+.061*ease(t/2120.),y+.468,z+.36,.332,180.,71.];
+    else if(k=="finish")q.aim=[x+.49,y+.912,z+.21,1.94,-18.,17.];
+    else q.aim=[x,y+.742,z+.119,1.189,146.,17.];
+    r.roadSpeaker(q);
+};
+
+local names=["shelf","tablet0","tablet1","tablet2","tablet3"];
+local tablets=function(p,f,ease){
+    show(p.shelf,24.,5.,16.158);
+    for(local i=0;i<4;i++){
+        local a=(1.-ease((f-180.-43.*i)/25.))*Math.HPI;
+        show(p["tablet"..i],24.+(i-1.5)*.103,5.46+.018*Math.sin(a),16.609,0.,-a);
+    }
+};
+local keep={slot="kami_shelf",roles={heir="P100"},cover=[],prefix="heir_",
+    props=names,motion={work="native_environment/heir_hands"},releaseCourt=release};
+keep.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key;
+    local f=k=="scattered"?160.:k=="names"?160.+180.*m.unit(t/7050.):
+        k=="bow"?340.+19.*m.unit(t/1510.):359.;
+    put(q.cast.heir,24.,5.,16.158,0.,q.bank.work,f);
+    tablets(q.props,f,ease);
+    smallLight(q,23.89,6.11,16.382,k=="warm"?.93+1.01*ease(t/1220.):.93);
+    if(k=="scattered")q.aim=[24.,5.76,16.735,2.288,-14.,27.];
+    else if(k=="names"){
+        if(f<249.)view(q,3,[23.965,5.577,16.533,.927,52.,43.]);
+        else view(q,4,[24.059,5.578,16.524,.868,-37.,47.]);
+    }else if(k=="bow")q.aim=[24.,5.662,16.36,1.224,91.,13.];
+    else q.aim=[24.,5.638,16.524,1.393,46.,29.];
+    r.roadSpeaker(q);
+};
+// Keep the front row on the existing altar when a saved map is reopened.
+// The rest of the shrine and its original tablets stay in place throughout.
+::RPGStage.rtHirumaNames<-null;
+::RPGStage.rtBeforeHirumaNames<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    rtBeforeHirumaNames(dt);
+    if(mapid!="M462" || !rtEnvironmentKit || this["battle"] || !::rpgvar.G1219)return;
+    if(rtForestRoad && rtForestRoad.owner && rtForestRoad.dir.slot=="kami_shelf")return;
+    if(rtHirumaNames)return;
+    rtHirumaNames={};
+    foreach(k in names)rtHirumaNames[k]<-rtEnvironmentKit.add("heir_"..k,0.,0.,0.,.03125,0.);
+    tablets(rtHirumaNames,359.,@(v)1.);
+};
+
+local smoke=function(q,t){
+    if(!q["smoke"]){
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        for(local i=0;i<23;i++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local f=o.mesh.face[0],a=f.m=clone f.m;
+            a.tec=skFXFindTechnique("decal.def");a.tex0=tex;a.blend=SK_MIX;
+            a.visiblemask=SK_VISIBLE_DECAL;a.depthmask=false;a.alphatest=false;
+            a.cullface=SK_OFF;a.Kd=0;o.updateSortOffset();o.setVisible(false);
+            ::rpgstage.scn.addObject(o);q.props["veil"..i]<-o;
+            local c=::rpgstage.rtEnvironmentKit.add("heir_ash",0.,0.,0.,.03125,0.);
+            c.setVisible(false);q.props["ash"..i]<-c;
+        }
+        q.smoke<-true;
+    }
+    for(local i=0;i<23;i++){
+        local u=m.unit((t-578.-16.*i)/1970.),a=i*2.37,v=Math.sin(u*Math.PI);
+        if(v<.001)continue;
+        local x=20.+(.19+u*.52)*Math.sin(a),z=15.43+.33*Math.cos(a);
+        local o=q.props["veil"..i];
+        o.pos(x,5.61+.147*(i%5)+u*.96,z);
+        o.scale(.51+.56*v,.74+.42*v,1.);o.rot.setHPB(.13,.15,a+u);
+        o.mesh.face[0].m.Kd=0x30242a00|int(207.*v);
+        o.matdirty=true;o.setVisible(true);
+        show(q.props["ash"..i],x+.097*Math.cos(6.*u+a),5.65+u*(1.45+.09*(i%7)),z,a,6.*u,9.*u);
+    }
+};
+local hall={slot="empty_throne",roles={heir="P100",judge="P102",oni="EP196"},
+    cover=[2],prefix="heir_",props=["bag","map","left","right","armour","hare","board","coal","ink0","ink1","ink2","ink3"],
+    mesh=mesh,motion={work="native_environment/heir_hands",fall="native_foe/EP196"},
+    releaseCourt=release,retire=@(id)id==2 && ::rpgvar.G1218};
+hall.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,a=q.cast.heir,b=q.cast.oni,g=q.cast.judge,p=q.props;
+    local x=20.,y=5.5,z=16.015;
+    if(k=="ash"){
+        if(t<1525.)put(b,x,y,16.+.198*ease(t/1280.),Math.PI,q.bank.fall,47.+5.*m.unit(t/1300.));
+        else show(p.armour,20.,5.5,15.919,-.24);
+        smoke(q,t);
+        smallLight(q,20.42,6.28,15.13,.47+2.38*Math.sin(Math.PI*m.unit(t/2850.)));
+        q.aim=[20.,6.37-.584*ease(t/2240.),15.96,2.56,11.,18.];return;
+    }
+    if(k=="guard" || k=="turn" || k=="file" || k=="kept"){
+        local f=k=="guard"?360.:k=="turn"?360.+121.*m.unit(t/3800.):
+            k=="file"?481.+16.*m.unit(t/1210.):497.;
+        show(p.armour,19.27,5.5,15.917,-.24);
+        show(p.board,x,y,z);
+        show(p.hare,x-.143,y+.497+.193*ease((f-382.)/42.),z+.355,0.,Math.PI*ease((f-432.)/49.));
+        put(a,x,y,z,0.,q.bank.work,f);
+        put(g,20.93,5.5,15.56,-1.04);
+        smallLight(q,20.3,6.53,16.36,1.32);
+        if(k=="guard")q.aim=[19.997,6.0,16.37,.592,176.,63.];
+        else if(k=="turn"){
+            if(f<431.)view(q,5,[19.98,6.146,16.24,.897,156.,25.]);
+            else view(q,6,[19.93,6.19,16.37,.236,-123.,17.]);
+        }else q.aim=[20.48,6.399,15.928,1.793,48.,14.];
+        r.roadSpeaker(q);return;
+    }
+    if(k=="draw" || k=="father" || k=="home"){
+        local f=k=="draw"?(t<3280.?26.+101.*t/3280.:500.+150.*m.unit((t-3280.)/4540.)):
+            k=="father"?650.+30.*m.unit(t/1600.):680.;
+        show(p.armour,19.27,5.5,15.917,-.24);show(p.board,x,y,z);
+        put(a,x,y,z,0.,q.bank.work,f);
+        chart(q,x,y,z,f,ease);
+        if(f>=500.)line(q,x,y,z,f,ease);
+        smallLight(q,19.75,6.68,16.408,1.29);
+        if(k=="draw"){
+            if(f<500.)view(q,7,[20.04,6.088,16.27,1.131,113.,29.]);
+            else view(q,8,[20.038,5.969,16.374,.403,176.,69.]);
+        }else if(k=="father")q.aim=[20.,6.308,16.1,.983,117.,16.];
+        else q.aim=[20.,5.969,16.375,.356,180.,72.];
+        r.roadSpeaker(q);return;
+    }
+    put(b,20.,5.5,16.,Math.PI);
+    put(a,19.617,4.5,12.889,.127);
+    put(g,20.458,4.5,12.642,-.121);
+    if(k=="dais" || k=="again")q.aim=[20.,5.681,14.73,3.556,12.,11.];
+    else if(k=="sweet" || k=="laugh")q.aim=[20.,6.798,15.93,1.721,16.,7.];
+    else{
+        if(k=="stand" && !q["pointed"]){q.pointed<-true;a.anime2({id="point"});}
+        if(k=="champion"){q.pointed<-false;q.aim=[20.112,5.675,12.851,2.024,148.,9.];}
+        else q.aim=[19.642,5.667,12.89,1.537,159.,13.];
+    }
+    r.roadSpeaker(q);
+};
+r.hirumaHome<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent)return;
+    if(st.mapid=="M461")r.holdRoadVisit(st,2,bailey,k,holds,k=="gate");
+    else if(st.mapid=="M462")r.holdRoadVisit(st,2,keep,k,holds,k=="scattered");
+    else if(st.mapid=="M463"){
+        local id=st.mainevent==st.getEvent(3)?3:4;
+        r.holdRoadVisit(st,id,hall,k,holds,k=="dais" || k=="again" || k=="ash" || k=="laugh");
+    }
+};

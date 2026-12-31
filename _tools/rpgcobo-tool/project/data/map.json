@@ -148179,6 +148179,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"gate\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -148193,11 +148198,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"open\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Hiruma Natsuko takes the oiled case from her pack, and unrolls her father's map on a fallen stone.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"years\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -148208,11 +148223,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"bones\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Every landmark they passed is on it, in his careful hand: the tar, the poppies, the bone fields. The last line stops a day short of the castle. Where he died.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"right\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -148225,12 +148250,22 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"finish\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "determined",
                       "key": "message_talk",
                       "name": "Sayo",
                       "text": "Then let's finish it for him.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -198923,6 +198958,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"scattered\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -198930,11 +198970,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"names\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Natsuko sets the tablets back up, one by one. It takes a long time. Nobody hurries her.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"bow\");",
+                "desc": "SCRIPT"
               },
               {
                 "act": "rei",
@@ -198945,6 +198995,11 @@
                 "text": "We're back. Not for good. Not yet. But we came.",
                 "uiclose": 2,
                 "zoom": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"warm\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -198958,6 +199013,11 @@
                 "lvar": "G1219",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -373969,7 +374029,7 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "(The finale is cleared. It can be played again from the Shinomen, for the other ally shots and codas. Two more roads open from the shrine gate: the deep Shadowlands, and a storm off the Crane coast.)",
+                      "text": "(The finale is cleared. Replay it from the Shinomen to see other allies and endings. At the shrine gate, the Crab rider can take you to the Kaiu Wall and the ship's master to the Crane coast.)",
                       "uiclose": 2
                     },
                     {
@@ -1021795,11 +1021855,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"dais\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The lord's hall of Shiro Hiruma. On the dais, in the lord's own armour, something with horns and a blue face sits the Hiruma throne as if it were born there.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"sweet\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1021809,6 +1021879,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"still\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "angry",
                       "key": "message_talk",
@@ -1021816,6 +1021891,11 @@
                       "text": "...You met him.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"champion\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1021835,6 +1021915,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"stand\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "act": "point",
                       "cmd": "cmd_showmsg",
                       "emo": "determined",
@@ -1021843,6 +1021928,11 @@
                       "text": "Then this is the last day of the road.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "bgmid": null,
@@ -1021857,6 +1021947,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"ash\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1021864,11 +1021959,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"guard\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "On the throne, under fifteen generations of dust: a katana with a running hare on its sword guard. Not a Crab blade at all.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"turn\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "think",
@@ -1021880,12 +1021985,22 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"file\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "emo": "neutral",
                             "key": "message_talk",
                             "name": "Kitsuki Gendo",
                             "text": "I'd like to know who. I'd also like to know why. I'll file it.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"kept\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "LV": 1,
@@ -1021902,11 +1022017,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"draw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes out her father's map, and a stick of charcoal, and draws the last line: from the bone fields, up the hill, to the gate.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"father\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "seiza",
@@ -1021917,6 +1022042,11 @@
                             "text": "There, Father. It leads home.",
                             "uiclose": 2,
                             "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"home\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1021930,6 +1022060,11 @@
                             "lvar": "G1218",
                             "op": "=",
                             "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_if",
@@ -1021999,11 +1022134,21 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"laugh\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Oni no Okura",
                             "text": "Run home, little Hiruma. Oh - you can't. You haven't got one.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hirumaHome(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1022072,6 +1022217,16 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"again\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaHome(\"end\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "bgmid": null,
                 "cmd": "cmd_battle1",
                 "gid": 172,
@@ -1022084,6 +1022239,11 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"ash\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1022091,11 +1022251,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"guard\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "On the throne, under fifteen generations of dust: a katana with a running hare on its sword guard. Not a Crab blade at all.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"turn\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -1022107,12 +1022277,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"file\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "neutral",
                       "key": "message_talk",
                       "name": "Kitsuki Gendo",
                       "text": "I'd like to know who. I'd also like to know why. I'll file it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"kept\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "LV": 1,
@@ -1022129,11 +1022309,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"draw\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Natsuko takes out her father's map, and a stick of charcoal, and draws the last line: from the bone fields, up the hill, to the gate.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"father\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "seiza",
@@ -1022144,6 +1022334,11 @@
                       "text": "There, Father. It leads home.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"home\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1022157,6 +1022352,11 @@
                       "lvar": "G1218",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1022226,11 +1022426,21 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"laugh\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Oni no Okura",
                       "text": "Run home, little Hiruma. Oh - you can't. You haven't got one.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hirumaHome(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -1672619,11 +1672829,26 @@
             "standani": null,
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "text": "The lord's hall. Something on the throne is waiting.",
-                "name": "",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1218",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The lord's hall. Something on the throne is waiting.",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ],
+                  []
+                ]
               },
               {
                 "cmd": "cmd_choices",

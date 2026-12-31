@@ -1,0 +1,53 @@
+// Run with tools/test_razor_dive.py in an isolated -testplay battle.
+import DamageResultType;
+sleep(1800);
+local check = function(ok, msg){
+	if(!ok)throw Exception("RAZOR FAIL "..msg);
+};
+local b=::rpgstage.battle, pc=b.members[0], dst=b.enemies[0];
+local rp=b.getChara3D(pc), foe=b.getChara3D(dst), weapon=rp.nativeWeapon;
+local sk=clone pc.getAttackSkill();
+sk["rt_vcrit"] <- 15;
+local cmd=SkillCommand(pc,sk,[dst]), d=Damage(cmd,dst);
+local plan=::Rokugan.criticalPlan(pc,sk,true,rp);
+printf("[RAZOR] %S %S %S %S\n",pc.dataid,rp.nativeWeaponPath,sk.name,plan.clip);
+check(plan.clip=="void_critical_yari","non-yari fixture");
+local hp=dst.HP, home=Vector3D(rp.nativeBody.pos), shown=weapon.visible, state={count=0,done=false};
+local shots=["apex","drive","impact","leave","draw"], times=[22.,30.,34.,41.,49.];
+local shot=function(name){ ::Rokugan.rtshot("tmp/rt_shot/bot_razor_"..name..".raw"); };
+local tips=decodeJSON(::getResource("/resource/native_chara/ability/weapon-tips.json").loadData());
+local tip=tips[rp.nativeWeaponPath].a;
+newthread().start(@(){
+	while(!state.done && state.count<5){
+		local layer=rp.animlayers.layers[0];
+		if(layer && layer.id==plan.clip && layer.frametime>=times[state.count]){
+			if(state.count==2){
+				check(!weapon.visible,"spear released");
+				local rod=weapon.mesh.bones[0];
+				local p=Vector3D(tip[0],tip[1],tip[2]).transform(rod.invbindpose).transform(rod.mat).transform(rp.nativeBody.gmat);
+				local chest=::Rokugan.bodyPoint(foe);
+				local miss=p.sub(chest);
+				check(Math.sqrt(miss.x*miss.x+miss.z*miss.z)<.10 && Math.abs(miss.y-Math.clamp(foe.bnd.s*.24,.06,.30))<.10,"tip alignment");
+				check(rp.nativeBody.pos.y>home.y,"airborne impact");
+				printf("[RAZOR] contact dx=%.3f dy=%.3f dz=%.3f lift=%.3f frame=%.3f\n",miss.x,miss.y,miss.z,rp.nativeBody.pos.y,layer.frametime);
+			}
+			if(state.count==3)check(!weapon.visible,"empty on release");
+			if(state.count==4)check(weapon.visible,"fresh yari drawn");
+			shot(shots[state.count]);
+			state.count++;
+		}
+		sleep(6);
+	}
+});
+d.critical=true; d.skip=false; d.miss=false; d.heal=false;
+d.result=DMG_CRITICAL; d.val=1;
+cmd.attackAction(d);
+state.done=true;
+cmd.waitFor(pc,dst);
+check(dst.HP==hp-1,"single damage");
+check(rp.nativeWeapon==weapon && weapon.visible==shown,"weapon restored");
+check(Vector3D(rp.nativeBody.pos).sub(home).length()<.001,"root restored");
+check(state.count==5,"captures");
+sleep(300);
+shot("ready");
+printf("[RAZOR] COMPLETE\n");
