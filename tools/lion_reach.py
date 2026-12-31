@@ -9,7 +9,7 @@ from drop_soup_motion import local_matrix,matrix,quaternion,smooth
 from foe_fidgets import motion_bytes
 from human_fit import read
 from motfile import load
-from quarry_motion import blend
+from desk_pose import desk_keys
 from ushimo_motion import hands
 from kitsuki_hands import X,Y,Z,orientation,FINGERS
 
@@ -65,23 +65,22 @@ def pose(parts,f,lord):
     smile=smooth(f,289.,326.)
     goal={}
     hold=target(lord,f)
-    tip=hold+np.array([.0,(.00583 if lord else .01642),-.0075])
+    tip=hold+np.array([0.,.005,0.])
     # Palm-down, with the index and middle finger straddling the stone.
-    basis=orientation([.50,-.865,.015],[0.,-1.,0.])@matrix(X,.408)
+    basis=orientation([.92,-.42,.095],[0.,-1.,0.])@matrix(X,.14)
     grip=[.81,-8.05,-.149]
-    wrist=(np.array([tip[2],tip[1],-tip[0]])/scale-np.array(grip)@basis)/[width,1.,width]
+    wrist=(np.array([tip[2],tip[1],-tip[0]])/(scale*[width,1.,width])-np.array(grip)@basis)
     world={}
     keys=[]
-    for b in parts:
+    for b,k in desk_keys(parts,lift=11.):
         n=b['name']
         p=world.get(b['parent'],np.eye(4))
-        k=blend(b['keys'][162],b['keys'][162],.0)
         if n in ('head','spine'):
             head=n=='head'
-            bow=smooth(hold[2],.201,.354)
+            bow=smooth(hold[2],.205,.445)
             side=smooth(hold[0],.055,.194)
             yaw=(.256*side-.044 if head else .183*side)*(1.-talk)
-            pitch=((-0.19-.106*bow)+.527*talk-.066*smile if head else .14-.166*bow+.13*talk)
+            pitch=((-0.19-.106*bow)+.527*talk-.066*smile if head else -.18-.39*bow+.14*talk)
             mat=(local_matrix(k)@p)[:3,:3]@matrix(Z,pitch)@matrix(Y,yaw)
             k['q']=quaternion(mat@np.linalg.inv(p[:3,:3]))
         if n.startswith('foot'):
@@ -89,7 +88,7 @@ def pose(parts,f,lord):
             k['q']=quaternion(mat@np.linalg.inv(p[:3,:3]))
         if n.startswith('upper'):
             a=(local_matrix(k)@p)[3,:3]
-            hands(b,bind,a,wrist if n=='upperN'else np.array([15.,20.,12.]),goal)
+            hands(b,bind,a,wrist if n=='upperN'else np.array([14.,32.,15.]),goal)
         if n in goal:k['q']=quaternion((goal[n]@np.linalg.inv(p))[:3,:3])
         if n=='handN' or ('N'in n and n.startswith(FINGERS)):
             rot=basis

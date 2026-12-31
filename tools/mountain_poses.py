@@ -5,7 +5,7 @@ from court_frames import PROJECT
 from drop_soup_motion import local_matrix,matrix,quaternion,smooth
 from foe_fidgets import motion_bytes
 from hoshi_roofs import write
-from motfile import load
+from valley_hands import rig as load_rig
 from quarry_motion import blend
 from ushimo_motion import hands
 
@@ -14,7 +14,7 @@ Y=np.array([0.,1.,0.])
 Z=np.array([0.,0.,1.])
 
 def motion():
-    rig=load(PROJECT/"resource/native_chara/town.mot")["parts"]
+    rig=load_rig('native_chara/town')
     byname={b["name"]:b for b in rig}
     tracks=[[]for _ in rig]
     for i in range(260):
@@ -28,7 +28,7 @@ def motion():
                 # Left elbow forward, right wrist directly beneath the lantern bail.
                 return (22.,73.+28.*t,22.) if s>0 else (19.,75.+7.*t,-25.)
             if shot==1:
-                if s>0:return (10.-9.3*heed,68.+32.*heed,14.-3.8*heed)
+                if s>0:return (10.-3.4*heed,68.+25.6*heed,14.+2.3*heed)
                 return (9.+1.4*point,65.+23.*point,-14.-25.*point)
             return (7.+21.*bow,66.+2.*bow,16.*s)
         world={}
@@ -61,7 +61,7 @@ def motion():
                     orient=matrix(Z,pi*.5)@matrix(X,side*pi*.5)
                     curl=(.53,1.34,2.26)[joint]
                 elif side>0:
-                    orient=matrix(Z,pi*(.148+.852*heed))@matrix(Y,-.232*heed)
+                    orient=matrix(Z,pi*(.148+.96*heed))@matrix(X,-.69*heed)
                     curl=.132+.085*joint
                 else:
                     orient=matrix(Z,.667+.827*point)@matrix(Y,1.19*point)

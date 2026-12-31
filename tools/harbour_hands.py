@@ -36,6 +36,9 @@ def grip(f,j,s):
     target=down*(1.-reach)+aim*reach
     # Approach below the paper, then lift into it.
     target[1]-=.046*sin(pi*reach)
+    # Let the hand hang with the forearm between offers. Turn palm-up
+    # as the elbow rises, before the fingers meet the sheet.
+    orient=orient@matrix(Z,-1.30*(1.-smooth(reach,.0,.82)))
     tip=np.array([.81,-7.31,-.149 if near else .149])
     wrist=target/(SCALE[j]*[WIDTH[j],1.,WIDTH[j]])-tip@orient
     return wrist,orient,reach
@@ -80,6 +83,10 @@ def files():
 
 
 def build(root):
+    (root/'harbour_hand.mot').write_bytes(motion())
+
+
+def motion():
     bones=rig('native_chara/town')
     tracks=[[]for b in bones]
     for i in range(len(SCALE)):
@@ -87,7 +94,7 @@ def build(root):
             for tr,k in zip(tracks,pose(bones,i,f)):
                 if tr and tr[-1]['q']@k['q']<0:k['q']=-k['q']
                 tr.append(k)
-    (root/'harbour_hand.mot').write_bytes(motion_bytes(bones,tracks))
+    return motion_bytes(bones,tracks)
 
 
 if __name__=='__main__':

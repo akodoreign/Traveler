@@ -23,10 +23,10 @@ def engine(k):
     for n,yes in zip(('G444','G569'),GATES[k]):
         if yes:flags.append(n)
     _,late=playbot._launch(tag,'M903',27,22,
-        ['wait 7331',TRACE,'warp M528 24 24','until G1202 187000','wait 1138','shot '+tag+'_end','wait 743'],
+        ['wait 7331',TRACE,'warp M528 24 24','until G1202 187000','until G1203 151000','wait 13818','shot '+tag+'_end','wait 743'],
         vars_=','.join(flags),party='',lead='P102',lv='69',
         extra=[tag,'clock 9.2','encinc 0']+(['hear']if k=='voiced'else []),
-        hidden=True,laptop=True,quiet=True,choice='0',fast=k!='voiced',secs=341)
+        hidden=True,laptop=True,quiet=True,choice='0',fast=k!='voiced',secs=455)
     assert not late
     verify(k)
 

@@ -1,6 +1,7 @@
 """A raised reading board and the two sweeps across the three pieces of evidence."""
 from math import sin,pi
 import numpy as np
+import quest_grip as grip
 from court_frames import save,PROJECT
 from borders.mesh import Mesh
 from payroll_props import box,precise
@@ -61,10 +62,11 @@ def wrist(f,s):
     rot=basis(False,s,285.)@matrix(Z,-.26*(1.-t))
     sign=1. if s=='F'else -1.
     target=paper(f,s)-ACTOR
-    target+=np.array([sign*.026,.01825 if s=='F'else .01545,.026])
-    target+=np.array([sign*.115*t,.025*sin(t*pi)+(.00365 if s=='F'else .00655)*t,.007*t])
-    root=np.array([-target[2],target[1],target[0]])/SCALE
-    return root-np.array([.81,-8.05,.149*sign])@rot,rot
+    target+=np.array([sign*.018,.0042 if s=='F'else .002,.016])
+    target[0]+=sign*.062*t
+    target[1]=(1.-t)*target[1]+t*(Y0-ACTOR[1])+.025*sin(t*pi)
+    target[2]+=.032*t
+    return grip.desk(np.array([-target[2],target[1],target[0]]),SCALE,s,rot)
 
 
 def gaze(f):
@@ -100,10 +102,7 @@ def pose(parts,f):
         if n in goals:k['q']=quaternion((goals[n]@np.linalg.inv(parent))[:3,:3])
         if n.startswith(('hand',)+FINGERS):
             s=n[-1]if n.startswith('hand')else n[-2]
-            r=dirs[s]
-            if n.startswith(FINGERS):
-                curl=.092 if n.startswith(('ring','little'))else .067 if n.startswith('thumb')else .048
-                r=matrix(X,(-1. if s=='N'else 1.)*curl*int(n[-1]))@r
+            r=grip.desk_turn(n,dirs[s])
             k['q']=quaternion(b['bind'][:3,:3]@r@np.linalg.inv(parent[:3,:3]))
         world[b['id']]=local_matrix(k)@parent
         yield k

@@ -87,6 +87,35 @@ def verify(k):
     print(tag,len(names),fields[-1],flush=True)
 
 
+def first_clue(event):
+    """Each witness gives a clue once, then a reminder on a separate press."""
+    assert event in (16,17,107,108)
+    courier=event in (16,107)
+    x,z=(46,23) if courier else (120,22)
+    tag="lamp_first_"+str(event)
+    steps=["wait 8226",TRACE]
+    if event==108:
+        steps+=["goto 116.4 19.7 6100","goto 117.55 22.1 6100"]
+    for delay in (4827,4268):
+        steps+=["face %d %d"%(x,z),"wait 821","hold z 71","wait %d"%delay,TRACE]
+    _,timeout=playbot._launch(tag,"M274",x,z-1.96,steps+["wait 743"],vars_=BASE,
+        lead="P103",party="P128,P130" if event>=107 else "",lv="42",
+        hidden=True,laptop=True,quiet=True,fast=True,extra=[tag,"encinc 0","clock 19.4"],secs=125)
+    log=(OUT/tag/"log.txt").read_text(errors="replace")
+    assert not timeout and "BOT finished" in log
+    assert not re.search(r"AN ERROR|NOT set|EventRunner ERROR|BOT evalf .* threw|NOT reached",log)
+    presses=re.split(r"^\[RT\] BOT step \d+: hold,z,71$",log,flags=re.M)
+    assert len(presses)==3
+    pages=json.loads((PROJ/"data/map.json").read_bytes())["M274"]["event"]["#%d#"%event]["page"]
+    first,repeat=[p["cmdblock"][0] for p in pages]
+    for press,cmd in zip(presses[1:],(first,repeat)):
+        spoken=re.findall(r"^\[RT\] MSG (.+)$",press,re.M)
+        assert spoken==[cmd["name"]+": "+cmd["text"]],(tag,spoken)
+    states=re.findall(r"^\[TABLE\] field G(\d{3})\d\d O(\d+)",log,re.M)
+    assert states==[("000","60")]+[("100" if courier else "010","60")]*2,states
+    print(tag,"first clue then reminder",flush=True)
+
+
 class Lantern(unittest.TestCase):
     def test_witnesses(self):
         import camp_letters as a
@@ -105,4 +134,7 @@ class Lantern(unittest.TestCase):
 
 if __name__=="__main__":
     for k in sys.argv[2:]:
-        (engine if sys.argv[1]=="--engine"else verify)(k)
+        if sys.argv[1]=="--first-clue":
+            first_clue(int(k))
+        else:
+            (engine if sys.argv[1]=="--engine"else verify)(k)

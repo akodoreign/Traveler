@@ -55,7 +55,7 @@ def verify(k):
         return
     names=["fires1128"]+(["seat889","crane769"]if crane else [])+["who823"]
     names+={1:"road746 wade523 wade2756 wade4978",2:"reeds434 reeds2086 asked742",
-            3:"fan427 fan2157 fan4037 come839 pledge1555"}[route].split()
+            3:"fan125 fan2157 fan4520 come839 pledge1555"}[route].split()
     if k in ("stop","wake"):names[names.index("fan2157"if k=="stop"else"wade2756")+1:]=["cut"]
     shots=rows[:-2]
     assert [x.split()[0]for x in shots]==names,shots

@@ -1,6 +1,7 @@
 """A camp reading table, a hand lantern and the private letter from the sash."""
 from math import cos,sin,pi
 import numpy as np
+import quest_grip as grip
 from court_frames import save,PROJECT
 from borders.mesh import Mesh
 from payroll_props import box,precise
@@ -14,8 +15,8 @@ from drop_soup_motion import local_matrix,quaternion,smooth,matrix
 from foe_fidgets import motion_bytes
 
 PARCHMENT=(231,206,152)
-ACTOR=np.array([20.518,2.006,10.947])
-HEIGHT=2.448
+ACTOR=np.array([20.518,2.021,10.947])
+HEIGHT=2.463
 RIG=SCALE*np.array([1.045,1.,1.045])
 
 
@@ -74,12 +75,11 @@ def wrist(f,s,extra):
     u=1.-smooth(f,56.,82.) if s=='F'else (1.-smooth(f,113.,139.))if extra else 0.
     rot=basis(False,s,285.)@matrix(Z,-.26*u)
     loc=paper(f,s)-ACTOR
-    loc+=np.array([sign*.009,.01604 if s=='F'else .01213,.027])
-    dest=np.array([sign*.386,HEIGHT-.006-2.+.0194,-.274])
+    loc+=np.array([sign*.009,.0042 if s=='F'else .002,.018])
+    dest=np.array([sign*.298,HEIGHT-ACTOR[1],-.251])
     loc=u*loc+(1.-u)*dest
     loc[1]+=.031*sin(pi*u)
-    root=np.array([-loc[2],loc[1],loc[0]])/RIG
-    return root-np.array([.81,-8.05,.149*sign])@rot,rot
+    return grip.desk(np.array([-loc[2],loc[1],loc[0]]),RIG,s,rot)
 
 
 def pose(parts,f,extra):
@@ -108,10 +108,7 @@ def pose(parts,f,extra):
         if n in goals:k['q']=quaternion((goals[n]@np.linalg.inv(parent))[:3,:3])
         if n.startswith(('hand',)+FINGERS):
             s=n[-1]if n.startswith('hand')else n[-2]
-            r=dirs[s]
-            if n.startswith(FINGERS):
-                curl=.092 if n.startswith(('ring','little'))else .067 if n.startswith('thumb')else .048
-                r=matrix(X,(-1. if s=='N'else 1.)*curl*int(n[-1]))@r
+            r=grip.desk_turn(n,dirs[s])
             k['q']=quaternion(b['bind'][:3,:3]@r@np.linalg.inv(parent[:3,:3]))
         world[b['id']]=local_matrix(k)@parent
         yield k

@@ -1,10 +1,11 @@
 """Scorched beams and a spear lowered against the current."""
 from math import sin,cos
 import numpy as np
+import quest_grip as grip
 from borders.mesh import Mesh
 from court_frames import PROJECT,save
 from payroll_props import box,precise,plane
-from truce_sign import Z,X,BLACK,TIMBER,WOOD,GOLD,FINGERS,rig,hands,blend,wrist
+from truce_sign import Z,X,BLACK,TIMBER,WOOD,GOLD,FINGERS,rig,hands,blend
 from drop_soup_motion import matrix,local_matrix,quaternion,smooth
 from foe_fidgets import motion_bytes
 
@@ -43,9 +44,8 @@ def yari():
 def brace(parts,t):
     named={p["name"]:p for p in parts}
     world={};goals={}
-    turn=wrist(179,False)[1]@matrix(Z,ANGLE)
-    target=TIP+1.484*D+[.161*t,0.,-.00863]
-    root=target/SCALE-np.array([.81,-6.63,-.149])@turn
+    target=TIP+1.484*D+[.161*t,0.,0.]
+    root,turn,radius=grip.handle(target,D,SCALE,'N',R)
     for b in parts:
         n=b["name"]
         parent=world.get(b["parent"],np.eye(4))
@@ -56,8 +56,7 @@ def brace(parts,t):
         if n=="upperN":hands(b,named,(local_matrix(k)@parent)[3,:3],root,goals)
         if n in goals:k["q"]=quaternion((goals[n]@np.linalg.inv(parent))[:3,:3])
         if n=="handN" or (n.startswith(FINGERS)and n[-2]=="N"):
-            v=turn
-            if n.startswith(FINGERS):v=matrix(X,-(.254 if n.startswith("thumb")else .544)*int(n[-1]))@turn
+            v=grip.finger_turn(n,turn,radius,1.)
             k["q"]=quaternion(b["bind"][:3,:3]@v@np.linalg.inv(parent[:3,:3]))
         world[b["id"]]=local_matrix(k)@parent
         yield k
@@ -69,13 +68,17 @@ def files():return ["ford_beam.mdl","ford_beam.pm","ford_yari.mdl","ford_yari.pm
 def build(root):
     save(root,"ford_beam",precise(beam()))
     save(root,"ford_yari",precise(yari()))
+    (root/"ford_brace.mot").write_bytes(motion())
+
+
+def motion():
     parts=rig("native_chara/town")
     rows=[[]for _ in parts]
     for f in range(63):
         for tr,k in zip(rows,brace(parts,smooth(f,9.,54.))):
             if tr and tr[-1]["q"]@k["q"]<0:k["q"]=-k["q"]
             tr.append(k)
-    (root/"ford_brace.mot").write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=="__main__":build(PROJECT/"resource/native_environment")

@@ -1,6 +1,7 @@
 """A white silk fan, rushes, a cedar post and two distant watch fires."""
 from math import pi,cos,sin
 import numpy as np
+import quest_grip as grip
 from borders.mesh import Mesh
 from court_frames import PROJECT,save
 from payroll_props import box,precise,plane
@@ -99,27 +100,28 @@ def centre(f):
     return np.array([.086*(1.-a)-.133*b,.995-.025*a+.104*b,-.178])
 
 
-def wrist(f,host):
-    r=orientation([.991,.078,-.04],[-.08,.06,-1.])
+def contact(f,host):
     sign=1 if host else -1
-    if not host:
-        flip=np.diag([1.,1.,-1.])
-        r=flip@r@flip
     v=centre(f)
     target=np.array([.367-sign*v[0],v[1]-(.062 if host else .169),.178*sign])
     u=1.-smooth(f,86.,111.)if host else smooth(f,14.,74.)
-    if host:target[2]+=.00764
-    else:target[2]-=.00583
     target=u*target+(1.-u)*np.array([.163,.724,.224*sign])
     target[2]+=.064*sign*sin(pi*u)
-    return target/(CHIEF if host else SCALE*[1.045,1.,1.045])-np.array([.81,-6.63,.149*sign])@r,r
+    return target,u
+
+
+def grasp(f,host):
+    target,u=contact(f,host)
+    scale=CHIEF if host else SCALE*[1.045,1.,1.045]
+    root,turn,radius=grip.handle(target,Y,scale,'F' if host else 'N',RADIUS)
+    return root,turn,radius,smooth(u,.68,1.)
 
 
 def pose(parts,f,host):
     named={p["name"]:p for p in parts}
     world={};goals={}
     side='F'if host else 'N'
-    root,turn=wrist(f,host)
+    root,turn,radius,weight=grasp(f,host)
     for b in parts:
         n=b["name"]
         parent=world.get(b["parent"],np.eye(4))
@@ -130,10 +132,7 @@ def pose(parts,f,host):
         if n=="upper"+side:hands(b,named,(local_matrix(k)@parent)[3,:3],root,goals)
         if n in goals:k['q']=quaternion((goals[n]@np.linalg.inv(parent))[:3,:3])
         if n=="hand"+side or (n.startswith(FINGERS)and n[-2]==side):
-            r=turn
-            if n.startswith(FINGERS):
-                a=(.254 if n.startswith("thumb")else .544)*int(n[-1])
-                r=matrix(X,a if host else -a)@r
+            r=grip.finger_turn(n,turn,radius,weight)
             k["q"]=quaternion(b["bind"][:3,:3]@r@np.linalg.inv(parent[:3,:3]))
         world[b["id"]]=local_matrix(k)@parent
         yield k
@@ -147,6 +146,10 @@ def files():return ['truce_'+k+'.'+x for k in PARTS for x in ('mdl','pm')]+['tru
 
 def build(root):
     for k,fn in PARTS.items():save(root,'truce_'+k,precise(fn()))
+    (root/'truce_fan.mot').write_bytes(motion())
+
+
+def motion():
     parts=rig('native_chara/town')
     rows=[[]for _ in parts]
     for j in range(3):
@@ -155,7 +158,7 @@ def build(root):
             for tr,k in zip(rows,motion):
                 if tr and tr[-1]["q"]@k["q"]<0:k["q"]=-k["q"]
                 tr.append(k)
-    (root/'truce_fan.mot').write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=='__main__':build(PROJECT/'resource/native_environment')

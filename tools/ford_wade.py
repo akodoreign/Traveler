@@ -54,6 +54,10 @@ def files():return ["ford_wade.mot"]
 
 
 def build(root):
+    (root/"ford_wade.mot").write_bytes(motion())
+
+
+def motion():
     parts=rig("native_chara/town")
     base=list(pose(parts,179,False))
     rows=[[]for _ in parts]
@@ -61,7 +65,7 @@ def build(root):
         for track,k in zip(rows,walk(parts,base,f/FRAMES)):
             if track and track[-1]["q"]@k["q"]<0:k["q"]=-k["q"]
             track.append(k)
-    (root/"ford_wade.mot").write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=="__main__":build(PROJECT/'resource/native_environment')

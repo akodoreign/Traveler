@@ -1,6 +1,7 @@
 """A hand axe, two halves of the same log, and two old cups."""
 from math import sin,cos,pi
 import numpy as np
+import quest_grip as grip
 from borders.mesh import Mesh
 from court_frames import save,PROJECT
 from payroll_props import box,precise
@@ -146,9 +147,11 @@ def wrist(f,side):
     left=sign==1
     if f<110:
         center,a=cut(f)
-        target=center+tilt(a,0.)*(.045*sign)
-        turn=orientation(tilt(a-pi*.5,-.42*sign),tilt(a,0.))
-        point=target+np.array([0.,0.,.0280 if left else -.0365])
+        target=center+tilt(a,0.)*(.034*sign-.068)
+        follow=smooth(f,42.,53.)*(1.-smooth(f,54.,65.))
+        sweep=.89+.48*follow-.28*smooth(f,54.,68.)
+        reach=tilt(a-pi*.5,0.)@matrix(tilt(a,0.),sign*(sweep+.448))
+        return grip.handle(target,tilt(a,0.),SCALE,side,.016,reach)
     elif f<180:
         cycle=sin((f-125)*pi/11)*smooth(f,123,132)*(1.-smooth(f,162,179))
         point=np.array([.286,.849+.012*cycle,.072*sign])+[-.011,-.02693,0.]
@@ -157,10 +160,8 @@ def wrist(f,side):
             flip=np.diag([1.,1.,-1.]);turn=flip@turn@flip
     else:
         center,a=pour_at(f)
-        turn=orientation([.99,.045,.012],[0.,1.,0.])
-        if left:
-            flip=np.diag([1.,1.,-1.]);turn=flip@turn@flip
-        point=center+.132*tilt(a+pi*.5,0.)+np.array([.002,-.01672,.032*sign])
+        target=center+.132*tilt(a+pi*.5,0.)+.029*sign*Z
+        return grip.handle(target,-sign*Z,SCALE,side,.01,tilt(.46+.48*a,0.))
     return point/SCALE-np.array([.81,-7.31,.149*sign])@turn,turn
 
 
@@ -187,8 +188,10 @@ def pose(parts,f):
         if n.startswith(('hand',)+FINGERS):
             side=n[-1] if n.startswith('hand')else n[-2]
             rot=targets[side][1]
-            if n.startswith(FINGERS):
-                angle=(.077 if 110<=f<180 else .36 if f<110 else .059)*int(n[-1])
+            if len(targets[side])==3:
+                rot=grip.finger_turn(n,rot,targets[side][2],1.)
+            elif n.startswith(FINGERS):
+                angle=.077*int(n[-1])
                 rot=matrix(X,angle if side=='F'else -angle)@rot
             k['q']=quaternion(b['bind'][:3,:3]@rot@np.linalg.inv(parent[:3,:3]))
         world[b['id']]=local_matrix(k)@parent
@@ -205,13 +208,17 @@ def files():
 
 def build(root):
     for n,draw in MESH.items():save(root,'mountain_'+n,precise(draw()))
+    (root/'mountain_tea.mot').write_bytes(motion())
+
+
+def motion():
     parts=rig('native_chara/town')
     rows=[[]for b in parts]
     for f in range(321):
         for row,k in zip(rows,pose(parts,f)):
             if row and row[-1]['q']@k['q']<0:k['q']=-k['q']
             row.append(k)
-    (root/'mountain_tea.mot').write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=='__main__':build(PROJECT/'resource/native_environment')

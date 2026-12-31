@@ -5,7 +5,7 @@ from borders.mesh import Mesh
 from court_frames import PROJECT,save
 from payroll_props import precise,plane
 from sleet_tube import TIMBER,PAPER,BLACK
-from truce_sign import wrist,pose,rig,SCALE
+from truce_sign import grasp,pose,rig,SCALE
 from drop_soup_motion import local_matrix,quaternion,smooth,matrix
 from ushimo_motion import hands
 from foe_fidgets import motion_bytes
@@ -25,7 +25,7 @@ def arrow():
 def signal(parts,base,t):
     world={};targets={}
     bind={b["name"]:b for b in parts}
-    wrist0,turn=wrist(179,False)
+    wrist0,turn,_,_=grasp(179,False)
     wrist0+=np.array([-.045*t+.097*sin(pi*t),.343*t,-.062*t])/(SCALE*[1.045,1.,1.045])
     for b,k in zip(parts,base):
         n=b["name"];p=world.get(b["parent"],np.eye(4))
@@ -45,6 +45,10 @@ def files():return ["ford_arrow.mdl","ford_arrow.pm","ford_signal.mot"]
 
 def build(root):
     save(root,"ford_arrow",precise(arrow()))
+    (root/"ford_signal.mot").write_bytes(motion())
+
+
+def motion():
     parts=rig("native_chara/town")
     base=list(pose(parts,179,False))
     rows=[[]for _ in parts]
@@ -52,7 +56,7 @@ def build(root):
         for track,k in zip(rows,signal(parts,base,smooth(f,9.,69.))):
             if track and track[-1]["q"]@k["q"]<0:k["q"]=-k["q"]
             track.append(k)
-    (root/"ford_signal.mot").write_bytes(motion_bytes(parts,rows))
+    return motion_bytes(parts,rows)
 
 
 if __name__=="__main__":build(PROJECT/'resource/native_environment')
