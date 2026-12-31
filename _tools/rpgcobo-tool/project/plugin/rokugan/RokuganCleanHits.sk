@@ -5,7 +5,8 @@
 local tipFile = ::getResource( "/resource/native_chara/ability/weapon-tips.json");
 local tips = tipFile ? decodeJSON( tipFile.loadData()) : {};
 local farKinds = { yumi=true, musket=true, bow=true, gun=true };
-local farFoes = { EP505=true, EP507=true, EP510=true };
+// EP198 strikes from its coils. Only its necks reach forward.
+local farFoes = { EP198=true, EP505=true, EP507=true, EP510=true };
 //	foes' arts that are thrown, spat, sung or cast: they strike from where they stand
 local farSkills = {};
 foreach( id in ("S130 S133 S135 S136 S151 S180 S414 S418 S422 S435 S436 S462 S473 S491 S496 S508 S509 S510 S511 S513 S532 S534 " ..

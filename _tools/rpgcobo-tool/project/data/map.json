@@ -217634,7 +217634,7 @@
         "enemies": [
           {
             "id": "E607",
-            "x": -2.6,
+            "x": -1.35,
             "z": 0.2
           }
         ],
@@ -374484,84 +374484,152 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Sailor",
-                "text": "I saw it. In the storm off the coast. It had eyes. Waves don't have eyes!",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Ship's master",
-                "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "(A superboss: the Orochi. Recommended level 95+.)",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M491",
-                        "pos": [
-                          23.0,
-                          null,
-                          11.0,
-                          0.0
-                        ]
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M491",
+                              "pos": [
+                                23.0,
+                                null,
+                                11.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
                       },
-                      "remap": true,
-                      "wipe": 1
+                      "text0": "Sail out on calm seas. (Two days)",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Sail out to the storm. (Two days)",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Sailor",
+                      "text": "I saw it. In the storm off the coast. It had eyes. Waves don't have eyes!",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Ship's master",
+                      "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(A superboss: the Orochi. Recommended level 95+.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M491",
+                              "pos": [
+                                23.0,
+                                null,
+                                11.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Sail out to the storm. (Two days)",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -375842,84 +375910,152 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Sailor",
-                "text": "I saw it. In the storm off the coast. It had eyes. Waves don't have eyes!",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Ship's master",
-                "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "(A superboss: the Orochi. Recommended level 95+.)",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M491",
-                        "pos": [
-                          23.0,
-                          null,
-                          11.0,
-                          0.0
-                        ]
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M491",
+                              "pos": [
+                                23.0,
+                                null,
+                                11.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
                       },
-                      "remap": true,
-                      "wipe": 1
+                      "text0": "Sail out on calm seas. (Two days)",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 423,
-                  "right": 423,
-                  "y": 380
-                },
-                "text0": "Sail out to the storm. (Two days)",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Sailor",
+                      "text": "I saw it. In the storm off the coast. It had eyes. Waves don't have eyes!",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Ship's master",
+                      "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "(A superboss: the Orochi. Recommended level 95+.)",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M491",
+                              "pos": [
+                                23.0,
+                                null,
+                                11.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 423,
+                        "right": 423,
+                        "y": 380
+                      },
+                      "text0": "Sail out to the storm. (Two days)",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1069804,63 +1069940,131 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The water turns. Something enormous turns with it.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M464",
-                        "pos": [
-                          28.0,
-                          null,
-                          8.0,
-                          0.0
-                        ]
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M464",
+                              "pos": [
+                                28.0,
+                                null,
+                                8.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
                       },
-                      "remap": true,
-                      "wipe": 1
+                      "text0": "Cross the calm water.",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Sail into it.",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The water turns. Something enormous turns with it.",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M464",
+                              "pos": [
+                                28.0,
+                                null,
+                                8.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Sail into it.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1069883,63 +1070087,131 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The water turns. Something enormous turns with it.",
-                "uiclose": 2
-              },
-              {
-                "backenable": false,
-                "cmd": "cmd_choices",
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1221",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_screenfxon",
-                      "color": 657231871,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1200
-                    },
-                    {
-                      "cmd": "cmd_screenfxon",
-                      "color": 255,
-                      "num": 1,
-                      "sfxid": "color0",
-                      "time": 1600
-                    },
-                    {
-                      "cmd": "cmd_wait",
-                      "time": 1800
-                    },
-                    {
-                      "cmd": "cmd_mapmove",
-                      "dest": {
-                        "mapid": "M464",
-                        "pos": [
-                          28.0,
-                          null,
-                          8.0,
-                          0.0
-                        ]
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M464",
+                              "pos": [
+                                28.0,
+                                null,
+                                8.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
                       },
-                      "remap": true,
-                      "wipe": 1
+                      "text0": "Cross the calm water.",
+                      "text1": "Not now."
                     }
                   ],
-                  []
-                ],
-                "pos": {
-                  "left": 430,
-                  "right": 430,
-                  "y": 380
-                },
-                "text0": "Sail into it.",
-                "text1": "Not now."
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The water turns. Something enormous turns with it.",
+                      "uiclose": 2
+                    },
+                    {
+                      "backenable": false,
+                      "cmd": "cmd_choices",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 657231871,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1200
+                          },
+                          {
+                            "cmd": "cmd_screenfxon",
+                            "color": 255,
+                            "num": 1,
+                            "sfxid": "color0",
+                            "time": 1600
+                          },
+                          {
+                            "cmd": "cmd_wait",
+                            "time": 1800
+                          },
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M464",
+                              "pos": [
+                                28.0,
+                                null,
+                                8.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "pos": {
+                        "left": 430,
+                        "right": 430,
+                        "y": 380
+                      },
+                      "text0": "Sail into it.",
+                      "text1": "Not now."
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -1253965,6 +1254237,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"storm\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1253972,11 +1254249,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Then the sea stands up. A head the size of a gatehouse rises out of it, green as deep water, and looks down at the deck with eyes gold in the lightning.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"watch\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1254000,6 +1254287,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"sayo\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "act": "surprise",
                       "cmd": "cmd_showmsg",
                       "emo": "surprised",
@@ -1254007,6 +1254299,11 @@
                       "name": "Sayo",
                       "text": "It talks. Nobody said it talks.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"challenge\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1254023,6 +1254320,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 173,
@@ -1254035,25 +1254337,66 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The great head sinks until its chin rests on the rail, and the whole ship groans.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"wreck\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"rail\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The great head sinks until its chin rests on the rail, and the whole ship groans.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"enough\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "Enough. You fight well. Without humour, which I approve of.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"scale\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "Take this. A scale is a promise: my water will not take you.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "Enough. You fight well. Without humour, which I approve of.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "Take this. A scale is a promise: my water will not take you.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"given\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "LV": 1,
@@ -1254070,11 +1254413,42 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "And this. It was a Crane captain's. He would want it spent by the living.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"salvage\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"chest\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "And this. It was a Crane captain's. He would want it spent by the living.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"landed\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "amount": 20000,
@@ -1254089,11 +1254463,42 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "It sinks without a ripple. The storm goes with it.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"still\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"sink\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "It sinks without a ripple. The storm goes with it.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"home\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1254101,6 +1254506,11 @@
                             "name": "Ship's master",
                             "text": "...I'm going home. I'm going home and I'm never telling anyone.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -1254176,11 +1254586,21 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"patience\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "The Orochi",
                             "text": "The sea is patient. So am I. Come back when you are stronger.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1254541,6 +1254961,16 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"call\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.orochiWater(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 173,
@@ -1254553,25 +1254983,66 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "The great head sinks until its chin rests on the rail, and the whole ship groans.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"wreck\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"rail\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The great head sinks until its chin rests on the rail, and the whole ship groans.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"enough\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "Enough. You fight well. Without humour, which I approve of.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"scale\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "Take this. A scale is a promise: my water will not take you.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "Enough. You fight well. Without humour, which I approve of.",
-                            "uiclose": 2
-                          },
-                          {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "Take this. A scale is a promise: my water will not take you.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"given\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "LV": 1,
@@ -1254588,11 +1255059,42 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "The Orochi",
-                            "text": "And this. It was a Crane captain's. He would want it spent by the living.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"salvage\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"chest\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "The Orochi",
+                                  "text": "And this. It was a Crane captain's. He would want it spent by the living.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"landed\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "amount": 20000,
@@ -1254607,11 +1255109,42 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "It sinks without a ripple. The storm goes with it.",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1222",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"still\");",
+                                  "desc": "SCRIPT"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.orochiWater(\"sink\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "It sinks without a ripple. The storm goes with it.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"home\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1254619,6 +1255152,11 @@
                             "name": "Ship's master",
                             "text": "...I'm going home. I'm going home and I'm never telling anyone.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -1254694,11 +1255232,21 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"patience\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "The Orochi",
                             "text": "The sea is patient. So am I. Come back when you are stronger.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.orochiWater(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],

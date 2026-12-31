@@ -318,6 +318,12 @@ def build(resource, output):
             continue
         motion = load(installed / f"{key}.mot")
         parts = motion["parts"]
+        if key == "EP198":
+            # Its ready bank shares the eight independent pivots of the deck reveal.
+            from orochi_heads import generate
+            (output / "EP198.mot").write_bytes(generate(parts, ready=True))
+            counts["orochi"] += 1
+            continue
         if motion["customs"] or any(part["parent"] >= 0 for part in parts):
             raise ValueError(f"{key} needs a fidget exporter for a hierarchical or custom rig")
         stand = next(clip["st"] for clip in spec["animap"] if clip["id"] == "stand")

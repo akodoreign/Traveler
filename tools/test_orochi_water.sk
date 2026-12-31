@@ -1,0 +1,56 @@
+// Observe across the real X173 map transfer. Only the explicitly selected
+// rail/wreck camera probes simulate a result, without running combat.
+local r=::Rokugan,arg=::arguments.find(@(v)v.startsWith("-rtdeep_"));
+if(!arg)throw "Missing Orochi selector";
+local name=arg.slice(3);
+local read=function(key){
+    local st=::rpgstage,q=st.rtForestRoad,v=::rpgvar,crew="",n=0,props=0;
+    foreach(p in ::rpgstat.members)if(p)crew+=p.dataid;
+    if(q && q.dir.slot=="orochi_water"){
+        foreach(k,b in q.cast)if(b.visible)n++;
+        foreach(k,o in q.props)if(o.visible)props++;
+        local a=q.cast.serpent;
+        if(a.visible)printf("[CHIN] %S x%.4f y%.4f z%.4f f%.3f\n",key,a.pos.x,a.pos.y,a.pos.z,a.animlayers.layers[0].frametime);
+    }
+    printf("[DEEP] %S %S G%d%d%d A%d P%d Q%d M%d C%S\n",key,st.mapid,
+        int(!!v.G1220),int(!!v.G1221),int(!!v.G1222),n,props,int(!!q && !!q.owner),int(!!st.player3d.visible),crew);
+};
+if(::rpgstage.mapid=="M464")read("field");
+if(!r["watchOrochi"]){
+    r.watchOrochi<-true;
+    if(name=="deep_rail" || name=="deep_wreck"){
+        ::RPGStageEventRunner._deepBattle <- ::RPGStageEventRunner.enterBattle;
+        ::RPGStageEventRunner.enterBattle <- function(cmd){
+            local st=::rpgstage;
+            if(!st || st.mapid!="M464" || st.mainevent!=this || st.getEvent(3)!=this ||
+                cmd["mapid"]!="M001" || cmd["gid"]!=173)return this._deepBattle(cmd);
+            ::RPGStageEventRunner.enterBattle <- ::RPGStageEventRunner._deepBattle;
+            ::rpgvar.RESULT=1;
+            ::rpgvar.G1222=(name=="deep_wreck");
+            printf("[DEEP-PROBE] X173 result simulated for %S\n",name);
+        };
+    }
+    local seen={},shots=[
+        ["storm",810],["rise",1270],["rise",2220],["rise",2580],["watch",817],
+        ["sayo",886],["challenge",946],["call",1981],["rail",380],["rail",1040],["rail",2120],
+        ["enough",996],["scale",925],["given",351],["chest",920],["landed",545],
+        ["sink",465],["sink",1717],["sink",3216],["patience",1459],["wreck",1220],
+        ["salvage",1583],["still",1580],["home",1845]];
+    newthread().start(@(){
+        while(1){
+            sleep(18);
+            local st=::rpgstage,q=st && st.mapid=="M464"?st.rtForestRoad:null;
+            if(!q || !q.owner || q.dir.slot!="orochi_water")continue;
+            foreach(row in shots){
+                local key=row[0]..row[1];
+                if(seen[key] || q.key!=row[0] || q.ms<row[1])continue;
+                seen[key]<-true;
+                read(key);
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..key..".raw");
+                if(name.endsWith("_stop") && key=="rise1270"){
+                    r.forestRoad("end");read("stopped");break;
+                }
+            }
+        }
+    });
+}

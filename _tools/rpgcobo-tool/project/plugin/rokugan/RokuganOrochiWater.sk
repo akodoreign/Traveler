@@ -1,0 +1,147 @@
+// The Orochi's water. The two deck events share the creature and the rail.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="orochi_water",roles={serpent="EP198",sayo="P107"},cover=[],prefix="",
+    motion={heads="native_foe/EP198"},
+    props=["tide_scale","historic_ship_chest","tide_ripple","nwa_orochi_calm"]};
+local holds={storm=1350.,rise=2850.,watch=1480.,sayo=1680.,challenge=1660.,call=2290.,
+    rail=2290.,enough=1240.,scale=2120.,given=584.,chest=2420.,landed=825.,
+    wreck=2420.,salvage=2380.,sink=3390.,still=1780.,home=2320.,patience=2080.};
+
+// Raw 546 chin (52.945,47.685,11.189) projects to the M464 rail top
+// (32.5,2.74058,6) at heading zero, with local +X toward world +Z.
+// One fixed body transform for the whole exchange, including the bow.
+local x0=32.902804,y0=1.023917,z0=4.09398,deck=2.0132;
+d.tailor<-function(k,b){
+    if(k!="serpent")return;
+    b.nativeBody.scale << Vector3D(.036,.036,.036);
+    b.nativeBody.matdirty=true;
+    b.bnd.set(0.,1.71,0.,2.68,1.80,2.68);
+};
+local prop=function(o,x,y,z,h=0.,b=0.,size=1.){
+    o.scale(size);
+    m.prop(o,x,y,z,h,b);
+    o.updateMatrix();o.matdirty=true;
+};
+local shine=function(q,x,y,z,power,color){
+    if(!q["flash"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.68;l.spotout=-1.;l.spotsharp=1.;
+        q.court<-::rpgstage.scn;q.court.addLight(l);q.flash<-l;
+    }
+    q.flash.setMatrix(Matrix().translate(x,y,z));
+    q.flash.color=color;q.flash.power=power;
+};
+d.releaseCourt<-function(q){
+    if(q["flash"]){
+        q.flash.power=0.;q.court.removeLight(q.flash);q.flash=null;
+    }
+    q.idle<-0.;q.startled<-false;
+};
+local surface=function(p,t){
+    // Same sheet and transform as the G1221 story placement. Ownership
+    // passes to the field kit after the master's line, including on reload.
+    prop(p.nwa_orochi_calm,0.,-.22*(1.-t),0.);
+};
+local gifts=function(q,chest,u,dead){
+    // Both gifts come over the rail and land before the corresponding grant.
+    local p=q.props,arc=4.*u*(1.-u),x=chest?33.75:32.47;
+    local from=dead?1.095:(chest?1.12:2.92);
+    local y=from+(deck-from)*u+arc*(from<2.?1.93:.75);
+    local z=(chest || dead?5.:6.)+(chest || dead?2.42:1.39)*u;
+    local a=chest?p.historic_ship_chest:p.tide_scale;
+    prop(a,x,y,z,.27+.28*arc,(chest?-.15:1.28)*arc);
+    shine(q,x-.27,y+.74,z+.4,1.39,0xffda79ff);
+    q.aim=[x,y+(chest?.32:.05),z,(chest?1.82:.82)+arc*1.19,126.,35.];
+};
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key,p=q.props,b=q.cast.serpent,s=q.cast.sayo;
+    if(q["flash"])q.flash.power=0.;
+    if(k=="home"){
+        surface(p,1.);
+        local a=r.lionPortrait(q,"master","EP488"),u=m.unit(t/1530.);
+        if(a){
+            local id=u<1.?"walk":"stand",layer=a.animlayers.layers[0];
+            if(!layer || (layer.id!=id && layer.id!=id.."_f" && layer.id!=id.."_b"))a.anime2({id=id});
+            put(a,30.42,deck,9.34-2.35*u,Math.PI);
+        }
+        q.aim=[30.42,deck+1.03,9.34-2.35*u,2.32,14.,14.];
+        r.roadSpeaker(q);
+        return;
+    }
+    if(k=="still"){
+        surface(p,ease(t/1480.));
+        q.aim=[32.78,1.45,3.45,4.44,164.,26.];return;
+    }
+    local dead=k=="wreck" || k=="salvage" || ((k=="given" || k=="landed") && ::rpgvar.G1222);
+    local bow=k=="rail" || k=="enough" || k=="scale" || k=="given" || k=="chest" || k=="landed";
+    local rise=k=="rise" || k=="call";
+    local u=rise?ease(t/(k=="call"?1940.:2460.)):1.;
+    local down=k=="sink"?ease((t-752.)/2380.):0.;
+    if(k!="storm" && !dead && down<1.){
+        if(rise)q.idle<-q.clock;
+        local f=425.+((q.clock-(q["idle"]||0.))*.02)%80.;
+        if(bow)f=506.+40.*(k=="rail"?m.unit(t/2000.):1.);
+        if(k=="sink")f=546.-40.*m.unit(t/1320.);
+        // EP198.mot has eight samples per motion frame.
+        put(b,x0,y0-(1.-u+down)*3.61,z0,0.,q.bank.heads,f/8.);
+    }
+    if(k=="scale" || k=="given" || k=="wreck"){
+        gifts(q,false,k=="given"?1.:ease((t-212.)/1560.),dead);return;
+    }
+    if(k=="chest" || k=="landed" || k=="salvage"){
+        gifts(q,true,k=="landed"?1.:ease((t-185.)/1920.),dead);return;
+    }
+    if(k=="sink"){
+        surface(p,ease((t-1900.)/1120.));
+        q.aim=[32.97,2.59-1.02*down,4.25,4.51,155.,23.];return;
+    }
+    if(bow){
+        local drop=k=="rail"?ease(t/2000.):1.;
+        q.aim=[32.57,4.01-.99*drop,4.75+1.19*drop,k=="rail"?2.45:1.79,133.,13.];
+        shine(q,31.5,3.61,6.54,1.24,0xa6cfffff);return;
+    }
+    if(k=="call"){
+        if(::rpgvar.G1327)put(s,31.23,deck,7.48,2.47);
+    }else if(k!="patience"){
+        // Sayo's original speaking turn remains exclusive to the first visit.
+        local a=k=="sayo"?ease(t/520.)*(1.-ease((t-1190.)/450.)):0.;
+        put(s,31.23,deck,7.48,2.47-1.68*a);
+        if(q.cast["listener"])put(q.cast.listener,32.13,deck,8.38,3.02+.90*a);
+        if(k=="sayo" && !q["startled"]){
+            q.startled<-true;s.anime2({id="surprise"});
+        }
+    }
+    if(k=="storm"){
+        q.aim=[31.72,2.77,7.29,3.94,166.,18.+5.*ease(t/1320.)];
+    }else if(rise){
+        if(u<.92)prop(p.tide_ripple,x0,1.086,z0,0.,0.,2.3+7.*u);
+        q.aim=[32.85,1.48+1.64*u,4.38,4.30,164.,24.-13.*u];
+    }else if(k=="sayo"){
+        q.aim=q.cast["listener"]?[31.67,deck+1.10,7.93,1.86,-47.,10.]:
+                                  [31.23,deck+1.15,7.48,1.76,-47.,8.];
+        r.roadSpeaker(q);
+    }else if(k=="watch" || k=="patience"){
+        q.aim=[32.54,3.75,4.57,2.15,165.,8.];
+    }else{
+        q.aim=[32.68,2.82,5.83,4.54,164.,13.];
+    }
+    local bolt=rise?Math.max(0.,1.-Math.abs(u-.85)*13.):0.;
+    shine(q,32.48,4.53,6.13,1.43+7.4*bolt,0xafdaffff);
+};
+r.orochiWater<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M464" || st.battle || !st.mainevent)return;
+    local id=st.mainevent==st.getEvent(2)?2:3;
+    local first=k=="storm" || k=="call" || k=="rail" || k=="patience" || k=="wreck";
+    local route=d;
+    if(k=="storm"){
+        // Pick a real listener once. No reserve, no second Sayo in a solo run.
+        foreach(p in ::rpgstat.members)if(p && p.dataid!="P107"){
+            route=clone d;
+            route.roles=clone d.roles;
+            route.roles.listener<-p.dataid;
+            break;
+        }
+    }
+    r.holdRoadVisit(st,id,route,k,holds,first);
+};

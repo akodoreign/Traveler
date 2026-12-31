@@ -458,6 +458,8 @@ def install(packs, jobs):
             if not spec or entry["source"] != spec["source"] or entry["picture"] != spec["picture"] or not valid(folder, ep):
                 raise ValueError(f"{folder}: stale or invalid foe asset {ep}")
             scale, height, radius = sizes.get(entry["recipe"], (.016, 1.40, .52))
+            if ep == "EP198":
+                scale = .045  # The Orochi fills the port side of M809, unlike ordinary serpents.
             models[ep] = dict(animap=entry["animap"], scale=scale, height=height, radius=radius)
             if entry["recipe"] == "human":
                 models[ep]["human"] = True

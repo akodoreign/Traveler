@@ -101,6 +101,8 @@ import fifth_wave
 import hunger_breaks
 import river_table
 import shinomen_trace
+import orochi_water
+import orochi_return
 import camp_fire
 import stockade_dusk
 import shrine_welcome
@@ -355,6 +357,8 @@ def apply(maps, gvars):
     hunger_breaks.stage(maps)
     river_table.stage(maps)
     shinomen_trace.stage(maps)
+    orochi_water.stage(maps)
+    orochi_return.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)
     first_stance.stage(maps)
