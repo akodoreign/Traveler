@@ -131,6 +131,7 @@ local hudSprite = function(){
 	}
 	if( note) tr = ["Party", note.text];
 	if( !tr && oi == 40 && ::rpgvar["G479"]) tr = ["Story", this.journalMainText()];
+	if( !tr && (oi == 135 || oi == 136)) tr = ["Story", this.journalMainText()];
 	if( !tr && oi == 230) tr = ["Story", this.journalMainText()];
 	if( !tr && oi == 174 && !this.fBits()) tr = ["Story", this.journalMainText()];
 	if( !tr && oi == 177 && (!::rpgvar["G1178"] || ::rpgvar["G1187"])) tr = ["Story", this.journalMainText()];

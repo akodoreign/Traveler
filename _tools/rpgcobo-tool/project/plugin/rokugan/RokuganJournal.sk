@@ -162,6 +162,10 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	local chain = this.jadeChainRoad();
 	if( chain) return chain[3];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
+	if( (oi == 135 || oi == 136) && ::rpgstage && this.journalLead()=="P106"){
+		local step=this.ideDirection();
+		if(step)return step[3];
+	}
 	if( oi == 230 && ::rpgstage){
 		local step = this.donjonDirection( ::rpgstage.mapid);
 		if( step) return step[3];

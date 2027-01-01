@@ -17,6 +17,8 @@ if(slot>=0 && !r["roadSaveTap"]){
     };
 }
 local team=[];
+// A real M443 transfer completed the warp's old leg. Walk the next leg from town.
+if(st.mapid=="M438" && r.botleg=="M443")r.botleg=st.mapid;
 foreach(p in ::rpgstat.members)if(p)team.append(p.dataid);
 printf("[RONIN] %S V%d E%d P%S herbs%d wine%d\n",st.mapid,int(!!st.player3d && st.player3d.visible),int(!!st.mainevent),
        team.join(","),::rpgstat.countItems("I418",false),::rpgstat.countItems("I421",false));

@@ -171,6 +171,14 @@ class Sayo(unittest.TestCase):
             script(ending,flags,fights)
             self.assertTrue(flags["G1154"] and flags["G1158"])
             self.assertEqual(flags["G1227"],227)
+            self.assertTrue(flags["G1230"])
+            fallback=self.event(438,103)["page"][1]
+            self.assertEqual(fallback["reqs"],[dict(lvar="G1230",op="==",rvar=False),dict(lvar="G1154",op="==",rvar=True)])
+            script(fallback["cmdblock"],flags,fights)
+            self.assertEqual(flags["G1227"],227)
+            older={"G1154":True}
+            script(fallback["cmdblock"],older,fights)
+            self.assertEqual((older["G1227"],older["G1230"]),(211,True))
             self.assertEqual(self.event(438,102)["reqs0"],[dict(lvar="G1154",op="==",rvar=True)])
 
 
@@ -185,18 +193,20 @@ def engine(label,case):
     choice,mini,lead,lv="1",None,"P107","15"
     slot=None
     snap=Path("tmp")/("ronin_"+uuid.uuid4().hex+".bin")
+    if case in ("reload","resume"):
+        source="guard" if case=="reload" else "next"
+        raw=(OUT/f"ronin_{label}_{source}"/"state.bin").read_bytes()
+        assert len(raw)>1024
+        saves=Path(playbot.TOOL)/"savedata"
+        slot=next(saves/f"save{n:03d}.bin" for n in range(90,97) if not (saves/f"save{n:03d}.bin").exists())
+        args+=["loadsave "+slot.stem[4:]]
+        flags,lead="G000",""
     if case in SCHOOL:
         if case=="open":
             start=("M099",38,7)
             steps=["until G1062 79000"]
             choice,flags,lead,lv="0,7,0,1","G000","","1"
         elif case=="reload":
-            raw=(OUT/f"ronin_{label}_guard"/"state.bin").read_bytes()
-            assert len(raw)>1024
-            saves=Path(playbot.TOOL)/"savedata"
-            slot=next(saves/f"save{n:03d}.bin" for n in range(90,97) if not (saves/f"save{n:03d}.bin").exists())
-            args+=["loadsave "+slot.stem[4:]]
-            flags,lead="G000",""
             steps=["untilmap M415 44000","wait 5400"]
         else:
             steps+=["warp M415 38 13"]
@@ -256,21 +266,33 @@ def engine(label,case):
         for mid,x,z,goal in ((424,85,12,"G1078"),(430,40,16,"G1116"),(437,32,19,"G1132")):
             steps += [f"warp M{mid} {x} {z}",f"until {goal} 39000",f"untilmap M{mid} 41000","wait 953",
                       "vars G1039 G1092 G1078 G1114 G1116 G1133 G1227",TRACE]
-    elif case in ("promise","legend","inn","stay"):
+    elif case=="resume":
+        choice="7,1"
+        steps=["until G300 32042","wait 1130","vars G300 G1241 G1398",TRACE]
+    elif case in ("promise","legend","inn","stay","next"):
         flags=CHAPTER4+",G1039=1,G1092=4,G1133=7,G1144=1,G1145,G1146,G1147,G1148,G1151,G1152"
         lv="45"
         if case in ("promise","legend"):
             flags+=",G1114" if case=="promise" else ""
-            choice="2"
+            choice="2,2"
             steps+=["warp M443 33 19","wait 3286","hold right 1102","until G1154 24000",
-                    "untilmap M438 37000","wait 4530",TRACE,"vars G1158 G1154 G1227"]
+                    "untilmap M438 37000","wait 8210",TRACE,"vars G1158 G1154 G1227 G1230"]
+        elif case=="next":
+            flags+=",G1154,G1158"
+            choice="0,1"
+            args+=["roninsave "+snap.as_posix()]
+            steps+=["warp M438 34 19","wait 7840",TRACE,"vars G1227 G1230"]
         else:
-            choice="1" if case=="inn" else "2"
+            choice="1" if case=="inn" else "2,2"
             flags+=","+ALL+",G1154,G1158"
-            steps+=["warp M438 34 19","wait 6771"]
-        steps+=["hold right 537","wait 575","face 40 17","wait 645","pos",TRACE,"hold z 156","wait 2196",
-                "untilmap "+("M120" if case=="inn" else "M438")+" 24862","wait 1022",
-                "vars G1177 G1241 G1398",TRACE]
+            steps+=["warp M438 34 19","wait 7840",TRACE]
+        approach="goto 40 15 7300" if case=="legend" else "goto 39.5 18.6 4900"
+        steps+=[approach,"wait 575","face 40 17","wait 645","pos",TRACE,"hold z 156","wait 2196",
+                "until G300 32042" if case=="next" else "untilmap "+("M120" if case=="inn" else "M438")+" 24862",
+                "wait 1592","vars G1177 G1241 G1398 G300",TRACE]
+        if case in ("legend","stay"):
+            steps+=["warp M903 27 22","wait 2125","warp M438 39.5 16.2","wait 5702",
+                    "face 40 17","wait 560",TRACE,"hold z 154","wait 2300","untilmap M438 17525",TRACE]
     else:
         raise ValueError(case)
     steps+=["pos","shot "+tag+"_end","wait 423"]
@@ -280,7 +302,7 @@ def engine(label,case):
         _,late=playbot._launch(tag,*start,steps,lead=lead,lv=lv,vars_=flags,choice=choice,mini=mini,
                                extra=args,hidden=True,laptop=True,quiet=True,fast=True,secs=205)
         assert not late
-        if case=="guard":
+        if case in ("guard","next"):
             path=Path(playbot.TOOL)/snap
             payload=path.read_bytes()
             assert len(payload)>1024
@@ -356,14 +378,24 @@ def verify(label,case):
             assert f"BOT var {var} = {value}" in log,(var,value)
         assert log.count("These studies shape Sayo's story.")==2
         assert ("BOT var G1114 = true" in log)==(case!="bodyguard")
+    elif case in ("next","resume"):
+        if case=="next":
+            assert "[RONIN-SAVED] M438 6" in log and " BOT var G1227 = 211" in log
+            assert "D102 " in log
+        else:
+            assert "A road-marker, new-carved" not in log and "Whose road next?" in log
+        assert "road begins: P101" in log and "BOT MAP M200" in log
+        assert "BOT var G300 = true" in log and "BOT var G1241 = true" in log and "BOT var G1398 = 0" in log
     elif case in ("promise","legend","inn","stay"):
         if case in ("promise","legend"):
             assert "BOT var G1154 = true" in log and "BOT var G1158 = true" in log
             assert "BOT var G1227 = 227" in log and "Rank 4 at level 45 and Rank 5 at level 60" in log
             assert ("For Old Mosuke" in log)==(case=="promise")
+            assert "BOT var G1230 = true" in log and "the road-marker near here" not in log
         assert "BOT var G1241 = true" in log and "BOT var G1177 = true" in log
         assert "BOT var G1398 = 0" in log and "A road-marker, new-carved" in log and "D102 " in log
         assert ("BOT MAP M120" in log)==(case=="inn")
+        assert log.count("A road-marker, new-carved")==(2 if case in ("legend","stay") else 1)
     print(tag,re.findall(r"^\[RONIN\] (.*)$",log,re.M),flush=True)
 
 

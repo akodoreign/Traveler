@@ -147,6 +147,48 @@
     return null;
 };
 
+::Rokugan.ideBoardRead <- function(){
+    local s=::rpgstage,board=s && s.mapid=="M388" ? s.getEvent(10) : null;
+    if(board)return !!board.evar.A;
+    local m=::rpgstat.stagemap["M388"];
+    return !!(m && m.evarmap[10] && m.evarmap[10].A);
+};
+
+// The camp can be visited after the inn burns. Reconstruct the current
+// lead from the quest itself even if a save still has the board reminder.
+::Rokugan.ideDirection <- function(road=null){
+    local v=::rpgvar;
+    if(!v.G967 || v.G982)return null;
+    if(v.G981)return ["M388",10.,6.5,"Return to the tribunal at the Welcome Road inn."];
+    if(v.G980)return ["M398",30.5,11.,"Follow the cave to the powder store."];
+    if(v.G979)return ["M397",28.,10.5,this.OBJECTIVES[138]];
+    if(v.G978)return ["M396",18.,9.5,this.OBJECTIVES[133]];
+    if(v.G975>=3)return ["M388",8.,6.5,this.OBJECTIVES[137]];
+    if(v.G975==2 && !v.G977)return ["M395",28.,6.5,this.OBJECTIVES[136]];
+    if(v.G1227!=136 && v.G975!=2)return null;
+    if(v.G975<2 && !this.ideBoardRead())return ["M388",4.,7.5,this.OBJECTIVES[135]];
+    if(!road){
+        // Avoid rebuilding routes on every HUD frame. Before the dinner
+        // all three proof destinations use the same open valley exits.
+        local here=::rpgstage.mapid;
+        if(this.mk["ideRoom"]!=here || !this.mk["ideValley"]){
+            this.mk.ideRoom<-here;
+            this.mk.ideValley<-this.mkRoad(here);
+        }
+        road=this.mk.ideValley;
+    }
+    local costly=null,goal=null;
+    foreach(t in [["G972","M604",25.,13.,"Ask about the assassinations at Shiro Iuchi, north of the valley road."],
+                  ["G973","M392",38.,11.,"Seek the order to salt the fields at Hafuna. Bring 200 zeni."],
+                  ["G974","M393",28.,11.,"Ask about the Temple of Jizo at Motobu, at the west end of the valley road."]]){
+        if(v[t[0]] || !(t[1] in road.dist))continue;
+        local candidate=[t[1],t[2],t[3],t[4]];
+        if(t[1]=="M392" && ::rpgstat.money<200)costly=candidate;
+        else if(!goal || road.dist[t[1]]<road.dist[goal[0]])goal=candidate;
+    }
+    return goal || costly;
+};
+
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
     if(cur=="M106"){
         local n=1;
@@ -211,18 +253,9 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
-    // Once the evidence is in, the optional cottage and unfinished camp
-    // can be closer than the current lead. Keep the dinner and pursuit in
-    // story order, including for existing saves with an old board reminder.
     if(pid=="P106" && ::rpgvar["G967"] && !::rpgvar["G982"]){
-        local v=::rpgvar,goal=null;
-        if(v["G981"]) goal=["M388",10.,6.5];
-        else if(v["G980"]) goal=["M398",30.5,11.];
-        else if(v["G979"]) goal=["M397",28.,10.5];
-        else if(v["G978"]) goal=["M396",18.,9.5];
-        else if(v["G975"]>=3) goal=["M388",8.,6.5];
-        else if(v["G975"]==2 && !v["G977"]) goal=["M395",28.,6.5];
-        if(goal && (goal[0] in road.dist)) return goal;
+        local lead=this.ideDirection(road);
+        if(lead && (lead[0] in road.dist))return [lead[0],lead[1],lead[2]];
     }
     if(pid=="P100" && ::rpgvar["G1227"]==231){
         local trail=this.donjonDirection(cur);

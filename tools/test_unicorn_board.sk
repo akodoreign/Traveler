@@ -1,0 +1,20 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,r=::Rokugan;
+local e=s.mapid=="M388" ? s.getEvent(10) : null;
+local m=t.stagemap["M388"],read=e ? e.evar.A : !!(m && m.evarmap[10] && m.evarmap[10].A);
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid)), story=r.mkGoal(s.mapid,r.mkRoad(s.mapid),true);
+local crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+printf("[BOARD] %S D%d A%d M%S S%S G%d%d%d C%d O%d Z%d V%d T%S\n",s.mapid,dst,int(!!read),
+       goal?goal[0]:"-",story?story[0]:"-",int(!!v.G972),int(!!v.G973),int(!!v.G974),
+       int(v.G975||0),int(v.G1227||0),int(t.money),int(s.player3d.visible && !s.mainevent && !s.battle),crew);
+printf("[BOARD-LINE] %S | %S\n",r.journalMainText(),r.journalTabs()[0][0].text);
+local save=::arguments.indexOf("-rtboardcopy");
+if(save>=0 && !r["ideBoardCopy"] && read && s.mapid=="M387"){
+    if(!r.autosaveFree(s))throw "Board save during an event";
+    local copy=ObjectInput.decode(ObjectOutput.encode(t));
+    copy.stagemap[s.mapid]<-s.getSnapshot();
+    copy.mapid=s.mapid;copy.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(copy));
+    r.ideBoardCopy<-true;
+}
+flushStdOut();

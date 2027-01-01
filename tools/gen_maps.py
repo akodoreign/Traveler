@@ -15578,12 +15578,22 @@ JUDGE = [narrate("Morning. The tribunal reconvenes in the inn's one standing roo
             "a cat from a bombed inn - and met the bomber, who once paid him in pebbles."),
     setf("G982"), narrate("Next: The Bell Without a Clapper. The tribunal sits again in winter; Tsune waits at the inn's "
                           "table. (Recommended level 22)")]
-CASE_BOARD = [narrate("The case board. Eight grievances; three are open to the tribunal now:"),
+CASE_LINES = [narrate("The case board. Eight grievances; three are open to the tribunal now:"),
               narrate("1. Assassins at Shiro Iuchi killed the captain of the guard and the daimyo's wife. (Shiro "
                       "Iuchi, north off the valley road.)"),
               narrate("2. The fields at Hafuna were salted. (South off the valley road.)"),
               narrate("3. The Temple of Jizo at Motobu was destroyed by spellcraft. (The valley road's far west end.)"),
               narrate("Shiro no Soshi's court is open to the tribunal too, south-west off the valley road.")]
+
+# A marks the completed reading on this board alone. All five recorded lines
+# keep their text and the three numbered entries drop away as proof comes in.
+CASE_BOARD = [if_([flag("A", False), {"lvar": "G975", "op": "<", "rvar": 1}], [CASE_LINES[0]]),
+              if_([flag("G972", False)], [CASE_LINES[1]]),
+              if_([flag("G973", False)], [CASE_LINES[2]]),
+              if_([flag("G974", False)], [CASE_LINES[3]]),
+              if_([flag("G972"), flag("G973"), flag("G974")],
+                  [narrate("The tribunal has evidence for all three grievances.")], [CASE_LINES[4]]),
+              setf("A")]
 
 
 def welcome_road_inn():
@@ -16655,7 +16665,7 @@ def siege_camp():
     ev.prop(92, 20, "EP172", msg="Persimmon glares at the castle. Persimmon has opinions about the castle.", d=2)
     ev.talk(70, 19, SC["naohida"], [(None, [say("Naohida", "My father taught himself to hate the son he had. I taught "
                                                            "myself to hate the father I didn't. We're very alike.")]),
-                                    ([flag("G1673", False)], R42_CAMPFIRE)],               # R-42 the cook-fire
+                                    ([flag("G1022"), flag("G1673", False)], R42_CAMPFIRE)], # R-42 the cook-fire
             reqs=[flag("G1022")])
     ev.clerk(50, 19, SC["mirumotosentry"], "R159")
     ev.inn(20, 19, EP_SERVICE["innkeeper"], 40)                             # the field kitchen
@@ -24475,9 +24485,10 @@ def objective_pass(mp):
                     j += 1
                 x[start:j] = sets                                     # (re-runs replace the old setters)
                 i += len(sets)
-                # The specific letter direction supersedes the one-time generic reminder.
-                # Old arrivals with G434 alone still need the latter.
-                if mid == "M509" and c.get("text") == CHAPTER_END_OBJ["The Play No One Performs"]:
+                # These endings give precise directions before the generic arrival reminder.
+                # Keep that fallback for saves already at court or in the shrine town.
+                if ((mid == "M509" and c.get("text") == CHAPTER_END_OBJ["The Play No One Performs"])
+                        or (mid == "M443" and c.get("text") == CHAPTER_END_OBJ["The Oracle's Choice"])):
                     shown = setf("G1230")
                     if x[i + 1:i + 2] != [shown]:
                         x.insert(i + 1, shown)

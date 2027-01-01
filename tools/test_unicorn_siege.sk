@@ -1,0 +1,14 @@
+// Keep the native event page, visible actor and actual Check distinct.
+local s=::rpgstage,v=::rpgvar,t=::rpgstat;
+// A native transfer leaves the test bot's previous walk target on M404.
+// Start its next walking leg here without changing the arrival coordinates.
+if(s.mapid=="M408" && ::Rokugan.botleg=="M404")::Rokugan.botleg=s.mapid;
+local e=s.getEvent(s.mapid=="M408" ? 9 : 10),a=e ? e["rp3d"] : null;
+local d=s.searchdst && s.searchdst["event"] ? s.searchdst.event.evid : -1;
+local crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+printf("[SIEGE] %S X%.2f Z%.2f D%d P%d A%d G%d%d%d V%d O%d N%d T%S\n",
+       s.mapid,s.player3d.pos.x,s.player3d.pos.z,d,int(!!(e && e.page)),
+       int(!!(a && a.alive && a.visible)),int(!!v.G1010),int(!!v.G1022),int(!!v.G1673),
+       int(!!s.player3d.visible && !s.mainevent && !s.battle),
+       int(v.G1227||0),int(v.G232||0),crew);
+flushStdOut();

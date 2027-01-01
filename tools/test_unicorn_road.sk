@@ -14,7 +14,7 @@ printf("[IDE] %S %.3f %.3f D%d V%d O%d M%S %.2f %.2f T%S Z%d H%d C%d R%d F%S\n",
     int(!!s.player3d.visible && !s.mainevent && !s.battle),int(v.G1227||0),
     g?g[0]:"-",g?g[1]:0.,g?g[2]:0.,crew,int(t.money),int(v.G060||0),
     int(v.G975||0),t.countItems("I100",false),flags.join(","));
-if(v.G1227==136)printf("[IDE-O136] %S | %S\n",r.OBJECTIVES[135],r.journalTabs()[0][0].text);
+if(v.G1227==136)printf("[IDE-O136] %S | %S\n",r.journalMainText(),r.journalTabs()[0][0].text);
 if(v.G1244==249 && v.G1544){
     local story=r.mkGoal(s.mapid,r.mkRoad(s.mapid),true);
     printf("[IDE-TRACK] %S %S\n",g?g[0]:"-",story?story[0]:"-");

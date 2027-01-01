@@ -209551,6 +209551,11 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G1022",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G1673",
                 "op": "==",
                 "rvar": false
@@ -597892,6 +597897,12 @@
                       "desc": "RT objective"
                     },
                     {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1230",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "(Sayo earns Rank 4 at level 45 and Rank 5 at level 60. After the reunion, find Hiro in the eta village outside Cakon for \"The Tiger in the Blood\".)",
@@ -660741,39 +660752,139 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The case board. Eight grievances; three are open to the tribunal now:",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "A",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G975",
+                    "op": "<",
+                    "rvar": 1
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The case board. Eight grievances; three are open to the tribunal now:",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "1. Assassins at Shiro Iuchi killed the captain of the guard and the daimyo's wife. (Shiro Iuchi, north off the valley road.)",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G972",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "1. Assassins at Shiro Iuchi killed the captain of the guard and the daimyo's wife. (Shiro Iuchi, north off the valley road.)",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "2. The fields at Hafuna were salted. (South off the valley road.)",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G973",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "2. The fields at Hafuna were salted. (South off the valley road.)",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "3. The Temple of Jizo at Motobu was destroyed by spellcraft. (The valley road's far west end.)",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G974",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "3. The Temple of Jizo at Motobu was destroyed by spellcraft. (The valley road's far west end.)",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Shiro no Soshi's court is open to the tribunal too, south-west off the valley road.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G972",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G973",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G974",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "The tribunal has evidence for all three grievances.",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "Shiro no Soshi's court is open to the tribunal too, south-west off the valley road.",
+                      "name": "",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_compute",
+                "lvar": "A",
+                "op": "=",
+                "rvar": true
               }
             ],
             "memo": "",

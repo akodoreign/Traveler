@@ -212,7 +212,8 @@ def verify(tag,case):
         if case in MARKERS:assert f" M{MARKERS[case]} " in rows[-1],rows[-1]
         assert log.count("Three grievances are open.")==int(battle and case=="camp")
         if OFFERS[case]==136:
-            assert log.count("[IDE-O136] "+BOARD+" | "+BOARD)==sum(" O136 " in s for s in rows)
+            line="Yotomo, the pigeon breeders' village. North off the valley road." if case=="legacy" else BOARD
+            assert log.count("[IDE-O136] "+line+" | "+line)==sum(" O136 " in s for s in rows)
         if case=="tracked":
             assert log.count("[IDE-TRACK] M642 M396")==2
         if case=="legacy" and reload:
