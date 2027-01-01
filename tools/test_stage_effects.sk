@@ -102,10 +102,10 @@ foreach( i, threshold in [10,25,50,75]){
 	v.step( g, 1200);
 }
 if( !kabuki){
-	local petal = g.petals[0];
-	check( length( g.petals) == 110 && !length( g.rings), "existing petal limit and no duplicate ring");
-	check( Math.abs( petal.x+petal.dx-v.center[0]) < 0.05 && Math.abs( petal.y+petal.dy-v.center[1]) < 0.05, "planted burst");
-	g.looks( 16); check( petal.k >= 0 && petal.k < 8, "spinning petal");
+	local paper = g.streamers[0];
+	check( length( g.streamers) == 110 && !length( g.rings), "existing particle limit and no duplicate ring");
+	check( Math.abs( paper.x+paper.dx-v.center[0]) < 0.05 && Math.abs( paper.y+paper.dy-v.center[1]) < 0.05, "planted burst");
+	g.looks( 16); check( paper.v.visible && paper.k >= 0 && paper.k < 16, "twisting streamer");
 }
 n = g.notes[6]; g.miss( n); v.step( g, 35);
 check( g.nMiss == 1 && !g.combo && !g.feel.needle.visible && v.pads[n.lane].row == 2 && (!kabuki || !g.callPlate.visible), "miss and feedback reset");
@@ -140,7 +140,7 @@ foreach( substitute in ["white", "tag"]){
 	n = g.notes[0]; g.songMs = n.t; g.press( n.lane); v.step( g, 16);
 	if( !kabuki) g.looks( 16);
 	check( g.nPerf == 1 && g.flash[n.lane] >= 140 && g.feel.needle.visible && quiet( v)
-		&& (kabuki || (length( g.rings) && length( g.petals))), "original hit feedback retained");
+		&& (kabuki || (length( g.rings) && length( g.streamers) && g.streamers[0].v.visible)), "original hit feedback retained");
 	closeStage( g);
 }
 printf( "[STAGEFX] PASS %d checks\n[VFX] DONE\n", checks.n);

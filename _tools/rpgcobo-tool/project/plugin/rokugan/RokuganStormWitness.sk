@@ -1,0 +1,74 @@
+// The opposite histories have the same eyewitness. Keep both actors in a
+// single composition, and release the camera before the route or choice UI.
+local r=::Rokugan,m=r.roadMotion;
+local holds={jade=1750.,eyes=2630.,master=3070.,turn=3950.};
+local ashore={slot="stormWitness",steadyCuts=true,cover=[21,501],
+    roles={master="EP488",sailor="EP485"},props=["jade"],prefix="storm_witness_",
+    motion={tell="native_environment/storm_witness_ashore"}};
+local prop=function(o,x,y,z,h,p=0.,b=0.){
+    o.pos(x,y,z);o.rot.setHPB(h,p,b);
+    o.updateMatrix();o.matdirty=true;
+    if(!o.visible)o.setVisible(true);
+};
+local actor=function(q,put,b,x,z,h,lift,f){
+    put(b,x,2.018555+lift-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.tell,f);
+};
+ashore.direct<-function(q,put,ease){
+    local f=m.unit(q.ms/(holds[q.key]-92.));
+    local frame=q.key=="jade"?42.*f:q.key=="eyes"?42.+70.*f:112.+82.*f;
+    local a=q.cast.master,h=.393;
+    actor(q,put,a,53.074,8.491,h,.00462,frame);
+    actor(q,put,q.cast.sailor,53.953,8.52,-.483,.00466,frame+195.);
+    // Joint matrices still carry the prior frame during the draw callback.
+    // Match the fitted palm's own curve in storm_witness_assets.wrist.
+    local lift=ease((frame-1.)/25.)-ease((frame-44.)/24.);
+    local sn=Math.sin(h),cs=Math.cos(h),x=.275-.027*lift,z=-.139+.044*lift;
+    prop(q.props.jade,53.074+x*sn-z*cs,2.018555+.86351+.098*lift,8.491+x*cs+z*sn,h-Math.HPI);
+    q.aim=[53.52,2.775,8.576,1.54,178.,16.];
+};
+
+// One high view of the bow and current. The deck encounter still owns the
+// first sight of the Orochi. The chart ship, weather and controls are untouched.
+local sea={slot="stormTurn",steadyCuts=true,cover=[],roles={},motion={},prefix="",
+    props=["eddy","coil","hull","wake"],
+    mesh=@(k)k=="hull"?"crane_white_wing_sea":k=="wake"?"crane_bow_wave":"storm_witness_"..k};
+sea.direct<-function(q,put,ease){
+    local p=q.props,t=q.ms*.001,x=23.,z=7.9,y=18.;
+    local advance=ease(t/3.91);
+    prop(p.eddy,x,y,z,-.189*t);
+    local rise=ease((t-.15)/1.42)-.91*ease((t-2.88)/1.39);
+    prop(p.coil,x,y-.68*(1.-rise),z,.516-.426*t);
+    local dx=-4.97+.403*advance,dz=-.982+1.027*advance;
+    local h=.38+.239*advance,sn=Math.sin(h),cs=Math.cos(h);
+    local level=function(f,b){
+        local u=dx+f*sn+b*cs,v=dz+f*cs-b*sn;
+        local radius=Math.sqrt(u*u+v*v),phi=Math.atan2(v,u)-.189*t;
+        local a=4.*phi-4.3*radius+.46*Math.sin(3.*phi+2.75*radius);
+        return .043*(Math.sin(a)+.28*Math.cos(2.*a))+.016*Math.sin(radius*5.3-.45);
+    };
+    local high=level(1.8,0.),low=level(-1.8,0.);
+    local pitch=-Math.atan2(high-low,3.6);
+    local roll=.83*Math.atan2(level(0.,.7)-level(0.,-.7),1.4);
+    local line=y+.54*level(0.,0.)+.23*(high+low);
+    p.hull.scale(1.);p.wake.scale(1.);
+    prop(p.hull,x+dx,line,z+dz,h,pitch,roll);
+    prop(p.wake,x+dx,line+.042,z+dz,h,pitch,roll);
+    q.aim=[x-.819,y+.081,z,8.457,-12.,64.];
+};
+
+r.stormWitness<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent || !st.player3d)return;
+    if(st.mapid=="M445"){
+        local id=st.mainevent==st.getEvent(21)?21:501;
+        if(st.mainevent!=st.getEvent(id))return;
+        if(k=="jade" && ::rpgvar.G1221)return;
+        r.islandRoad(st,id,ashore,k,holds,k=="jade");
+    }else if(st.mapid=="M491" && st.mainevent==st.getEvent(6)){
+        if(k=="turn" && (::rpgvar.G1221 || !st.player3d["nativeJunk"]))return;
+        r.holdRoadVisit(st,6,sea,k,holds,k=="turn");
+    }
+};

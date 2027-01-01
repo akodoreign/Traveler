@@ -12,6 +12,7 @@
 //	- Three judges score it (Hida Yakamo, Kaiu Takakana, Yasuki Kurako); the grade (0 laughed at, 1 B, 2 A, 3 S - Easy
 //	  tops out at A) goes to G1643 on the first completed dance. Replay rewards and the Miko outfit are one-time.
 //	Test hooks as the other mini-games: -rtmini "win" / "lose" / "ok" plays itself, -rtminishot NAME saves frames.
+import SoundID;
 local log( s){ printf( "[RT] %S\n", s); }
 local sfx = function( id){ try{ ::playSound( id); }catch( ex){} };
 
@@ -132,6 +133,7 @@ local restoreDanceStage = function( exit = null){
 		local actor = ::Rokugan.createNativeChara( p.data, p);
 		if( !actor) throw "dance: Hiruma's stage model is unavailable";
 		lease.actor = actor;
+		::Rokugan.stopStageAmbience();
 		actor.rpgobj = p;
 		actor.pos( s.x, s.y, s.z);
 		actor.setDir( dir);
@@ -237,8 +239,9 @@ local recordDance = function( grade, qualifies){
 local LANE_NAMES = ["left", "down", "up", "right"];
 local LANE_COL = [0xd83a42ff, 0x3092d6ff, 0x48b060ff, 0xeeac2cff];		//	crimson, river blue, pine green, gold
 //	The stage's looks (user 2026-12-22: "visual upgrades for Miko dance"; tools/build_dance_art.py): lacquered discs on
-//	silk lanes, open rings that beat with the drum, petals that burst from a good step, blossoms that thicken with the
+//	silk lanes, open rings that beat with the drum, paper streamers that burst from a good step and thicken with the
 //	streak, and a soft light that follows her.
+local PAPER_COL = [0xffdc78ff, 0xff6850ff, 0xfff7dbff, 0x86dfcdff];	//	gold, vermilion, ivory, jade
 local DANCE_ART = {};
 local danceArt = function( name){
 	if( !(name in DANCE_ART)){
@@ -296,7 +299,7 @@ class RTDance extends ::RTMini
 	busts = null; lreact = null; combo = 0; best = 0; nPerf = 0; nGood = 0; nMiss = 0; missRun = 0;
 	lastMove = 0.0; lastMiss = -9999.0; grade = 0; scores = null; resumeState = null; endT = 0.0; pending = null;
 	aiT = 0.0;
-	air = null; petals = null; rings = null; glows = null; beam = null; pops = null; cards = null; bloom = 0.0; tt = 0.0;
+	air = null; streamers = null; rings = null; glows = null; beam = null; pops = null; cards = null; bloom = 0.0; tt = 0.0;
 	firstPerformance = true; stopped = false; scoreActive = false; accuracy = 0.0; mikoQualified = false;
 
 	constructor( r, kind){
@@ -314,9 +317,9 @@ class RTDance extends ::RTMini
 		//	the lanes: four thin threads of light by the right edge, nothing over the stage (user 2026-12-23: "the new
 		//	colored bars really cover up the stages"); only the marks at the top stand on a breath of shade
 		local total = 4 * LW + 3 * 8.0, x0 = W - total - 28.0;
-		petals = []; rings = []; glows = []; pops = [0.0, 0.0, 0.0, 0.0]; cards = [0.0, 0.0, 0.0];
+		streamers = []; rings = []; glows = []; pops = [0.0, 0.0, 0.0, 0.0]; cards = [0.0, 0.0, 0.0];
 		beam = pic( "beam", 0, 0, 10, 10, 0xffeccc00);
-		air = SKView();												//	(blossoms and bursts: behind the lanes)
+		air = SKView();												//	(streamers and bursts behind the lanes)
 		air.enabled = false; air.bnd.set( 0, 0, W, H);
 		root.addChild( air); views.append( air);
 		pic( "veil", x0 - 90, recY - 150, total + 180, 300, 0xffffffff);
@@ -361,18 +364,18 @@ class RTDance extends ::RTMini
 		if( into) into.addChild( v); else{ root.addChild( v); views.append( v); }
 		return v;
 	}
-	//	n petals from a point; without a point: blossoms from above
+	//	Paper curls fall from the rafters or fan out from a successful step.
 	function shed( n, x = null, y = 0.0, power = 1.0){
 		// Keep the exact simulation and recycling order. Only the painted
 		// origin follows the costume's animated waist.
 		local waist = x != null ? stageFX.center : null;
 		for( local i = 0; i < n; i++){
 			local p = null;
-			foreach( q in petals) if( !q.on){ p = q; break; }
+			foreach( q in streamers) if( !q.on){ p = q; break; }
 			if( !p){
-				if( length( petals) >= 110) return;
-				p = { v = pic( "petal_0", 0, 0, 10, 10, 0xffffffff, air), on = false, k = -1 };
-				petals.append( p);
+				if( length( streamers) >= 110) return;
+				p = { v = pic( "streamer", 0, 0, 1, 1, 0xffffff00, air), on = false, k = -1, col = PAPER_COL[length( streamers) % 4] };
+				streamers.append( p);
 			}
 			local a = ::rnd.nextf( 0.0, 6.283), f = ::rnd.nextf( 0.10, 0.42) * power;
 			p.dx <- waist ? waist[0]-x : 0.0; p.dy <- waist ? waist[1]-y : 0.0;
@@ -383,7 +386,7 @@ class RTDance extends ::RTMini
 			}else{
 				p.x <- ::rnd.nextf( -60.0, laneX[0] - 24); p.y <- -30.0; p.vx <- ::rnd.nextf( 0.01, 0.05); p.vy <- ::rnd.nextf( 0.05, 0.11); p.life <- 14000.0;
 			}
-			p.v.setVisible( true);
+			p.v.setVisible( DANCE_ART["streamer"] != null);
 		}
 	}
 	function openRing( x, y, size, col, ms = 420.0){
@@ -412,21 +415,17 @@ class RTDance extends ::RTMini
 			beam.setRect( h[0] - w * 0.5, top, w, bot - top);
 			beam.setColor( alphaOf( 0xffeccc00, state == "play" || state == "ending" ? 120.0 + Math.min( 90.0, combo * 2.5) : 70.0));
 		}else beam.setColor( 0xffffff00);
-		//	blossoms: a few always, more with the streak
+		//	A few streamers always, more with the streak.
 		if( state != "quit") bloom += dt * (0.0006 + (state == "play" ? Math.min( combo, 40) * 0.00022 : state == "ending" && grade >= 2 ? 0.012 : 0.0));
 		while( bloom >= 1.0){ bloom -= 1.0; shed( 1); }
-		foreach( p in petals){
+		foreach( p in streamers){
 			if( !p.on) continue;
 			p.t += dt;
 			if( p.t > p.life || p.y > H + 40 || p.x > laneX[0] - 22){ p.on = false; p.v.setVisible( false); continue; }
 			if( p.life < 5000.0){ p.vx *= 1.0 - 0.0016 * dt; p.vy = p.vy * (1.0 - 0.0016 * dt) + 0.00016 * dt; }
 			p.x += (p.vx + 0.035 * Math.sin( p.t * 0.0013 + p.sway)) * dt; p.y += p.vy * dt;
 			p.turn += p.spin * dt;
-			local k = int( p.turn) & 7;
-			if( stageFX.ready){ stageFX.petal( this, p, k); continue; }
-			if( k != p.k){ p.k = k; p.v.setSprite( danceArt( "petal_" .. k)); }
-			p.v.setRect( p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
-			p.v.setColor( alphaOf( 0xffffff00, 235.0 * Math.min( 1.0, (p.life - p.t) / 500.0)));
+			if( DANCE_ART["streamer"]) stageFX.streamer( this, p, int( 256.0 + p.turn * 2.0) & 15);
 		}
 		foreach( g in rings){
 			if( g.t <= 0.0) continue;
@@ -475,6 +474,15 @@ class RTDance extends ::RTMini
 	function tellMs(){
 		try{ if( bgm) return bgm.tell() * 1000.0 / 44100.0; }catch( ex){}
 		return 0.0;
+	}
+	// Both shrine scores run to the end of the recording. BGMThread loops
+	// there, so fade the final decay before the opening can repeat under
+	// applause. Use the actual sample counter, independent of chart drift.
+	function fadeTail(){
+		if( !bgm || !bgm.snd || bgm.fadetype) return;
+		local left = (bgm.loopend - bgm.snd[SK_SND_PCMTIME]) * 1000.0 / bgm.ov.freq;
+		if( left <= 50.0) bgm.stop();
+		else if( left <= 180.0) bgm.fadeout( left - 50.0);
 	}
 	function fabs( v){ return v < 0 ? -v : v; }
 	function moveFor( lane, spd){
@@ -583,6 +591,7 @@ class RTDance extends ::RTMini
 			if( hit.back){ askQuit(); return; }
 			feel.clock( this, dt);
 			if( !started) return;
+			fadeTail();
 			scoreActive = ("mikoPerform" in ::Rokugan) && ::Rokugan.mikoPerform( hard, songMs, feel);
 			aiStep( dt);
 			for( local k = 0; k < 4; k++) if( hit[LANE_NAMES[k]]) press( k);
@@ -628,7 +637,10 @@ class RTDance extends ::RTMini
 		feel.verdict( scores);
 		log( "dance: over - perfect %d good %d miss %d, best %d, acc %.2f, grade %S, judges %d %d %d" % [nPerf, nGood,
 			nMiss, best, acc, GRADES[grade], scores[0], scores[1], scores[2]]);
-		try{ if( bgm) bgm.fadeout( 1200); }catch( ex){}
+		if( bgm && bgm.playing){
+			if( quit && !bgm.fadetype) bgm.fadeout( 1200);
+			else if( !quit) bgm.stop();
+		}
 		if( "mikoRelease" in ::Rokugan) ::Rokugan.mikoRelease();
 		scoreActive = false;
 		::Rokugan.danceAnim( grade >= 1 ? "dance_finale" : "dance_shame");

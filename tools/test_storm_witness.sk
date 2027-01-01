@@ -1,0 +1,70 @@
+// Evaluate at setup, before each approach and again after returning control.
+local r=::Rokugan,s=::rpgstage,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtwitness_")).slice(3);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local show=@(a)int(a && a.visible?1:0);
+local field=function(st,id){
+    local e=st.getEvent(id);
+    return e && e["rp3d"]?show(e.rp3d):0;
+};
+local ours=@(q)q && (q.dir.slot=="stormWitness" || q.dir.slot=="stormTurn");
+if(!r["stormObserver"]){
+    r.stormObserver<-true;
+    newthread().start(@(){
+        local times={jade=[619,1310],eyes=[572,1178,1721,2411],
+            master=[476,1721,2868],turn=[482,1374,2300,3310,3872]};
+        local cam=null,n=0,seen={},run=false;
+        for(local i=0;i<10800;i++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!ours(q) || !q.owner){run=false;continue;}
+            if(!run){run=true;n++;seen={};cam=null;}
+            local k=q.key;
+            if(cam!=st.camwork){
+                cam=st.camwork;
+                printf("[STORM-CAM] %d %S\n",n,k);
+            }
+            local a=q.aim,t=cam.to;
+            if(q.ms>240. && (!a || cam!=q.roadCamera || r.closeup.zoomed ||
+                    Math.abs(a[0]-t.x)>.0005 || Math.abs(a[1]-t.y)>.0005 ||
+                    Math.abs(a[2]-t.z)>.0005 || Math.abs(a[3]-cam.zoom)>.0005 ||
+                    Math.abs(a[4]*Math.DTOR-cam.hpb[0])>.0005 ||
+                    Math.abs(a[5]*Math.DTOR-cam.hpb[1])>.0005))
+                printf("[STORM-DRIFT] %S %.0f\n",k,q.ms);
+            foreach(ms in times[k]){
+                local mark=k..ms;
+                if(q.ms<ms || seen[mark])continue;
+                seen[mark]<-true;
+                local c=q.cast,p=q.props;
+                printf("[STORM] %d %S %.1f D%d A%d%d%d S%d%d%d%d C%S\n",n,mark,q.ms,
+                    q.owner.evid,show(c["master"]),show(c["sailor"]),show(p["jade"]),
+                    show(p["eddy"]),show(p["coil"]),show(p["hull"]),show(p["wake"]),crew());
+                if(k=="turn"){
+                    printf("[STORM-WATER] %S %.6f %.6f %.6f %.6f\n",mark,
+                        p.coil.pos.y,p.hull.pos.x,p.hull.pos.y,p.hull.pos.z);
+                }else{
+                    local joint=m.joint(c.master,"handN"),item=p.jade.gmat.getTranslation(Vector3D());
+                    printf("[STORM-JADE] %S %.6f %.6f %.6f V%d%d%d T%S %S\n",mark,
+                        item.x-joint.x,item.y-joint.y,item.z-joint.z,show(st.player3d),
+                        field(st,21),field(st,501),c.master.nativeKey,c.sailor.nativeKey);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..n.."_"..mark..".raw");
+                if(tag.endsWith("_cut") && (mark=="eyes1178" || mark=="turn1374"))
+                    r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+if(s.mapid!="M903"){
+    local q=s.rtForestRoad,count=0;
+    if(ours(q))foreach(g in [q.cast,q.props])foreach(k,a in g)count+=show(a);
+    local clear=!s.mainevent && (!ours(q) || (!q.owner && !q.party && !q.aim && !q.roadCamera)) &&
+        s.player3d && s.player3d.visible && !count;
+    local land=s.mapid=="M445",id=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+    printf("[STORM-OUT] %S V%d D%d F%d%d G%d%d%d%d H%.5f C%S\n",s.mapid,int(!!clear),id,
+        land?field(s,21):0,land?field(s,501):0,int(!!::rpgvar.G1207),int(!!::rpgvar.G1801),
+        int(!!::rpgvar.G1220),int(!!::rpgvar.G1221),r.clock.total(),crew());
+}

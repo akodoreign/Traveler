@@ -1,0 +1,84 @@
+// Inspect each actual call skill and alias in a fresh hidden playbot test session.
+local st=::rpgstage, base=Vector3D(60.0,st.player3d.pos.y,30.0);
+local routes=decodeJSON(FileRef("../../tools/cast514.json").load()).hires;
+st.subthread(function(){
+    sleep(300);
+    foreach(e in st.events) if(e["rp3d"]) try{e.rp3d.setVisible(false);}catch(ex){}
+    st.player3d.setVisible(false);
+    local cam=RPGCameraworkFixed({mkid="-"});
+    st.camfade=null;
+    cam.fovy=24.0;
+    local lyr=::rootview.findChild("stage");
+    foreach(c in lyr.parent.children)if(c!=lyr)c.setVisible(false);
+    foreach(c in lyr.children)foreach(d in c.children)if(d!=st.view3d)d.setVisible(false);
+    foreach(c in st.view3d.children)c.setVisible(false);
+    local check=@(ok,msg){if(!ok)throw Exception(msg);};
+    local passed=0;
+    foreach(route in routes){
+        local a=null,old=::Rokugan.ringWear;
+        try{
+            if(route.kind=="foe") a=::Rokugan.createNativeFoe({mdlid=route.model});
+            else if(route.kind=="field") a=::Rokugan.createNativeChara({mdlid=route.model});
+            else{
+                local skill=null;
+                foreach(sid,entry in ::conf.skill) if(entry && entry["rt_hire"]==route.contract)skill=entry;
+                check(skill && skill["rt_hmdl"],"Missing call skill");
+                if(route.kind=="ring") ::Rokugan.ringWear=::Rokugan.mawashiCut("A212");
+                a=::Rokugan.createNativeChara({mdlid=skill.rt_hmdl,rt_contract=skill.rt_hire});
+                ::Rokugan.ringWear=old;
+            }
+            check(a && a.nativeBody && a.nativeFace && a.nativeOutfit,"Missing actor, face or outfit");
+            check(a.nativeBody.motion && length(a.nativeBody.bones)>=50,"Incomplete body rig");
+            local paths=a.facePath.split("/"),stem=paths[length(paths)-1];
+            local state=a.faceTake;
+            printf("[HIRES] LOAD %S %S %S %S %d\n",route.label,a.nativeKey,a.nativeSkin,a.facePath,state?state.base.len():0);
+            check(a.nativeKey==route.key && a.nativeSkin==route.skin,"Wrong field actor or contract skin");
+            check(state && state.part==a.nativeFace && length(state.offsets)==20,"Missing 19-expression track");
+            check(route.variants[stem]==state.base.len(),"Wrong fitted model or vertex count");
+            foreach(surface in a.nativeBody.mesh.face){
+                local m=surface.m;
+                if(m.name.endsWith("_neck") || m.name.endsWith("_throat"))check(m.visiblemask==0,"Second throat");
+            }
+            foreach(part in [a.nativeFace,a.nativeOutfit,a.nativeHead,a.nativeMask]){
+                if(!part)continue;
+                check(length(part.mesh.bones)>0,"No bindings");
+                foreach(bone in part.mesh.bones)check(bone,"Unbound bone");
+            }
+            a.pos(Vector3D(base));
+            a.rot.setHPB(0.,0.,0.);
+            a.matdirty=true;
+            st.scn.addObject(a);
+            a.nativeBody.rot.setHPB(-Math.HPI,0,0);
+            local layer=a.anime2({id="stand"});
+            check(layer,"No stand animation");
+            layer.animating=false;
+            local scaleY=a.nativeBody.scale.y;
+            cam.to(Vector3D(base).add(0,102.*scaleY,0));
+            cam.hpb(0,0,0);
+            cam.zoom=40.*scaleY;
+            st.camwork=cam;
+            st.camfade=null;
+            state.next=60000;
+            sleep(passed?280:1100);
+            state.track="333333333333333333333333333333333333333333333333333333333333";
+            state.lineStart=skGetTime();
+            state.talk=true;
+            for(local tick=0;tick<18 && state.last!=10;tick++)sleep(65);
+            if(state.last!=10)printf("[HIRES] SPEECH %S last=%d visible=%d\n",route.label,state.last,a.visible?1:0);
+            check(a.faceTake==state && state.last==10 && (10 in state.cache),"Speech did not bind");
+            state.talk=false;
+            state.track=null;
+            for(local tick=0;tick<18 && state.last!=0;tick++)sleep(65);
+            check(a.faceTake==state && state.last==0 && state.part.mesh.vtx==state.base,"Neutral pose not restored");
+            printf("[HIRES] PASS %S %S %S %S %d %d %d\n",route.label,a.nativeKey,a.nativeSkin,a.facePath,state.base.len(),length(a.nativeFace.mesh.bones),length(a.nativeOutfit.mesh.bones));
+            passed++;
+        }catch(ex){
+            ::Rokugan.ringWear=old;
+            printf("[HIRES] FAIL %S\n",route.label);
+            printexception(ex);
+        }
+        if(a)a.kill();
+    }
+    printf("[HIRES] DONE %d\n",passed);
+    printf("[RT] BOT finished\n");
+});

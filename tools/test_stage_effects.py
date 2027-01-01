@@ -5,10 +5,25 @@ import unittest
 
 from PIL import Image, ImageStat
 
+from build_dance_art import OUT, streamer
 from stage_effects import DEST, HEIGHTS, N, ROWS, W, atlas, petal
 
 
 class StageArtTests(unittest.TestCase):
+    def test_streamer_sheet(self):
+        with Image.open(OUT / "streamer.png") as sheet:
+            self.assertEqual(sheet.mode, "RGBA")
+            self.assertEqual(sheet.size, (16 * 64, 64))
+            self.assertEqual(sheet.tobytes(), streamer().tobytes())
+            frames = set()
+            for k in range(16):
+                alpha = sheet.crop((k*64, 0, (k+1)*64, 64)).getchannel("A")
+                l, u, r, b = alpha.getbbox()
+                self.assertGreaterEqual(min(l, u, 64-r, 64-b), 2)
+                self.assertLess(ImageStat.Stat(alpha).mean[0], 32)
+                frames.add(alpha.tobytes())
+            self.assertEqual(len(frames), 16)
+
     def test_budget_and_rebuild(self):
         path = DEST / "stage_motion.png"
         with Image.open(path) as sheet:

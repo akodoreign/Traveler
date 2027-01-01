@@ -159,6 +159,8 @@ import wall_watch
 import tomoe_report
 import forty_hens
 import hoshi_gifts
+import hiruma_trail
+import storm_witness
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -420,7 +422,9 @@ def apply(maps, gvars):
     orochi_return.stage(maps)
     shrine_return.stage(maps)
     shrine_routes.stage(maps)
+    storm_witness.stage(maps)
     hiruma_home.stage(maps)
+    hiruma_trail.stage(maps)
     hiruma_return.stage(maps)
     shahai_promise.stage(maps)
     shahai_steps.stage(maps)

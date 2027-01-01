@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 
 import orochi_return
+import storm_witness
 from pack_voices import key
 
 
@@ -34,7 +35,7 @@ class ReturnToTheCraneSea(unittest.TestCase):
     def setUpClass(cls):
         with (PROJECT / "data/map.json").open(encoding="utf-8") as stream:
             world = json.load(stream)
-        cls.old = {mid: orochi_return.original(world[mid], mid) for mid in ("M445", "M491")}
+        cls.old = {mid: orochi_return.original(storm_witness.original(world[mid], mid), mid) for mid in ("M445", "M491")}
         cls.new = deepcopy(cls.old)
         orochi_return.stage(cls.new)
 

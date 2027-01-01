@@ -376932,11 +376932,21 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"jade\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"eyes\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -376946,11 +376956,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"master\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Ship's master",
                       "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -378358,11 +378378,21 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"jade\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A Crane ship's master, ashore at the shrine for jade, with a sailor who won't stop talking.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"eyes\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -378372,11 +378402,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"master\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Ship's master",
                       "text": "He's been saying that for a year. ...I've started to believe him. I'll take you out there, if you want to look. I'm not staying to watch.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -698835,17 +698875,60 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The trail rises into a wall of thorns. Natsuko pushes the branches apart.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The trail rises into a wall of thorns. Natsuko pushes the branches apart.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The trail rises into a wall of thorns. You push the branches apart.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"part\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
                 "lvar": "G1215",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"crest\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -698855,12 +698938,45 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "emo": "surprised",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "...That's on Father's map.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"map\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "surprised",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "...That's on Father's map.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The broken walls of Shiro Hiruma.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -768976,11 +769092,26 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"stone\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "A Hiruma waymarker, half sunk in the black earth. Under the crab crest, a scout's chant is scratched deep, the way the Hiruma teach it to children:",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"chant\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -768990,12 +769121,45 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_showmsg",
-                "emo": "neutral",
-                "key": "message_talk",
-                "name": "Hiruma Natsuko",
-                "text": "Father taught me that one. The ground out there doesn't stay where you leave it. The chant does.",
-                "uiclose": 2
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"father\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "W",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "emo": "neutral",
+                      "key": "message_talk",
+                      "name": "Hiruma Natsuko",
+                      "text": "Father taught me that one. The ground out there doesn't stay where you leave it. The chant does.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The ground out there doesn't stay where you leave it. The chant does.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirumaTrail(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1077619,11 +1077783,21 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The water turns. Something enormous turns with it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "backenable": false,
@@ -1077766,11 +1077940,21 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"turn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The water turns. Something enormous turns with it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.stormWitness(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "backenable": false,

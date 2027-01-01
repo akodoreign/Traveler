@@ -1,0 +1,74 @@
+// Sample the actual gate, director, camera and lead without steering them.
+// Only the "cut" rehearsal deliberately releases the temporary actor.
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtheath_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local gate=function(st){
+    local a=st.rtEnvironmentKit;
+    if(!a || !length(a.brushReveal))return -1.;
+    local f=a.brushReveal[0][2];
+    return f==null?0.:f;
+};
+if(!r["trailProbe"]){
+    local snap={lens=null,angle=null,holds=0,changes=0,ticks=0,error=0.,seen={}};
+    r.trailProbe<-true;
+    r.beforeTrailClose<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st.rtForestRoad;
+        local end=k=="end" && q && q.owner && q.dir["onTrail"];
+        this.beforeTrailClose(k);
+        if(!end)return;
+        local n=0;
+        foreach(group in [q.cast,q.props])foreach(key,b in group)if(b.visible)n++;
+        printf("[TRAIL-END] %S V%d L%d P%d H%d C%d N%d E%.6f\n",st.mapid,n,
+           int(!q.aim && !q.owner && !q.party),int(!!st.player3d.visible),
+           snap.holds,snap.changes,snap.ticks,snap.error);
+        snap.lens=null;snap.angle=null;snap.holds=0;snap.changes=0;snap.ticks=0;snap.error=0.;
+    };
+    newthread().start(@(){
+        local last=0,marks={stone=[511,1718],chant=[210,1620,3461],father=[1382],reach=[817,2599],
+                            part=[164,1092],crest=[1232],map=[719,1743]};
+        while(true){
+            sleep(9);
+            local st=::rpgstage,q=st && st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["onTrail"] || q.ms<1.){last=0;continue;}
+            local c=st.camwork,d=q.aim,t=skGetTime();
+            if(last && t-last>60)printf("[TRAIL-GAP] %S %.1f %.1fms\n",q.key,q.ms,t-last);
+            last=t;
+            local newAim=!snap.angle;
+            for(local i=0;i<6 && !newAim;i++)if(snap.angle[i]!=d[i])newAim=true;
+            if(newAim)snap.holds++;
+            if(c!=snap.lens)snap.changes++;
+            if(newAim!=(c!=snap.lens))snap.error=100.;
+            snap.angle=d;snap.lens=c;
+            local got=[c.to.x,c.to.y,c.to.z,c.zoom,c.hpb[0]/Math.DTOR,c.hpb[1]/Math.DTOR];
+            for(local i=0;i<6;i++)snap.error=Math.max(snap.error,Math.abs(got[i]-d[i]));
+            snap.ticks++;
+            foreach(ms in marks[q.key]){
+                local name=q.key..ms;
+                if(snap.seen[name] || q.ms<ms)continue;
+                snap.seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(5) && !st.battle &&
+                    !st.player3d.visible && q.cast.scout.visible && !r.autosaveFree(st);
+                local rig=q.cast.scout.nativeBody;
+                foreach(bone in ["handN","handF"]){
+                    local j=Vector3D(0.,0.,0.).transform(rig.findBone(bone).mat).transform(rig.gmat);
+                    printf("[TRAIL-JOINT] %S %S %.5f %.5f %.5f\n",name,bone,j.x,j.y,j.z);
+                }
+                printf("[TRAIL] %S O%d G%d A%.4f S%S R%d M%d T%S\n",name,int(!!ok),
+                       int(!!v.G1215),gate(st),q.dir.roles.scout,
+                       int(q.props[st.mapid=="M458"?"cuts":"ridge"].visible),
+                       int(st.mapid=="M460" && q.props["map"].visible),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                last=0;
+                if(tag.endsWith("_cut") && name=="reach817")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local st=::rpgstage,d=st.searchdst,q=st.rtForestRoad,p=st.player3d.pos;
+printf("[TRAIL-STATE] %S D%d G%d%d A%.3f S%d X%.3f Z%.3f T%S\n",st.mapid,
+       d && d["event"]?d.event.evid:-1,int(!!v.G1215),int(!!v.G1216),gate(st),
+       int(st.player3d.visible && !st.mainevent && !st.battle && (!q || !q.owner)),p.x,p.z,team());
+flushStdOut();

@@ -129,6 +129,8 @@ local cottageVisit = function( st){
 	if( !st || st["battle"] || !st["map"] || !st["mapid"]) return null;
 	local mini = this["miniNow"];
 	if( mini && mini["game"] != "photo") return null;
+	// Keep the location quiet during setup and narration between acts too.
+	if( this.danceActor() || (this["kabukiOnStage"] && this.kabukiOnStage())) return null;
 	local mid = st.mapid, kind = this.dnKind( mid);
 	if( kind == "in" && mid in caverns) return "SE326";
 	if( kind == "in" && mid in wastes) return "SE327";
@@ -265,6 +267,12 @@ local cottageVisit = function( st){
 // because SoundPlayable.stop() clears its mixer before starting the source.
 local beds = [];
 local speech = { hold = 0 };
+// The score needs a clean entrance. Cancel both sides of a map crossfade
+// and any pending decode. The regular tick selects a fresh cue on exit.
+::Rokugan.stopStageAmbience <- function(){
+	foreach( bed in beds) bed.player.stop();
+	beds.clear();
+};
 local startBed = function( id){
 	local item = ::conf._resource.snd[id];
 	if( !item) return;

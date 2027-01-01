@@ -350,6 +350,9 @@ local clearStage = function(){
 	state.setNumber = 0;
 };
 
+::Rokugan.kabukiOnStage <- function(){
+	return state.stage && state.stage == ::rpgstage;
+};
 local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 ::Rokugan.kabukiStage = function( x, z, dir){
 	clearStage();
@@ -357,6 +360,7 @@ local stage = ::Rokugan.kabukiStage.bindenv( ::Rokugan);
 	local principal = ::Rokugan.kabukiPrincipal(true);
 	if( !principal || ::rpgstage["mapid"] != "M555" || principal["nativeKey"] != "trav_rensei") return true;
 	state.stage = ::rpgstage;
+	::Rokugan.stopStageAmbience();
 	state.origin = Vector3D( principal.pos);
 	local floor = deckYAt( state.stage, state.origin);
 	if( floor == null){

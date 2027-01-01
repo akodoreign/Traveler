@@ -851,6 +851,13 @@ local hireLooks = {
     [70] = "hire070"
 };
 local travelerNecks = { trav_natsuko=1, trav_rensei=1, trav_gendo=1, trav_shizue=1, trav_haruki=1, trav_mitsue=1, trav_tamotsu=1, trav_sayo=1 };
+// These fitted hireling heads include the throat even in their wrestling variants.
+local fittedHireRingFaces = {
+    side_h_archer_portrait_face=1, side_h_engineer_portrait_face=1,
+    side_h_fisherman_portrait_face=1, side_h_veteran_portrait_face=1,
+    side_h_scout_portrait_face=1, side_h_sapper_portrait_face=1,
+    side_gonta_portrait_face=1
+};
 local travelerBuild = {
     EP1033=1,
     EP115=1,
@@ -2017,7 +2024,7 @@ class RokuganNativePicture extends RPG3DPicture
 			nativeFace = addNativePart( face, null, 0);
 			facePath = face;
 		}
-		if( nativeFace && (!ring || (key in travelerNecks))) hideOldNeck( nativeBody, facePath);
+		if( nativeFace && (!ring || (key in travelerNecks) || (person.face in fittedHireRingFaces))) hideOldNeck( nativeBody, facePath);
 		if( hireLook && nativeFace){
 			foreach( surface in nativeBody.mesh.face)
 				if( surface.m.name.endsWith( "_neck") || surface.m.name.endsWith( "_throat")) surface.m.visiblemask = 0;
@@ -4153,7 +4160,51 @@ class RokuganNativePicture extends RPG3DPicture
 		updateTravelerWidth();
 	}
 
+	// A209 uses four extra weight slots on the garment only. At the wrist
+	// their weight is zero. At the free hem, replace the arm-rotated drop
+	// with the same length along gravity, leaving elbow skinning intact.
+	mikoDrape = null;
+	function updateMikoDrape(){
+		if( !nativeOutfit || !nativeBody) return;
+		local mesh = nativeOutfit.mesh;
+		if( !mikoDrape || mikoDrape.mesh != mesh){
+			local names = mesh.wmapname;
+			if( !names || length( names) != 35 || names[31] != "foreF" || names[34] != "upperN") return;
+			local bones = [], drivers = [];
+			foreach( i, name in names){
+				local source = nativeBody.findBone( name);
+				if( i < 31){ bones .. source; continue; }
+				local joint = Bone();
+				joint.parts = source.parts;
+				joint.name = source.name;
+				joint.invbindpose = source.invbindpose;
+				joint.mat = Matrix();
+				bones .. joint;
+				drivers .. { src = source, dst = joint, rest = Vector3D( 0., 24., 0.).transform0( source.invbindpose),
+					axis = Vector3D(), origin = Vector3D() };
+			}
+			mesh.bones = bones;
+			mikoDrape = { mesh = mesh, drivers = drivers };
+			printf( "[RT] Miko gravity attached to both sleeves, %S\n", nativeTailoring);
+		}
+		foreach( d in mikoDrape.drivers){
+			local mat = d.dst.mat;
+			mat.set( d.src.mat);
+			local axis = d.axis;
+			axis.x = d.rest.x;
+			axis.y = d.rest.y;
+			axis.z = d.rest.z;
+			axis.transform0( mat);
+			local origin = mat.getTranslation( d.origin);
+			origin.x += axis.x;
+			origin.y += axis.y - 24.;
+			origin.z += axis.z;
+			mat.setTranslation( origin);
+		}
+	}
+
 	function updateTravelerWidth(){
+		if( nativeTailoring == "trav_natsuko_miko" || nativeTailoring == "L_miko") updateMikoDrape();
 		if( !widthPose) return;
 		local w = travelerWidth;
 		foreach( pose in widthPose){
@@ -4340,6 +4391,8 @@ class RokuganNativePicture extends RPG3DPicture
 				face[i].mode = e.mode;
 			}
 		}
+		if(model=="L_miko" && nativeSkin=="trav_natsuko")
+			foreach( surface in face) if(surface.m.name=="cece8de_wrap") surface.m.visiblemask = 0;
 		if(model=="L_gendo_match")kitsukiDigit=true;
 		return true;
 	}

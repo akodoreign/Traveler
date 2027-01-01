@@ -1,0 +1,37 @@
+// Test-only close shots while the game continues scoring the regular chart.
+::rpgstage.subthread( function(){
+    local stage = ::rpgstage;
+    for( local i = 0; i < 1000; i++){
+        local game = ::Rokugan.miniNow;
+        if( game && game.state == "play" && game.started && game.songMs >= 520.0) break;
+        sleep( 16);
+    }
+    local g = ::Rokugan.miniNow, actor = ::Rokugan.danceActor();
+    if( !g || !actor || g.state != "play") return;
+    local file = "tmp/rt_shot/bot_heads" .. (g.hard ? "hard" : "easy") .. "_";
+    local model = actor.nativeBody, joint = model.findBone( "head");
+    local old = stage.camwork, cam = ::RTStageCam( old);
+    try{
+        ::Rokugan.rtshot( file .. "stage.raw");
+        stage.camfade = null;
+        stage.camwork = cam;
+        local shots = [[920, 1.47, 0.0], [1570, 1.02, 0.12], [2160, 1.24, -0.27],
+                       [3800, 1.58, 0.28], [5800, 1.27, 0.0], [8150, 1.75, -0.06]];
+        foreach( i, shot in shots){
+            cam.fd = cam.fdTo = shot[1];
+            cam.pit = cam.pitTo = 5.0;
+            cam.yaw = cam.yawTo = shot[2];
+            do{
+                if( g.state != "play" || stage.camwork != cam) break;
+                local p = joint.mat.getTranslation( Vector3D()).transform( model.gmat);
+                cam.foc = cam.focTo = Vector3D( p.x, p.y + 0.04, p.z);
+                sleep( 12);
+            }while( g.songMs < shot[0]);
+            if( g.state != "play" || stage.camwork != cam) break;
+            ::Rokugan.rtshot( file .. "close" .. i .. ".raw");
+            printf( "[HEADS] close=%d ms=%.1f\n", i, g.songMs);
+        }
+    }catch( ex){ printexception( ex); }
+    if( stage.camwork == cam) stage.camwork = old;
+    printf( "[HEADS] stage restored\n");
+});

@@ -142,9 +142,9 @@ class RTStageEffects
 		foreach( a in pads) display( g, a, dt, true);
 		foreach( a in pool) display( g, a, dt, false);
 	}
-	function petal( g, p, k){
-		if( p.k < 0) p.v.setSprite( ::Rokugan.miniArt( "stage_motion"));
-		if( p.k != k){ p.k = k; p.v.sp.setSubBounds( [86*k, 1944, 86, 86]); }
+	//	The paper has its own sheet so it also works without stage_motion.
+	function streamer( g, p, k){
+		if( p.k != k){ p.k = k; p.v.sp.setSubBounds( [64*k, 0, 64, 64]); }
 		local x = p.x+p.dx, y = p.y+p.dy, size = p.size*(p.life < 5000.0 ? 0.78 : 0.90);
 		local alpha = Math.min( 1.0, (p.life-p.t)/500.0);
 		if( center){
@@ -153,7 +153,7 @@ class RTStageEffects
 		}
 		alpha *= Math.clamp( (g.laneX[0]-x-16.0)/24.0, 0.0, 1.0);
 		p.v.setRect( x-size*0.5, y-size*0.5, size, size);
-		p.v.setColor( 0xffffff00 | int( 219*alpha));
+		p.v.setColor( (p.col & 0xffffff00) | int( 238*alpha));
 	}
 }
 ::RTStageEffects <- RTStageEffects;

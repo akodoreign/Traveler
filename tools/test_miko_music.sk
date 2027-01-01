@@ -1,0 +1,76 @@
+import SoundID;
+
+// Scan the entire sound context, separately from the BGM thread history.
+// This includes 3D and dry effects, the map recordings and voice playback.
+::rpgstage.subthread( function(){
+    local start = skGetTime(), last = "", seen = {}, checks = 0, violations = 0, longest = 0;
+    while( skGetTime( start) < 455000){
+        local g = ::Rokugan.miniNow, song = ::soundmanager.currentbgm;
+        local active = g && g.state == "play" && g.started;
+        local onStage = g || ::Rokugan.danceActor() || ::Rokugan.kabukiOnStage();
+        local loops = 0, effects = 0;
+        foreach( src in ::soundmanager.ctx.getPlayingSounds()){
+            if( src.getState() != SK_SND_PLAYING || (song && src == song.snd)) continue;
+            local id = "" .. src.id;
+            if( src[SK_SND_LOOP]) loops++;
+            if( active){
+                effects++;
+                longest = Math.max( longest, src[SK_SND_PCMTIME]);
+                if( !(id in seen)){
+                    seen[id] <- true;
+                    local label = id;
+                    foreach( name in ["SE003", "/resource/native_chara/natsuko_miko_step_0.wav",
+                                      "/resource/native_chara/natsuko_miko_step_1.wav"])
+                        if( src.id == hashcode( name)) label = name;
+                    printf( "[AMBIENT] effect=%S gain=%.3f\n", label, src[SK_SND_GAIN]);
+                }
+            }
+        }
+        if( onStage && loops > 0) violations++;
+        if( active) checks++;
+        local state = (g ? g.state : onStage ? "stage" : "map") .. " loops=" .. loops;
+        if( last != state || (active && checks % 250 == 1)){
+            printf( "[AMBIENT] samples=%d leaks=%d effects=%d longestPCM=%d %S\n", checks, violations, effects, longest, state);
+            last = state;
+        }
+        sleep( 24);
+    }
+});
+
+// Retain the sources even after BGMThread.run() clears snd on shutdown.
+::rpgstage.subthread( function(){
+    local seen = [], last = "", checks = 0, overlaps = 0, wrong = 0;
+    local start = skGetTime(), replay = 0;
+    while( skGetTime( start) < 455000){
+        local song = ::soundmanager.currentbgm;
+        if( song && song.snd && !seen.find( @( item) item.source == song.snd))
+            seen.append( { name = song.name, source = song.snd });
+        local state = "", live = 0;
+        foreach( item in seen){
+            local sounding = item.source.getState() == SK_SND_PLAYING;
+            if( sounding) live++;
+            state = state .. item.name .. (sounding ? "+ " : "- ");
+        }
+        local g = ::Rokugan.miniNow;
+        local active = g && g.state == "play" && g.started;
+        if( g && song && g.bgm == song && song.isLoopEnd() && song.snd[SK_SND_GAIN] > 0.001){
+            replay++;
+            if( replay == 1 || replay % 25 == 0)
+                printf( "[MUSIC] replay=%d pcm=%d end=%d gain=%.3f song=%.1f state=%S\n",
+                        replay, song.snd[SK_SND_PCMTIME], song.loopend, song.snd[SK_SND_GAIN], g.songMs, g.state);
+        }
+        if( live > 1) overlaps++;
+        if( active){
+            checks++;
+            local ending = g.songMs > g.chart.length - 180.0;
+            if( !song || g.bgm != song || song.name != g.chart.mu ||
+                (!ending && (live != 1 || !song.snd || song.snd.getState() != SK_SND_PLAYING))) wrong++;
+        }
+        state = (g ? g.state : "map") .. " " .. state;
+        if( last != state || (active && checks % 250 == 1)){
+            printf( "[MUSIC] ms=%d samples=%d overlap=%d wrong=%d %S\n", skGetTime( start), checks, overlaps, wrong, state);
+            last = state;
+        }
+        sleep( 12);
+    }
+});

@@ -41,7 +41,7 @@ class PortraitTest(unittest.TestCase):
         faces = read(CLOTH + "index.json")["hatFits"][self.face]["faces"]
         self.assertTrue({"A110", "A160", "A102", "A103", "A113", "A170", "A171"} <= faces.keys())
         sizes = []
-        for name in {self.face, *faces.values()}:
+        for name in {self.face, self.face + "_ring", *faces.values()}:
             self.assertTrue(name.startswith(self.face))
             data = self.packed(HUMAN + name + ".mdl")
             self.assertEqual(data[:4], b"SMDL")
@@ -113,8 +113,8 @@ class RenseiPortraitTest(PortraitTest):
         for key, name in ((outfit["mesh"], "L_rensei"), ("trav_rensei_kabuki", "L_rensei_kabuki")):
             self.assertEqual(self.tailor["sewn"][key]["ronin"]["m"][0][0], name)
             self.assertEqual(self.packed(CLOTH + name + ".mdl")[:4], b"SMDL")
-        self.assertEqual(self.packed(HUMAN + "trav_rensei_fitted_body.mdl")[:4], b"SMDL")
-        mask = PROJECT / HUMAN / "under/L_rensei~trav_rensei_body_hd.tri"
+        self.assertEqual(self.packed(HUMAN + "trav_rensei_male_kit_body.mdl")[:4], b"SMDL")
+        mask = PROJECT / HUMAN / "under/L_rensei~trav_rensei_male_kit_body.tri"
         self.assertGreater(mask.stat().st_size, 0)
 
 

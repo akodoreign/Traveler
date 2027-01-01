@@ -1,0 +1,75 @@
+// A scout's chant points through the maze. The stock brush handles
+// passage and stays open after a retreat, a reload or a transfer.
+local r=::Rokugan,m=r.roadMotion;
+local holds={stone=1869.,chant=3838.,father=1653.,reach=2691.,part=1461.,crest=1899.,map=1922.};
+// The folded heels of the eight field outfits have different clearances.
+local seated=[.0254,.036,.0094,.0106,-.0041,.0447,.0127,-.0048];
+// Allow for the different shoulder widths and arm spans of a legacy lead.
+local approach=[0.,.0137,.0269,.0005,.031,.0166,-.0904,.0174];
+local pose=function(b,put,x,y,z,h,bank,f){
+    put(b,x,y-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local atStone=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local f=k=="stone"?51.*m.unit(t/1761.):k=="chant"?51.+100.*m.unit(t/3720.):151.+50.*m.unit(t/1541.);
+    pose(q.cast.scout,put,20.119,2.018555+seated[q.dir.i],8.676+approach[q.dir.i],0.,q.bank.seek,f);
+    // The relief already includes the stone's .13 radian turn.
+    m.prop(q.props.cuts,20.25,2.,9.25,0.,0.);
+    q.aim=k=="stone"?[20.132,2.538,8.95,1.413,-49.,22.]:
+                      [20.249,2.563,9.071,.658,-45.,7.];
+    r.roadSpeaker(q);
+};
+local atRidge=function(q,put,ease){
+    local k=q.key,t=q.ms,b=q.cast.scout,i=q.dir.i;
+    local x=65.852,y=5.018555,z=23.17;
+    if(i==0)y-=.0016;
+    // Reach and release share one steady view. During the spread the
+    // hands follow the actual hinged shrubs before they spring clear.
+    local h=Math.HPI;
+    local f=202.+79.*m.unit(t/2581.);
+    if(k=="part"){
+        local gate=::rpgstage.rtEnvironmentKit;
+        local u=gate && length(gate.brushReveal)?gate.brushReveal[0][2] || 0.:ease(t/755.);
+        f=281.+38.*u*u*(3.-2.*u)+25.*ease((t-518.)/780.);
+    }
+    if(k=="crest" || k=="map")f=344.+38.*m.unit(k=="map"?1.:t/1743.);
+    if(k=="map" && i==0){
+        // Match the same two rollers and the opening grip on the Wall.
+        local u=ease(t/1490.),o=q.props["map"];
+        pose(b,put,x,y,z,h,q.bank.guard,241.+79.*u);
+        o.scale(.03125*(.799+.201*u),.03125,.03125*.68);
+        o.pos(x+.344,5.018555+.974,z);o.rot.setHPB(h,0.,0.);
+        o.updateMatrix();o.matdirty=true;o.setVisible(true);
+        q.aim=[x+.306,y+.983,z,.581,-103.,48.];
+    }else{
+        pose(b,put,x,y,z,h,q.bank.seek,f);
+        q.aim=k=="crest" || k=="map"?[66.731,6.372,23.24,2.041,89.,2.]:
+                                       [66.197,5.847,23.227,1.947,45.,19.];
+    }
+    m.prop(q.props.ridge,74.68,4.888,23.213,0.,0.);
+    r.roadSpeaker(q);
+};
+r.hirumaTrail<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent || st.mainevent!=st.getEvent(5))return;
+    local stone=st.mapid=="M458";
+    if(!stone && st.mapid!="M460")return;
+    if(k!="stone" && k!="reach"){
+        local q=st.rtForestRoad;
+        if(q && q.dir["onTrail"])r.islandRoad(st,5,q.dir,k,holds,false);
+        return;
+    }
+    local crew=::rpgstat.members,lead=crew.find(@(a)a && a.dataid=="P100") || crew.find(@(a)a);
+    if(!lead)return;
+    local i=int(lead.dataid.slice(1))-100;
+    if(i<0 || i>=8)return;
+    local d={onTrail=true,slot="hirumaTrail"..lead.dataid,i=i,steadyCuts=true,cover=[],
+        roles={scout=lead.dataid},props=stone?["cuts"]:["ridge","map"],prefix="",
+        motion={seek="native_environment/trail_seek"},direct=stone?atStone:atRidge,
+        mesh=@(name)name=="map"?"wallwatch_map":"trail_"..name};
+    if(!stone && i==0)d.motion.guard<-"native_environment/wallwatch_sentry";
+    r.islandRoad(st,5,d,k,holds,true);
+};

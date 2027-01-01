@@ -1,0 +1,30 @@
+import SoundID;
+
+// M501 has no map loop. Exercise both real stage lifecycles on the M555
+// boards, where the garden pond must return exactly once after each exit.
+local stage = ::rpgstage, field = stage.player3d, x = field.pos.x, z = field.pos.z;
+local check = function( phase, expected){
+    local loops = 0, song = ::soundmanager.currentbgm;
+    foreach( src in ::soundmanager.ctx.getPlayingSounds()){
+        if( song && src == song.snd) continue;
+        if( src.getState() == SK_SND_PLAYING && src[SK_SND_LOOP]) loops++;
+    }
+    if( loops != expected) throw Exception( "Unexpected stage ambience at " .. phase .. ": " .. loops);
+};
+check( "garden", 1);
+foreach( kind in ["dance", "kabuki"]){
+    local active = kind == "dance" ? ::Rokugan.danceStage( x, z, Math.PI) : ::Rokugan.kabukiStage( x, z, Math.PI);
+    if( !active) throw Exception( "Stage unavailable: " .. kind);
+    for( local i = 0; i < 25; i++){
+        sleep( 40);
+        check( kind, 0);
+    }
+    if( kind == "dance") ::Rokugan.danceStageEnd( x, z, Math.PI);
+    else ::Rokugan.kabukiStageEnd( x, z, Math.PI);
+    sleep( 750);
+    for( local i = 0; i < 15; i++){
+        sleep( 40);
+        check( kind .. " exit", 1);
+    }
+    printf( "[POND] %S garden=1 stage=0 exit=1\n", kind);
+}

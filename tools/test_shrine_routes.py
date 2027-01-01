@@ -10,6 +10,8 @@ import unittest
 import orochi_return
 from pack_voices import key
 import shrine_routes as routes
+import storm_witness
+import hiruma_trail
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +35,10 @@ class ShrineRoutes(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        for mid in hiruma_trail.BEATS:
+            cls.maps[mid] = hiruma_trail.original(cls.maps[mid], mid)
+        for mid in storm_witness.CUES:
+            cls.maps[mid] = storm_witness.original(cls.maps[mid], mid)
         cls.old = routes.original(cls.maps["M445"])
         cls.room = deepcopy(cls.old)
         routes.stage({"M445": cls.room})
@@ -173,7 +179,7 @@ def sea():
     talk = ["face 107 17", "wait 650", TARGET, "hold z 115"]
     flags = GATES.replace("=11", "=13") + ",G1363," + ",".join(f"G{i}" for i in range(1234, 1242))
     rows, log = run("southsea", "M445", 107, 19, flags,
-                    [CHECK, *talk, "wait 3000", CHECK, *talk, "untilmap M491 33000",
+                    [CHECK, *talk, "wait 1600", "untilmap M445 25000", "wait 900", CHECK, *talk, "untilmap M491 33000",
                      "wait 2610", CHECK, "pos", "hold down 1770", "wait 2200", "pos"],
                     choice="1,0,1", extra=("encinc 0",))
     assert rows[:2] == [["M445", "13", "M445", "53.5", "8.5", "1", "0", "0"]] * 2

@@ -1,0 +1,17 @@
+// Exercise the actual stop-confirmation path, including pause and cleanup.
+::rpgstage.subthread( function(){
+    for( local i = 0; i < 900; i++){
+        local game = ::Rokugan.miniNow;
+        if( game && game.state == "play" && game.songMs >= 2800.0){
+            game.askQuit();
+            sleep( 120);
+            if( game.state == "quit" && game.bgm.paused){
+                game.showPanel( false);
+                game.chosen( 1);
+                printf( "[MUSIC] stop confirmed\n");
+            }
+            return;
+        }
+        sleep( 50);
+    }
+});

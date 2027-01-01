@@ -1,0 +1,86 @@
+// Companion fit inspection. Run through test_companion_rig.py in a fresh test session.
+local st = ::rpgstage, base = Vector3D(60.0, st.player3d.pos.y, 30.0);
+st.subthread(function(){
+    sleep(300);
+    foreach(e in st.events) if(e["rp3d"]) try{e.rp3d.setVisible(false);}catch(ex){}
+    st.player3d.setVisible(false);
+    local cam = RPGCameraworkFixed({mkid="-"});
+    st.camfade = null;
+    cam.fovy = 24.0;
+    local lyr = ::rootview.findChild("stage");
+    foreach(c in lyr.parent.children) if(c != lyr) c.setVisible(false);
+    foreach(c in lyr.children) foreach(d in c.children) if(d != st.view3d) d.setVisible(false);
+    foreach(c in st.view3d.children) c.setVisible(false);
+    local ids = ["P120","P121","P123","P124","P125","P126","P127","P128","P129","P130","P131",
+                 "P132","P133","P134","P135","P136","P137","P138","P139","P140","P141","P129source"];
+    local check = @(ok, msg){ if(!ok) throw Exception(msg); };
+    local passed = 0;
+    foreach(n, id in ids){
+        local a = null;
+        try{
+            local source = id=="P129source";
+            local player = ::rpgstat.playermap[source?"P129":id];
+            if(source){
+                // EP568 may use the unarmed variant. Exercise the base NPC as well.
+                local pc = clone (player.data["mdl"] || ::rpgres[player.data.mdlid]);
+                pc.pic3d = "/resource/enemy_pic2x/side_kafu.png";
+                a = ::Rokugan.createNativeChara({mdl=pc});
+            }else{
+                a = RPG3DObject.create3DObject({mdlid=player.data.mdlid, rt_wearer=player});
+            }
+            check(a && a.nativeBody && a.nativeFace && a.nativeOutfit, "Missing actor, face or outfit");
+            foreach(part in [a.nativeFace, a.nativeOutfit, a.nativeHead, a.nativeMask]){
+                if(!part) continue;
+                check(length(part.mesh.bones)>0, "No bindings");
+                foreach(bone in part.mesh.bones) check(bone, "Unbound bone");
+            }
+            a.pos(Vector3D(base));
+            a.rot.setHPB(0.,0.,0.);
+            a.matdirty = true;
+            st.scn.addObject(a);
+            a.nativeBody.rot.setHPB(-Math.HPI,0,0);
+            local layer = a.anime2({id="stand"}), at = a.animemap["stand"];
+            check(layer && at, "Missing stand animation");
+            layer.frametime = float(at.st)+1.0;
+            layer.animating = false;
+            local s = a.nativeBody.scale.y, state = a.faceTake;
+            if(state) state.next = 60000;
+            cam.to(Vector3D(base).add(0,102.*s,0));
+            cam.hpb(0,0,0);
+            cam.zoom = 40.*s;
+            st.camwork = cam;
+            st.camfade = null;
+            sleep(n?360:1400);
+            local path = "tmp/rt_shot/bot_companion514_" .. id;
+            ::Rokugan.rtshot(path .. "_front.raw");
+            a.rot.setHPB(-Math.HPI,0.,0.);
+            a.matdirty = true;
+            if(a.nativeWeapon) a.nativeWeapon.setVisible(false);
+            sleep(220);
+            ::Rokugan.rtshot(path .. "_profile.raw");
+            printf("[COMPANION] MODEL %S %S %S %S %d %d %d\n", id, a.nativeKey, a.facePath,
+                   a.nativeTailoring || "custom", state?state.base.len():0,
+                   length(a.nativeFace.mesh.bones), length(a.nativeOutfit.mesh.bones));
+            check(state && a.faceTake==state && state.part==a.nativeFace && length(state.offsets)==20,
+                  "No matching 19-pose FCE2 track");
+            // Drive the renderer through a sustained open vowel, then return to rest.
+            state.track = "333333333333333333333333333333333333333333333333333333333333";
+            state.lineStart = skGetTime();
+            state.talk = true;
+            sleep(140);
+            check(a.faceTake==state && state.last==10 && (10 in state.cache), "Speech pose did not bind");
+            state.talk = false;
+            state.track = null;
+            sleep(120);
+            check(a.faceTake==state && state.last==0 && state.part.mesh.vtx==state.base, "Neutral pose not restored");
+            printf("[COMPANION] PASS %S\n",id);
+            passed++;
+        }catch(ex){
+            printf("[COMPANION] FAIL %S\n",id);
+            printexception(ex);
+        }
+        if(a) a.kill();
+    }
+    printf("[COMPANION] DONE %d\n",passed);
+    printf("[RT] BOT finished\n");
+});

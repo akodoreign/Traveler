@@ -5,7 +5,7 @@
 note_<lane>   (note_k_, mark_k_: the kabuki rehearsal's colours) the arrows that rise: a lacquered disc in the lane's silk colour, gold rim, white arrow
 mark_<lane>   the marks they have to meet: an open gold ring with the arrow's outline
 glow, ring    the light behind a hit and the circle that opens from it (white, tinted by the script)
-petal_0..7    a cherry petal, turned an eighth further each time
+streamer      sixteen frames of twisting paper, tinted on the stage
 thread, trail, veil   what an arrow rides on (a thin line of light), the light it leaves behind, and a breath of shade
               under the marks (user 2026-12-23: "the new colored bars really cover up the stages"; the silk lanes are gone)
 beam          the soft light from above on the dancer
@@ -111,19 +111,23 @@ def mark(lane, col):
     return down(rgba(rgb, np.maximum(a, line)))
 
 
-def petal(k):
-    n = 64 * S
-    ang = k * np.pi / 4 + .3
-    x, y = disc(n)
-    u, v = x * np.cos(ang) + y * np.sin(ang), -x * np.sin(ang) + y * np.cos(ang)
-    u = u / (.55 + .4 * abs(np.cos(k * .8)))                                              # it also tumbles
-    t = (v + .75) / 1.5
-    half = .56 * np.sqrt(np.clip(t, 0, 1)) * np.sqrt(np.clip(1.08 - t, 0, 1)) * 1.7
-    edge = half - np.abs(u) - np.clip(.18 - np.abs(u), 0, 1) * np.clip(t - .82, 0, 1) * 6     # the notch at the tip
-    a = np.clip(edge / .03, 0, 1) * (t > 0) * (t < 1.02)
-    rgb = np.array([255, 178, 204]) * (1 - t[..., None]) + np.array([255, 236, 243]) * t[..., None]
-    rgb = rgb * (1 - .10 * np.exp(-(u / .035) ** 2))[..., None]
-    return down(rgba(np.clip(rgb, 0, 255), a), 64)
+def streamer():
+    """A loose curl rocks in the air. Its reverse side catches less light."""
+    sheet = Image.new("RGBA", (16 * 64, 64))
+    x, y = disc(64 * S)
+    for k in range(16):
+        phase = k * np.pi / 8
+        tilt = .61 * np.sin(phase)
+        u = x * np.cos(tilt) + y * np.sin(tilt)
+        v = y * np.cos(tilt) - x * np.sin(tilt)
+        curl = 5.4 * v + phase
+        face = np.cos(curl)
+        offset = u - .198 * np.sin(curl)
+        half = .045 + .085 * np.abs(face)
+        mask = (np.abs(offset) < half) & (np.abs(v + .22 * offset) < .82)
+        light = 196 + 55 * face + 18 * (offset < -.62 * half)
+        sheet.paste(down(rgba(np.dstack([light] * 3), mask), 64), (64 * k, 0))
+    return sheet
 
 
 def simple():
@@ -156,8 +160,7 @@ def main():
         made["note_" + lane], made["mark_" + lane] = note(lane, col), mark(lane, col)
     for lane, col in KABUKI.items():
         made["note_k_" + lane], made["mark_k_" + lane] = note(lane, col), mark(lane, col)
-    for k in range(8):
-        made["petal_%d" % k] = petal(k)
+    made["streamer"] = streamer()
     made.update(simple())
     for name, im in made.items():
         im.save(OUT / (name + ".png"), optimize=True)
@@ -168,7 +171,8 @@ def main():
             sheet.paste(made["note_" + lane], (10 + i * 140, 10), made["note_" + lane])
             sheet.paste(made["mark_" + lane], (10 + i * 140, 150), made["mark_" + lane])
         for k in range(8):
-            sheet.paste(made["petal_%d" % k], (10 + k * 70, 300), made["petal_%d" % k])
+            frame = made["streamer"].crop((128*k, 0, 128*k + 64, 64))
+            sheet.paste(frame, (10 + k * 70, 300), frame)
         for i, k in enumerate(("glow", "ring")):
             sheet.paste(made[k], (580 + i * 180, 10), made[k])
         sheet.paste(made["thread"], (980, 10), made["thread"])
