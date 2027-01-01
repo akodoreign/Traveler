@@ -1,0 +1,55 @@
+// Look into the village's actual chest, without opening or awarding it.
+// #9 keeps its trigger, collision, save bit, and original item command.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="granaryGift",roles={},prefix="granary_",cover=[5],
+    motion={offer="native_environment/granary_offer"},props=["bin","onigiri"]};
+local holds={offer=5631.,empty=2597.};
+local display=function(o,x,y,z){
+    m.prop(o,x,y,z,0.,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local st=::rpgstage,e=st.getEvent(9),b=e && e["rp3d"];
+    if(!e || !b)return;
+    // A stock CV036 does not have the nativeBody used by the regular
+    // scene cover list. Record its visibility separately for this visit.
+    if(b.visible){
+        q.coffer<-b;
+        b.setVisible(false);
+    }
+    local x=b.pos.x,z=b.pos.z,y=2.01171875,full=q.key=="offer";
+    display(q.props.bin,x,y,z);
+    if(full){
+        display(q.props.onigiri,x,y,z);
+        local a=r.lionPortrait(q,"imuro","EP465");
+        if(a){
+            local f=126.*m.unit((q.ms-1407.)/3958.);
+            put(a,x+.609,y+.00562,z+.156,-2.035,q.bank.offer,f);
+        }
+    }
+    if(full && q.ms>=1547.){
+        local aim=[x+.282,y+.762,z+.064,1.894,27.,31.];
+        q.aim=aim;
+        if(!q["wide"]){
+            q.wide<-true;
+            local p=st.player3d.pos;
+            st.setCamerawork({type=1,target=0,viewport=aim[3],hpb=[aim[4],aim[5],0.],
+                dpos=[aim[0]-p.x,aim[1]-p.y-.9,aim[2]-p.z],fade=310,easing=2});
+        }
+    }else{
+        q.aim=[x-.083,y+.314,z,.772,-9.,57.];
+    }
+};
+d.releaseCourt<-function(q){
+    local b=q["coffer"],st=::rpgstage;
+    if(b && b.alive && st && st.rtForestRoad==q){
+        local e=st.getEvent(9);
+        if(e && e.stage==st && e["rp3d"]==b)b.setVisible(true);
+    }
+    q.coffer<-null;q.wide<-false;
+};
+r.granaryGift<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M205")return;
+    r.holdRoadVisit(st,10,d,key,holds,key!="end");
+};

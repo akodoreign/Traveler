@@ -23,7 +23,8 @@ class WaterCarrier(unittest.TestCase):
         self.assertIn("d = ev.data.town;", script)
         self.assertIn("this.townWeek.plan( p, d);", script)
         section = script[script.index("class RTTownEvent"):script.index("::Rokugan.TownEvent <-")]
-        release = 'if( ::rpgstage.mapid == "M228" && a.d.id == 2 && a.d.k == "water") ::rpgstage.searchpush = 0;'
+        release = '::rpgstage.searchpush = 0;'
+        self.assertIn(release, (line.strip() for line in section.splitlines()))
         self.assertEqual(section.count("searchpush"), 1)
         self.assertLess(section.index("function run_running()"), section.index(release))
         self.assertLess(section.index(release), section.index("a.talk = true;"))

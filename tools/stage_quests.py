@@ -76,6 +76,8 @@ import cove_seam
 import white_sash
 import tide_toast
 import village_sake
+import granary_gift
+import ebisu_trail
 import falcon_read
 import miya_ford
 import broken_order
@@ -345,6 +347,8 @@ def apply(maps, gvars):
     white_sash.stage(maps)
     tide_toast.stage(maps)
     village_sake.stage(maps)
+    granary_gift.stage(maps)
+    ebisu_trail.stage(maps)
     falcon_read.stage(maps)
     miya_ford.stage(maps)
     broken_order.stage(maps)

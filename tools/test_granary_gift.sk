@@ -1,0 +1,48 @@
+// Real Check witnesses. The fixture never modifies the box or the inventory.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtgranary_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local box=s.getEvent(9),villager=s.getEvent(5);
+local opened=@()int(!!(box["evar"] && box.evar["A"]));
+local visible=@(e)int(!!(e && e["rp3d"] && e.rp3d.visible));
+local rice=@()::rpgstat.countItems("I100",false);
+if(r["riceRoom"]!=s){
+    r.riceRoom<-s;
+    newthread().start(@(){
+        local seen={},active=false,rounds=0;
+        while(s==::rpgstage){
+            sleep(17);
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="granaryGift"){
+                if(active){rounds++;active=false;}
+                continue;
+            }
+            active=true;
+            local full=q.key=="offer";
+            foreach(t in full?[660,1274,2119,2732,3668,4823,5376]:[664,2018]){
+                local name=(rounds?"again_":"")..q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local a=q.cast["imuro"],p=q.props.bin;
+                local own=q.owner==s.mainevent && q.owner==s.getEvent(10) && !s.player3d.visible &&
+                    !visible(box) && !visible(villager) && p.visible && !s.screenfx.color;
+                local actor=a && a.visible && !a.b3body && (!a.nativeWeapon || !a.nativeWeapon.visible);
+                printf("[GRANARY] %S O%d B%d A%d I%d N%d F%d X%.4f Y%.4f Z%.4f P%S\n",name,
+                    int(!!own),visible(box),opened(),rice(),int(!!q.props.onigiri.visible),int(!!actor),
+                    p.pos.x,p.pos.y,p.pos.z,team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && t==2732)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,n=0;
+if(q && q.dir["slot"]=="granaryGift")
+    foreach(group in [q.cast,q.props])foreach(id,b in group)if(b.visible)n++;
+local ok=!s.mainevent && !s.screenfx.color && s.player3d.visible && (!q || (!q.owner && !q.party));
+local pos=s.player3d.pos,dst=s.searchdst;
+printf("[RICE] %S D%d F%d V%d A%d I%d B%d C%d G%d%d%d X%.4f Z%.4f P%S\n",s.mapid,
+    dst && dst["event"]?dst.event.evid:-1,int(!!ok),n,opened(),rice(),visible(box),visible(villager),
+    int(!!v.G313),int(!!v.G341),int(v.G1227),pos.x,pos.z,team());
+flushStdOut();

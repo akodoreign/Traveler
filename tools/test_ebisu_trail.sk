@@ -1,0 +1,59 @@
+// Exercise the real choices and all original commands. Isolate only
+// Ebisu's 70% draw so a miss, a second try and the visitor are repeatable.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(s)s.startsWith("-rttrail_")).slice(3);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["trailFixture"]){
+    r.trailFixture<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    local old=r.roll,draw={first=true};
+    r.roll=function(pct){
+        local s=::rpgstage;
+        if(!s || s.mapid!="M202" || !s.mainevent || s.mainevent!=s.getEvent(9))return old.call(this,pct);
+        if(pct!=70)throw "Unexpected Charm threshold";
+        local win=!tag.endsWith("_fail") && !(draw.first && tag.endsWith("_retry"));
+        draw.first=false;
+        if(win || !tag.endsWith("_retry"))this.roll=old;
+        printf("[TRAIL-ROLL] %d %d\n",pct,int(win));
+        return win;
+    };
+    newthread().start(@(){
+        local seen={};
+        for(local i=0;i<5896;i++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M202" || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="ebisuTrail")continue;
+            foreach(ms in [583,1038,1456,1892,2426,2911,3576,3982,4593,5094,5416,5750,6360,6906]){
+                local key=q.key..ms;
+                if(q.ms<ms || seen[key])continue;
+                seen[key]<-true;
+                local o=q.props,n=0;
+                foreach(k,b in o)if(k.startsWith("line") && b.visible)n++;
+                local own=q.owner==s.mainevent && q.owner==s.getEvent(9) && !s.player3d.visible;
+                local stand=s.getEvent(9).rp3d;
+                local actor=q.cast.ebisu,other=q.cast.crane;
+                printf("[TRAIL] %S O%d G%d%d C%S A%S%S V%d%d%d%d%d L%d\n",key,int(!!own),
+                    int(!!v.G322),int(v.G330||0),crew(),actor.nativeKey,other.nativeKey,int(actor.visible),
+                    int(other.visible),int(o.mud.visible),int(o.stick.visible),int(!!stand && stand.visible),n);
+                local tip=Vector3D(0.,0.,0.).transform(o.stick.gmat);
+                local top=Vector3D(0.,.246*32.,0.).transform(o.stick.gmat);
+                local hand=r.roadMotion.joint(actor,"handN");
+                printf("[TRAIL-FIT] %S %.2f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                    key,q.ms,tip.x,tip.y,tip.z,top.x,top.y,top.z,hand.x,hand.y,hand.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && ms==3576)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+local n=0,q=st.rtForestRoad;
+if(st.rtRoadSets)foreach(slot,b in st.rtRoadSets)if(slot=="ebisuTrail")
+    foreach(group in [b.props,b.cast])foreach(k,a in group)if(a.visible)n++;
+local actor=st.mapid!="M202" || (st.getEvent(9).rp3d && st.getEvent(9).rp3d.visible);
+local ok=actor && st.player3d.visible && !st.mainevent && (!q || (!q.owner && !q.party));
+printf("[TRAIL-IDLE] %S D%d V%d H%d G%d%d C%S\n",st.mapid,dst,int(!!ok),n,
+    int(!!v.G322),int(v.G330||0),crew());

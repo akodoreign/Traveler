@@ -1,0 +1,68 @@
+// Ebisu draws the path to the glade only after a successful Charm.
+// Frame, east offset, distance above the clay, north offset.
+local r=::Rokugan,m=r.roadMotion;
+local path=[
+    [0.,-0.156,0.315,-0.4368],[21.,-0.163,0.075,-0.5264],[30.,-0.164,0.,-0.552],
+    [39.,-0.164,0.,-0.5096],[47.,-0.161,0.,-0.468],[54.,-0.164,0.,-0.4368],
+    [62.,-0.203,0.,-0.4344],[68.,-0.242,0.,-0.4376],[73.,-0.272,0.,-0.4368],
+    [80.,-0.276,0.,-0.3976],[87.,-0.272,0.,-0.3592],[94.,-0.27,0.,-0.336],
+    [100.,-0.253,0.,-0.3248],[104.,-0.24,0.,-0.3208],[110.,-0.232,0.034,-0.3136],
+    [115.,-0.238,0.,-0.2968],[118.,-0.258,0.,-0.3008],[121.,-0.272,0.,-0.3176],
+    [124.,-0.258,0.,-0.3328],[128.,-0.229,0.,-0.336],[132.,-0.211,0.,-0.3224],
+    [135.,-0.214,0.,-0.304],[138.,-0.238,0.,-0.2968],[143.,-0.243,0.021,-0.2864],
+    [146.,-0.249,0.,-0.2768],[150.,-0.249,0.,-0.3104],[154.,-0.235,0.028,-0.2944],
+    [157.,-0.232,0.,-0.268],[161.,-0.232,0.,-0.3136],[165.,-0.215,0.026,-0.2944],
+    [168.,-0.214,0.,-0.2784],[172.,-0.214,0.,-0.3088],[178.,-0.192,0.095,-0.3168],
+    [192.,-0.15,0.264,-0.3944]];
+local d={slot="ebisuTrail",cover=[9],roles={crane="P101"},
+    motion={draw="native_environment/ebisu_draw",bow="native_environment/cedar_read"},
+    props=["stick","mud"],prefix="ebisu_",mesh=@(k)k.startsWith("line")?"mark":k};
+for(local i=1;i<path.len();i++)if(path[i-1][2]==0. && path[i][2]==0.)d.props.append("line"..i);
+local x=44.,y=2.0126953125,z=8.5;
+local prop=function(o,u,v,w,h=0.,tilt=0.,size=1.){
+    o.scale(.03125,.03125,.03125*size);
+    o.pos(x+u,y+v,z+w);o.rot.setHPB(h,tilt,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local shot=function(q,id,u,v,w,lens,h,pitch){
+    local a=[x+u,y+v,z+w,lens,h,pitch];
+    if(q.aim && q["view"]!=id){
+        local st=::rpgstage,b=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=218,easing=2});
+    }
+    q.view<-id;q.aim=a;
+};
+d.direct<-function(q,put,ease){
+    local b=r.lionPortrait(q,"ebisu","EP460");
+    if(!b)return;
+    local o=q.props,t=q.ms,f=192.*m.unit((t-661.)/5750.);
+    put(b,x,y+.00488,z,Math.PI,q.bank.draw,f);
+    put(q.cast.crane,x-.87,y+.0049,z-.368,1.547,q.bank.bow,190.+54.*m.unit((t-51.)/1523.));
+    prop(o.mud,0.,0.,0.);
+    for(local i=1;i<path.len();i++){
+        local a=path[i-1],c=path[i],p=m.unit((f-a[0])/(c[0]-a[0]));
+        local dx=c[1]-a[1],dz=c[3]-a[3];
+        if(a[2]>0. || c[2]>0.)p=ease(p);
+        else if(p>.001){
+            local len=Math.sqrt(dx*dx+dz*dz);
+            prop(o["line"..i],a[1],.01153,a[3],Math.atan2(dx,dz),0.,len*p);
+        }
+        if(f<=c[0]){
+            prop(o.stick,a[1]+p*dx,.011+Math.lerp(a[2],c[2],p),a[3]+p*dz,0.,.606);
+            break;
+        }
+    }
+    if(t<1119.)shot(q,1,-.387,.568,-.181,1.509,-17.,38.);
+    else if(t<6012.)shot(q,2,-.211,.052,-.414,.478,-8.,61.);
+    else shot(q,3,-.212,.016,-.403,.425,0.,79.);
+};
+r.ebisuTrail<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M202" || !st.mainevent || st.mainevent!=st.getEvent(9) || st.battle)return;
+    if(k=="end"){
+        local q=st.rtForestRoad;
+        if(!q || q.owner!=st.mainevent || q.dir["slot"]!="ebisuTrail")return;
+    }
+    r.holdRoadVisit(st,9,d,k,{draw=7164.},k=="draw");
+};
