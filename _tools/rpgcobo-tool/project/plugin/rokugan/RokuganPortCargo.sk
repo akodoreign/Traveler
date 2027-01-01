@@ -1,0 +1,29 @@
+// The stern of the existing White Wing. The porter stands on the last
+// planks and the sailor is on the slightly lower deck. Neither owns collision.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="portCargo",roles={},cover=[],prefix="",
+    props=["port_lading","port_load_stand"],motion={pass="native_environment/port_lift"}};
+local holds={loading=5714.};
+local place=function(o,x,y){
+    m.prop(o,x,y,4.492,0.,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local porter=r.lionPortrait(q,"porter","EP495"),sailor=r.lionPortrait(q,"sailor","EP485");
+    if(!porter || !sailor)return;
+    local f=150.*m.unit((q.ms-155.)/5250.);
+    local up=ease((f-8.)/41.),take=ease((f-74.)/46.);
+    put(porter,19.207,2.082774,4.492,Math.HPI,q.bank.pass,f);
+    put(sailor,20.388,2.0124905,4.492,-Math.HPI,q.bank.pass,f+151.);
+    // The landing hand remains on both handles through the whole pass.
+    // Do not lower the load before the porter's palms have cleared it.
+    place(q.props.port_load_stand,19.941,2.0078125);
+    place(q.props.port_lading,19.594+.176*up+.171*take,2.7588125+.149*up-.203*take);
+    q.aim=[19.728+.137*take,2.715+.072*up-.124*take,4.492,1.955,-9.,23.];
+};
+r.portCargo<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M220")return;
+    if(k=="loading" && (!::rpgvar.G385 || ::rpgvar.G388))return;
+    r.holdRoadVisit(st,14,d,k,holds,k=="loading");
+};

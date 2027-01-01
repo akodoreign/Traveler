@@ -1,0 +1,42 @@
+// Preserve the same player's Check before and after examining the sand.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rttracks_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["trackTest"]){
+    r.trackTest<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    newthread().start(@(){
+        local seen={};
+        for(local i=0;i<3300;i++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M222" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="coveTracks" || q.key!="sand")continue;
+            foreach(t in [449,1128,1519,2074,2834,3638]){
+                local key=q.key..t;
+                if(seen[key] || q.ms<t)continue;
+                seen[key]<-true;
+                local own=q.owner==st.mainevent && q.owner==st.getEvent(6) && !st.player3d.visible;
+                local a=st.rtCoveSand;
+                printf("[TRACK] %S O%d A%d V%d P%S\n",key,int(!!own),
+                    int(a==r["trackSurface"]),int(!!(a && a.visible)),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && t==1128)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local q=s.rtForestRoad,a=s.rtCoveSand;
+local ok=s.player3d.visible && !s.mainevent && (!q || (!q.owner && !q.party));
+if(s.mapid=="M222"){
+    if(!r["trackSurface"])r.trackSurface<-a;
+    local p=s.player3d.pos,e=s.getEvent(6);
+    printf("[TRACK-FIELD] %.3f %.3f %.3f D%d T%d C%d B%d\n",p.x,p.y,p.z,dst,
+        int(!!e.eventTriggerable()),int(!!e.trgcooltime),int(!!e.trgdisable));
+}
+printf("[TRACK-END] %S D%d V%d A%d G%d%d%d%d P%S\n",s.mapid,dst,int(!!ok),
+    int(!!(a && a.visible && a==r["trackSurface"])),int(!!v.G390),int(!!v.G391),
+    int(!!v.G392),int(!!v.G1765),team());

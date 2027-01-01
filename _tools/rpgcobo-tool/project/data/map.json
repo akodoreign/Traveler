@@ -640457,11 +640457,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.portCargo(\"loading\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Your ship. The crew are still loading. (The docks first: someone there knows where the Squid went.)",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.portCargo(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1669226,11 +1669236,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.coveTracks(\"sand\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Bootprints in the sand, and drag marks: a white ship has beached here before. (Danger 30-33)",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.coveTracks(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",

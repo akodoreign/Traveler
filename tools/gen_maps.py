@@ -23942,6 +23942,9 @@ def register(specs, events):
     import sun_altar, suitengu_step
     sun_altar.stage(mp)
     suitengu_step.stage(mp)
+    import port_cargo, cove_tracks
+    port_cargo.stage(mp)
+    cove_tracks.stage(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
     seamstresses.apply(mp, sys.modules[__name__])                           # people in shops, not the shrines
     seamstresses.write_plugin_data()

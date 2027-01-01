@@ -1,0 +1,43 @@
+// Measure real wrist and ankle transforms in the same frame as the cargo.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtdockwork_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["portChecked"]){
+    r.portChecked<-true;
+    newthread().start(@(){
+        local seen={};
+        while(s==::rpgstage){
+            sleep(17);
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="portCargo")continue;
+            foreach(t in [478,1218,1970,2264,2833,3561,4418,5301]){
+                local name="pass"..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local p=q.props.port_lading,b=p.pos;
+                local own=q.owner==s.mainevent && q.owner==s.getEvent(14) && !s.player3d.visible &&
+                    p.visible && q.props.port_load_stand.visible && !s.screenfx.color;
+                printf("[STEVEDORE] %S O%d T%.3f X%.5f Y%.5f Z%.5f P%S\n",name,int(!!own),q.ms,b.x,b.y,b.z,team());
+                foreach(id in ["porter","sailor"]){
+                    local a=q.cast[id],joint=r.roadMotion.joint;
+                    local ok=a.visible && !a.b3body && (!a.nativeWeapon || !a.nativeWeapon.visible);
+                    foreach(n in ["handN","handF","footN","footF"]){
+                        local pt=joint(a,n);
+                        printf("[DOCK-BONE] %S %S V%d F%.4f %S %.5f %.5f %.5f\n",name,id,int(!!ok),
+                            a.animlayers.layers[0].frametime,n,pt.x,pt.y,pt.z);
+                    }
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && t==2264)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,n=0;
+if(q && q.dir["slot"]=="portCargo")
+    foreach(group in [q.cast,q.props])foreach(id,b in group)if(b.visible)n++;
+local ok=!s.mainevent && !s.screenfx.color && s.player3d.visible && (!q || (!q.owner && !q.party));
+local pos=s.player3d.pos;
+printf("[DOCK] %S F%d V%d G%d%d%d%d X%.4f Z%.4f P%S\n",s.mapid,int(!!ok),n,
+    int(!!v.G385),int(!!v.G386),int(!!v.G388),int(!!v.G389),pos.x,pos.z,team());

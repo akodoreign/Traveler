@@ -1,0 +1,47 @@
+// The paved Check faces the eastern strip of sand. One set of impressions
+// remains on its original terrain on approach, during the shot and on return.
+local r=::Rokugan;
+local shore=function(st){
+    if(st.rtCoveSand || st.mapid!="M222" || !st.rtEnvironmentKit)return;
+    local a=st.rtEnvironmentKit.add("cove_tracks",21.875,2.0015,7.375,.03125,0.);
+    if(!a)return;
+    local f=a.mesh.face[0],m=f.m=clone f.m;
+    m.tec=skFXFindTechnique("decal.def");
+    m.tex0=::getTexture(::getResource("/resource/native_environment/tex/cove_tracks.png"));
+    m.Kd=0xffffffff;m.blend=SK_MIX;m.visiblemask=SK_VISIBLE_DECAL;
+    m.depthmask=false;m.alphatest=false;m.cullface=SK_OFF;
+    a.updateSortOffset();
+    st.rtCoveSand=a;
+};
+::RPGStage.rtCoveSand<-null;
+::RPGStage.beforeCoveSand<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeCoveSand(dt);
+    if(mapid=="M222" && !rtCoveSand && this==::rpgstage && player3d)shore(this);
+};
+
+local d={slot="coveTracks",roles={},motion={},prefix="",props=[],cover=[]};
+local holds={sand=3934.};
+d.direct<-function(q,unused,ease){
+    local t=q.ms;
+    if(t<1640.){
+        local u=ease((t-251.)/1322.);
+        q.aim=[22.63-.61*u,2.006,7.537-.15*u,1.091,8.,61.];
+    }else{
+        // Follow the boots back to the gouge and the flecks of white paint.
+        local u=ease((t-1800.)/1761.);
+        local v=[21.716-.436*u,2.,7.312-.057*u,2.453,10.,58.];
+        if(q.aim && q.aim[3]!=v[3]){
+            local st=::rpgstage,p=st.player3d.pos;
+            st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+                dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=337,easing=2});
+        }
+        q.aim=v;
+    }
+};
+r.coveTracks<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M222" || !st.mainevent || st.mainevent!=st.getEvent(6) || st.battle)return;
+    if(k=="sand")shore(st);
+    r.holdRoadVisit(st,6,d,k,holds,k=="sand");
+};
