@@ -1,0 +1,57 @@
+// Observe M504 #22 before X015, on the return to court and after the transfer.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rthearing_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local shown=function(b){return int(b && b.visible?1:0);};
+if(!r["hearingTest"]){
+    r.hearingTest<-true;
+    newthread().start(@(){
+        local seen={},times={audience=[1236],mats=[1055],lean=[1328],names=[766],bride=[864],
+            stain=[744],jokes=[661],yogo=[554],forges=[826],filed=[897],inside=[719],
+            hem=[924],mud=[611],risk=[877],proof=[802],eyes=[463,1672],lord=[1243],
+            shield=[981,2448],demand=[867],alone=[927,1754],blood=[772,2763],confined=[604,2592],
+            thanks=[805],read=[1234,2438],protest=[639,1759,2965],regret=[845],culprit=[894],
+            ripple=[716,1526],ask=[629],night=[1204]};
+        local prev=null,faces=null,tint=null;
+        for(local j=0;j<15197;j++){
+            sleep(17);
+            local st=::rpgstage;
+            if(prev && !prev.owner){
+                local b=0;
+                foreach(group in [prev.cast,prev.props])foreach(id,item in group)b+=shown(item);
+                local clean=!prev.party && !prev.eyes && !prev.grey && !prev.shot;
+                if(faces)foreach(p in faces)if(p[0].m!=p[1])clean=false;
+                if(tint && tint.mesh.vtx!=tint.base)clean=false;
+                printf("[HEARING-END] B%d V%d\n",b,int(!!clean));
+                prev=null;faces=null;tint=null;
+            }
+            if(!st || st.mapid!="M504" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="winterHearing")continue;
+            foreach(t in times[q.key]){
+                local k=q.key..t;
+                if(q.ms<t || seen[k])continue;
+                seen[k]<-true;
+                local a=q.cast,o=q.props,e=q.owner,b=0;
+                local ok=e==st.mainevent && e==st.getEvent(22) && !st.player3d.visible && !r.autosaveFree(st);
+                prev=q;faces=q.grey;tint=q["tint"];
+                foreach(id,item in a)b+=shown(item);
+                printf("[AUDIENCE] %S %.2f O%d G%d%d B%d M%d%d%d%d D%d%d%d%d E%d C%S\n",
+                      k,q.ms,int(!!ok),int(!!v.G230),int(v.G211||0),b,
+                      shown(o.a),shown(o.b),shown(o.c),shown(o.scroll),int(!!faces),
+                      shown(o.collar),shown(o.hem),int(!!(tint && tint.mesh.vtx==tint.active)),
+                      a.lord.faceTake?a.lord.faceTake.last:-1,team());
+                if(o.scroll.visible){
+                    local c=o.scroll.gmat.getTranslation(Vector3D()),n=m.joint(a.kaiu,"handN"),f=m.joint(a.kaiu,"handF");
+                    printf("[ROLL] %S %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n",
+                        k,c.x,c.y,c.z,n.x,n.y,n.z,f.x,f.y,f.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..k..".raw");
+                if(tag.endsWith("_cut") && k=="eyes463")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local clear=!r.solo_party && s.player3d.visible && !s.mainevent;
+printf("[HEARING] %S V%d C%S\n",s.mapid,int(!!clear),team());

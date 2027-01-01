@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import apply_dialog_fixes as fixes
 import gen_maps as g
+import moss_case
 import test_dialog_reconciliation as reconciliation
 from pack_voices import key
 
@@ -25,7 +26,17 @@ class Keepsakes(unittest.TestCase):
     def setUpClass(cls):
         maps = json.loads((PROJECT / "data/map.json").read_bytes())
         cls.visits = {k: {"event": {v: maps[k]["event"][v]}} for k, v in SITES.items()}
+        # Compare the underlying dialogue to the generator, then prove its
+        # camera and prop cues reconstruct the installed waterfall scene.
+        cls.waterfall = cls.visits["M203"]
+        cls.visits["M203"] = moss_case.original(cls.waterfall)
         cls.voices = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
+
+    def test_waterfall_staging_round_trip(self):
+        maps = {"M203": deepcopy(self.visits["M203"])}
+        for _ in range(2):
+            moss_case.stage(maps)
+            self.assertEqual(maps["M203"], self.waterfall)
 
     def test_readings_and_replies(self):
         for mid, slot, speakers in (("M202", 7, 2), ("M203", 6, 1)):

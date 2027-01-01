@@ -111,8 +111,9 @@ class TestOShito(unittest.TestCase):
         self.assertFalse(matches(page["reqs"], {"G209": True, "G229": True}))
         scene = guard["cmdblocks"][0]
         self.assertEqual((scene[0]["lvar"], scene[0]["rvar"]), ("G229", True))
-        self.assertIn("Keiyomi", scene[1]["text"])
-        self.assertEqual(key(scene[2]["name"], scene[2]["text"]), SHRINE)
+        dialogue = [c for c in scene if c["cmd"] == "cmd_showmsg"]
+        self.assertIn("Keiyomi", dialogue[0]["text"])
+        self.assertEqual(key(dialogue[1]["name"], dialogue[1]["text"]), SHRINE)
         self.assertLess(next(i for i, c in enumerate(scene) if "Wall mud" in c.get("text", "")),
                         next(i for i, c in enumerate(scene) if c.get("lvar") == "G210"))
         self.assertEqual(scene[-1]["dest"]["mapid"], "M504")

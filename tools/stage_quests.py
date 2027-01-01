@@ -147,6 +147,8 @@ import wall_dawn
 import wall_letter
 import shrine_vigil
 import shrine_lantern
+import shrine_discovery
+import winter_hearing
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -281,6 +283,18 @@ def write_objectives(project):
     out = project / "plugin/rokugan/RokuganObjectives.sk"
     head = out.read_text(encoding="utf-8").splitlines()[:2]
     put(out, ("\r\n".join(head + ["\t" + json.dumps(t, ensure_ascii=False) + "," for t in rows] + ["];", ""])).encode())
+
+
+def stage_winter_court(maps):
+    # gen_maps.py reaches the hearing before the standalone dialogue pass.
+    # Apply its original edits only to the compact hearing, preserving rtfx tags
+    # so that the later pass recognizes both menus and leaves the cues intact.
+    if "M504" in maps and len(winter_hearing.body(maps["M504"])) in (6, 7):
+        from apply_dialog_fixes import FIXES, apply_edits
+        event = maps["M504"]["event"]["#22#"]
+        apply_edits({"M504": {"event": {"#22#": event}}},
+                    (fx for fx in FIXES if fx[1] == "M504" and fx[0] in ("before", "after", "dir")))
+    winter_hearing.stage(maps)
 
 
 def apply(maps, gvars):
@@ -430,6 +444,8 @@ def apply(maps, gvars):
     wall_letter.stage(maps)
     shrine_vigil.stage(maps)
     shrine_lantern.stage(maps)
+    shrine_discovery.stage(maps)
+    stage_winter_court(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

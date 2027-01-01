@@ -67,6 +67,30 @@ class StagedStoryDataTest(unittest.TestCase):
             for key in ("#8#", "#81#", "#82#", "#83#", "#84#"):
                 self.assertEqual(events[key], installed[key], key)
 
+    def test_hearing_before_and_after_dialogue_pass(self):
+        import apply_dialog_fixes
+        import gen_maps
+        import stage_quests
+        import winter_hearing
+
+        installed = self.maps["M504"]["event"]["#22#"]
+        for stamped in (True, False):
+            with self.subTest(stamped=stamped):
+                event = gen_maps.make("M504")[1].ev["#22#"]
+                room = {"event": {"#22#": event}}
+                maps = {"M504": room}
+                objective = dict(cmd="cmd_compute", lvar="G1227", op="=", rvar=231, desc="RT objective")
+                if stamped:
+                    winter_hearing.body(room).insert(-1, objective)
+                stage_quests.stage_winter_court(maps)
+                first = json.dumps(event)
+                apply_dialog_fixes.apply_edits(maps, apply_dialog_fixes.FIXES)
+                stage_quests.stage_winter_court(maps)
+                self.assertEqual(json.dumps(event), first)
+                if not stamped:
+                    winter_hearing.body(room).insert(-1, objective)
+                self.assertEqual(event, installed)
+
     def test_story_map_variables_are_registered(self):
         map_ids = ("M101", "M147", "M205", "M210", "M245", "M274", "M275", "M281", "M296",
                    "M297", "M314", "M322", "M370", "M379", "M408", "M412", "M439", "M444",

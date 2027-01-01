@@ -1,0 +1,71 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtdiscovery_")).slice(3);
+local people=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local status=function(){
+    local st=::rpgstage,q=st.rtForestRoad;
+    printf("[DISCOVERY-OUT] %S G%d%d%d%d T%S O%d\n",st.mapid,
+        int(!!v.G209),int(!!v.G229),int(!!v.G210),int(!!v.G230),people(),int(!!(q && q.owner)));
+};
+if(!r["discoveryProbe"]){
+    r.discoveryProbe<-true;
+    r.oldDiscoveryProbe<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st["rtForestRoad"];
+        local inuse=k=="end" && q && q.owner && q.dir.slot=="shrineDiscovery";
+        this.oldDiscoveryProbe(k);
+        if(inuse){
+            local n=0;
+            foreach(a,l in [q.cast,q.props])foreach(k,b in l)if(b.visible)n++;
+            local hall=st.rtEnvironmentKit.memorialHall;
+            printf("[DISCOVERY-OUTSIDE] %d\n",int(!!(st.view3d.renderer.weather && !q["office"])));
+            printf("[DISCOVERY-FREE] V%d P%d H%d O%d Z%.3f T%S\n",n,int(!!q.party),
+                int(st.player3d.visible),int(!!q.owner),hall.gmat.getTranslation(Vector3D()).z,people());
+        }
+    };
+    newthread().start(@(){
+        local seen={},marks={ring=[442,1427,2621,3388,4083,5197],veil=[981],kneel=[682,1566,2488],
+            mourning=[1251],collar=[1342],scrolls=[1366],hem=[1177],clay=[1332],question=[901],
+            messenger=[1358],nightfall=[1158],brush=[419,1593,2147,3108,3354,3668,4373],
+            inquisitor=[1328],thrown=[1032],walk=[806,1964],lead=[1302]};
+        while(true){
+            sleep(12);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M147")continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="shrineDiscovery")continue;
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(7) &&
+                    !st.player3d.visible && !st.screenfx.color && !r.autosaveFree(st);
+                local n=0,c=q.cast,p=q.props;
+                foreach(k,b in c)if(b.visible)n++;
+                foreach(id in q.dir.cover){
+                    local e=st.getEvent(id);
+                    if(e && e["rp3d"] && e.rp3d.visible)ok=false;
+                }
+                local hall=st.rtEnvironmentKit.memorialHall;
+                if(Math.abs(hall.gmat.getTranslation(Vector3D()).z-17.27)>.002)ok=false;
+                if(q.key=="scrolls" && st.view3d.renderer.weather)ok=false;
+                if(q.key!="scrolls" && !st.view3d.renderer.weather)ok=false;
+                local witness=p.collar.visible && p.hem.visible && p.clay.visible && p.shroud.visible;
+                printf("[DISCOVERY] %S O%d A%d B%d W%d P%d G%d%d T%S\n",name,int(!!ok),n,
+                   int(!!p.papers.visible),int(!!witness),int(p.steps.visible),int(!!v.G229),int(!!v.G210),people());
+                if(q.key=="ring" || q.key=="brush"){
+                    local who=q.key=="ring"?c.scout:c.michio;
+                    foreach(part in ["footN","footF","handN","handF","head"]){
+                        local a=r.roadMotion.joint(who,part);
+                        printf("[DISCOVERY-MARK] %S %S %.5f %.5f %.5f\n",name,part,a.x,a.y,a.z);
+                    }
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if((tag.endsWith("_cut") && name=="brush3354") ||
+                   (tag.endsWith("_desk") && name=="scrolls1366"))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+status();
+flushStdOut();

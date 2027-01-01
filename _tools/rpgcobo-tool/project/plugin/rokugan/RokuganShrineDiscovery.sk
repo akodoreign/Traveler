@@ -1,0 +1,113 @@
+// Keiyomi, before the audience at Kyuden Hida. A cutaway to the scrolls
+// does not transfer the party. The original party test owns Michio's join.
+local r=::Rokugan,m=r.roadMotion,h=6.19678;
+local holds={ring=6232.,veil=1812.,kneel=2743.,mourning=1874.,collar=2321.,scrolls=2397.,
+    hem=1926.,clay=2163.,question=1534.,messenger=2228.,nightfall=1741.,brush=4691.,
+    inquisitor=1958.,thrown=2076.,walk=2252.,lead=1714.};
+local prop=function(o,x,y,z,d=0.){
+    m.prop(o,x,y,z,d,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local pose=function(put,a,x,y,z,d,bank,f){
+    put(a,x,y-(a["fieldSupport"]||0.),z,d);
+    a.setDir(d);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    m.pose(a,bank,f);
+};
+local frame=function(q,key,x,y,z,lens,yaw,pitch){
+    if(q.aim && q["angle"]!=key){
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-p.x,y-p.y-.9,z-p.z],fade=86,easing=2});
+    }
+    q.angle<-key;q.aim=[x,y,z,lens,yaw,pitch];
+};
+local standing={inquisitor=true,thrown=true,walk=true,lead=true};
+local outside=function(q){
+    local p=q["office"];
+    if(p && !p.renderer.weather)p.renderer.weather=p.snow;
+    q.office<-null;
+};
+local direct=function(q,put,ease){
+    r.clearVigilStep(q);
+    local k=q.key,t=q.ms,b=q.bank,c=q.cast,p=q.props,u=m.unit(t/holds[k]);
+    // Sharing the same upper flight with Kage's later vigil keeps
+    // both actors grounded as they traverse the join between stairs.
+    prop(p.steps,32.827,h,14.35);
+    if(k=="scrolls"){
+        // The snow pass divides by its density. Hold its existing instance
+        // for this interior insert and return it on every way out.
+        local v=::rpgstage.view3d,renderer=v && v.renderer;
+        if(!q["office"] && renderer && renderer.weather && renderer.weather["snowcol"] && !renderer.foweather){
+            q.office<-{renderer=renderer,snow=renderer.weather};
+            renderer.weather=null;
+        }
+        prop(p.papers,32.88,11.19,12.52);
+        frame(q,k,32.943,11.21,12.535,.628,-18.,68.);
+        return;
+    }
+    outside(q);
+    prop(p.shroud,32.786,h,14.338);
+    p.shroud.scale<<Vector3D(.028125,.03125,.03125);p.shroud.matdirty=true;
+    prop(p.clay,33.486,5.562,12.576);
+    local idle=374.+66.*u;
+    pose(put,c.oshito,31.025,6.1805,14.232,1.89,b.action,243.);
+    pose(put,c.akiko,31.252,5.569,12.576,.623,b.action,243.);
+    pose(put,c.mutsuye,34.736,6.181,14.197,Math.PI,b.action,243.);
+    pose(put,c.kuhime,33.966,5.569,12.576,-Math.HPI,b.vigil,374.);
+    prop(p.collar,34.736,6.181,14.197,Math.HPI);
+    prop(p.hem,33.966,5.569,12.576,Math.PI);
+    local run=k=="ring"?m.unit((t-188.)/3641.):1.;
+    if(k=="ring" && t<3829.){
+        pose(put,c.scout,31.85-.12*ease((run-.85)/.15),4.1019+2.09488*run,9.65+4.7*run,
+             0.,b.action,156.*run);
+    }else{
+        local turn=k=="ring"?ease((t-3829.)/610.):1.;
+        local ask=k=="walk"?m.unit((t-112.)/2014.):0.;
+        local knee=k=="ring" || k=="veil" || k=="lead"?0.:
+            k=="kneel"?m.unit((t-197.)/2342.):k=="walk"?1.-ask:1.;
+        pose(put,c.scout,31.73,h-.0015,14.35,Math.HPI*turn,b.pray,126.+125.*knee);
+    }
+    local knelt=k=="brush" && t<2417.;
+    if(k=="brush" && !knelt)
+        pose(put,c.michio,34.064,h+.005,14.35,-Math.HPI,b.action,
+             157.+85.*m.unit((t-2417.)/2024.));
+    else{
+        local f=knelt?125.*(1.-m.unit((t-244.)/2173.)):standing[k]?idle:125.;
+        pose(put,c.michio,34.064,h+.005,14.35,-Math.HPI,b.vigil,f);
+    }
+    if(k=="messenger" || k=="nightfall" || k=="brush" || standing[k]){
+        pose(put,c.runner,32.56,4.8552,11.105,-.17,b.vigil,k=="messenger"?441.+66.*u:idle);
+        pose(put,c.takakana,33.31,5.0812,11.59,-.415,b.vigil,idle);
+    }
+    if(k=="ring"){
+        if(t<3451.)frame(q,k,31.91,4.724+2.661*run,9.51+4.95*run,3.021,22.,22.);
+        else frame(q,"circle",32.817,6.6,13.62,3.514,-5.,31.);
+    }else if(k=="veil")frame(q,k,31.198,7.096,14.18,1.632,-20.,11.);
+    else if(k=="kneel")frame(q,k,32.212,h+.688-.236*u,14.338,1.757,-16.,19.);
+    else if(k=="mourning")frame(q,k,32.14,h+.579,14.324,1.274,-35.,18.);
+    else if(k=="collar")frame(q,k,34.717,7.226,14.091,.837,1.,6.);
+    else if(k=="hem")frame(q,k,33.887,5.921,12.595,1.27,65.,19.);
+    else if(k=="clay")frame(q,k,33.702,5.761,12.568,1.305,45.,36.);
+    else if(k=="question")frame(q,k,31.744,h+.803,14.351,.853,-47.,9.);
+    else if(k=="messenger")frame(q,k,32.826,5.718,11.282,1.927,-167.,19.);
+    else if(k=="nightfall")frame(q,k,33.302,6.198,11.603,.923,165.,11.);
+    else if(k=="brush"){
+        if(t<2406.)frame(q,k,33.728,h+.505+.275*ease(t/2400.),14.339,1.761,24.,15.);
+        else frame(q,"dust",33.904,h+.588,14.352,1.343,49.,15.);
+    }else if(k=="walk")frame(q,k,31.768,h+.582+.284*u,14.351,1.977,-26.,14.);
+    else if(k=="lead")frame(q,k,32.862,h+.774,14.321,1.86,2.,12.);
+    else frame(q,k,34.04,h+1.047,14.34,.931,31.,8.);
+    r.roadSpeaker(q);
+};
+local d={slot="shrineDiscovery",cover=[2,3,4,5,6,82,83],prefix="discovery_",
+    roles={scout="P100",oshito="EP377",mutsuye="EP349",kuhime="EP370",akiko="EP371",
+        runner="EP389",takakana="EP302",michio="P124"},
+    motion={action="native_environment/discovery_steps",pray="native_environment/suitengu_kneel",
+        vigil="native_environment/vigil_steps"},
+    props=["steps","shroud","papers","collar","hem","clay"],direct=direct,releaseCourt=function(q){outside(q);r.restoreVigilStep(q);}};
+r.shrineDiscovery<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M147" || st.mainevent!=st.getEvent(7) || !st.mainevent || st.battle)return;
+    r.islandRoad(st,7,d,k,holds,k=="ring");
+};

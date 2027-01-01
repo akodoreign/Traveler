@@ -37,6 +37,7 @@ local lantern=function(q,ease){
     prop(p.robe,33.413,h,14.47);
     prop(p.beads,32.917,h,14.645);
     prop(p.snow,32.84,h,14.35);
+    prop(p.flight,32.827,h,14.35);
     local gutter=q.key=="beads" && ((t>493. && t<692.) || (t>863. && t<1014.));
     r.shrinePaper(p.lamp,p.fire,32.648,h,14.231,!gutter,q.clock);
     // Local drift only. Do not own the chapter clock or weather.
@@ -81,7 +82,7 @@ local directions=function(q,put,ease){
     else if(out){
         if(t<2404.)frame(q,k,32.428,h+.77-.228*ease(step/.44),14.124-1.583*step,2.542,-33.,13.);
         else if(t<3751.)frame(q,"turn",31.985,7.72-2.11*step,15.201-4.97*step,1.067,-14.,8.);
-        else frame(q,"below",32.106,7.38-2.59*step,14.93-5.21*step,1.984,-164.,39.);
+        else frame(q,"below",32.106,7.38-2.59*step,14.93-5.21*step,1.84,-127.,38.);
     }else if(k=="kneel" || k=="promise"){
         if(k=="kneel")frame(q,k,32.387,h+.824-.242*ease(u),14.286,1.771,-12.,16.);
         else frame(q,k,32.325,h+.574,14.265,1.467,-25.,14.);
@@ -96,9 +97,10 @@ local directions=function(q,put,ease){
 local d={slot="shrineVigil",roles={daimyo="EP386",scout="P100"},
          cover=[2,3,4,5,6,82,83],direct=directions,
          motion={steps="native_environment/vigil_steps",pray="native_environment/suitengu_kneel"},
-         props=["sandals","robe","beads","lamp","fire","snow","shoulder"],prefix=""};
+         props=["sandals","robe","beads","lamp","fire","snow","shoulder","flight"],prefix=""};
 for(local i=0;i<35;i++)d.props.append("fall"..i);
 d.mesh<-function(k){
+    if(k=="flight")return "discovery_steps";
     if(k=="lamp")return "shrine_paper";
     if(k=="fire")return "shrine_fire";
     return k.startsWith("fall")?"vigil_flake":"vigil_"..k;

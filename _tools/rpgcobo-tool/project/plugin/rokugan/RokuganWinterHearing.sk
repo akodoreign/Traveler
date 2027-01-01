@@ -1,0 +1,277 @@
+// The Champion's hearing, M504 #22. Scene doubles are used because G230
+// retires the witnesses before Natsuko speaks. No event actor changes dress.
+local r=::Rokugan,m=r.roadMotion,floor=5.01904;
+local d={slot="winterHearing",cover=[5,6,7,8,11,12,14,15,16,17,18,19,20],
+    roles={lord="EP300",scout="P100",kaiu="EP302",kage="EP301",
+        bride="EP349",kuhime="EP370",shield="EP378",yogo="EP374",
+        chief="EP346",guard="EP347",taira="EP375",shiko="EP373",
+        courtier="EP494",kurako="EP376",servant="EP379"},
+    motion={town="native_chara/town",winter="native_environment/hearing_winter",discovery="native_environment/discovery_steps"},
+    props=["a","b","c","scroll","collar","hem"],prefix="",mesh=@(k)
+        k=="collar" || k=="hem"?"discovery_"..k:k=="scroll"?"hearing_scroll":"hearing_mat"};
+local holds={audience=2196.,mats=1933.,lean=1693.,names=1141.,bride=1516.,stain=1045.,jokes=1248.,
+    yogo=971.,forges=1490.,filed=1541.,inside=1054.,hem=1263.,mud=1127.,risk=1313.,proof=1513.,
+    eyes=2132.,lord=1667.,shield=2682.,demand=1251.,alone=1962.,blood=3918.,confined=3498.,
+    thanks=1390.,read=3471.,protest=3281.,regret=1337.,culprit=1862.,ripple=1859.,ask=1257.,night=1984.};
+local lift={lord=.00609,scout=-.00254,kaiu=.00490,kage=.00490,bride=.00479,kuhime=.00478,
+    shield=.00477,yogo=.00465,chief=.00471,guard=.00471,taira=.00497,shiko=.00456,
+    courtier=.00488,kurako=.00468,servant=.00494};
+local set=function(o,x,y,z,h=0.,p=0.,b=0.,s=.03125){
+    o.scale(s);
+    o.pos(x,y,z);o.rot.setHPB(h,p,b);
+    o.setVisible(true);o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+local view=function(q,id,x,y,z,lens,h,pitch){
+    local d=[x,y,z,lens,h,pitch];
+    if(q.aim && q["shot"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=72,easing=2});
+    }
+    q.shot<-id;q.aim=d;
+};
+// Follow the neck as she bows. The fitted discovery stain is used on the
+// still pose. On the moving kimono the same mark stays in the cloth's own
+// vertex colours, without creating a separate rigid surface at her neck.
+local collar=function(q){
+    local coat=q.cast.bride.nativeOutfit;
+    if(q["tint"] || !coat)return;
+    local mesh=coat.mesh,n=mesh.vtx.len();
+    if(n!=47231)return;
+    local raw=::getResource("/resource/native_tailoring/L_kimono.mdl").loadData();
+    if(raw.get4Code()!="SMDL")return;
+    raw.pos=9;
+    if(raw.getb()!=7 || raw.geti()!=52*n || raw.geti()!=0x00010003)return;
+    local start=56+n*18;
+    raw.pos=start-14;
+    if(raw.geti()!=0x02050104)return;
+    local buf=ByteBuffer();
+    buf.endian=1;buf.puti(7);raw.pos=10;buf.putBuffer(raw,4+7*14+46*n);
+    local matched=0;
+    for(local i=16600;i<40600;i++){
+        raw.pos=28+i*12;
+        local x=raw.getf(),h=raw.getf(),z=raw.getf();
+        if(x<6.2 || h<83. || h>94. || z>-.8 || z< -9.)continue;
+        // Local cloth coordinates in the reference pose of the discovery.
+        local y=.0112317*h-.0003365*x-.00794,l=.01121625*z;
+        local a=(y-1.003)/.041,b=(l+.062)/.033,c=(y-.993)/.026,d=(l+.039)/.018;
+        local e=(y-.961)/.031,f=(l+.034)/.007;
+        local v=Math.min(a*a+b*b,Math.min(c*c+d*d,e*e+f*f));
+        if(v>=1.)continue;
+        v=m.unit((1.-v)*2.);
+        raw.pos=start+i*4;
+        buf.pos=start-6+i*4;
+        buf.putb(int(Math.lerp(raw.getb()&255,34.,v)));
+        buf.putb(int(Math.lerp(raw.getb()&255,18.,v)));
+        buf.putb(int(Math.lerp(raw.getb()&255,23.,v)));
+        matched++;
+    }
+    if(matched!=356)return;
+    buf.pos=0;
+    local vb=VertexBuffer();vb.loadData(buf);
+    if(vb.len()!=n)return;
+    q.tint<-{mesh=mesh,base=mesh.vtx,active=vb};
+    mesh.vtx=vb;
+};
+local dress=function(q){
+    collar(q);
+    local a=q.cast.shield;
+    if(!q["grey"] && a.nativeOutfit){
+        q.grey<-[];
+        foreach(f in a.nativeOutfit.mesh.face){
+            local original=f.m,b=clone original;
+            b.colormat=Matrix.fromHSV(0.,.022,.996);
+            q.grey.append([f,original]);f.m=b;
+        }
+    }
+};
+local blinkBack=function(q){
+    local e=q["eyes"];
+    if(e && e.state==q.cast.lord.faceTake){
+        e.state.seed=e.seed;e.state.next=e.next;
+    }
+    if(e && e.a.animlayers.layers[0]==e.track){
+        e.a.animlayers.layers[0]=e.front;e.a.animlayers.layers[1]=e.back;
+    }
+    q.eyes<-null;
+};
+local release=function(q){
+    if(q["grey"])foreach(c in q.grey)c[0].m=c[1];
+    q.grey<-null;
+    if(q["tint"] && q.tint.mesh.vtx==q.tint.active)q.tint.mesh.vtx=q.tint.base;
+    q.tint<-null;
+    blinkBack(q);
+    q.shot<-null;
+};
+d.releaseCourt<-release;
+local guy=function(q,put,key,x,z,h,f=null){
+    local a=q.cast[key],y=floor+lift[key]+(key=="lord"?.5:0.);
+    put(a,x,y-(a["fieldSupport"]||0.),z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    local witness=(key=="bride" || key=="kuhime") && f==null;
+    if(witness){
+        m.pose(a,q.bank.discovery,243.);
+        set(key=="bride"?q.props.collar:q.props.hem,x,y,z,h-Math.HPI);
+    }else m.pose(a,f==null?q.bank.town:q.bank.winter,f==null?2186.:f);
+};
+local watch=function(q,put){
+    local a=q.cast.lord,t=q.ms;
+    local eyes=a.faceTake;
+    if(q.key!="eyes" || !eyes){
+        if(q["eyes"])blinkBack(q);
+        guy(q,put,"lord",26.,27.5,Math.PI);
+        return;
+    }
+    // Only the eyes move. The face driver plays glances on the stand layer.
+    local layers=a.animlayers.layers;
+    if(!q["eyes"]){
+        local s={state=eyes,a=a,next=eyes.next,seed=eyes.seed,front=layers[0],back=layers[1]};
+        layers[0]=null;layers[1]=null;
+        s.track<-a.anime2({id="stand"});
+        q.eyes<-s;
+    }
+    put(a,26.,floor+.5+lift.lord-(a["fieldSupport"]||0.),27.5,Math.PI);
+    local layer=q.eyes.track;
+    if(layer && layers[0]==layer){
+        layer.partsmap=q.bank.town.partsmap;
+        layer.animating=false;
+        layer.frametime=2186.;
+        layer.weight=1.;
+        layers[1]=null;
+        a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+        a.updateTravelerWidth();
+        a.animating=a.nativeBody.animating=true;
+        if(a.nativeOutfit)a.nativeOutfit.animating=true;
+        if(a.nativeFace)a.nativeFace.animating=true;
+        eyes.seed=q.eyes.seed-(q.eyes.seed%2)+1;
+        eyes.next=skGetTime(eyes.started)+(t<986.?390:1060);
+    }
+};
+local court=function(q,put,ease){
+    local t=q.ms,k=q.key;
+    local aside=k=="ripple",turn=k=="ask" || k=="night";
+    local person=function(key,x,z,h,delay){
+        local u=aside?m.unit((t-delay)/1088.):0.;
+        guy(q,put,key,x,z,h+(turn?0.:.226*ease(u)),aside?436.+33.*u:null);
+    };
+    person("taira",21.46,25.05,1.74,313.);
+    person("kage",21.73,22.42,1.11,546.);
+    person("servant",21.65,21.29,.983,21.);
+    person("shiko",30.442,24.93,-1.734,77.);
+    person("kurako",30.51,22.85,-1.26,552.);
+    person("courtier",30.41,21.679,-.946,281.);
+    set(q.props.a,23.73,floor,21.39);
+    set(q.props.b,23.73,floor,22.22);
+    set(q.props.c,23.73,floor,23.05);
+    watch(q,put);
+};
+local phoenix=function(q,put,ease){
+    local t=q.ms,k=q.key;
+    local first=k=="shield",back=k=="blood",out=k=="confined" || k=="thanks";
+    local walk=first?m.unit((t-198.)/2226.):k=="demand" || k=="alone"?1.:
+        back?1.-m.unit((t-1421.)/2186.):0.;
+    local bow=back && t<1421.;
+    local f=bow?255.+38.*m.unit(t/1359.):walk>0. && walk<1.?519.+72.*walk:null;
+    local face=k=="demand" || k=="alone"?1.151:first?1.571-.42*ease((t-2400.)/223.):
+        back?1.151+.42*ease((t-1149.)/272.):1.571;
+    guy(q,put,"shield",21.35+1.854*walk,23.356,face,f);
+    guy(q,put,"kuhime",21.342,24.35,1.464);
+    local leave=k=="thanks"?1.:out?m.unit((t-1369.)/1867.):0.;
+    local turn=out?ease((t-881.)/526.):0.;
+    local pivot=out?Math.lerp(1.413,Math.PI,k=="thanks"?1.:turn):1.413;
+    local h=out?(leave>0.?592.+72.*leave:294.+38.*m.unit(t/1043.)):null;
+    guy(q,put,"bride",22.076,23.996-1.854*leave,pivot,h);
+};
+local escorts=function(q,put,ease){
+    local t=q.ms,k=q.key,read=k=="read",pull=k=="protest" || k=="regret";
+    local u=k=="regret"?1.:pull?m.unit((t-316.)/2678.):0.;
+    local x=29.34,z=23.742-1.854*u;
+    local spin=read?ease((t-1196.)/807.):0.;
+    guy(q,put,"yogo",x,z,pull?-Math.PI:-1.32-1.822*spin,
+        pull?738.+72.*u:read?378.+42.*m.unit((t-1367.)/1800.):null);
+    local take=k=="confined" || k=="thanks";
+    if(take){
+        local w=k=="thanks"?1.:m.unit((t-1369.)/1867.);
+        guy(q,put,"chief",22.674,24.688-1.854*w,Math.PI,665.+72.*w);
+    }else guy(q,put,"chief",x-.515,z-.025,Math.PI,pull?884.+72.*u:null);
+    guy(q,put,"guard",x+.515,z-.025,Math.PI,pull?811.+72.*u:null);
+};
+local scouts=function(q,put,ease){
+    local t=q.ms,k=q.key,progress=m.unit(t/(holds[k]-99.)),f=null,g=null;
+    local opening=k=="audience" || k=="mats";
+    local waiting=opening || k=="lean" || k=="names" || k=="bride" || k=="stain" ||
+        k=="jokes" || k=="yogo" || k=="forges" || k=="filed" || k=="inside" ||
+        k=="hem" || k=="mud" || k=="risk" || k=="proof" || k=="eyes";
+    local outward=k=="alone"?m.unit((t-183.)/1574.):(["blood","confined","thanks"].contains(k)?1.:0.);
+    local h=waiting?-1.143:k=="lord"?-1.143+.992*ease(t/986.):
+          k=="shield" || k=="demand" || outward>0.?-2.018:k=="read" || k=="protest"?1.91:-.151;
+    if(k=="bride")f=47.+42.*progress;
+    if(k=="forges")f=90.+42.*progress;
+    if(k=="filed")f=133.+38.*progress;
+    if(k=="proof")f=172.+43.*progress;
+    if(k=="culprit")f=216.+38.*progress;
+    if(k=="regret" || k=="thanks" || k=="jokes")f=421.+14.*progress;
+    if(k=="alone")f=470.+48.*outward;
+    if(k=="read"){
+        g=333.+44.*m.unit(t/1386.);
+        local u=ease((g-333.)/36.08);
+        local x=.268-.032*(1.-u),y=.867-.053*(1.-u);
+        set(q.props.scroll,25.69,floor+y,25.11-x,Math.PI);
+    }else if(waiting && !opening){
+        if(k=="lean")g=46.*progress;
+        else if(k=="names" || k=="risk")g=46.;
+        else if(k=="stain" || k=="inside" || k=="mud")g=46.*m.unit(t/479.);
+        else if(k=="bride" || k=="jokes" || k=="proof" || (k=="hem" && ::rpgvar.G208) ||
+                (k=="yogo" && !::rpgvar.G202))g=46.*(1.-m.unit(t/516.));
+        else g=0.;
+    }
+    guy(q,put,"scout",26.34-.901523*1.236*outward,24.81-.432731*1.236*outward,h,f);
+    guy(q,put,"kaiu",25.69,25.11,waiting?1.999:k=="lord"?1.999-1.848*ease(t/1186.):
+        k=="read"?Math.PI:.151,g);
+};
+
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key;
+    dress(q);
+    court(q,put,ease);
+    phoenix(q,put,ease);
+    escorts(q,put,ease);
+    scouts(q,put,ease);
+    if(k=="audience")view(q,k,26.,5.914,24.129,8.13,0.,24.);
+    else if(k=="mats")view(q,k,23.668,5.199,22.436,2.986,64.,38.);
+    else if(k=="lean" || k=="names")view(q,k,26.031,6.214,24.954,k=="lean"?1.152:.98,-25.,13.);
+    else if(k=="stain")view(q,k,22.146,6.089,23.976,.716,-77.,6.);
+    else if(k=="yogo")view(q,k,29.341,6.184,23.74,1.215,51.,6.);
+    else if(k=="hem")view(q,k,21.479,5.18,24.41,.699,-128.,19.);
+    else if(k=="risk" || k=="mud" || k=="inside")view(q,k,25.776,6.202,25.095,.918,-42.,7.);
+    else if(k=="eyes")view(q,k,26.,6.972,27.43,.649,15.,1.);
+    else if(k=="lord")view(q,k,26.,6.355,26.3,4.13,-18.,12.);
+    else if(k=="shield")view(q,k,22.396,5.818,23.573,2.378,-24.,13.);
+    else if(k=="demand")view(q,k,23.23,6.164,23.38,.849,-78.,7.);
+    else if(k=="alone")view(q,k,24.681,5.925,24.084,3.849,2.,17.);
+    else if(k=="blood"){
+        if(t<1410.)view(q,"bow",23.27,6.038,23.39,1.612,-89.,14.);
+        else view(q,"back",22.396,5.818,23.573,2.378,-24.,13.);
+    }else if(k=="confined"){
+        if(t<1290.)view(q,"nod",22.111,6.029,23.966,.976,-35.,15.);
+        else view(q,"leave",22.382,5.826,23.211,3.364,-18.,17.);
+    }else if(k=="read"){
+        if(t<1550.)view(q,"roll",25.7,6.066,24.965,1.347,7.,10.);
+        else view(q,"cry",29.333,6.063,23.736,1.37,16.,11.);
+    }else if(k=="protest")view(q,k,29.337,5.937,22.89,3.512,18.,15.);
+    else if(k=="thanks")view(q,k,25.226,6.258,24.284,.758,43.,7.);
+    else if(k=="culprit" || k=="ask")view(q,k,26.358,6.213,24.849,1.071,-144.,15.);
+    else if(k=="ripple"){
+        if(t<1015.)view(q,"shock",29.958,6.169,23.428,3.568,71.,14.);
+        else view(q,"still",25.693,6.201,25.11,.751,-152.,19.);
+    }else if(k=="night")view(q,k,26.,6.842,27.46,1.246,-8.,-4.);
+    else if(k=="regret")view(q,k,26.33,6.234,24.826,.891,-149.,19.);
+    else view(q,k,26.313,6.239,24.806,k=="filed" || k=="forges"?1.314:1.052,41.,11.);
+    r.roadSpeaker(q);
+};
+r.winterHearing<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M504" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(22))return;
+    r.islandRoad(st,22,d,k,holds,k=="audience" || k=="blood");
+};

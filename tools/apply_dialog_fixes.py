@@ -1030,13 +1030,8 @@ def remove_legacy_ashimita_duel(block):
     return removed
 
 
-def main():
-    sys.stdout.reconfigure(encoding="utf-8")
-    check = "--check" in sys.argv
-    path = os.path.join(DATA, "map.json")
-    with open(path, "rb") as source:
-        original = source.read()
-    maps = json.loads(original)
+def apply_edits(maps, edits):
+    """Apply the ordered dialogue edits to an in-memory set of events."""
 
     def events(where):
         ws = where if isinstance(where, tuple) else (where,)
@@ -1051,7 +1046,7 @@ def main():
                     yield m, ev
 
     stale, total = [], 0
-    for fx in FIXES:
+    for fx in edits:
         kind, where, n = fx[0], fx[1], 0
         for m, ev in events(where):
             if kind == "page":
@@ -1122,6 +1117,17 @@ def main():
         total += n
         if not n:
             stale.append(fx)
+    return stale, total
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    check = "--check" in sys.argv
+    path = os.path.join(DATA, "map.json")
+    with open(path, "rb") as source:
+        original = source.read()
+    maps = json.loads(original)
+    stale, total = apply_edits(maps, FIXES)
     duplicates = 0
     for mid in ("M242", "M243", "M245", "M246", "M247"):
         for b in blocks(maps.get(mid, {}).get("event")):
