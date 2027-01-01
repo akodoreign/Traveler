@@ -18,7 +18,7 @@ if(!r["letterTest"]){
                 local k=q.key..t;
                 if(q.ms<t || seen[k])continue;
                 seen[k]<-true;
-                local a=q.cast,o=q.props,e=q.owner,d=q.face;
+                local a=q.cast,o=q.props,e=q.owner,d=q["face"];
                 local ok=e==st.mainevent && e==st.getEvent(31) && !st.player3d.visible && !r.autosaveFree(st);
                 if(d)r.letterTest.face=d;
                 printf("[WALL31] %S %.2f O%d G%d%d B%d%d%d%d A%d%d T%d C%S\n",

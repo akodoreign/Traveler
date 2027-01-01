@@ -31,7 +31,7 @@ local init=function(st){
     local book=st.rtEnvironmentKit.add("pass_notebook",0.,0.,0.,.03125,0.);
     book.setVisible(false);
     local q={owner=null,ms=0.,key="",captain=null,cart=null,horse=h,rider=r,book=book,trail=null,home=null,
-             gait="",stance="",saved=[],focus=null,walkX=null,heading=Math.HPI};
+             gait="",stance="",saved=[],focus=null,team=null,walkX=null,heading=Math.HPI};
     st.rtPassEscort=q;
     return q;
 };
@@ -86,9 +86,9 @@ local release=function(st,q){
     if(q.trail && ::Rokugan.pfol.stage==st)::Rokugan.pfol.trail=q.trail;
     if(q.cart){q.cart.previousGrip=null;q.cart.walkAmount=0.;}
     q.owner=null;q.cart=null;q.captain=null;q.key="";q.ms=0.;
-    q.saved=[];q.focus=null;q.home=null;q.stance="";
+    q.saved=[];q.focus=null;q.home=null;q.stance="";q.team=null;
     hide(q);
-    st.resetCamerawork({fade=260,easing=2});
+    ::Rokugan.courtRelease(st,q,260);
 };
 local cast=function(st,q){
     local rt=::Rokugan;
@@ -100,6 +100,7 @@ local cast=function(st,q){
     q.owner=st.mainevent;q.captain=a;q.cart=c;
     local p={key="ride",party=[],hero=null,cast=[],lord=null};
     hall.cast(st,p);
+    q.team=p;
     if(f.stage==st)q.trail=clone f.trail;
     foreach(b in p.party)if(b && !p.cast.find(@(x)x==b))hall.join(st,p,b);
     if(!p.cast.find(@(b)b==a))hall.join(st,p,a);
@@ -166,13 +167,12 @@ local frame=function(q){
     if(!q.owner)return;
     q.key=k;q.ms=0.;
     frame(q);
-    local p=st.player3d.pos,d=q.focus;
+    local d=q.focus;
     local view=k=="stiff"?4.01:k=="approach"?4.43:k=="reader" || k=="interrupt"?1.565:
                k=="keeper" || k=="screen" || k=="whisper"?1.92:3.24;
     local h=k=="stiff"?-21.:k=="reader" || k=="interrupt"?19.:
             k=="whisper"?-37.:k=="screen"?-42.:k=="dragon"?-31.:-14.;
-    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=view,hpb=[h,k=="reader" || k=="interrupt"?28.:10.,0.],
-       dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=328,easing=2});
+    ::Rokugan.courtLens(st,q,d[0],d[1],d[2],view,h,k=="reader" || k=="interrupt"?28.:10.,328);
 };
 ::RPGStage.rtBeforeEscort <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
@@ -183,13 +183,10 @@ local frame=function(q){
     local q=rtPassEscort || init(this);
     if(q.owner && q.owner!=mainevent)release(this,q);
     if(!q.owner){idle(this,q,dt);return;}
-    q.ms+=dt;
+    // On a cold arrival the first step can include the cart's entire load.
+    q.ms+=Math.min(dt,60.);
     frame(q);
-    if(q.focus && camwork && camwork["toloc"]){
-        local p=player3d.pos,a=q.focus;
-        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
-        camwork.toloc(a[0],a[1],a[2]);
-    }
+    ::Rokugan.courtFocus(this,q,q.focus);
 };
 local active=function(r){
     return phase() && !::rpgvar.G1244 && r.journalPartyHas("P101");

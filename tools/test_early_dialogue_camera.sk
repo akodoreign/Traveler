@@ -9,16 +9,23 @@ if(!r["earlyCamLive"]){
             sleep(8);
             local s=::rpgstage;
             if(!s || s.battle || s.mapid=="M903" || !s.mainevent || !s.camwork)continue;
-            local p=s.player3d,q=s["rtPassEscort"] || s["rtAcademy"] || s["rtQuarry"] || s["rtScholar"];
+            local p=s.player3d,q=s["rtPassEscort"] || s["rtAcademy"] || s["rtQuarry"] || s["rtScholar"] || s["rtPayroll"];
             if(!p || !q)continue;
             local k=q["key"] || q["beat"] || "field",ms=q["ms"] || 0.;
             if(k=="")k="field";
-            if(s.mapid=="M285" && q["team"] &&
+            if(q["team"] &&
                (q["heldCamera"]!=s.camwork || q["heldRunner"]!=s.mainevent || !s.camwork.data["rtSceneShot"]))
                 printf("[EARLY-LOST] %S %.1f\n",k,ms);
             if(frame==ms && previous==k && last==s.camwork)continue;
             local cam=s.camwork,look=cam.to;
             if(!look)continue;
+            if(q["heldPoint"] && !s.camfade && ms>540. && (k!="stiff" || ms>1800.)){
+                local d=q.heldPoint,pos=q["focus"] || d;
+                if(Math.abs(look.x-pos[0])>.0005 || Math.abs(look.y-pos[1])>.0005 ||
+                   Math.abs(look.z-pos[2])>.0005 || Math.abs(cam.zoom-d[3])>.0005 ||
+                   Math.abs(cam.hpb[0]-d[4]*Math.DTOR)>.0005 || Math.abs(cam.hpb[1]-d[5]*Math.DTOR)>.0005)
+                    printf("[EARLY-DRIFT] %S %.1f\n",k,ms);
+            }
             if(cam!=last){shots++;last=cam;}
             if(s.mapid=="M104" && (previous!=k || (frame<1200 && ms>=1200))){
                 foreach(id in [9,10]){
@@ -34,10 +41,15 @@ if(!r["earlyCamLive"]){
     });
 }else{
     local s=::rpgstage;
-    if(s.mapid=="M285" && s["rtScholar"]){
-        local q=s.rtScholar;
+    local q=s["rtPassEscort"] || s["rtAcademy"] || s["rtScholar"] || s["rtPayroll"];
+    if(q){
         printf("[EARLY-CLEAN] %d %d %d\n",int(!q["heldCamera"]),int(!q["heldRunner"]),int(!q.team));
+        printf("[EARLY-FIELD] %d %.6f %.6f %.6f\n",int(!!s.camwork.data["rtSceneShot"]),
+            s.camwork.zoom-s.map.camwork.viewport,s.camwork.hpb[0]-s.map.camwork.hpb[0]*Math.DTOR,
+            s.camwork.hpb[1]-s.map.camwork.hpb[1]*Math.DTOR);
     }
+    if(s.mapid=="M220")printf("[EARLY-PAY] %d %S\n",int(::rpgstat.money),
+        ::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(","));
     printf("[EARLY-END] %S E%d Z%d V%d %.5f\n",s.mapid,int(!!s.mainevent),
         int(r.closeup.zoomed!=null),int(!!s.player3d.visible),s.camwork.zoom);
 }

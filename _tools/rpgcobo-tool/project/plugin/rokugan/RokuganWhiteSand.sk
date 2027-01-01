@@ -16,7 +16,7 @@ local context=function(st){
         return o;
     };
     local q={owner=null,key="",ms=0.,captain=null,master=null,student=null,lord=null,
-        frames=0,party=null,trail=null,focus=null,saved=[],wood=[add("bokken"),add("bokken")],
+        frames=0,team=null,trail=null,focus=null,saved=[],wood=[add("bokken"),add("bokken")],
         prints=[add("step"),add("step"),add("step")],lamp=add("lamp"),time=0.};
     // Lay both training swords flat on the sand until their first draw.
     foreach(i,o in q.wood)m.prop(o,26.55,1.522,7.20+i*.35,0.,0.);
@@ -41,8 +41,8 @@ local end=function(st,q){
     }
     foreach(list in [q.wood,q.prints])foreach(o in list)o.setVisible(false);
     if(q.trail && ::Rokugan.pfol.stage==st)::Rokugan.pfol.trail=q.trail;
-    q.owner=null;q.focus=null;q.saved=[];q.party=null;q.key="";q.ms=0.;
-    st.resetCamerawork({fade=266,easing=2});
+    q.owner=null;q.focus=null;q.saved=[];q.team=null;q.key="";q.ms=0.;
+    ::Rokugan.courtRelease(st,q,266);
 };
 local intro=function(st,q,finale){
     local r=::Rokugan;
@@ -53,7 +53,7 @@ local intro=function(st,q,finale){
     foreach(i,b in ::rpgstat.members.filter(@(t)t))if(b.dataid=="P101")
         a=!i?st.player3d:f.stage==st && i<=length(f.objs)?f.objs[i-1]:null;
     if(!a)return;
-    q.captain=a;q.party=p;q.owner=st.mainevent;
+    q.captain=a;q.team=p;q.owner=st.mainevent;
     q.master=finale?null:m.actor(st,3);
     q.student=finale?null:m.actor(st,4);
     q.lord=m.actor(st,finale?16:5);
@@ -108,7 +108,7 @@ local plan=function(q){
     if(k=="teacher" || k=="fall")side+=.438;
     if(k=="quiet")side+=.62;
     local cast=function(o){return o==a || o==c || o==b || o==l;};
-    foreach(o in q.party.cast)if(!cast(o) && o.visible)o.setVisible(false);
+    foreach(o in q.team.cast)if(!cast(o) && o.visible)o.setVisible(false);
     foreach(y in q.prints)if(y.visible)y.setVisible(false);
     if(!first && !kata && k!="teacher" && k!="fall" && k!="quiet")q.wood[0].setVisible(false);
     if(!first && k!="teacher" && k!="fall")q.wood[1].setVisible(false);
@@ -186,14 +186,15 @@ local plan=function(q){
     q.key=k;q.ms=0.;
     idle(st,q);
     plan(q);
-    local p=st.player3d.pos,d=q.focus;
+    local d=q.focus;
     local talk=k=="porch" || k=="leave" || k=="doorway";
     local close=k=="nod" || k=="silent" || k=="quiet";
     local wide=k=="teacher" || k=="fall";
     local zoom=talk?2.68:close?1.86:wide?3.12:k=="begin"?2.6:k=="rise"?3.18:2.96;
     local h=close?(k=="quiet"?-58.:1.):talk?-61.:wide?-11.:k=="begin" || k=="rise"?-6.:14.;
-    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=zoom,hpb=[h,wide?14.:close?3.:talk?8.:12.,0.],
-        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=295,easing=2});
+    // The porch is across the yard. Cut there, then hold it through the exit.
+    local cut=k=="porch" || k=="doorway";
+    ::Rokugan.courtLens(st,q,d[0],d[1],d[2],zoom,h,wide?14.:close?3.:talk?8.:12.,cut?0:295);
 };
 ::RPGStage.rtBeforeKata <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
@@ -208,11 +209,7 @@ local plan=function(q){
     if(!q.owner)return;
     q.ms+=dt;
     plan(q);
-    if(q.focus && camwork && camwork["toloc"]){
-        local p=player3d.pos,a=q.focus;
-        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
-        camwork.toloc(a[0],a[1],a[2]);
-    }
+    ::Rokugan.courtFocus(this,q,q.focus);
 };
 local active=function(r){
     return ::rpgstage && ::rpgstage.mapid=="M200" && phase() &&

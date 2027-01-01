@@ -58,7 +58,7 @@ local field=function(q){
     if(::rpgvar["G1690"])inscribed(q,1.);
 };
 local setup=function(st){
-    local q={key="",ms=0.,owner=null,focus=null,restore=null,starts=[],o={},cast=null};
+    local q={key="",ms=0.,owner=null,focus=null,restore=null,starts=[],o={},team=null};
     st.rtPayroll=q;
     local kit=st.rtEnvironmentKit;
     kit.add("pay_counter",px,Y,pz,1.,0.);
@@ -89,12 +89,12 @@ local release=function(st,q){
     }
     field(q);
     q.restore={party=q.follow,actor=q.actor};
-    q.key="";q.owner=null;q.focus=null;q.cast=null;
-    st.resetCamerawork({fade=411,easing=2});
+    q.key="";q.owner=null;q.focus=null;q.team=null;
+    ::Rokugan.courtRelease(st,q,411);
 };
 local cast=function(st,q){
     local a={key="names",hero=null,cast=[],party=[],lord=null};
-    q.owner=st.mainevent;q.cast=a;
+    q.owner=st.mainevent;q.team=a;
     q.which <- q.owner.evid;
     q.actor <- q.which==113 ? null : m.actor(st,q.which);
     hall.cast(st,a);
@@ -113,10 +113,8 @@ local cast=function(st,q){
     }
 };
 local lens=function(st,q,x,y,z,v,p,h){
-    local a=st.player3d.pos;
     q.focus=[x,y,z];
-    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v,hpb=[h,p,0.],
-        dpos=[x-a.x,y-a.y-(st.map.camwork["yoffs"]||0.),z-a.z],fade=471,easing=2});
+    ::Rokugan.courtLens(st,q,x,y,z,v,h,p,471);
 };
 ::Rokugan.payrollBeat <- function(k){
     local st=::rpgstage;
@@ -174,7 +172,7 @@ local act=function(st,q){
     local spots=q.which==112 ? [[25.1,8.68],[26.19,8.64],[27.03,8.442],[27.77,8.678],[24.12,8.543]] :
       q.which==113 ? [[48.04,17.68],[47.296,17.552],[46.546,17.357],[45.821,17.504],[45.124,17.522]] :
        [[57.213,16.817],[58.03,16.951],[58.821,16.975],[59.61,16.818],[60.281,16.72]];
-    foreach(i,b in q.cast.party)if(b && i<length(spots) && b.visible && b["nativeBody"]){
+    foreach(i,b in q.team.party)if(b && i<length(spots) && b.visible && b["nativeBody"]){
         local p=spots[i];stand(b,p[0],p[1],Math.atan2(q.focus[0]-p[0],q.focus[2]-p[1]));
         m.pose(b,q.idle,141.);
     }
@@ -283,9 +281,5 @@ local byStalls=function(p){return p.x>=50. && p.x<=56.5 && p.z>=11. && p.z<=17.5
     }
     if(!q.owner)return;
     q.ms+=Math.min(74.,dt);act(this,q);
-    if(camwork && camwork["toloc"]){
-        local a=q.focus,p=player3d.pos;
-        if(camwork["poffs"])camwork.poffs(a[0]-p.x,a[1]-p.y,a[2]-p.z);
-        camwork.toloc(a[0],a[1],a[2]);
-    }
+    ::Rokugan.courtFocus(this,q,q.focus);
 };

@@ -68,6 +68,25 @@ if(!r["trailProbe"]){
     });
 }
 local st=::rpgstage,d=st.searchdst,q=st.rtForestRoad,p=st.player3d.pos;
+if(tag.endsWith("_legacy") && (st.mapid=="M460" || st.mapid=="M461")){
+    // Exercise the stock save serializer without writing a player slot.
+    local back=ObjectInput.decode(ObjectOutput.encode(::rpgstat));
+    foreach(i,a in ::rpgstat.members)if(a){
+        local b=back.members[i];
+        if(!b || b!=back.playermap[a.dataid] || b.formation!=a.formation)throw "Lost trail formation";
+    }
+    printf("[TRAIL-SAVE] %S G%d%d T%S\n",st.mapid,int(!!back.gvarmap["G1215"]),
+           int(!!back.gvarmap["G1216"]),back.members.filter(@(a)a).map(@(a)a.dataid).join(","));
+}
+if(st.mapid=="M458"){
+    local e=st.getEvent(5),b=e && e["rp3d"];
+    local a=st.player3d,h=a.dir;
+    local front=Vector3D(0.,.75,1.).rotate(h,0.,0.).scale(.4).add(p);
+    local refs=st.b3world.contactTest(0,b3Shape.createCylinder(.8,.75,.8),front,-1,0x500).getReferences();
+    printf("[TRAIL-CHECK] P%d B%d T%d R%d C%d Y%.3f H%.3f\n",int(!!(e && e.page)),int(!!b),
+           int(!!(e && e.eventTriggerable())),int(!!(b && st.reachTest(a,b))),
+           int(!!(b && refs.find(@(v)v==b))),p.y,h);
+}
 printf("[TRAIL-STATE] %S D%d G%d%d A%.3f S%d X%.3f Z%.3f T%S\n",st.mapid,
        d && d["event"]?d.event.evid:-1,int(!!v.G1215),int(!!v.G1216),gate(st),
        int(st.player3d.visible && !st.mainevent && !st.battle && (!q || !q.owner)),p.x,p.z,team());

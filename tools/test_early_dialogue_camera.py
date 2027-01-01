@@ -1,8 +1,8 @@
 """Continuity checks for story cameras outside ForestRoad.
 
-Use --engine LABEL escort academy quarry scholar on a prepared game with
-playbot. --verify rechecks existing logs. --inspect also accepts pre-fix
-camera traces, including arrivals without an active scene key.
+Use --engine LABEL escort academy quarry scholar clerk scribe boat on a
+prepared game with playbot. --verify rechecks existing logs. --inspect
+also accepts pre-fix camera traces, including arrivals without a scene key.
 """
 from pathlib import Path
 import re
@@ -18,13 +18,21 @@ ROUTES={
                 "M285",57,18.22,"G621 G1398 G1227"),
     "academy":("P101","G060=3,G300","M200",58,10,"G332 G1638"),
     "escort":("P101","G300,G301,G1321","M201",6,19,"G333 G1637"),
+    "clerk":("P106","G060=12,G1206,G1207,G1209,G1801,G1221,G1686=3,G1687,G1688,G1689,G1244=18",
+             "M220",59,19,"G1686 G1690 G1244"),
+    "scribe":("P101","G060=12,G1206,G1207,G1209,G1801,G1221,G1686=4,G1687,G1244=17",
+              "M220",59,19,"G1686 G1690 G1244"),
+    "boat":("P101","G060=12,G1206,G1207,G1209,G1801,G1221,G1686=1,G1687,G1244=18",
+            "M220",103,32.25,"G1686 G1690 G1244"),
     "quarry":("P100","G100,G010,G011,G012,G013","M104",63,5,"G014 G1823 G1227")
 }
 
 
 PLUGINS=ROOT/"_tools/rpgcobo-tool/project/plugin/rokugan"
 COURT=("GardenNight","ArchiveNight","Consumer","IceDuel","LanternMemorial",
-       "RidgeTorches","SameDojo","Scholar","ToriiCrowd","TreatyRites")
+       "RidgeTorches","SameDojo","Scholar","ToriiCrowd","TreatyRites",
+       "PassEscort","WhiteSand","TwelfthName")
+COMPANY="P100,P107,P104,P103,P102,P105,P101"
 
 
 def source(name):
@@ -91,7 +99,12 @@ def probe(label,case):
         steps[3:4]=["wait 8560","goto 56 23.5 11000","face 56 26","wait 690","hold z 185",
                     "until G621 23000","wait 1762"]
     if case=="academy":steps.insert(4,"until G1638 151000")
+    if mid=="M220":
+        steps[3:4]=["wait 9420","goto 98.65 32.2 9300" if case=="boat" else "goto 53 17.56 7300",
+                    "face 98.48 34.12" if case=="boat" else "face 52.84 14.96",
+                    "wait 931","pos","hold z 141","wait 2840"]
     _,late=playbot._launch("still_"+label+"_"+case,"M903",27,22,steps,lead=hero,lv="21",vars_=flags,
+        party=COMPANY if case=="clerk" else "",
         extra=["hear","clockspeed 0","clock 13","encinc 0"],choice="1" if case=="scholar" else "0",hidden=True,laptop=True,
         quiet=True,fast=False,secs=200)
     assert not late
@@ -122,11 +135,38 @@ def examine(label,case,strict=True):
         gaps=[(rows[i+1][0]+epoch,v) for i,v in enumerate(times) if v>60]
         print(label,key,len(rows),changes,"max ms",max(times,default=0),"over60",len(gaps),
               "end-time/delay",gaps[:8],"ranges",delta,flush=True)
-        if strict and case in ("escort","academy","scholar"):
+        if strict and case!="quarry":
             assert len(changes)==1 and not any(a[5] for a in rows)
             assert delta and max(delta)<.0005
+    if strict and case!="quarry":
+        assert "[EARLY-CLEAN] 1 1 1" in text and not re.search(r"EARLY-(LOST|DRIFT)",text)
+        field=re.search(r"^\[EARLY-FIELD\] 0 (.*)$",text,re.M)
+        assert field and max(abs(float(x)) for x in field[1].split())<.0005
+    def held(first,next_key):
+        assert shots[first][-1][2]==shots[next_key][0][2]
+        assert shots[first][-1][4]==shots[next_key][0][4]
+        assert not shots[next_key][0][3]
+    if ROUTES[case][2]=="M220":
+        assert f"[EARLY-PAY] {100 if case=='boat' else 1600} " in text
+        if case=="boat":
+            assert "BOT var G1686 = 2" in text and "BOT var G1690 = false" in text
+            assert "BOT var G1244 = 18" in text
+            assert list(shots)==["turn","lift"]
+            if strict:held("turn","lift")
+        else:
+            assert "BOT var G1690 = true" in text
+            act="paste" if case=="clerk" else "write"
+            assert list(shots)==["return",act,"read"]
+            if strict:held(act,"read")
+            if case=="clerk":
+                assert "BOT var G1244 = 0" in text and "[EARLY-PAY] 1600 P106,"+COMPANY in text
+            else:
+                assert "BOT var G1244 = 17" in text and "[EARLY-PAY] 1600 P101" in text
     if case=="escort":
         assert all(k in shots for k in ("stiff","screen","keeper","errand"))
+        if strict:
+            stiff=shots["stiff"]
+            assert max(abs(a[4][0]-b[4][0]) for a,b in zip(stiff,stiff[1:]))<.14
         assert "BOT var G333 = true" in text and "BOT var G1637 = 1" in text
     if case=="scholar":
         assert list(shots)==["label","match"]
@@ -142,6 +182,9 @@ def examine(label,case,strict=True):
     if case=="academy":
         assert text.count('["Kakita Rensei","Yes, Father."]')==2
         assert {"begin","rise","teacher","fall","porch","leave"}<=shots.keys()
+        if strict:
+            held("porch","leave")
+            assert not shots["porch"][0][3]
         assert "BOT var G332 = true" in text and "BOT var G1638 = 1" in text
     if case=="quarry":
         if strict:

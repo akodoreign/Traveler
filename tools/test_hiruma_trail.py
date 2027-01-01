@@ -177,12 +177,17 @@ def run(tag,k):
     steps=["wait 3791",TRACE]
     flags="G060=12,G1800,G1801,G1206,G1207,G1209"
     if k=="legacy":flags+=",G1215"
-    choice="1,0" if k=="retreat" else "1" if k in ("named","visitor","cut") else "0"
+    choice={"retreat":"1,0","route":"0,0","named":"1","visitor":"1","cut":"1"}.get(k,"0")
     if k in ("named","eight","visitor","route"):
         if k=="route":
+            # botGoto still belongs to the M457 warp after crossing the
+            # gate. Walk from the real M458 landing with directional input.
             steps+=["warp M457 81 31","wait 4036","hold up 1219","untilmap M458 29000","wait 4860",TRACE,
-                    "goto 37 20 8400","goto 40 15.5 6700"]
-        else:steps+=["warp M458 40 15.5","wait 4339"]
+                    "hold down 476","wait 292","hold right 940","wait 489"]
+        else:
+            # A cold warp on top of the marker leaves the field followers
+            # stacked. Walk the party in and check the normal reach test.
+            steps+=["warp M458 40 12.8","wait 4339",TRACE,"hold up 362","wait 525"]
         check=["face 40 17","wait 696","pos",TRACE,"hold z 127","wait 2041","untilmap M458 24000","wait 892",TRACE]
         steps+=check
         if k=="eight":steps+=check
@@ -235,7 +240,17 @@ def verify(tag,k):
     if stone:
         assert log.count("East. West. North. South. West, west, east.")==(2 if k=="eight" else 1)
         assert ("Father taught me" in log)==(k!="visitor")
-        assert any(s[0:2]==("M458","5") for s in states)
+        readings=[s for s in states if s[0]=="M458"]
+        assert len(readings)>=3 and readings[1][1]=="5",readings
+        assert "[TRAIL-CHECK] P1 B1 T1 R1 C1" in log
+        if k!="route":
+            assert float(readings[1][6])-float(readings[0][6])>1.,readings
+        else:
+            assert "CHOICE 0: Go through." in log and "CHOICE 0: Go on, to the castle." in log
+            assert readings[0][5:7]==("15.500","10.000"),readings
+            assert float(readings[1][5])-float(readings[0][5])>3.,readings
+        if k=="eight":
+            assert len(readings)==5 and all(s[1]=="5" and s[4]=="1" for s in readings[1:]),readings
     if ridge:
         assert log.count("wall of thorns")==1
         assert ("That's on Father's map" in log)==(k!="visitor")
@@ -249,7 +264,13 @@ def verify(tag,k):
     if gate:
         assert states[-1][0:3:2]==("M461","11"),states[-1]
         assert "ARRIVE M461" in log
-    if k=="legacy":assert not captures and "wall of thorns" not in log
+    if k=="legacy":
+        assert not captures and "wall of thorns" not in log
+        assert f"[TRAIL-SAVE] M460 G10 T{group}" in log
+        assert f"[TRAIL-SAVE] M461 G11 T{group}" in log
+        assert any(s[0]=="M460" and s[2]=="10" and float(s[3])>.99 and s[4]=="1" for s in states)
+    if k in ("legacy","retreat"):
+        assert log.count("On to Shiro Hiruma.")==1
     if k in ("named","visitor","cut","retreat"):
         assert any(s[0]=="M460" and s[2]=="10" and float(s[3])>.99 and s[4]=="1" and float(s[5])<66.5 for s in states),states
         assert "Not yet." in log

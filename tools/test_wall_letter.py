@@ -62,14 +62,17 @@ class LetterTests(unittest.TestCase):
     def test_skin(self):
         # All vertices just under her eye belong to facial skin. The dress,
         # hair and lashes have their own independent draw calls.
-        for suffix,size in (("",204256),("_hat",235239),("_tied",197308),("_ring",204256)):
+        source=(h.PROJECT/"plugin/rokugan/RokuganWallLetter.sk").read_text()
+        limit=int(re.search(r"local skinEnd=(\d+);",source)[1])
+        expected=int(re.search(r"if\(count!=(\d+)\)",source)[1])
+        for suffix in ("","_hat","_tied","_ring"):
             mesh=h.Mesh(h.read("resource/native_human/trav_natsuko_modelled_portrait_face"+suffix+".mdl"))
             x,y,z=mesh.points.T
             dist=((y-106.05+.071*(z-2.18))/.42)**2+((z-2.18)/1.02)**2
             selected=np.where((x>3)&(dist<1))[0]
-            active=selected[(selected>=13000)&(selected<17500)]
-            self.assertEqual(len(x),size)
-            self.assertEqual(len(active),258)
+            active=selected[selected<limit]
+            np.testing.assert_array_equal(np.unique(mesh.faces[0])[:limit],np.arange(limit))
+            self.assertEqual(len(active),expected)
             np.testing.assert_array_equal(active,np.intersect1d(selected,mesh.faces[0]))
             self.assertTrue(np.all(mesh.weights()[active,mesh.bones.index("head")]==1.))
             self.assertEqual(mesh.data[9],7)

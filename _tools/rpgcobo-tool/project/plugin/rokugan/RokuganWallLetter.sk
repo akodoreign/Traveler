@@ -12,7 +12,10 @@ local bruise=function(q,b){
     if(q["face"] || !b.nativeFace || !b.faceTake ||
         !b.facePath || !b.facePath.startsWith("/resource/native_human/trav_natsuko_modelled_portrait_face"))return;
     local f=b.faceTake,n=f.base.len();
-    if((n!=204256 && n!=235239 && n!=197308) || f.part!=b.nativeFace)return;
+    // CastRig P100 shares the same facial skin prefix across all four outfits.
+    // Accessory and hair vertex counts vary independently of the cheek.
+    local skinEnd=11257;
+    if(n<skinEnd || f.part!=b.nativeFace)return;
     local raw=::getResource(b.facePath..".mdl").loadData(),color=56+n*18;
     if(raw.get4Code()!="SMDL")return;
     raw.pos=9;
@@ -23,7 +26,7 @@ local bruise=function(q,b){
     buf.endian=1;buf.puti(7);raw.pos=10;buf.putBuffer(raw,4+7*14+46*n);
     local count=0;
     // These rows are from the portrait's skin only, excluding lashes and hair.
-    for(local i=13000;i<17500;i++){
+    for(local i=0;i<skinEnd;i++){
         raw.pos=28+12*i;
         local x=raw.getf(),y=raw.getf(),z=raw.getf();
         if(x<3.)continue;
@@ -38,7 +41,7 @@ local bruise=function(q,b){
         buf.putb(int((raw.getb()&255)*(1.-.125*w)));
         count++;
     }
-    if(count!=258)return;
+    if(count!=51)return;
     buf.pos=0;
     local vb=VertexBuffer();
     vb.loadData(buf);
