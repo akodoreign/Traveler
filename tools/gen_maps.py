@@ -23924,6 +23924,8 @@ def register(specs, events):
     jade_compass.stage(mp)
     import borrowed_body
     borrowed_body.stage(mp)
+    import hiruto_stones
+    hiruto_stones.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

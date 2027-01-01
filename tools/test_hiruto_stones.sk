@@ -1,0 +1,80 @@
+// M248 after the real battle. The after-action hooks are reached through
+// the original branching dialogue, never through a test-time shortcut.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtbody_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local count=@()::rpgstat.countItems("A129",false);
+local flags=@()""..int(!!v.G484)..int(!!v.G485)..int(!!v.G486)..int(!!v.G588);
+if(!r["gardenRead"]){
+    if(v.G585){
+        v.G586=true;v.G590=true;v.G591=true;v.G597=true;
+        v.G587=tag.endsWith("_phoenix");
+        if(v.G587 && !::rpgstat.countItems("I167",false))
+            ::rpgstat.addItem(::RPGObject.create("I167"));
+    }
+    r.gardenRead<-r.forestRoad;
+    r.forestRoad<-function(k){
+        local st=::rpgstage;
+        local q=st && st.mapid=="M248"?st.rtForestRoad:null;
+        local close=k=="end" && q && q.owner && q.dir.slot=="hirutoStones";
+        r.gardenRead(k);
+        if(!close)return;
+        local n=0;
+        foreach(group in [q.cast,q.props])foreach(id,b in group)if(b.visible)n++;
+        printf("[MAT-OUT] V%d P%d G%S I%d T%S\n",n,int(!!q.party || !!q.owner ||
+            !st.player3d.visible || !!st.screenfx.color),flags(),count(),team());
+    };
+    newthread().start(@(){
+        local marks={spring=[492,1593,2285],
+            later=[961],
+            shame=[803],
+            truth=[818],
+            reward=[935],
+            stones=[347,1128,1984,2794,3624],
+            black=[743],
+            noticed=[821],
+            habit=[1066],
+            messenger=[513,1596,2531],
+            junior=[640],
+            whole=[1018]};
+        local seen={};
+        while(1){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M248" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="hirutoStones")continue;
+            foreach(at in marks[q.key]){
+                local shot=q.key..at;
+                if(seen[shot] || q.ms<at)continue;
+                seen[shot]<-true;
+                local own=q.owner==st.mainevent && st.getEvent(q.owner.evid)==q.owner &&
+                    !st.player3d.visible && !st.screenfx.color;
+                foreach(id in [3,6]){
+                    local actor=r.roadMotion.actor(st,id);
+                    if(actor && actor.visible)own=false;
+                }
+                local a=q.cast,p=q.props;
+                printf("[MAT] %S E%d O%d G%S I%d L%d%d%d B%d%d R%d T%S\n",shot,q.owner.evid,int(!!own),
+                    flags(),count(),int(a.lion.visible),int(!!a["lord"] && a.lord.visible),
+                    int(!!a["messenger"] && a.messenger.visible),int(p.lion_go_board.visible),
+                    int(p.hiruto_black.visible),int(p.ring0.visible),team());
+                if(q.key=="stones"){
+                    local b=p.hiruto_black.pos;
+                    foreach(i,h in [a.lion,a.lord]){
+                        local l=r.roadMotion.joint(h,"handN"),w=r.roadMotion.joint(h,"handF");
+                        printf("[BOWL] %S P%d F%.4f B%.5f,%.5f,%.5f L%.5f,%.5f,%.5f R%.5f,%.5f,%.5f\n",
+                            shot,i,h.animlayers.layers[0].frametime,b.x,b.y,b.z,l.x,l.y,l.z,w.x,w.y,w.z);
+                    }
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..shot..".raw");
+                if(tag.endsWith("_stop") && shot=="stones1984")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local free=s.player3d.visible && !s.screenfx.color && (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[GARDEN] %S G%S I%d O%d F%d T%S\n",s.mapid,flags(),count(),v.G1227||0,int(!!free),team());
+if(v.G585)printf("[FOLD] %S G%d%d%d%d%d N%d J%d\n",s.mapid,int(!!v.G586),int(!!v.G590),int(!!v.G587),
+    int(!!v.G1892),int(!!v.G1893),::rpgstat.countItems("I167",false),v.G1227||0);

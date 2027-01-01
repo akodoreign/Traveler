@@ -1,0 +1,96 @@
+// The first ripple follows the last fastening. Return to the same garden
+// after the embassy has accepted the new jade. The grant belongs to M248.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="hirutoStones",prefix="",cover=[3,6],roles={lion="P103"},
+    motion={give="native_environment/hiruto_gift",bow="native_environment/guest_answer"},
+    props=["hiruto_mat","hiruto_black","lion_go_board"]};
+local props={
+    cherry=["capital_cherry",-2.434,-.235,3.109,.7],
+    maple=["iuchi_diorama_autumn_maple",-4.612,-.235,-3.298,2.],
+    willow=["scorp2_m_kudo_sap_willow",-5.791,-.235,.263,1.],
+    lantern=["scorp2_m_dragon_garden_stone_lantern",-2.849,-.235,-2.128,-.3],
+    tall=["scorp2_m_dragon_garden_stone_lantern",3.16,-.235,2.103,.9],
+    east=["iuchi_diorama_autumn_maple",4.267,-.235,-2.475,-2.],
+    gate=["capital_cherry",4.79,-.235,1.859,1.]
+};
+foreach(tag,a in props)d.props.append(tag);
+local game=[[-3,3],[-1,1],[2,0],[3,1],[1,-1],[2,-1],[-2,3],[3,-1],[-2,2],[2,1],[-3,-1]];
+foreach(i,p in game)d.props.append("go"..i);
+for(local i=0;i<3;i++)d.props.append("ring"..i);
+for(local i=0;i<5;i++)d.props.append("leaf"..i);
+d.mesh<-function(tag){
+    if(props[tag])return props[tag][0];
+    if(tag.startsWith("go"))return int(tag.slice(2))%2?"lion_go_white":"lion_go_black";
+    if(tag.startsWith("ring"))return "hiruto_ring";
+    if(tag.startsWith("leaf"))return "hiruto_leaf";
+    return tag;
+};
+local X=11.,Y=19.,Z=8.;
+local holds={spring=3012.,later=2018.,shame=2225.,truth=1567.,reward=1786.,stones=4031.,
+    black=1645.,noticed=1285.,habit=2358.,messenger=3176.,junior=1715.,whole=1863.};
+local place=function(o,x,y,z,h,size){
+    o.scale(size,size,size);
+    r.fordProp(o,X+x,Y+y,Z+z,h);
+};
+local garden=function(q,ease){
+    local a=q.props;
+    place(a.hiruto_mat,0.,0.,0.,0.,.03125);
+    foreach(tag,c in props)place(a[tag],c[1],c[2],c[3],c[4],1.);
+    local u=q.key=="spring"?q.ms:3616.+q.clock*.19;
+    for(local i=0;i<3;i++){
+        local t=m.unit((u-873.-i*331.)/2111.);
+        if(t>0. && t<1.)place(a["ring"..i],-3.809,-.169,0.,.1+2.1*i,.002+.032*ease(t));
+    }
+    for(local i=0;i<5;i++){
+        local t=m.unit((u-228.*i)/(i==2?417.:2318.));
+        local z=(i-2)*.466+.132*Math.sin(t*Math.PI);
+        local x=-3.809-.779*(1.-ease(t))+(i==2?0.:.26*Math.sin(2.75*i));
+        place(a["leaf"..i],x,-.171+(i==2?.817:1.677)*(1.-t)+.171*Math.sin(t*Math.PI),
+            z,i+4.28*ease(t),.03125);
+    }
+};
+
+local views={
+    later=[.08,.555,0.,2.236,-77.,26.],shame=[.014,.744,.273,1.069,49.,12.],
+    truth=[0.,.824,-.32,.673,145.,11.],reward=[0.,.831,.316,.703,46.,9.],
+    stones=[0.,.465,0.,.592,91.,23.],black=[0.,.409,-.177,.423,93.,52.],
+    noticed=[.008,.773,-.276,.695,132.,17.],habit=[0.,.828,.271,.792,40.,11.],
+    messenger=[.94,.817,0.,2.331,102.,22.],junior=[0.,.787,.31,.832,44.,16.],
+    whole=[-.152,.519,.018,1.364,82.,62.]
+};
+local before={later=1,shame=1,truth=1,reward=1};
+local exchange=function(q,put,ease){
+    local k=q.key,p=q.props,t=q.ms;
+    local lord=r.lionPortrait(q,"lord","EP311"),lion=q.cast.lion;
+    local f=before[k]?0.:k=="stones"?118.*m.unit(t/3871.):k=="messenger"?
+        118.+16.*ease((t-413.)/632.):k=="junior"?134.-16.*ease(t/721.):118.;
+    foreach(i,a in [lion,lord]){
+        put(a,X,Y-(a["fieldSupport"]||0.),Z+(i?.434:-.434),i?Math.PI:0.,q.bank.give,f+135.*i);
+    }
+    local z=.19*(1.-ease((f-15.)/40.)-ease((f-72.)/41.));
+    place(p.hiruto_black,0.,.371+.068*Math.sin(Math.PI*ease((f-12.)/103.)),z,0.,.03125);
+    place(p.lion_go_board,0.,0.,0.,0.,.0265625);
+    foreach(i,stone in game)place(p["go"..i],stone[0]*.0306,.25658,stone[1]*.0306,0.,.0265625);
+    if(k=="messenger" || k=="junior" || k=="whole"){
+        local courier=r.lionPortrait(q,"messenger","EP555");
+        // Three footfalls in guest_answer. Match the stride to the Lion
+        // rider's proportions and the 4 mm lip below the center mat.
+        local n=3.*m.unit((t-51.)/1614.);
+        local step=@(a)ease((a-.064)/.86);
+        local dist=.5*(.48*step(n)+step(n-1.)+.52*step(n-2.));
+        local call=k=="messenger";
+        local frame=call?(n<3.?122.+n*17.:206.+36.*ease((t-1665.)/1268.)):242.;
+        put(courier,X+1.345+(call?.886909*(1.-dist):0.),Y+.0007,Z+.128,-Math.HPI,q.bank.bow,frame);
+    }
+    local v=views[k];
+    q.aim=[X+v[0],Y+v[1],Z+v[2],v[3],v[4],v[5]];
+    r.roadSpeaker(q);
+};
+d.direct<-function(q,put,ease){
+    garden(q,ease);
+    if(q.key=="spring")q.aim=[X-3.787,Y+.209,Z,2.425,-83.,43.];
+    else exchange(q,put,ease);
+};
+r.hirutoStones<-function(k){
+    r.hirutoVisit(::rpgstage,d,k,holds,k=="spring" || k=="later");
+};

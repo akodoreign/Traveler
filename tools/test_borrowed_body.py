@@ -137,7 +137,7 @@ class Reception(unittest.TestCase):
             self.assertLess(np.linalg.norm(tip[:3]-[.5,.15,-44.]),.001)
 
 
-def launch(label,case):
+def launch(label,case,*,observers=(),return_steps=()):
     import playbot
     assert re.fullmatch("[a-z0-9]+",label)
     assert case in CHASERS+BIND+TRUCE
@@ -159,8 +159,11 @@ def launch(label,case):
     # The full reunion takes eight actions per round even when only two
     # Travelers have equipment that can break this guard.
     budget=382000 if case=="eight" else 176000
-    commands=["wait 2774",*setup,SCRIPT,arrival,f"until G484 {budget}",
-              f"untilmap {dest} 155000","wait 3868",SCRIPT,arrival,"wait 5214",SCRIPT]
+    # The first observer reads the inventory at each stop. The optional
+    # embassy watcher only needs installing once, before the first arrival.
+    stops=[SCRIPT,*observers[:1]]
+    commands=["wait 2774",*setup,*stops,*observers[1:],arrival,f"until G484 {budget}",
+              f"untilmap {dest} 155000","wait 3868",*stops,*return_steps,arrival,"wait 5214",*stops]
     tag=f"body_{label}_{case}"
     _,late=playbot._launch(tag,"M903",27,22,commands,lead="P104" if ph else "P103",
         lv="54",vars_=",".join(flags),choice=choice,hidden=True,laptop=True,fast=True,quiet=True,

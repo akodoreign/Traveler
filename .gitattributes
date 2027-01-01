@@ -1,2 +1,4 @@
 # Every file exactly as committed on every machine: the game reads binary formats and line-sensitive scripts.
 * -text
+# Compressed packs can lack a NUL in their first 8 KiB. Never diff or merge them as text.
+*.pak binary

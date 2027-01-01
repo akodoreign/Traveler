@@ -121,12 +121,20 @@ def inspect(log,gid,level,count):
             assert result["adjustments"]==[f"M898 X{gid} {leader} AGI320"],result["adjustments"]
         else:
             assert not result["adjustments"],"Only the fourth assault's leader can change."
+    if gid in (172,173,175):
+        expected={172:"M808 X172 E606 HP82000 AGI221",
+                  173:"M809 X173 E607 HP235000 AGI275",
+                  175:"M886 X175 E960 HP41000 AGI188"}
+        assert result["adjustments"]==([expected[gid]] if count==8 else []),result["adjustments"]
     if gid==176:
         enemy=Counter(result["adjustments"])
         expected=Counter({"M814 X176 E588 HP8400 AGI275":1,"M814 X176 E589 HP10560 AGI141":2})
         assert enemy==(expected if count==8 else Counter()),enemy
-        if ec.job_level(level)<10:
-            assert not result["opening"]["surprise"]
+    # The Scout job grants its perk from rank one, well before rank
+    # ten adds it as a separate trait. Both openings are legitimate.
+    if gid in (175,176) and result["opening"]["surprise"]:
+        chance=20+3*ec.job_level(level)
+        assert f"[RT] surprise round ({chance}%)" in log.read_text(errors="replace"),log
     if gid==170:
         assert not result["adjustments"],"The other Nest encounter must keep its normal stats."
     intro=result["opening"]
@@ -177,6 +185,21 @@ class CompanionSlots(unittest.TestCase):
             self.assertEqual((fight["gid"],fight["mapid"]),(gid,"M898"))
             self.assertEqual([e["id"] for e in fight["enemies"]],[lead,"E569"])
 
+    def test_reunion_boss_rooms(self):
+        data=TOOL/"project/data"
+        maps=json.loads((data/"map.json").read_bytes())
+        enemies=json.loads((data/"enemy.json").read_bytes())
+        # A legacy party still needs its original boss. Only the runtime
+        # reunion check can raise these numbers after the roster is loaded.
+        for gid,room,foe,hp,agi in ((172,"M808","E606",25766,221),
+                                   (173,"M809","E607",150000,275),
+                                   (175,"M886","E960",15000,131)):
+            fight,=[f for f in maps["M001"]["encount"] if f["gid"]==gid]
+            self.assertEqual(fight["mapid"],room)
+            self.assertEqual([x["id"] for x in fight["enemies"]],[foe])
+            self.assertEqual((enemies[foe]["MAXHP"],enemies[foe]["AGI"]),(hp,agi))
+            self.assertTrue({"G1207","G1801"}<=set(route(gid)))
+
     def test_wave_flags(self):
         self.assertEqual({i for i in range(154,177) if "G1173" in route(i)},set(range(154,164)))
         self.assertEqual({i for i in range(154,177) if "G1195" in route(i)},{167,168,169})
@@ -195,6 +218,8 @@ class CompanionSlots(unittest.TestCase):
         self.assertEqual(opening(text),dict(order=["Nest Onikage","Sayo"],
                                             surprise=True,actions=["Sayo"]))
         self.assertEqual(ec.job_level(49),9)
+        self.assertIn(["J110",1],ec.JOB["J010"]["rt_perks"])
+        self.assertIn("P100+J010+9",setup(49,8)[0])
         self.assertNotIn("J110",setup(49,8)[0])
         self.assertNotIn("J126",setup(49,8)[0])
         for perk in ("J110","J126"):

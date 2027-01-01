@@ -1,0 +1,188 @@
+// Hiruto's court parts ways in two different accounts. Borrow the east
+// road for the departure only. The original crossover commands own the party.
+local r=::Rokugan,m=r.roadMotion;
+local assets={room="m248_rs1_room",timber="mini_room_m248",seat="field_hiruto_dais",
+    sign="scorp2_b_lion_hiruto_courtyard_hall",town="m242_rs1_town",ground="m242_rs1_ground",
+    arch="scorp2_lion_gatehouse",westwall="court_plaster_wall",eastwall="court_plaster_wall",
+    west="stone_lantern_granite",east="stone_lantern_granite",
+    relic="embassy_relic",papers="embassy_papers"};
+local d={slot="courtEmbassy",prefix="",roles={lion="P103",phoenix="P104"},cover=[3,6],
+    motion={answer="native_environment/guest_answer",court="native_environment/lion_hall",
+        steed="native_steed/horse",seat="native_chara/mini2",carry="native_environment/embassy_ride"},
+    props=["town","ground","arch","westwall","eastwall","west","east","room","timber","seat","sign",
+        "papers","relic","floor0","floor1","floor2","floor3"],mesh=@(k)assets[k] || "field_hiruto_mat"};
+local holds={skull=2152.,thanks=1801.,patience=1740.,aside=1939.,word=1865.,smile=2410.,
+    east=4851.,papers=4851.,remain=2146.};
+local first={skull=1,east=1,papers=1,remain=1};
+local prop=function(o,x,y,z,s=1.,h=0.){
+    o.scale(s,s,s);
+    r.fordProp(o,x,y,z,h);
+};
+local dress=function(a,put,x,y,z,h,bank,f,role="stand"){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=role){
+        if(l)l.locked=0;
+        l=a.anime2({id=role});
+        if(l)l.id=role;
+    }
+    put(a,x,y,z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    if(!l)return;
+    l.animating=false;l.partsmap=bank.partsmap;l.frametime=f;l.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+local reframe=function(q,t,view){
+    q.aim=view;
+    if(q.ms<t){q.reframed<-false;return;}
+    if(q.reframed)return;
+    q.reframed=true;
+    local st=::rpgstage,at=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
+        dpos=[view[0]-at.x,view[1]-at.y-.9,view[2]-at.z],fade=406,easing=2});
+};
+
+// Hoof support and the bearing point under each rider, sampled at the
+// eighteen canter keys. Keep the torso and horse on the same phase.
+local coats=["gold","bay","dun"];
+local shoes=[
+    [.0128,0.,0.,0.,0.,0.,0.,0.,.012,.024,.0181,0.,0.,0.,.0029,.032,.035,.0325],
+    [.019,0.,0.,0.,0.,0.,0.,0.,.014,.026,.024,.0045,0.,0.,.0095,.0375,.0415,.037],
+    [.0169,0.,0.,0.,0.,0.,0.,0.,.0125,.0247,.023,.0027,0.,0.,.0078,.0364,.039,.0359]];
+// Millimetres of hoof support every fourth frame of the bay's idle loop.
+// The other two horses are standing only at their final frame zero.
+local idle=[2.0,-0.2,-1.9,-3.1,-3.3,-2.2,-1.2,1.0,4.0,5.4,6.8,7.5,7.3,6.1,4.4,2.0];
+local seat=[
+    [.418,.420,.428,.430,.427,.419,.410,.409,.410,.410,.408,.408,.404,.404,.403,.401,.414,.428],
+    [.442,.423,.432,.434,.431,.424,.411,.405,.406,.405,.407,.406,.405,.401,.400,.415,.439,.451],
+    [.446,.458,.465,.467,.464,.456,.447,.444,.444,.443,.440,.439,.436,.435,.434,.433,.437,.449]];
+local support=function(arr,t){
+    local i=Math.min(16,int(t));
+    return arr[i]+(arr[i+1]-arr[i])*(t-i);
+};
+local rider=function(q,put,a,i,x,z,travel){
+    local coat=coats[i],b=q.cast[coat];
+    if(!b){
+        b=r.createNativeSteed(coat);
+        if(!b)return;
+        b.b3body=null;b.setVisible(false);::rpgstage.scn.addObject(b);
+        q.cast[coat]<-b;
+    }
+    local t=travel<0.?q.clock*.023:travel*76.+i*3.;
+    local roll=t-18.*Math.floor(t/18.);
+    roll=Math.min(17.,roll);
+    local moving=travel>=0. && travel<1.;
+    local rest=travel<0.?t-60.*Math.floor(t/60.):0.;
+    local still=i==1?support(idle,rest*.25)*.001:i==2?.0012:-.0021;
+    local y=20.001+(moving?support(shoes[i],roll):still);
+    local rise=moving?support(seat[i],roll):(i==2?.438:.404);
+    put(b,x,y,z,Math.HPI,q.bank.steed,moving?90.+roll:rest);
+    dress(a,put,x,y+rise-(a["fieldSupport"]||0.),z,Math.HPI,i==0?q.bank.seat:q.bank.carry,
+        moving?60.+roll:rest);
+    if(i){
+        local wrist=m.joint(a,"handN");
+        prop(i==1?q.props.relic:q.props.papers,wrist.x+(i==1?.05:.046),wrist.y-.003,wrist.z,.03125);
+    }
+};
+local grounds=function(p,riding){
+    prop(p.town,0.,18.,0.);
+    prop(p.ground,0.,18.,0.);
+    // The departure is viewed from the gate, between the lane and the arch.
+    if(riding)return;
+    prop(p.arch,30.5,19.997,4.136,1.,Math.PI);
+    prop(p.westwall,21.201,19.993,4.136,2.55);
+    prop(p.eastwall,39.799,19.993,4.136,2.55);
+    prop(p.west,24.25,20.02,6.25,.9);
+    prop(p.east,36.25,20.02,6.25,.9);
+};
+local ride=function(q,put,ease,prince,escort){
+    local t=q.ms,u=m.unit(t/4789.);
+    local x=27.82+5.42*u;
+    rider(q,put,prince,0,x+2.22,8.59,u);
+    rider(q,put,escort,1,x,8.40,u);
+    rider(q,put,q.cast.phoenix,2,x-2.22,8.181,u);
+    // Follow the case, take in all three horses, then find Haruki at the rear.
+    local focus=ease((t-940.)/2250.);
+    local view=[x+.19-2.15*focus,21.173,8.292,2.139,-19.,11.];
+    if(t<942.)view=[x+.215,21.441,8.018,1.136,-12.,8.];
+    else if(t<3050.)view=[x+.098-.24*focus,20.974,8.42,3.917,-5.,14.];
+    if(t<3050.)reframe(q,942.,view);
+    else{
+        if(!q["backView"]){q.backView<-true;q.reframed=false;}
+        reframe(q,3050.,view);
+    }
+};
+local family=function(q,put,ease){
+    local a=r.lionPortrait(q,"uncle","EP311");
+    if(!a)return;
+    local p=q.props,t=ease(q.ms/1928.);
+    prop(p.room,0.,18.,0.);
+    prop(p.timber,0.,18.,0.);
+    prop(p.sign,11.5,19.02,11.25,.094,Math.PI);
+    prop(p.seat,11.,19.,9.5);
+    foreach(i,x in [5.75,8.75,14.75,17.75])prop(p["floor"..i],x,19.,7.);
+    dress(a,put,11.,19.5171,9.463,Math.PI,q.bank.court,233.+41.*t,"think");
+    dress(q.cast.lion,put,10.203,19.0006,8.755,.521-.176*t,q.bank.answer,45.+25.*t);
+    q.aim=[10.587,20.107,9.025,1.961,-14.,13.];
+};
+local part=function(q,put,ease,prince,escort){
+    local court=r.lionPortrait(q,"yachiko","EP321");
+    if(!court)return;
+    local k=q.key,t=q.ms,u=ease((t-79.)/(holds[k]-229.));
+    local smile=k=="smile",word=k=="word";
+    rider(q,put,escort,1,30.62,8.56,-1.);
+    local look=smile?1.:word?u:0.;
+    dress(prince,put,30.434,20.0054,7.11,-1.983,q.bank.answer,
+        k=="thanks"?45.+25.*u:45.);
+    dress(q.cast.lion,put,29.28,20.001,6.72,1.24-.989*look,q.bank.answer,
+        k=="patience"?71.+50.*u:0.,k=="patience"?"rei":"stand");
+    dress(court,put,29.45,20.0051,7.657,2.895,q.bank.answer,
+        smile?45.+25.*u:0.,smile && t>603.?"laugh":"stand");
+    if(k=="skull"){
+        local rise=ease((t-539.)/946.);
+        q.aim=[30.852,21.376+.243*rise,8.189,.984,-18.,10.];
+    }else if(k=="thanks")q.aim=[30.382,21.102,7.081,.803,49.,12.];
+    else if(k=="patience")q.aim=[29.387,20.969,6.758,1.013,-43.,13.];
+    else if(k=="aside")q.aim=[30.751,21.553,8.507,1.147,-59.,14.];
+    else if(word)q.aim=[29.502,21.051,7.545,.864,-36.,13.];
+    else{
+        local pan=ease((t-120.)/768.);
+        reframe(q,558.,[29.28+.17*pan,21.106+.016*pan,6.72+.934*pan,
+            t<558.?1.137:.588,t<558.?-64.:-28.,11.]);
+    }
+};
+d.releaseCourt<-function(q){
+    q.backView<-false;
+    foreach(id,a in q.cast){
+        if(coats.indexOf(id)>=0 || !a || !a.alive || !a["animlayers"])continue;
+        local l=a.animlayers.layers[0];
+        if(l)l.locked=0;
+        a.anime2({id="stand"});
+    }
+};
+d.direct<-function(q,put,ease){
+    if(q.key=="remain")family(q,put,ease);
+    else{
+        local prince=r.lionPortrait(q,"prince","EP557");
+        local escort=r.lionPortrait(q,"escort","EP318");
+        if(!prince || !escort)return;
+        grounds(q.props,q.key=="east" || q.key=="papers");
+        if(q.key=="east" || q.key=="papers")ride(q,put,ease,prince,escort);
+        else part(q,put,ease,prince,escort);
+    }
+    r.roadSpeaker(q);
+};
+r.courtEmbassy<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M248" || !st.mainevent)return;
+    // Reveal only the private morning cutaway. The Lion event retains its
+    // two dark holds and clears its own screen effect on the original path.
+    if(k=="skull" && st.mainevent==st.getEvent(4) && st.screenfx.color)
+        st.screenfx.screenEffectOff({sfxbits=1,time=274});
+    r.hirutoVisit(st,d,k,holds,!!first[k]);
+};
