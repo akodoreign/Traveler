@@ -1,0 +1,72 @@
+// Read actual blocking, settled camera, the hidden party and room restoration.
+// The cut case alone asks the ordinary owner to release before the next cue.
+local r=::Rokugan,v=::rpgvar;
+local label=::arguments.find(@(s)s.startsWith("-rtwelcome_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["welcomeProbe"]){
+    r.welcomeProbe<-true;
+    local metrics={lens=null,number=0,ticks=0,peak=0.,last=0};
+    r.beforeWelcomeOut<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st.rtForestRoad;
+        local out=k=="end" && q && q.owner && q.dir.slot=="ideInn";
+        this.beforeWelcomeOut(k);
+        if(!out)return;
+        local n=0;
+        foreach(group in [q.props,q.cast])foreach(name,b in group)if(b.visible)n++;
+        printf("[INN-END] T%S V%d C%d P%d L%d N%d E%.6f\n",team(),n,int(!q.owner && !q.aim && !q.party),
+            int(!!st.player3d.visible),metrics.number,metrics.ticks,metrics.peak);
+    };
+    newthread().start(@(){
+        local seen={};
+        local marks={toast=[414,1648],wall=[768,1574],rescue=[524,1449,2425,4398,6468,7562],
+            everyone=[1295],four=[819],cat=[850],landing=[760,2040,2255,2449,2772,3250],note=[982],
+            smoke=[1043],powder=[864],ash=[961],glass=[468,1840],escort=[843]};
+        while(true){
+            sleep(9);
+            local st=::rpgstage,q=st && st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="ideInn" || q.ms<1. || !q.aim)continue;
+            local c=st.camwork,d=q.aim,t=skGetTime(),k=q.key;
+            if(!c)continue;
+            if(c!=metrics.lens){
+                metrics.lens=c;metrics.number++;
+                printf("[INN-LENS] %S %d\n",k,metrics.number);
+            }
+            if(metrics.last && t-metrics.last>86)printf("[INN-GAP] %S %d %.1f %.1f\n",k,t,q.ms,t-metrics.last);
+            metrics.last=t;
+            if(q.ms>260.){
+                local actual=[c.to.x,c.to.y,c.to.z,c.zoom,c.hpb[0]/Math.DTOR,c.hpb[1]/Math.DTOR];
+                for(local i=0;i<6;i++)metrics.peak=Math.max(metrics.peak,Math.abs(d[i]-actual[i]));
+                metrics.ticks++;
+            }
+            if(k=="landing" && q.ms>1340. && q.ms<3400.){
+                local p=q.props.tube.pos,v=q.props.letter.pos;
+                local l=r.roadMotion.joint(q.cast.tsune,"handN"),j=r.roadMotion.joint(q.cast.tsune,"handF");
+                printf("[CASE] %.3f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %d\n",
+                       q.ms,p.x,p.y,p.z,l.x,l.y,l.z,j.x,j.y,j.z,int(q.props.letter.visible));
+            }
+            foreach(when in marks[k]){
+                local name=k..when;
+                if(seen[name] || q.ms<when)continue;
+                seen[name]<-true;
+                local actors=[],props=[];
+                foreach(tag,b in q.cast)if(b.visible)actors.append(tag);
+                foreach(tag,b in q.props)if(b.visible)props.append(tag);
+                local ok=st.mapid=="M388" && !st.battle && q.owner==st.mainevent && q.owner==st.getEvent(8)
+                    && !st.player3d.visible && !r.autosaveFree(st) && v.G978 && v.G975==3;
+                printf("[INN] %S O%d L%d T%S A%S P%S\n",name,int(!!ok),metrics.number,team(),actors.join(","),props.join(","));
+                r.rtshot("tmp/rt_shot/bot_"..label.."_"..name..".raw");metrics.last=0;
+                if(label.endsWith("_cut") && name=="rescue2425")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local s=::rpgstage,ready=!s.mainevent && !s.battle && s.player3d.visible && (!s.rtForestRoad || !s.rtForestRoad.owner);
+local on=function(id){
+    local e=s.getEvent(id);
+    return int(!!(e && e["rp3d"] && e.rp3d.visible));
+};
+printf("[INN-ROOM] %S F%d%d G%d O%d R%d A%d%d%d%d T%S\n",s.mapid,int(v.G975||0),int(!!v.G978),
+        int(v.G1398||0),int(v.G1227||0),int(!!ready),on(3),on(4),on(5),on(6),team());
+flushStdOut();
