@@ -1,0 +1,180 @@
+// M504 #23, after the donjon. No story state is written by this director.
+local r=::Rokugan,m=r.roadMotion,floor=5.01904;
+local d={slot="winterVerdict",cover=[5,6,7,8,11,12,14,15,16,17,18,19,20],
+    roles={lord="EP300",scout="P100",kaiu="EP302",kage="EP301",bride="EP349",kuhime="EP370",
+        taira="EP375",shiko="EP373",guard="EP347",chief="EP346",kurako="EP376",servant="EP379",
+        goro="EP381",sachiko="EP303",michio="EP380"},
+    motion={winter="native_environment/hearing_winter",verdict="native_environment/verdict_witness",
+        discovery="native_environment/discovery_steps",town="native_chara/town"},
+    props=["a","b","c","scroll","window","lamp","names"],prefix="",
+    mesh=@(k) k.len()==1?"hearing_mat":k=="scroll"?"hearing_scroll":"verdict_"..k};
+local holds={read=3793.,bow=5091.,window=2381.,strings=1759.,know=1127.,why=992.,truth=1921.,
+    look=2416.,tears=5527.,depart=6342.};
+local lift={lord=.00609,scout=-.00254,kaiu=.00490,kage=.00490,bride=.00479,kuhime=.00478,
+    taira=.00497,shiko=.00456,guard=.00471,chief=.00471,kurako=.00488,servant=.00494,
+    goro=.00501,sachiko=.00509,michio=.00471};
+local guest=@(id) !!::rpgstat.members.find(@(a)a && a.dataid==id);
+local set=function(o,x,y,z,h=0.){
+    o.scale(.03125);
+    o.pos(x,y,z);o.rot.setHPB(h,0.,0.);
+    o.setVisible(true);o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+local view=function(q,id,x,y,z,lens,h,pitch){
+    if(q.aim && q["shot"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=73,easing=2});
+    }
+    q.shot<-id;q.aim=[x,y,z,lens,h,pitch];
+};
+local robes=function(q){
+    r.winterCollar(q);
+    if(q["costume"] || !q.cast.bride.nativeOutfit)return;
+    q.costume<-[];
+    foreach(f in q.cast.bride.nativeOutfit.mesh.face){
+        local original=f.m,b=clone original;
+        b.colormat=Matrix.fromHSV(0.,.062,1.23);
+        q.costume.append([f,original]);f.m=b;
+    }
+};
+local blue=function(q){
+    local a=q.cast.kuhime;
+    if(q["iris"] || !a.nativeFace)return;
+    local mat=a.nativeFace.mesh.face[2],orig=mat.m,alt=clone orig;
+    alt.tex0=::getTexture(::getResource("/resource/native_environment/tex/verdict_eyes.png"));
+    q.iris<-{mat=mat,base=orig,lit=alt};
+    mat.m=alt;
+};
+// Keep expression ownership on these doubles until the camera is released.
+// Their facial animation still uses the original blink and mouth vocabulary.
+local expression=function(q,role,id){
+    local a=q.cast[role],state=a.faceTake;
+    if(!state)return;
+    if(!q["mood"])q.mood<-{};
+    local layer=a.animlayers.layers[0];
+    if(!q.mood[role]){
+        q.mood[role]<-{layer=layer,id=layer.id,state=state,next=state.next,seed=state.seed,
+            last=state.last,vtx=state.part.mesh.vtx};
+    }
+    layer.id=id;
+    state.next=skGetTime(state.started)+1570;
+};
+d.releaseCourt<-function(q){
+    if(q["mood"])foreach(a,s in q.mood){
+        s.layer.id=s.id;
+        s.state.last=s.last;s.state.next=s.next;s.state.seed=s.seed;
+        s.state.part.mesh.vtx=s.vtx;
+    }
+    if(q["iris"] && q.iris.mat.m==q.iris.lit)q.iris.mat.m=q.iris.base;
+    if(q["costume"])foreach(c in q.costume)c[0].m=c[1];
+    if(q["tint"] && q.tint.mesh.vtx==q.tint.active)q.tint.mesh.vtx=q.tint.base;
+    q.costume<-null;q.iris<-null;q.mood<-null;q.tint<-null;q.shot<-null;
+};
+local pose=function(q,put,role,x,z,h,f=null,bank=null,high=0.,face=null){
+    local a=q.cast[role],y=floor+high+lift[role]+(role=="lord"?.5:0.);
+    if(q["mood"] && q.mood[role])q.mood[role].layer.id=q.mood[role].id;
+    put(a,x,y-(a["fieldSupport"]||0.),z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    m.pose(a,bank?bank:f!=null?q.bank.verdict:q.bank.town,f==null?2186.:f);
+    if(face)expression(q,role,face);
+};
+local hall=function(q,put){
+    pose(q,put,"taira",21.46,25.05,1.74);
+    pose(q,put,"servant",20.82,21.933,.983);
+    pose(q,put,"shiko",30.442,24.93,-1.734);
+    pose(q,put,"kurako",30.51,22.85,-1.26);
+    pose(q,put,"chief",30.41,21.679,-.946);
+    pose(q,put,"guard",28.38,25.374,-2.986);
+    set(q.props.a,23.73,floor,18.90);
+    set(q.props.b,23.73,floor,19.73);
+    set(q.props.c,23.73,floor,20.56);
+};
+local read=function(q,put,ease){
+    local t=q.ms,u=m.unit(t/1390.),g=ease;
+    pose(q,put,"lord",26.,27.5,Math.PI,38.*m.unit((t-2139.)/1407.));
+    pose(q,put,"kaiu",25.69,25.11,Math.PI,333.+44.*u,q.bank.winter);
+    local up=g(u/.82);
+    set(q.props.scroll,25.69,floor+.867-.053*(1.-up),25.11-.268+.032*(1.-up),Math.PI);
+    pose(q,put,"scout",27.457,24.835,-.501);
+    if(t<1881.)view(q,"roll",25.69,6.149,24.912,1.067,-56.,12.);
+    else view(q,"nod",26.,6.945,27.335,.979,4.,9.);
+};
+local edge=function(q,put,ease){
+    local t=q.key=="read"?0.:q.ms;
+    robes(q);
+    local turn=ease((t-2183.)/508.),out=m.unit((t-2691.)/2197.);
+    local frame=turn>0.?592.+72.*out:294.+38.*m.unit((t-552.)/1703.);
+    pose(q,put,"bride",22.21,22.803-1.854*out,Math.HPI+Math.HPI*turn,frame,q.bank.winter);
+    pose(q,put,"kage",23.24,22.803,-Math.HPI,39.+52.*m.unit((t-835.)/1165.));
+    pose(q,put,"kuhime",23.363,22.25,-Math.HPI,243.,q.bank.discovery);
+    if(q.key=="read")return;
+    pose(q,put,"lord",26.,27.5,Math.PI);
+    if(t<713.)view(q,"collar",22.287,6.091,22.814,.639,-101.,4.);
+    else if(t<2123.)view(q,"bend",22.766,5.974,22.819,1.793,10.,9.);
+    else if(t<2786.)view(q,"away",23.216,6.167,22.803,.739,79.,3.);
+    else view(q,"leave",22.491,5.881,21.801,2.494,-24.,13.);
+};
+local gallery=function(q,put){
+    local k=q.key,t=q.ms,f=m.unit(t/(holds[k]-57.));
+    local look=k=="look",down=k=="tears",turn=look?f:down?1.:0.;
+    set(q.props.window,19.48,floor+2.,22.806,Math.HPI);
+    local s=k=="strings"?47.+42.*f:q.key=="why"?90.+42.*f:null;
+    pose(q,put,"scout",19.117,22.25,.979+.592*turn,s!=null?s:264.+34.*turn,
+        s!=null?q.bank.winter:q.bank.verdict,2.);
+    pose(q,put,"kaiu",19.074,23.294,2.313-.472*turn,299.+46.*(k=="truth" || look?f:0.),
+        q.bank.verdict,2.);
+    if(down)return;
+    if(k=="window")view(q,"window",19.367,8.203,22.807,1.944,-90.,4.);
+    else if(k=="strings" || k=="why")view(q,k,19.179,8.332,22.304,.884,-107.,6.);
+    else if(look && t>1269.)view(q,"turn",19.175,8.311,22.314,1.123,-85.,-7.);
+    else view(q,k,19.124,8.242,23.256,.95,-66.,5.);
+};
+local tears=function(q,put){
+    local t=q.ms,u=m.unit((t-111.)/4924.);
+    blue(q);
+    set(q.props.lamp,22.816,floor,21.832);
+    pose(q,put,"kage",23.24,22.803,-Math.HPI,92.+85.*u,q.bank.verdict,0.,"cry");
+    pose(q,put,"kuhime",23.363,22.25,-Math.HPI,178.+85.*u,q.bank.verdict,0.,t>3967.?"happy":"stand");
+    if(t<1357.)view(q,"below",23.227,5.905,22.535,2.231,90.,29.);
+    else if(t<2971.)view(q,"touch",23.221,6.166,22.583,.823,71.,15.);
+    else if(t<3906.)view(q,"raise",23.303,6.239,22.289,.694,107.,14.);
+    else view(q,"blue",23.312,6.234,22.25,.348,90.,25.);
+};
+local send=function(q,put){
+    local g=guest("P123"),s=guest("P120"),i=guest("P124"),t=q.ms;
+    local gap=holds.depart/(int(g?1:0)+int(s?1:0)+int(i?1:0));
+    local u=m.unit(t/gap),v=m.unit(t/gap-(g?1.:0.)),w=m.unit(t/gap-(g?1.:0.)-(s?1.:0.));
+    pose(q,put,"kage",23.24,22.803,-Math.HPI,177.,q.bank.verdict,0.,"cry");
+    if(g)pose(q,put,"goro",25.769-1.854*u,22.803,-Math.HPI,346.+72.*u);
+    if(s)pose(q,put,"sachiko",26.633,23.741-1.854*v,Math.PI,419.+72.*v);
+    if(i){
+        pose(q,put,"michio",28.173,23.576-1.854*w,Math.PI,492.+72.*w);
+        set(q.props.names,28.173,floor+.878,23.307-1.854*w,Math.PI);
+    }
+    if(g && (u<1. || (!s && !i)))view(q,"goro",24.34,5.942,22.797,2.796,13.,17.);
+    else if(s && (v<1. || !i))view(q,"sachiko",26.637,6.043,22.779,2.073,34.,14.);
+    else view(q,"michio",28.173,6.091,22.456,1.312,-39.,13.);
+};
+d.direct<-function(q,put,ease){
+    hall(q,put);
+    if(q.key=="read" || q.key=="bow"){
+        edge(q,put,ease);
+        if(q.key=="read")read(q,put,ease);
+    }else if(q.key=="depart")send(q,put);
+    else{
+        gallery(q,put);
+        if(q.key=="tears")tears(q,put);
+    }
+    r.roadSpeaker(q);
+};
+r.winterVerdict<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M504" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(23))return;
+    if(k=="depart"){
+        local n=(guest("P123")?1:0)+(guest("P120")?1:0)+(guest("P124")?1:0);
+        if(n==0)return;
+        holds.depart=2114.*n;
+    }
+    r.islandRoad(st,23,d,k,holds,k=="read" || k=="depart");
+};

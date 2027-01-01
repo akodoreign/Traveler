@@ -73,6 +73,8 @@ local collar=function(q){
     q.tint<-{mesh=mesh,base=mesh.vtx,active=vb};
     mesh.vtx=vb;
 };
+// Shared with the verdict. The scene owner restores q.tint.base on release.
+::Rokugan.winterCollar <- collar;
 local dress=function(q){
     collar(q);
     local a=q.cast.shield;

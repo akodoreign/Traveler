@@ -151,6 +151,8 @@ import shrine_discovery
 import winter_hearing
 import donjon_trail
 import quick_throw
+import filed_chains
+import winter_verdict
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -459,6 +461,8 @@ def apply(maps, gvars):
     field_sumai.apply(maps)
     quick_throw.stage(maps)
     donjon_trail.stage(maps)
+    filed_chains.stage(maps)
+    winter_verdict.stage(maps)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)

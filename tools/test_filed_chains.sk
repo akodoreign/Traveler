@@ -1,0 +1,71 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtcell_")).slice(3);
+local team=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local idle=function(q){
+    local visible=0;
+    foreach(k,a in q.cast)if(a.visible)visible++;
+    foreach(k,a in q.props)if(a.visible)visible++;
+    return !visible && !q.owner && !q.party && ::rpgstage.player3d.visible;
+};
+if(!r["filedProbe"]){
+    r.filedProbe<-true;
+    r.beforeFiledEnd<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st.rtForestRoad;
+        local end=k=="end" && q && q.owner && q.dir.slot=="filedChains";
+        this.beforeFiledEnd(k);
+        if(end)printf("[CELL-END] %S F%d T%S\n",st.mapid,int(!!idle(q)),team());
+    };
+    newthread().start(@(){
+        local seen={},first=false;
+        local marks={rock=[467,1407,2585,3618],borrowed=[903],strings=[968],beauty=[784],warning=[1473],
+            bind=[626,1301,1845,2520,3912],afraid=[1650],spare=[728,1903,2377],mercy=[662,1436,2305]};
+        while(true){
+            sleep(9);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M150")continue;
+            local q=st.rtForestRoad;
+            if(!q || q.dir.slot!="filedChains")continue;
+            if(st.battle && !first){
+                first=true;
+                printf("[CELL-FIGHT] O%d T%S\n",int(!!q.owner),team());
+            }
+            if(!q.owner || !marks[q.key])continue;
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(5) && !st.player3d.visible &&
+                    !st.screenfx.color && !r.autosaveFree(st) && !st.battle;
+                foreach(i in [2,3,4]){
+                    local e=st.getEvent(i);
+                    if(e && e["rp3d"] && e.rp3d.visible)ok=false;
+                }
+                foreach(k,b in q.cast){
+                    if(!b.visible || (b["nativeWeapon"] && b.nativeWeapon.visible))ok=false;
+                    if(k=="troll")continue;
+                    foreach(j in ["handN","handF","head","footF"]){
+                        local w=r.roadMotion.joint(b,j);
+                        printf("[CELL-JOINT] %S %S %S %.6f %.6f %.6f\n",name,k,j,w.x,w.y,w.z);
+                    }
+                }
+                local props=0;
+                foreach(k,p in q.props)if(p.visible)props++;
+                foreach(k in ["veil","pin"]){
+                    local p=q.props[k];
+                    if(p.visible)printf("[CELL-PROP] %S %S %.6f %.6f %.6f\n",name,k,p.pos.x,p.pos.y,p.pos.z);
+                }
+                printf("[CELL] %S O%d P%d G%d%d%d H%d T%S\n",name,int(!!ok),props,
+                    int(!!v.G227),int(!!v.G214),int(!!v.G215),int(v.G060),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if((tag.endsWith("_cut") && name=="rock1407") ||
+                   (tag.endsWith("_late") && name=="bind1845"))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local s=::rpgstage,q=s.rtForestRoad;
+printf("[CELL-OUT] %S F%d T%S\n",s.mapid,int(!!(s.player3d.visible && !s.mainevent && !s.screenfx.color &&
+    (!q || !q.owner))),team());
+flushStdOut();

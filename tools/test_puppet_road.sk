@@ -1,0 +1,23 @@
+local s=::rpgstage;
+// Observe scene ownership across map changes. Never write to the party or flags.
+if(s.mapid=="M903"){
+    newthread().start(@(){
+        local last="";
+        for(local i=0;i<32000;i++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || (st.mapid!="M150" && st.mapid!="M504"))continue;
+            local q=st.rtForestRoad;
+            if(st.battle || !q || !q.owner || !q.key || q.key==last)continue;
+            if(st.mapid=="M504" && q.dir.slot!="winterVerdict")continue;
+            last=q.key;
+            printf("[PUPPET-BEAT] %S %S %S %d\n",st.mapid,q.dir.slot,last,
+                int(q.owner==st.mainevent && !st.player3d.visible && !::Rokugan.autosaveFree(st)));
+        }
+    });
+    return;
+}
+local team=::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local free=s.player3d.visible && !s.mainevent && !s.screenfx.color &&
+    (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[PUPPET-ROAD] %S free=%d roster=%S\n",s.mapid,int(!!free),team);

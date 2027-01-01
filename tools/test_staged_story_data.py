@@ -91,6 +91,40 @@ class StagedStoryDataTest(unittest.TestCase):
                     winter_hearing.body(room).insert(-1, objective)
                 self.assertEqual(event, installed)
 
+    def test_filed_chains_through_the_verdict(self):
+        from copy import deepcopy
+        import apply_dialog_fixes
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        import filed_chains
+        import gen_maps
+        import winter_verdict
+
+        for mid, key, module in (("M150", "#5#", filed_chains), ("M504", "#23#", winter_verdict)):
+            with self.subTest(mid=mid):
+                events = gen_maps.make(mid)[1].ev
+                keys = ("#2#", "#3#", "#4#", key) if mid == "M150" else (key,)
+                room = {"event": {k: events[k] for k in keys}}
+                maps = {mid: room}
+                raw = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(module.original(room, mid), raw)
+                apply_dialog_fixes.apply_edits(maps, apply_dialog_fixes.FIXES)
+                if mid == "M504":
+                    with tempfile.TemporaryDirectory() as root, patch.object(gen_maps, "HERE", root), \
+                            patch.object(gen_maps, "PROJ", root):
+                        (Path(root) / "plugin/rokugan").mkdir(parents=True)
+                        shutil.copyfile(Path(__file__).with_name("_objectives.json"), Path(root) / "_objectives.json")
+                        gen_maps.objective_pass(maps)
+                    for road in ("M140", "M148", "M149"):
+                        maps[road] = {"name": self.maps[road]["name"]}
+                    gen_maps.ladder_hint_pass(maps)
+                first = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(first, room)
+                self.assertEqual(room["event"][key], self.maps[mid]["event"][key])
+
     def test_barracks_and_donjon_survive_rebuilding_their_maps(self):
         from copy import deepcopy
         import apply_dialog_fixes

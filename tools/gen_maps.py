@@ -2804,12 +2804,24 @@ CASTLE_STORY = {HIDA["barracks"]: hida_barracks, HIDA["training"]: hida_training
 
 
 # ---- S03 the women's shrine (dawn)
+def michio_relief():
+    """At the shrine, offer Yosai's seat before the normal join checks the cap."""
+    # The ordinary over-cap departure is too late here. Check actual membership
+    # rather than G608, which may be stale after a route change.
+    guard = script('local m = ::rpgstat.members, p = ::rpgstat.playermap; '
+                   'W = ::Rokugan.partyCap() == 4 && ::Rokugan.partyCount() == 4 && '
+                   'm.indexOf(p["P100"]) >= 0 && m.indexOf(p["P132"]) >= 0 && m.indexOf(p["P124"]) < 0;')
+    remove, clear, offer, notice = copy.deepcopy(YOSAI_STEPS_OUT[1]["cmdblocks"][0])
+    notice["text"] = "(Togashi Yosai will wait at the inn. Ask him to rejoin when there's room.)"
+    return [guard, if_([flag("W")], [offer, remove, clear, setf("G607"), notice])]
+
+
 MICHIO = join("P124", "Isawa Michio", [
     narrate("A young shugenja in Phoenix brown kneels by the body, then stands, brushing his knees."),
     say("Isawa Michio", "Isawa Michio. The Phoenix sent me to keep an eye on the bride. Inquisitor."),
     say("Isawa Michio", "That Taint at her collar was thrown, not grown. Whoever threw it, I want them."),
     say("Natsuko", "Then walk with me. I have mud."),
-    say("Isawa Michio", "...I have no idea what that means. Lead on.")])
+    say("Isawa Michio", "...I have no idea what that means. Lead on.")] + michio_relief())
 S03 = after_line(ch2("S03"), "You were the only honest thing here.", [
     narrate("Isawa Mutsuye stands at the edge of the ring. There is a dark stain at her collar: fresh Taint."),
     narrate("Someone finds scrolls in Yogo Shigeru's room. They name him. Neatly."),

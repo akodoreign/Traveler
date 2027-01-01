@@ -1,0 +1,72 @@
+// The deepest Hida cell. No camera, hidden field actor or follower pause
+// is borrowed across the battle. The two visits share only inactive models.
+local r=::Rokugan,m=r.roadMotion,h=1.520996;
+local holds={rock=3823.,borrowed=2262.,strings=1754.,beauty=1381.,warning=2335.,
+    bind=4627.,afraid=2371.,spare=2553.,mercy=2682.};
+local d={slot="filedChains",cover=[2,3],prefix="puppet_",
+    roles={scout="P100",servant="EP429",troll="EP113"},
+    props=["straw","iron","cuffs","pin","veil"],
+    motion={hands="native_environment/puppet_hands",wake="native_environment/puppet_wake",
+        stand="native_environment/vigil_steps"}};
+local pose=function(put,a,x,y,z,yaw,bank,f){
+    put(a,x,h+y-(a["fieldSupport"]||0.),z,yaw);
+    a.setDir(yaw);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    m.pose(a,bank,f);
+};
+local view=function(q,id,x,y,z,lens,yaw,pitch){
+    if(q.aim && q["angle"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-a.x,h+y-a.y-.9,z-a.z],fade=133,easing=2});
+    }
+    q.angle<-id;q.aim=[x,h+y,z,lens,yaw,pitch];
+};
+local opening={rock=true,borrowed=true,strings=true,beauty=true,warning=true};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props,b=q.bank,c=q.cast;
+    m.prop(p.straw,26.09,h,13.,0.,0.);
+    m.prop(p.cuffs,28.,h,14.5,0.,0.);
+    if(opening[k]){
+        local f=40.-40.*Math.cos(q.clock*.00253),s=Math.sin(f*Math.PI/40.);
+        pose(put,c.servant,26.,.012,13.,Math.PI,b.hands,f);
+        m.prop(p.veil,26.,h+.592-.018*s,12.64-.041*s,Math.HPI,0.);
+        pose(put,c.scout,25.154,-.00254,11.968,.826,b.stand,374.+65.*m.unit(t/2327.));
+        pose(put,c.troll,28.,-.0006,14.5,Math.PI,b.wake,k=="rock"?58.*m.unit((t-1890.)/1842.):58.);
+        if(k=="rock" && t<1864.)view(q,"silk",26.,.63,12.87,1.173,-19.,13.);
+        else if(k=="rock")view(q,"lift",27.957,1.145,14.307,1.967,9.,12.);
+        else if(k=="borrowed")view(q,k,26.,.76,12.825,.731,21.,8.);
+        else if(k=="strings")view(q,k,25.213,1.296,11.973,.757,-126.,9.);
+        else if(k=="beauty")view(q,k,26.,.827,12.84,.647,23.,9.);
+        else view(q,k,27.,.875,13.562,2.377,-7.,13.);
+    }else{
+        local right=k=="mercy",close=k=="spare" || right;
+        local g=m.unit((t-271.)/1964.),f=64.*m.unit((t-418.)/2471.);
+        pose(put,c.troll,28.,-.0006,14.5,Math.PI,b.wake,58.+47.*m.unit(t/1954.));
+        m.prop(p.iron,28.,h,14.5,0.,0.);
+        local pin=k=="bind"?1.-ease((f-20.)/17.):0.;
+        m.prop(p.pin,28.665,h+.62+.144*pin,13.896,0.,0.);
+        pose(put,c.servant,26.,.009,13.,Math.HPI,b.hands,(right?141.:81.)+59.*(close?g:m.unit(t/2252.)));
+        m.prop(p.veil,26.604,h+.041,12.653,.165,-Math.HPI);
+        if(k=="bind" && t<3061.){
+            pose(put,c.scout,28.514,-.00298,13.515,0.,b.hands,201.+f);
+            if(t<1007.)view(q,"loose",28.287,.925,14.08,2.247,-18.,17.);
+            else view(q,"lock",28.627,.674,13.875,.616,-72.,31.);
+        }else{
+            pose(put,c.scout,right?26.901:26.651,-.00298,right?12.488:12.1665,right?-.6:0.,b.hands,
+                 (right?326.:266.)+59.*(close?g:0.));
+            if(k=="bind")view(q,"straw",26.112,.321,12.874,1.633,35.,44.);
+            else if(k=="afraid")view(q,k,26.594,.237,12.956,.581,36.,55.);
+            else if(k=="spare" && t<1246.)view(q,k,26.58,.454,12.599,1.212,-86.,16.);
+            else if(right && t<985.)view(q,k,26.769,.635,12.627,.842,91.,18.);
+            else if(right)view(q,"release",26.511,.091,12.629,.265,8.,40.);
+            else view(q,"fingers",26.498,.121,12.636,.309,109.,44.);
+        }
+    }
+    r.roadSpeaker(q);
+};
+r.filedChains<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M150" || !st.mainevent || st.mainevent!=st.getEvent(5) || st.battle)return;
+    r.holdRoadVisit(st,5,d,k,holds,k=="rock" || k=="bind");
+};

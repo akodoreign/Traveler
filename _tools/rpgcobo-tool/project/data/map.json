@@ -604239,11 +604239,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"read\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The puppet's \"confession\" - magically extracted, word-perfect - is read to the court. Hida Kisada accepts it with a nod. The case is closed.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"bow\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -604253,11 +604263,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"window\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The window above the Wall. Hiruma Natsuko and Kaiu Takakana.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"strings\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -604269,11 +604289,21 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"know\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Kaiu Takakana",
                       "text": "I know.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"why\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "surprise",
@@ -604285,11 +604315,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"truth\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Kaiu Takakana",
                       "text": "So does the Champion. A culprit is not the same as the truth, Hiruma.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"look\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -604299,11 +604339,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"tears\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The court below. Asako Kuhime comforting a weeping Kage, her hand on his shoulder. She looks up at the window, straight at Natsuko, and smiles. Her eyes are very blue in the lantern light.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -604334,11 +604384,21 @@
                       "rvar": 14
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"depart\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Goro goes back to standing behind Kage. Sachiko goes back to the Wall, complaining. Isawa Michio leaves for the Phoenix lands with a list of names.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.winterVerdict(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_memberop",
@@ -1437408,6 +1437468,57 @@
                     {
                       "cmd": "cmd_script",
                       "desc": "SCRIPT",
+                      "code": "local m = ::rpgstat.members, p = ::rpgstat.playermap; W = ::Rokugan.partyCap() == 4 && ::Rokugan.partyCount() == 4 && m.indexOf(p[\"P100\"]) >= 0 && m.indexOf(p[\"P132\"]) >= 0 && m.indexOf(p[\"P124\"]) < 0;"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Togashi Yosai",
+                            "uiclose": 2,
+                            "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular."
+                          },
+                          {
+                            "cmd": "cmd_memberop",
+                            "playerid": "P132",
+                            "op": 0,
+                            "slot": null
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G608",
+                            "op": "=",
+                            "rvar": false
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G607",
+                            "op": "=",
+                            "rvar": true
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "uiclose": 2,
+                            "text": "(Togashi Yosai will wait at the inn. Ask him to rejoin when there's room.)"
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "desc": "SCRIPT",
                       "code": "W = ::Rokugan.partyCount() < ::Rokugan.partyCap() && ::rpgstat.members.indexOf( ::rpgstat.playermap[\"P124\"]) < 0;"
                     },
                     {
@@ -1554713,6 +1554824,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"rock\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1554720,11 +1554836,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"borrowed\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Maho Puppet",
                       "text": "Such a pretty dancer. Such a pretty face. I only borrowed it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"strings\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1554736,6 +1554862,11 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"beauty\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Maho Puppet",
@@ -1554743,11 +1554874,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"warning\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The troll isn't your target. Each turn it smashes whoever draws the most attention. Razor's Edge draws it to Natsuko. Break the puppet, and the troll turns on it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "bgmid": null,
@@ -1554758,11 +1554899,21 @@
                       "mapid": "M001"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"bind\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Victory. The troll, sated and confused, lets Hiruma Natsuko re-chain it. The puppet lies in the straw, himself again - dying, and frightened.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"afraid\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1554789,6 +1554940,11 @@
                             "rvar": 1
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.filedChains(\"spare\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1554797,6 +1554953,11 @@
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.filedChains(\"mercy\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
@@ -1554813,6 +1554974,11 @@
                       },
                       "text0": "Spare him. Tell his family he was innocent.",
                       "text1": "End it quickly."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.filedChains(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",

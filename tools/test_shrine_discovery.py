@@ -37,9 +37,11 @@ class DiscoveryChecks(unittest.TestCase):
         self.assertEqual(active[0],scene.setv("G229"))
         self.assertEqual(active[33],scene.cue("end"))
         self.assertEqual(active[34:],plain[17:])
-        self.assertIn("partyCap()",plain[17]["code"])
-        self.assertEqual(plain[19],scene.setv("G210"))
-        self.assertEqual(plain[21]["dest"]["mapid"],"M504")
+        from gen_maps import michio_relief
+        self.assertEqual(plain[17:19],michio_relief())
+        self.assertIn("partyCap()",plain[19]["code"])
+        self.assertEqual(plain[21],scene.setv("G210"))
+        self.assertEqual(plain[23]["dest"]["mapid"],"M504")
         voice=h.PROJECT/"resource/voice_en"
         index=json.loads((voice/"index.json").read_bytes())["lines"]
         for j,k in enumerate(scene.SHOTS[:-1],1):
@@ -111,6 +113,7 @@ def launch(tag,case):
     if case!="early":flags+=",G209"
     if case=="done":flags+=",G229,G210"
     if case=="eight":flags+=",G1363"
+    if "P132" in CASES[case]:flags+=",G607,G608"
     team=CASES[case].split(",")
     dest="M147" if case in ("done","early") else "M504"
     steps=["wait 2457",TRACE,"warp M147 65 10","wait 4551","untilmap "+dest+" 125000",
@@ -126,8 +129,9 @@ def verify(tag,case):
     s=(folder/"log.txt").read_text(errors="replace")
     assert "BOT finished" in s and not re.search("Exception in thread|NOT reached|NOT set|BOT evalf .* threw|STUCK|AN ERROR|compile error|field unavailable|cast unavailable",s)
     team=CASES[case]
-    hire=case in ("named","cut")
-    after=team+(",P124" if hire else "")
+    hire=case in ("named","cut","full")
+    after=team.replace("P132","P124") if case=="full" else team+(",P124" if hire else "")
+    assert s.count("Company! Then I'll wait at the next inn")==int(case=="full")
     active=case not in ("early","done")
     state="0001" if case=="early" else "1111" if case=="done" else "1001"
     entry=f"G{state} T{team} O0"
