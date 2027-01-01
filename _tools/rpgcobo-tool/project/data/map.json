@@ -467256,6 +467256,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -467310,11 +467315,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Haru",
                 "text": "You found a reed flute for the boatman. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Haru counts the holes in the reed. The boatman's tune comes to mind.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -467486,11 +467513,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find a reed flute for the boatman and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -467511,6 +467548,11 @@
                 "lvar": "G1608",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -478918,6 +478960,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -478972,11 +479019,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Kenta",
                 "text": "You found the watch's spare fishing net. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Kenta looks along the edge of the net. Every float is still tied fast.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -479176,11 +479245,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the watch's spare fishing net and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -479201,6 +479280,11 @@
                 "lvar": "G1578",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -481558,6 +481642,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -481612,11 +481701,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Chiyo",
                 "text": "You found the keeper's box of lantern wicks. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Chiyo counts the rows of wicks. There are enough to light the whole quay.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -481788,11 +481899,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the keeper's box of lantern wicks and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -481813,6 +481934,11 @@
                 "lvar": "G1602",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -759226,6 +759352,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -759280,11 +759411,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Riku",
                 "text": "You found a feather for the shrine keeper. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Riku cradles the feather. Its white tip rests against the indigo cloth.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -759456,11 +759609,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find a feather for the shrine keeper and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -759481,6 +759644,11 @@
                 "lvar": "G1599",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -887767,6 +887935,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -887821,11 +887994,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Sayu",
                 "text": "You found a message tube from the watch. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Sayu checks both caps of the tube. The watch's seal is unbroken.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -887997,11 +888192,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find a message tube from the watch and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -888022,6 +888227,11 @@
                 "lvar": "G1596",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -970842,6 +971052,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -970896,11 +971111,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Genzo",
                 "text": "You found the ferryman's brass bell. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Genzo lifts the bell gingerly. The ferry landing stays quiet.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -971100,11 +971337,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the ferryman's brass bell and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -971125,6 +971372,11 @@
                 "lvar": "G1590",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -999013,6 +999265,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -999067,11 +999324,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Nori",
                 "text": "You found the ship's water-stained chart. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Nori bends over the chart. Beneath the stain, the coastline is still clear.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -999271,11 +999550,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the ship's water-stained chart and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -999296,6 +999585,11 @@
                 "lvar": "G1584",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1062650,6 +1062944,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1062704,11 +1063003,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Yori",
                 "text": "You found the silk merchant's lacquer seal. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Yori bows over the seal. The little gilt lion has kept both ears.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -1062908,11 +1063229,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the silk merchant's lacquer seal and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -1062933,6 +1063264,11 @@
                 "lvar": "G1587",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1223225,6 +1223561,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1223279,11 +1223620,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Tetsu",
                 "text": "You found the fisher's silver hook. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Tetsu takes the hook carefully, keeping the barb well away from bare fingers.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -1223455,11 +1223818,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the fisher's silver hook and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -1223480,6 +1223853,11 @@
                 "lvar": "G1605",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1272991,6 +1273369,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1273045,11 +1273428,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Mori",
                 "text": "You found the fisher's tide notes. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Mori studies the tide marks. A line of blue ink dips and rises across the page.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -1273221,11 +1273626,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the fisher's tide notes and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -1273246,6 +1273661,11 @@
                 "lvar": "G1593",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1646212,6 +1646632,11 @@
                 },
                 "text0": "\"I'll do it.\"",
                 "text1": "\"Not now.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1646266,11 +1646691,33 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Aki",
                 "text": "You found the temple's cedar incense bundle. The whole ward is grateful.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Aki takes a slow breath over the bundle. Even the cloth smells of cedar.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandReturn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_script",
@@ -1646470,11 +1646917,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"reach\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "By the roadside shrine, you find the temple's cedar incense bundle and take it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"lift\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -1646495,6 +1646952,11 @@
                 "lvar": "G1581",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.islandFind(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",

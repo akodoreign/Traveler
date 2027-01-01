@@ -1,0 +1,47 @@
+// Observe a real Check, both held palms, the cloth and the physical item.
+// The bot supplies old-save flags and inventory, never this observer.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtparcel_")).slice(3);
+local n=int(s.mapid.slice(1))-750,id=n<5?79:76,e=s.getEvent(id),g=1577+3*n;
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local count=@()::rpgstat.countItems("I"..(560+n),false);
+local shown=function(q){
+    local k=0;
+    if(q)foreach(group in [q.cast,q.props])foreach(a,b in group)if(b.visible)k++;
+    return k;
+};
+local at=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local site=s.rtIslandSite,visible=0;
+if(site && site.props)foreach(k,b in site.props)if(b.visible)visible++;
+local q=s.rtForestRoad,empty=!s.mainevent && s.player3d.visible && (!q || !q.owner && !q.party);
+printf("[PARCEL] %S D%d P%d E%d A%d V%d T%d I%d Z%d G%d%d%d C%S\n",s.mapid,at,
+      e && e.page?e.pagelist.indexOf(e.page):-1,int(!!e && !!e.rp3d && e.rp3d.visible),
+      shown(q),int(!!empty),visible,count(),int(::rpgstat.money),
+      int(!!v["G"..g]),int(!!v["G"..(g+1)]),int(!!v["G"..(g+2)]),team());
+if(r["parcelWatch"]==s)return;
+r.parcelWatch<-s;
+newthread().start(@(){
+    local seen={};
+    while(s==::rpgstage){
+        sleep(17);
+        local b=s.rtForestRoad;
+        if(!b || !b.owner || !b.dir["islandHandback"])continue;
+        foreach(t in b.key=="offer"?[561,1246,1782]:[516,1178,1522,2267,3018]){
+            local name=b.key..t;
+            if(seen[name] || b.ms<t)continue;
+            seen[name]<-true;
+            local bound=b.owner==e && s.mainevent==e && !s.player3d.visible && (!e.rp3d || !e.rp3d.visible);
+            local a=b.cast.lead,c=b.cast.giver;
+            local x=b.props.item.gmat.getTranslation(Vector3D());
+            local y=b.props.cloth.gmat.getTranslation(Vector3D());
+            local u=m.joint(a,"handN"),w=m.joint(c,"handN");
+            printf("[CARRY] %S %.2f O%d A%d I%d G%d %S %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+              name,b.ms,int(!!bound),shown(b),count(),int(!!v["G"..(g+2)]),a.nativeKey,c.nativeKey,
+              x.x-y.x,x.y-y.y,x.z-y.z,x.x,x.y-b.dir.floor,x.z,
+              u.x-29.587,u.y-b.dir.floor,u.z-14.,30.413-w.x,w.y-b.dir.floor,14.-w.z);
+            r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+            if(name=="take516" && tag.endsWith("_cut"))r.forestRoad("end");
+            break;
+        }
+    }
+});

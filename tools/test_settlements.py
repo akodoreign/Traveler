@@ -290,6 +290,32 @@ class SettlementExpansionTests(unittest.TestCase):
                                         for dx in range(-2, 3) for dz in range(-2, 3)),
                                     (mid, key, "unreachable portal"))
 
+    def test_island_errands_survive_rebuild_and_item_migration(self):
+        from copy import deepcopy
+        import island_find
+        import island_return
+
+        islands = [f"M{n}" for n in range(750, 761)]
+        fresh = {mid: {"event": deepcopy(self.outdoor[mid][1].ev)} for mid in islands}
+        installed = deepcopy(self.maps)
+        gm.migrate_fetch_quest_items(installed)
+        for maps in (fresh, installed):
+            island_find.stage(maps)
+            island_return.stage(maps)
+            island_return.stage(maps)
+            island_find.stage(maps)
+            for mid in islands:
+                with self.subTest(map=mid, source="generated" if maps is fresh else "migrated"):
+                    giver = 79 if mid < "M755" else 76
+                    for number in (giver, giver + 2):
+                        key = f"#{number}#"
+                        event = maps[mid]["event"][key]
+                        live = self.maps[mid]["event"][key]
+                        for field in ("pos", "reqs0", "page"):
+                            self.assertEqual(event.get(field), live.get(field))
+        self.assertEqual(gm.quest_item_records(installed), gm.quest_item_records(self.maps))
+        self.assertEqual(gm.quest_marker_records(installed), gm.quest_marker_records(self.maps))
+
     def test_outer_coast_islets_have_two_way_docks(self):
         sea_routes = (("M493", self.islets[:3]), ("M494", self.islets[3:]))
         for sea_mid, islets in sea_routes:

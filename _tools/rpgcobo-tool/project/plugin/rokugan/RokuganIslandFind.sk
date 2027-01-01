@@ -1,0 +1,128 @@
+// Island errands. A field object and its linen are the same instances the
+// leader takes in hand. No reward or progression is owned by this script.
+local r=::Rokugan,m=r.roadMotion;
+local floors={M750=2.,M751=2.,M752=2.,M753=2.246,M754=2.01856,
+    M755=2.,M756=2.,M757=2.3645,M758=2.,M759=2.,M760=2.0498};
+local stands={M753=true,M755=true,M756=true,M757=true,M760=true};
+local holds={reach=3763.,lift=2290.};
+local visible=function(a,want){if(a && a.visible!=want)a.setVisible(want);};
+local prop=function(a,x,y,z){
+    m.prop(a,x,y,z,0.,0.);
+    a.updateMatrix();a.matdirty=true;
+};
+local add=function(st,key){
+    local a=SK3DObject("/resource/native_environment/"..key..".pm");
+    a.scale(.03125);a.setVisible(false);
+    st.scn.addObject(a);return a;
+};
+local active=@(p)::rpgvar[p.take] && !::rpgvar[p.found];
+local site=function(st){
+    local p=st.rtIslandSite;
+    if(p)return p;
+    local n=int(st.mapid.slice(1))-750,plinth=!!stands[st.mapid];
+    local y=floors[st.mapid];
+    if(!st.rtEnvironmentKit){
+        local floor=r.floorAt(st.player3d,44.5,23.5,4.,-5.);
+        if(floor!=null)y=floor;
+    }
+    p={id=n<5?81:78,y=y,take="G"..(1577+3*n),found="G"..(1578+3*n),
+       k="island_i"..(560+n),on=false,plinth=plinth,props=null};
+    st.rtIslandSite=p;
+    return p;
+};
+local parcel=function(p,u){
+    local x=44.5,z=23.134-.113*u,y=p.y+.472+.118*u;
+    prop(p.props.cloth,x,y,z);
+    prop(p.props.find,x,y,z);
+};
+local field=function(st,p){
+    if(p.plinth && st.rtEnvironmentKit){
+        // The old item and lacquer stand share one baked mesh. Do not
+        // duplicate it underneath the working stand and the loose item.
+        foreach(row in st.rtEnvironmentKit.storyPlacements)
+            if(row[1] && row[1][0].lvar==p.take)visible(row[0],false);
+    }
+    if(st.rtForestRoad && st.rtForestRoad.owner && st.rtForestRoad.dir["islandPickup"])return;
+    if(!active(p)){
+        if(p.props && p.on)foreach(k,b in p.props)visible(b,false);
+        p.on=false;
+        return;
+    }
+    if(!p.props)p.props={find=add(st,p.k),cloth=add(st,"island_cloth"),
+                        base=add(st,p.plinth?"island_stand":"island_creel")};
+    if(!p.on || !p.props.find.visible){
+        prop(p.props.base,44.5,p.y,23.5);parcel(p,0.);p.on=true;
+    }
+};
+local direct=function(q,put,ease){
+    local d=q.dir,p=d.site,i=d.index;
+    local reach=q.key=="reach";
+    local f=reach?115.*m.unit((q.ms-128.)/3506.):115.+72.*m.unit(q.ms/2171.);
+    local u=ease((f-116.)/39.),down=ease((f-12.)/75.);
+    put(q.cast.lead,44.5,p.y-(i==0?.0015:0.),22.678-(i==6?.116:0.),0.,q.bank.lift,188.*i+f);
+    prop(p.props.base,44.5,p.y,23.5);parcel(p,u);
+    if(reach && p.k=="island_i563")
+        q.aim=[44.5,p.y+.829-.277*down,22.851,1.322-.524*down,96.,29.];
+    else if(reach && p.k=="island_i564")
+        q.aim=[44.5,p.y+.777-.252*down,22.93,1.279-.395*down,-72.,51.];
+    else if(reach && (p.k=="island_i568" || p.k=="island_i569"))
+        q.aim=[44.5,p.y+.829-.277*down,23.01,1.575-.546*down,-111.,30.];
+    else if(reach)q.aim=[44.5,p.y+.829-.277*down,23.01,1.575-.546*down,103.,32.];
+    else q.aim=[44.5,p.y+.509+.127*u,23.132-.113*u,
+                p.k=="island_i569"?.42:.678,-139.,54.];
+};
+
+// The first three island maps use the stock renderer. Build the small
+// road cast locally on these, too, without inventing an EnvironmentKit.
+local prepare=function(st,d){
+    if(!st.rtRoadSets)st.rtRoadSets={};
+    if(st.rtRoadSets[d.slot])return true;
+    local q={owner=null,dir=d,key="",ms=0.,clock=0.,frames=0,cast={},props={},visible={},party=null,
+             bank={},was=true,aim=null};
+    foreach(k,v in d.motion){
+        local data=::getMotionData(::getResource("/resource/"..v..".mot"));
+        if(!data)return false;
+        q.bank[k]<-data;
+    }
+    foreach(k,v in d.roles){
+        local pc=v.startsWith("P")?::rpgstat.playermap[v]:null;
+        local b=pc?r.createNativeChara(pc.data,pc):r.createNativeChara({mdlid=v});
+        if(!b || !b["nativeBody"])return false;
+        b.b3body=null;b.anime2({id="stand"});b.setVisible(false);
+        q.cast[k]<-b;
+    }
+    foreach(k,b in q.cast)st.scn.addObject(b);
+    if(d["islandPickup"])q.props=d.site.props;
+    else foreach(k in d.props)q.props[k]<-add(st,d.prefix..(d["mesh"]?d.mesh(k):k));
+    st.rtRoadSets[d.slot]<-q;
+    return true;
+};
+r.islandRoad<-function(st,id,d,k,limits,first){
+    if(!st || st!=::rpgstage || !st.scn || !st.mainevent || st.mainevent!=st.getEvent(id) || st.battle)return;
+    if(first && !prepare(st,d))return;
+    r.holdRoadVisit(st,id,d,k,limits,first);
+};
+r.islandFind<-function(k){
+    local st=::rpgstage;
+    if(!st || !(st.mapid in floors) || !st.player3d || !st.mainevent || st.battle)return;
+    local p=site(st);
+    if(k!="reach"){
+        local q=st.rtForestRoad;
+        if(q && q.dir["islandPickup"])r.islandRoad(st,p.id,q.dir,k,holds,false);
+        return;
+    }
+    local lead=::rpgstat.members.find(@(a)a);
+    if(!lead || !active(p))return;
+    local i=int(lead.dataid.slice(1))-100;
+    if(i<0 || i>=8)return;
+    field(st,p);
+    local d={slot="islandFind"..lead.dataid,site=p,islandPickup=true,index=i,
+        roles={lead=lead.dataid},motion={lift="native_environment/island_lift"},cover=[],direct=direct};
+    r.islandRoad(st,p.id,d,k,holds,true);
+};
+::RPGStage.rtIslandSite<-null;
+::RPGStage.beforeIslandFind<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeIslandFind(dt);
+    if(mapid in floors && scn && player3d && !this["battle"])field(this,site(this));
+};

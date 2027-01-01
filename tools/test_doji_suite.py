@@ -91,10 +91,15 @@ class Suite(unittest.TestCase):
         self.assertEqual(cp.continuation("M507", cmds[17:]), 1237)
 
     def test_original_pages(self):
-        # Removing only the new guard and guest directions must recover the original events byte for byte after canonical JSON encoding.
+        # Project the guarded reply, guest directions and later duel hint back
+        # to the original events without weakening the canonical digest.
+        import iaijutsu_advice
         events = deepcopy(self.e)
         cmds = scene(events["#13#"])
         cmds[9] = cmds[9]["cmdblocks"][0][0]
+        self.assertEqual(cmds[12]["text"], iaijutsu_advice.CHALLENGE)
+        original, = (cmd for cmd in g.S04_CR4 if cmd.get("cmd") == "cmd_showmsg" and voice(cmd) == "1520337134")
+        cmds[12]["text"] = original["text"]
         hint = events["#15#"]
         hint["reqs0"] = None
         hint["page"] = hint["page"][:2]
