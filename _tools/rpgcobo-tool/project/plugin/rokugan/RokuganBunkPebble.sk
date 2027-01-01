@@ -1,0 +1,98 @@
+// The false stone stays on the futon. The jade changes hands only on the
+// original I150 branch, before the event removes it from the inventory.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="bunkPebble",prefix="",roles={lion="P103"},cover=[3,5],
+    props=["relic_stone","bath_jade","bunk_black","bunk_cover","bunk_marks","sleeve_linen"],
+    motion={watch="native_environment/quiet_sleeve",hojiki="native_environment/bunk_hojiki",
+        exchange="native_environment/bunk_exchange",kneel="native_environment/chapel_rite"}};
+local holds={bunk=2554.,dream=2014.,give=2052.,no=854.,hands=2175.,wound=2371.,back=1577.,
+    morning=2847.,open=3123.,fear=1584.,gone=1854.,hear=2330.,since=1232.,cut=1819.,green=2652.,
+    swap=6117.,yours=1848.,cold=1203.,jade=1522.,keep=1966.,knife=1579.,spear=1925.,
+    go=4120.,bowl=2029.,play=1646.,always=1504.};
+local first={bunk=true,dream=true,give=true,no=true,hands=true,wound=true,back=true};
+local bedside={morning=true,open=true,fear=true,gone=true,hear=true,since=true,cut=true};
+local lens=function(q,id){
+    if(q["lens"]==id)return;
+    q.lens<-id;
+    if(q.ms<=0.)return;
+    local st=::rpgstage,p=st.player3d.pos,v=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=113,easing=2});
+};
+local seated=function(q,put,ease,b){
+    local k=q.key,t=q.ms;
+    local f=k=="bunk"?m.unit(t/2430.)*21.:k=="dream"?21.+m.unit(t/1830.)*17.:
+        k=="give"?38.+37.*ease((t-90.)/1430.):75.;
+    put(b,4.53,1.552,9.065,Math.PI,q.bank.hojiki,f);
+    r.fordProp(q.props.relic_stone,4.559,1.9368,8.823);
+    local a=r.lionPortrait(q,"elder","EP560");
+    if(a){
+        local turn=k=="wound"?m.unit((t-116.)/1524.):k=="back"?1.:0.;
+        put(a,3.663,1.005,8.366,1.081,q.bank.watch,81.+46.*turn);
+        r.fordProp(q.props.sleeve_linen,3.663,a.pos.y,8.366,1.081);
+    }
+    put(q.cast.lion,5.514,1.001,8.182,-.857);
+    if(k=="bunk"){
+        q.aim=t<1288.?[4.598,1.934,8.825,.174,8.,40.]:[4.508,1.936,8.772,1.672,2.,19.];
+        lens(q,t<1288.?"hand":"brothers");
+    }else if(k=="dream" || k=="give")q.aim=[4.53,2.102,8.955,.705,11.,13.];
+    else if(k=="wound")q.aim=[3.754,1.946,8.388,1.087,-54.,12.];
+    else q.aim=[4.935,1.945,8.575,1.188,11.,19.];
+};
+local palm=[4.918,1.7828,9.490],jade=[4.918,1.791,9.490];
+local pebble=[4.864,1.7902,9.267],black=[4.864,1.786,9.205],cuff=[5.083,1.785,9.302];
+local place=function(o,v){r.fordProp(o,v[0],v[1],v[2]);};
+local pass=function(o,a,b,h,t,ease){
+    local s=ease(t);
+    r.fordProp(o,a[0]+s*(b[0]-a[0]),a[1]+s*(b[1]-a[1])+h*Math.sin(Math.PI*s),
+        a[2]+s*(b[2]-a[2]));
+};
+local settle=function(q,put,ease,b){
+    local k=q.key,t=q.ms;
+    if(k=="morning")q.received<-false;
+    if(k=="swap")q.received=true;
+    local kneel=k=="morning"?126.:k=="open"?126.-53.*ease((t-119.)/1498.):73.;
+    local rise=k=="cut"?ease((t-79.)/1506.):bedside[k]?0.:1.;
+    local hand=k=="green"?104.+27.*ease((t-214.)/1430.):k=="swap"?131.+55.*ease((t-4378.)/1240.):
+        q.received?186.:bedside[k]?76.+28.*rise:131.;
+    local f=k=="swap"?m.unit((t-102.)/5747.)*135.:k=="go"?135.+83.*m.unit((t-94.)/3768.):0.;
+    if(k=="keep")f=m.unit((t-58.)/1720.)*55.;
+    local l=b.animlayers.layers[0];
+    if(l && l.id=="sleep")l.id="rt_magonojo";
+    put(b,4.614,1.538,9.331,Math.PI,q.bank.hojiki,hand);
+    if(k=="morning" || (k=="open" && t<1190.))b.animlayers.layers[0].id="sleep";
+    local x=5.309-.069*rise;
+    if(k=="cut")kneel+=32.*rise;
+    if(rise==1.)put(q.cast.lion,x,1.001,9.308,-Math.PI*.5,q.bank.exchange,f);
+    else put(q.cast.lion,x,1.001,9.308,-Math.PI*.5,q.bank.kneel,kneel);
+    r.fordProp(q.props.bunk_cover,0.,0.,0.);
+    r.fordProp(q.props.bunk_marks,4.614,1.538,9.331);
+    if(k=="swap" || k=="keep")pass(q.props.relic_stone,palm,pebble,.108,(f-23.)/27.,ease);
+    else place(q.props.relic_stone,(bedside[k] || k=="green")?palm:pebble);
+    if(q.received && (k!="swap" || f>=76.))
+        pass(q.props.bath_jade,cuff,jade,.121,k=="swap"?(f-81.)/26.:1.,ease);
+    if((k=="go" && f>=155.) || k=="bowl" || k=="play" || k=="always")
+        pass(q.props.bunk_black,cuff,black,.125,k=="go"?(f-160.)/28.:1.,ease);
+    if(k=="morning"){
+        q.aim=t<1394.?[4.62,1.755,9.262,1.058,-47.,56.]:[4.912,1.766,9.531,.293,-17.,61.];
+        lens(q,t<1394.?"cot":"marks");
+    }else if(k=="open"){
+        q.aim=t<916.?[4.952,1.789,9.553,1.106,-7.,21.]:[4.638,1.752,9.688,.411,-63.,42.];
+        lens(q,t<916.?"knees":"eyes");
+    }else if(k=="fear" || k=="hear" || k=="cold" || k=="play")
+        q.aim=[4.638,1.752,9.688,.488,-63.,42.];
+    else if(k=="cut" || k=="green")q.aim=[4.921,1.781,9.492,.253,-14.,69.];
+    else if(k=="swap" || k=="keep" || k=="go" || k=="bowl")
+        q.aim=[4.954,1.811,9.36,.484,8.,66.];
+    else q.aim=[4.917,1.799,9.532,.873,-11.,32.];
+};
+d.direct<-function(q,put,ease){
+    local b=r.lionPortrait(q,"hojiki","EP556");
+    if(!b)return;
+    if(first[q.key])seated(q,put,ease,b);
+    else settle(q,put,ease,b);
+    r.roadSpeaker(q);
+};
+r.bunkPebble<-function(k){
+    r.scoutVisit(::rpgstage,4,d,k,holds,k=="bunk" || k=="morning");
+};

@@ -288,6 +288,10 @@
 	// guest wing must not redirect the main compass away from the barracks.
 	if( ::rpgvar["G1227"] == 37 && ::rpgvar["G444"] && ::rpgvar["G463"] &&
 		!::rpgvar["G468"] && ("M245" in road.dist)) return ["M245", 5.0, 8.5];
+	// Once Hiruto grants the truce ride, follow the shrine road to the
+	// Kamatori meeting even if Yachiko's optional clue is still available.
+	if( ::rpgvar["G1227"] == 41 && ::rpgvar["G467"] &&
+		!::rpgvar["G479"] && ("M253" in road.dist)) return ["M253", 8.0, 6.5];
     if(pid=="P102" && ::rpgvar["G710"] && !::rpgvar["G711"] && ("M306" in road.dist)){
         local v=::rpgvar;
         if(cur=="M305") return ["M305",3.,5.5];

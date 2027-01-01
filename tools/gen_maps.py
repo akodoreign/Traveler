@@ -7885,6 +7885,13 @@ S05_CL1 = cl1("S05", stop_at="> CHOICE") + [choices(
     narrate("Objective: Shiro no Kamatori, east along the shrine road.")]
 
 
+# Keep the recorded delivery of Shizue's two replies on the bunk visit.
+for _reply in S05_CL1:
+    if _reply.get("name") == "Akodo Shizue" and _reply.get("text") in (
+            "No.", "Then you'll help me bring him back."):
+        _reply["emo"] = "determined"
+
+
 # ---- M250 / M251 road_west_phoenix (the shrine road, 2 screens; storyboard F-3: one map for both Ch1s)
 def shrine_spot(ev, x, z, f, after, cold):
     """A despoiled shrine on the road: after the Jade Chains, the lock's temperature (the colder/warmer compass)."""
@@ -8083,8 +8090,8 @@ S07_HOJIKI = [
     say("Hojiki", "I can hear the barracks. The water barrel. Ryuzoji snoring. I couldn't, before. There was always "
                   "someone listening first."),
     sayd("Shizue", "Since when?", "neutral", "think"),
-    say("Hojiki", "Since the raid. The arrow in my side. Somebody stitched it and pressed a stone into the wound for "
-                  "luck. Green. I thought it was jade."),
+    say("Hojiki", "Since the raid. The cut on my palm. I bound a stone into the wrapping, for luck. Green. "
+                  "I thought it was jade."),
     narrate("He opens his hand. A smooth green river pebble, the kind children skip across a pond."),
     if_([{"lvar": "NUM_I150", "op": ">=", "rvar": 1}], [
         narrate("Shizue takes the stone from the bathhouse floor out of her sleeve, real jade, cold and clean, and "
@@ -23887,6 +23894,9 @@ def register(specs, events):
     chapel_cry.stage(mp)
     import guest_wing
     guest_wing.stage(mp)
+    import bunk_pebble, hojiki_watch
+    bunk_pebble.stage(mp)
+    hojiki_watch.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

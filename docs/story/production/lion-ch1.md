@@ -146,7 +146,7 @@ SHIBA ASHIMITA: You get used to it. (beat) No. You don't.
 
 ## S05 — A Good Man, Technically Guilty
 MAP: `hiruto_castle` (barracks) · TRIGGER: clues_found ≥ 5
-(Hojiki sits on his bunk, the illusioned pebble in his hand. His brother RYUZOJI hovers, guilty.)
+(Hojiki sits on his bunk, the pebble he took for jade in his hand. His brother RYUZOJI hovers, guilty.)
 AKODO HOJIKI: I dream every night of killing an old man I've never met. Then I wake, and the dream is true.
 AKODO HOJIKI: If my hands did it, then I did it. Let the Phoenix have me.
 SHIZUE: No.

@@ -1,0 +1,25 @@
+// The test-only probes below restore their inputs in the same frame.
+local s=::rpgstage,v=::rpgvar,r=::Rokugan,road=r.mkRoad(s.mapid);
+local goal=function(name,story=false){
+    local g=r.mkGoal(s.mapid,road,story);
+    printf("[TRUCE-ROAD] %S %S %.1f %.1f\n",name,g?g[0]:"none",g?g[1]:0.,g?g[2]:0.);
+};
+local lead=::rpgstat.members.find(@(a)a).dataid;
+printf("[TRUCE-PLAYER] %S %S D%d J%d N%d G%d%d%d%d I%d\n",s.mapid,lead,
+    s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1,int(v.G1227),int(v.G453),
+    int(!!v.G452),int(!!v.G467),int(!!v.G479),int(!!v.G470),::rpgstat.countItems("I152",false));
+if(s.mapid=="M246" && !v.G452){
+    goal("travel");
+    local j=v.G1227,h=v.G468,e=v.G467,k=v.G1244,d=v.G479;
+    v.G1227=37;v.G468=false;v.G467=false;
+    goal("barracks");
+    v.G468=h;v.G1227=j;
+    goal("early");
+    v.G467=e;v.G479=true;
+    goal("met");
+    v.G479=d;v.G1244=8;
+    goal("job");
+    goal("story",true);
+    v.G1244=k;
+    printf("[TRUCE-GUIDE] %S\n",r.journalMainText());
+}else if(s.mapid=="M246")goal("sixth");

@@ -560618,7 +560618,13 @@
             "moveaction": "stop",
             "movespd": 0,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "\treturn ::rpgvar.G468 && ::rpgvar.G469 && !::rpgvar.G487 && !::rpgvar.G486 && !::rpgvar.G1668;",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 0
           }
@@ -560946,7 +560952,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G468",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 2
           },
@@ -560956,11 +560968,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"bunk\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Akodo Hojiki sits on his bunk, the pebble he took for jade in his hand. His brother Akodo Ryuzoji hovers, guilty.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"dream\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -560970,11 +560992,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"give\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Akodo Hojiki",
                 "text": "If my hands did it, then I did it. Let the Phoenix have me.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"no\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -560983,6 +561015,11 @@
                 "name": "Akodo Shizue",
                 "text": "No.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"hands\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -560994,11 +561031,21 @@
                 "zoom": true
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"wound\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Akodo Ryuzoji",
                 "text": "It should have been me on that raid! I hid a wound to stay home! He went in my place!",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"back\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561007,6 +561054,11 @@
                 "name": "Akodo Shizue",
                 "text": "Then you'll help me bring him back.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -561020,6 +561072,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"summon\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Isawa Kamasari",
@@ -561027,14 +561084,29 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"chains\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Akodo Hojiki goes to the Phoenix guest wing in chains, and does not argue.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"guard\");",
+                      "desc": "SCRIPT"
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
@@ -561043,11 +561115,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"smile\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Isawa Kamasari is furious. Miya Yachiko smiles, a little too much.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.custody(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -561072,6 +561154,11 @@
                 "rvar": true
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.custody(\"truce\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -561079,11 +561166,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.custody(\"east\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Objective: Shiro no Kamatori, east along the shrine road.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.custody(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -561134,6 +561231,11 @@
                 "lvar": "G468",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "\treturn ::rpgvar.G468 && ::rpgvar.G469 && !::rpgvar.G487 && !::rpgvar.G486 && !::rpgvar.G1668;",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -561168,11 +561270,21 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"morning\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The barracks, the morning after the binding. Akodo Hojiki lies on the end futon under two blankets. The chains are gone from his wrists. The marks aren't.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"open\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561182,11 +561294,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"fear\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Shizue-sama. ...Is it still in me?",
                 "name": "Akodo Hojiki",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"gone\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561198,11 +561320,21 @@
                 "act": "seiza"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"hear\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "I can hear the barracks. The water barrel. Ryuzoji snoring. I couldn't, before. There was always someone listening first.",
                 "name": "Akodo Hojiki",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"since\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561214,11 +561346,21 @@
                 "act": "think"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"cut\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Since the raid. The cut on my palm. I bound a stone into the wrapping, for luck. Green. I thought it was jade.",
                 "name": "Akodo Hojiki",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"green\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561239,11 +561381,21 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.bunkPebble(\"swap\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Shizue takes the stone from the bathhouse floor out of her sleeve, real jade, cold and clean, and closes his fingers round it instead.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.bunkPebble(\"yours\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -561255,11 +561407,21 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.bunkPebble(\"cold\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "...It's cold.",
                       "name": "Akodo Hojiki",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.bunkPebble(\"jade\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -561286,6 +561448,11 @@
                   ],
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.bunkPebble(\"keep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Keep the pebble. Look at it when you need to remember you weren't the one choosing.",
@@ -561298,11 +561465,21 @@
                 ]
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"knife\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Lord Hiruto will want it made right. A clean knife would be tidy.",
                 "name": "Akodo Hojiki",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"spear\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561313,11 +561490,21 @@
                 "emo": "neutral"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"go\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "She takes a black stone from her uncle's go set and lays it on the blanket beside the pebble.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"bowl\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561329,11 +561516,21 @@
                 "zoom": true
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"play\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "...Then play me somewhere useful, Shizue-sama.",
                 "name": "Akodo Hojiki",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"always\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -561343,6 +561540,11 @@
                 "uiclose": 2,
                 "emo": "happy",
                 "act": "nod"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.bunkPebble(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -1385821,6 +1386023,70 @@
         "reqs0": null,
         "role": "light",
         "spawndist": 5
+      },
+      "#82#": {
+        "col": 0,
+        "flags": 1,
+        "mdlid": "EP556",
+        "name": "*custom-82",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "Akodo Hojiki",
+                "text": "Whatever you find, Shizue-sama. I'd rather know.",
+                "uiclose": 2
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G468",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G469",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G487",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G486",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1668",
+                "op": "==",
+                "rvar": false
+              }
+            ],
+            "standani": null,
+            "trigger": 2
+          }
+        ],
+        "pos": [
+          29,
+          2,
+          18,
+          2
+        ],
+        "reqs0": null,
+        "role": "custom",
+        "spawndist": 1
       }
     },
     "exitmap": {

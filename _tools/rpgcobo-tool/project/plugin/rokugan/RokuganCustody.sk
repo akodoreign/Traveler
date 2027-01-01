@@ -1,0 +1,132 @@
+// Show where Hojiki goes, then the shared grant of a truce ride.
+// No custody, objective or party state is written here.
+local r=::Rokugan,m=r.roadMotion;
+local models={bed="m245_rs1_room",rails="mini_room_m245",
+    wing="m246_rs1_room",screens="mini_room_m246",iron="hojiki_cuffs",
+    hall="m248_rs1_room",hallwall="mini_room_m248",dais="field_hiruto_dais",
+    sign="scorp2_b_lion_hiruto_courtyard_hall"};
+local d={slot="custody",prefix="",roles={lion="P103"},cover=[3,5],
+    motion={walk="native_environment/hojiki_guard",family="native_environment/lion_hall",
+        answer="native_environment/guest_answer"},
+    props=["bed","rails","wing","screens","iron","hall","hallwall","dais","sign"],
+    mesh=@(k)models[k] || "field_hiruto_mat"};
+local places=[5.75,8.75,14.75,17.75];
+foreach(i,x in places)d.props.append("floor"..i);
+local holds={summon=1520.,chains=3210.,guard=2235.,smile=2394.,truce=2740.,east=2394.};
+
+local piece=function(o,x,y,z,h=0.,size=1.){
+    o.scale(size,size,size);
+    r.fordProp(o,x,y,z,h);
+};
+local dress=function(a,put,x,y,z,h,bank,f,role="stand"){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=role){
+        if(l)l.locked=0;
+        l=a.anime2({id=role});
+        if(l)l.id=role;
+    }
+    put(a,x,y,z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    if(!l)return;
+    l.animating=false;l.partsmap=bank.partsmap;l.frametime=f;l.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+d.releaseCourt<-function(q){
+    foreach(k,b in q.cast){
+        if(!b || !b.alive || !b["animlayers"])continue;
+        local l=b.animlayers.layers[0];
+        if(l)l.locked=0;
+        b.anime2({id="stand"});
+    }
+};
+local truce=function(q,put,ease){
+    local lord=r.lionPortrait(q,"lord","EP311");
+    local escort=r.lionPortrait(q,"escort","EP318");
+    if(!lord || !escort)return;
+    local p=q.props;
+    piece(p.hall,0.,18.,0.);
+    piece(p.hallwall,0.,18.,0.);
+    piece(p.sign,11.5,19.02,11.25,Math.PI,.094);
+    piece(p.dais,11.,19.,9.5);
+    foreach(i,x in places)piece(p["floor"..i],x,19.,7.);
+    local leave=q.key=="east",u=m.unit((q.ms-132.)/(holds[q.key]-246.));
+    local nod=leave?1.:u;
+    dress(lord,put,11.,19.5171,9.463,Math.PI,q.bank.family,274.+41.*nod,"think");
+    local turn=leave?ease(u/.36):0.;
+    local walk=leave?m.unit((u-.35)/.65):0.;
+    local n=3.*walk,step=@(t)ease((t-.064)/.86);
+    local dist=.470744*(.48*step(n)+step(n-1.)+.52*step(n-2.));
+    dress(q.cast.lion,put,10.203,19.0006,7.827,.451+1.565*turn,
+        q.bank.answer,leave?0.:71.+50.*u,leave?"stand":"rei");
+    dress(escort,put,11.791,19.0054,7.841-dist,-.442-2.69959*turn,
+        q.bank.answer,leave?122.+51.*walk:71.+50.*u,leave?"stand":"rei");
+    if(leave)q.aim=[11.112,19.908,7.913-.71*dist,2.180,8.,13.];
+    else q.aim=[11.017,20.039,8.345,2.383,-9.,21.];
+};
+// The room tracks the aim each frame but takes the lens only on each cut.
+local reframe=function(q,t,view){
+    q.aim=view;
+    if(q.ms<t){q.reframed<-false;return;}
+    if(q.reframed)return;
+    q.reframed=true;
+    local st=::rpgstage,at=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
+        dpos=[view[0]-at.x,view[1]-at.y-.9,view[2]-at.z],fade=406,easing=2});
+};
+local bound=function(q,put,ease){
+    local prince=r.lionPortrait(q,"prince","EP557");
+    local prisoner=r.lionPortrait(q,"prisoner","EP556");
+    if(!prince || !prisoner)return;
+    local p=q.props;
+    piece(p.wing,0.,18.,0.);
+    piece(p.screens,0.,18.,0.);
+    local call=q.key=="summon",u=m.unit((q.ms-110.)/(holds[q.key]-260.));
+    dress(prince,put,10.571,19.0054,9.274,-1.293,q.bank.answer,call?u*44.:0.,"guard");
+    local n=call?0.:4.*m.unit((q.ms-618.)/2374.);
+    local step=@(t)ease((t-.06)/.88);
+    local x=8.648+.5*(.253*step(n)+.547*step(n-1.)+.603*step(n-2.)+.309*step(n-3.));
+    dress(prisoner,put,x,19.0049,9.774,Math.HPI,q.bank.walk,17.*n,"think");
+    local a=m.joint(prisoner,"handF"),b=m.joint(prisoner,"handN");
+    piece(p.iron,.5*(a.x+b.x),.5*(a.y+b.y),.5*(a.z+b.z),Math.HPI,.03125);
+    if(call)q.aim=[10.503,20.107,9.379,.787,51.,11.];
+    else reframe(q,880.,q.ms<880.?[x+.198,19.800,9.774,.391,-78.,7.]:
+                                  [x+.36,19.788,9.632,1.602,-14.,13.]);
+};
+local watched=function(q,put,ease){
+    local prince=r.lionPortrait(q,"prince","EP557");
+    local prisoner=r.lionPortrait(q,"prisoner","EP556");
+    local soldier=r.lionPortrait(q,"soldier","EP1148");
+    local court=r.lionPortrait(q,"court","EP321");
+    if(!prince || !prisoner || !soldier || !court)return;
+    local p=q.props;
+    piece(p.bed,0.,18.,0.);
+    piece(p.rails,0.,18.,0.);
+    local response=q.key=="smile",u=m.unit((q.ms-79.)/(holds[q.key]-224.));
+    dress(prisoner,put,5.50,19.0049,9.254,2.57,q.bank.answer,385.,"think");
+    dress(soldier,put,6.17,19.0052,9.087,1.977,q.bank.answer,0.,"guard");
+    dress(prince,put,7.435,19.0054,8.055,-1.072,q.bank.answer,response?44.:44.*u,"guard");
+    dress(court,put,8.137,19.0051,8.160,-1.927,q.bank.answer,response?45.+25.*u:0.,
+            response && q.ms>704.?"laugh":"stand");
+    if(response){
+        local pan=ease((q.ms-279.)/774.);
+        reframe(q,704.,[7.461+.664*pan,20.119+.003*pan,8.075+.086*pan,
+            q.ms<704.?.948:.541,q.ms<704.?28.:36.,10.]);
+    }else q.aim=[6.701,19.862,8.665,2.095,11.,18.];
+};
+d.direct<-function(q,put,ease){
+    if(q.key=="summon" || q.key=="chains")bound(q,put,ease);
+    else if(q.key=="guard" || q.key=="smile")watched(q,put,ease);
+    else truce(q,put,ease);
+    r.roadSpeaker(q);
+};
+r.custody<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M245")return;
+    r.scoutVisit(st,4,d,k,holds,k=="summon" || k=="guard" || k=="truce");
+};

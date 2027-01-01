@@ -85,7 +85,19 @@ def launch(*a, **k):
         time.sleep(1)
 
 
-def _launch(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True, hidden=False, laptop=False, mini=None):
+def _launch(*args, **kwargs):
+    # Scene fixtures also call _launch directly to stay in the same folder
+    # as their save. Two clients can both observe an idle engine before
+    # either starts. Reserve this folder through capture and conversion.
+    import hashlib
+    import onlyone
+    folder = os.path.normcase(os.path.realpath(TOOL))
+    key = hashlib.sha256(os.fsencode(folder)).hexdigest()[:24]
+    with onlyone.lock("bot_" + key):
+        return _run_bot(*args, **kwargs)
+
+
+def _run_bot(name, mid, bx, bz, lines, vars_="", lv="9", party="", choice="", secs=240.0, quiet=False, lead="", extra=None, fast=True, hidden=False, laptop=False, mini=None):
     """Run the bot with raw step lines from built block bx, bz on map mid. Returns the log lines kept."""
     out = os.path.join(HERE, "..", "_art", "preview", "bot", name)
     os.makedirs(out, exist_ok=True)

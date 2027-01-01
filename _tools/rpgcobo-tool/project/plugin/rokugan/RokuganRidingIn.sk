@@ -19,7 +19,8 @@ r.scoutVisit<-function(st,id,d,key,holds,first){
     if(!st || st!=::rpgstage || st.battle || !venues[st.mapid] ||
         !st.mainevent || st.mainevent!=st.getEvent(id))return;
     if(venues[st.mapid].indexOf(id)<0 &&
-        !(d.slot=="chapelCry" && st.mapid=="M243" && id==7))return;
+        !(d.slot=="chapelCry" && st.mapid=="M243" && id==7) &&
+        !(st.mapid=="M245" && id==4 && (d.slot=="bunkPebble" || d.slot=="custody")))return;
     if(st.mapid=="M242"){
         r.embassyVisit(st,id,d,key,holds,first);
         return;

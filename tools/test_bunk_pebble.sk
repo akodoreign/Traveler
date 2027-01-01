@@ -1,0 +1,65 @@
+// Read-only scene checks. The jade setup and deliberate interruption are
+// confined to the distinct bedside fixtures.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtbunk_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local count=@()::rpgstat.countItems("I150",false);
+if(!r["watchBunk"]){
+    r.watchBunk<-true;
+    if(tag.endsWith("_real") || tag.endsWith("_cut")){
+        ::rpgstat.addItem(::RPGObject.create("I150"));
+        if(tag.endsWith("_real"))::rpgstat.addItem(::RPGObject.create("I150"));
+    }
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    newthread().start(@(){
+        local marks={bunk=[591,2039],dream=[1090],give=[1582],no=[531],hands=[769],
+            wound=[1089,1890],back=[906],morning=[715,2258],open=[496,2382],
+            fear=[713],gone=[961],hear=[1179],since=[738],cut=[1341],green=[612,2144],
+            swap=[1000,2231,3453,4629,5472],yours=[974],cold=[714],jade=[1127],
+            keep=[914,1831],knife=[831],spear=[991],go=[1213,1968,2641,3328],bowl=[1139],
+            play=[796],always=[862]};
+        local seen={},last=null;
+        for(local n=0;n<17000;n++){
+            sleep(16);
+            if(last && !last.owner){
+                local visible=0;
+                foreach(a in [last.props,last.cast])foreach(k,b in a)if(b.visible)visible++;
+                printf("[BUNK-OUT] V%d P%d T%S\n",visible,int(!!last.party),team());
+                last=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="bunkPebble")continue;
+            last=q;
+            foreach(at in marks[q.key]){
+                local shot=q.key..at;
+                if(seen[shot] || q.ms<at)continue;
+                seen[shot]<-true;
+                local a=q.cast,p=q.props,e=q.owner,shown=0;
+                foreach(k,b in a)if(b.visible)shown++;
+                local own=e==st.mainevent && e==st.getEvent(4) && !st.player3d.visible && !st.screenfx.color;
+                foreach(id in [3,5]){
+                    local o=r.roadMotion.actor(st,id);
+                    if(o && o.alive && o.visible)own=false;
+                }
+                local eyes=a.hojiki.faceTake;
+                printf("[BUNK-SHOT] %S A%d R%d J%d B%d Q%d M%d H%d E%d I%d T%S\n",shot,shown,
+                    int(!!p.relic_stone.visible),int(!!p.bath_jade.visible),int(!!p.bunk_black.visible),
+                    int(!!p.bunk_cover.visible),int(!!p.bunk_marks.visible),int(own),
+                    eyes?int(eyes.last):-1,count(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..shot..".raw");
+                if((tag.endsWith("_cut") && shot=="swap3453") ||
+                   (tag.endsWith("_before") && shot=="wound1089")){
+                    r.forestRoad("end");
+                    printf("[BUNK-CUT] C%d H%d\n",int(!q.owner && !q.party),int(st.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local free=!s.rtScoutSlot && !s.rtEmbassySlot && s.player3d.visible && !s.screenfx.color &&
+    (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[BUNK] %S D%d G%d%d%d I%d F%d T%S\n",s.mapid,dst,int(!!v.G468),int(!!v.G469),int(!!v.G1668),count(),int(free),team());
