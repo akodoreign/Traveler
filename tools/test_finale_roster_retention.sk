@@ -60,11 +60,28 @@ if(st.mapid=="M903" && tag=="masks"){
     excluded("empty");
     foreach(i,p in initial) m[i]=p;
     printf("[RETAIN] guards complete\n");
-}else if(st.mapid=="M903" && tag=="again"){
+}else if(st.mapid=="M903" && (tag=="again" || tag=="onsite")){
     r.fJoinAll();
     local a=m[1];
     m[1]=m[7]; m[7]=a;
     r.fitParty();
+    if(tag=="onsite"){
+        // Capture the actual save UI boundary. The bot skips the slot picker.
+        local file=::arguments[::arguments.indexOf("-rtretaindata")+1];
+        ::RPGStageEventRunner._rtRetainUI <- ::RPGStageEventRunner.showUI;
+        ::RPGStageEventRunner.showUI <- function(cmd){
+            if(cmd["key"]=="menu_save"){
+                local stage=::rpgstage, u=::rpgvar;
+                if(stage.mapid!="M151" || !u.G1801 || (u.G1398||0)!=0)throw "Unexpected marker checkpoint";
+                ::rpgstat.stagemap[stage.mapid] <- stage.getSnapshot();
+                ::rpgstat.mapid=stage.mapid;
+                ::rpgstat.savetime=Date.currentTime();
+                FileRef(file).save(ObjectOutput.encode(::rpgstat));
+                printf("[RETAIN-SAVE] M151\n");
+            }
+            return this._rtRetainUI(cmd);
+        };
+    }
 }else if(st.mapid=="M151" && tag=="saved"){
     // Reproduce the old marker save before selecting the finale again.
     if(r.partyCount()!=1 || m[0]!=pool["P104"]) throw "Unexpected old party";
@@ -77,7 +94,9 @@ if(st.mapid=="M903" && tag=="masks"){
     v["G1398"]=0;
     printf("[RETAIN] saved M151\n");
 }
-if(st.mapid=="M120"){
+if(st.mapid=="M151" && (tag=="onsite" || tag=="reload"))
+    printf("[RETAIN-HERE] M151 G1398=%d\n",int(v.G1398||0));
+if(st.mapid=="M120" || (st.mapid=="M151" && (tag=="onsite" || tag=="reload"))){
     local mismatch=false;
     foreach(i,id in ids){
         local p=pool[id], k=m.indexOf(p);

@@ -23519,6 +23519,9 @@ def resume_pass(mp):
     old map with the scene already done, so the move never happens. Every such save choice is wrapped: G1398 = the
     move's number while the choice is open (so a save taken there carries it), 0 after. RokuganField resumeTick
     finishes the move after such a load. Writes RokuganResumeData.sk."""
+    # Number the original save continuations before adding stationary return saves.
+    import hoshi_return
+    hoshi_return.unstage(mp)
     del RESUME[:]
 
     def first_move(cmds):
@@ -23567,6 +23570,7 @@ def resume_pass(mp):
                                          if d.get("pos") else "evid = %s" % json.dumps(d.get("evid")))
                 for d in RESUME))
     write_text_locked(out, text)            # (2026-11-28: "Invalid argument" while another process held the file)
+    hoshi_return.stage(mp)
     print("resume: %d save-then-move scenes" % len(RESUME))
 
 

@@ -6,6 +6,7 @@ import re
 import sys
 import unittest
 import uuid
+import hoshi_return
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,7 +14,7 @@ PROJECT = ROOT / "_tools/rpgcobo-tool/project"
 OUT = ROOT / "_art/preview/bot"
 TRACE = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
 FIRST = ("hoshi", "alternate")
-CASES = ("masks", *FIRST, "again", "saved", "resume")
+CASES = ("masks", *FIRST, "again", "saved", "resume", "onsite", "reload")
 MARKERS = ((151, 89, 286), (509, 106, 434), (529, 103, 830), (273, 94, 573),
            (297, 95, 698), (379, 97, 953), (413, 83, 1031), (438, 102, 1154))
 CODAS = ((140, 11, 101), (200, 17, 102), (528, 12, 103), (242, 25, 104),
@@ -135,21 +136,30 @@ def engine(case):
     packet = Path("tmp") / ("retain_" + uuid.uuid4().hex + ".bin")
     if case not in FIRST:
         flags.append("G1234")
-    if case in ("masks", "again"):
+    if case in ("masks", "again", "onsite"):
         flags += ["G1800", "G1801", "G1363"]
-    if case == "saved":
+    if case in ("saved", "onsite"):
         args.append("retaindata " + packet.as_posix())
-    if case in (*FIRST, "again", "saved"):
+    if case in (*FIRST, "again", "saved", "onsite"):
         steps += ["warp M151 84.5 42.9", "wait 6390", "face 84 44", "wait 1460", TRACE]
     if case in (*FIRST, "again"):
-        choice = "1,8"
+        choice = "1" if case == "again" else "1,8"
         steps += ["hold z 216", "until G1177 6400", "wait 1140"]
-    if case == "resume":
-        choice = "8"
-        data = (OUT / "retain_saved/state.bin").read_bytes()
+    if case == "onsite":
+        # Decline travel. No selector or transfer should interrupt the second Check.
+        choice = "2,0"
+        steps += ["hold z 216", "until G1177 6400", "wait 2440", TRACE,
+                  "face 84 44", "wait 620", "hold z 216", "wait 3520", TRACE]
+    if case in ("resume", "reload"):
+        if case == "resume":
+            choice = "0"
+        source = "retain_saved" if case == "resume" else "retain_onsite"
+        data = (OUT / source / "state.bin").read_bytes()
         assert len(data) > 1024
         flags = ["G000"]
         steps = ["wait 4200"]
+        if case == "reload":
+            steps += ["untilmap M151 32000", "wait 3160", TRACE]
         folder = Path(playbot.TOOL) / "savedata"
         folder.mkdir(exist_ok=True)
         slot = next(folder/f"save{n:03d}.bin" for n in range(90, 97) if not (folder/f"save{n:03d}.bin").exists())
@@ -160,10 +170,10 @@ def engine(case):
         steps += ["untilmap M120 47000", "wait 2950", TRACE]
     try:
         _, late = playbot._launch(name, "M903", 27.5, 22.5, steps+["wait 1010"],
-            lead={"resume": "", "hoshi": "P100"}.get(case, "P104"), vars_=",".join(flags),
+            lead={"resume": "", "reload": "", "hoshi": "P100"}.get(case, "P104"), vars_=",".join(flags),
             lv="1", choice=choice, extra=args, fast=True, quiet=True, hidden=True, laptop=True, secs=109)
         assert not late
-        if case == "saved":
+        if case in ("saved", "onsite"):
             path = Path(playbot.TOOL) / packet
             b = path.read_bytes()
             assert len(b) > 1024
@@ -189,6 +199,9 @@ def verify(case):
     else:
         assert log.count("You came. All eight of you.") == int(case in FIRST)
         assert log.count("the finale: 8 roads walked") == int(case in FIRST)
+        assert log.count(hoshi_return.HOME) == {"again": 1, "resume": 1, "onsite": 2}.get(case, 0)
+        for line in ("Whose road next?", "Togashi Yosai has asked the travelers"):
+            assert log.count(line) == int(case in FIRST), line
         if case in (*FIRST, "again"):
             assert "[RETAIN-CHECK] D89" in log
         assert log.count("Restored 7 missing travelers") == int(case == "resume")
@@ -196,9 +209,21 @@ def verify(case):
             assert "Resume scene 4 on M151 after save" in log
         if case == "again":
             assert "again M151 G111 B0 N8 P104,P107,P101,P102,P103,P105,P106,P100" in rows
-        order = {"again": "P104,P107,P101,P102,P103,P105,P106,P100",
-                 "hoshi": "P100,P101,P102,P103,P104,P105,P106,P107"}.get(case, "P104,P100,P101,P102,P103,P105,P106,P107")
-        assert f"{case} M120 G111 B0 N8 {order}" in rows, rows
+        if case in ("onsite", "reload"):
+            assert "Resume scene" not in log and "BOT MAP M120" not in log
+            assert "[RETAIN-HERE] M151 G1398=0" in log
+            if case == "onsite":
+                assert log.count("[RETAIN-CHECK] D89") >= 2
+                assert log.count("CHOICE 2: Stay here.") == log.count("CHOICE 0: Save here.") == 1
+                assert "[RETAIN-SAVE] M151" in log
+        place = "M151" if case in ("onsite", "reload") else "M120"
+        if case in ("again", "onsite", "reload"):
+            order = "P104,P107,P101,P102,P103,P105,P106,P100"
+        elif case == "hoshi":
+            order = "P100,P101,P102,P103,P104,P105,P106,P107"
+        else:
+            order = "P104,P100,P101,P102,P103,P105,P106,P107"
+        assert f"{case} {place} G111 B0 N8 {order}" in rows, rows
     print(case, rows[-1], flush=True)
 
 

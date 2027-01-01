@@ -270433,11 +270433,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P100\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P100\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -270470,11 +270580,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -270975,11 +271186,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -341782,11 +342094,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P107\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P107\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -341819,11 +342241,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -342324,11 +342847,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -671911,11 +672535,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P106\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P106\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -671948,11 +672682,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -672453,11 +673288,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -746914,11 +747850,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P104\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P104\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -746951,11 +747997,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -747456,11 +748603,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -948083,11 +949331,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P102\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P102\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -948120,11 +949478,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -948625,11 +950084,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1167739,11 +1169299,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P101\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P101\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -1167776,11 +1169446,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1168281,11 +1170052,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1288460,11 +1290332,127 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P103\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        [
+                          {
+                            "code": "::rpgstage.searchpush = 0;",
+                            "cmd": "cmd_script",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P103\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -1288497,11 +1290485,118 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "code": "::rpgstage.searchpush = 0;",
+                                        "cmd": "cmd_script",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1289002,11 +1291097,118 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "code": "::rpgstage.searchpush = 0;",
+                                        "cmd": "cmd_script",
+                                        "desc": "SCRIPT"
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1592180,11 +1594382,121 @@
                 "rvar": true
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "${::Rokugan.pathEndText(\"P105\")}",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1160",
+                    "op": "==",
+                    "rvar": 0
+                  },
+                  {
+                    "lvar": "G1234",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1235",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1236",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1237",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1238",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1239",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1240",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "pos": {
+                        "left": 340,
+                        "right": 340,
+                        "y": 380
+                      },
+                      "text0": "Save here.",
+                      "text1": "Return to the inn.",
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showui",
+                            "key": "menu_save",
+                            "op": null,
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_mapmove",
+                            "dest": {
+                              "mapid": "M120",
+                              "pos": [
+                                10.5,
+                                null,
+                                6.0,
+                                0.0
+                              ]
+                            },
+                            "remap": true,
+                            "wipe": 1
+                          }
+                        ],
+                        []
+                      ],
+                      "text2": "Stay here."
+                    },
+                    {
+                      "cmd": "cmd_ret"
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "${::Rokugan.pathEndText(\"P105\")}",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "backenable": false,
@@ -1592217,11 +1594529,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,
@@ -1592722,11 +1595135,112 @@
                       "cmdblocks": [
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Whose road next?",
-                            "uiclose": 2
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1801",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1160",
+                                "op": "==",
+                                "rvar": 0
+                              },
+                              {
+                                "lvar": "G1234",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1235",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1236",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1237",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1238",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1239",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1240",
+                                "op": "==",
+                                "rvar": true
+                              },
+                              {
+                                "lvar": "G1241",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "The eight of you can return to the inn in Hoshi-no-Ichi.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_choices",
+                                  "backenable": false,
+                                  "pos": {
+                                    "left": 340,
+                                    "right": 340,
+                                    "y": 380
+                                  },
+                                  "text0": "Return to the inn.",
+                                  "text1": "Stay here.",
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_mapmove",
+                                        "dest": {
+                                          "mapid": "M120",
+                                          "pos": [
+                                            10.5,
+                                            null,
+                                            6.0,
+                                            0.0
+                                          ]
+                                        },
+                                        "remap": true,
+                                        "wipe": 1
+                                      }
+                                    ],
+                                    []
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_ret"
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Whose road next?",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
                           },
                           {
                             "backenable": false,

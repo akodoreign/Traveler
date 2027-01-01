@@ -1,8 +1,13 @@
 """Full reunion and old-save controls. No invincibility, battle substitution or stat edits.
 
-python -B tools/test_eight_encounters.py --engine before 172/75/4 172/75/8 175/61/8
+python -B tools/test_eight_encounters.py --engine watch 176/49/8 176/61/8 176/61/4 170/61/8
+python -B tools/test_eight_encounters.py --inspect watch 176/49/8 176/61/8
+python -B tools/test_eight_encounters.py --engine shrine 159/54/8 160/54/8
+python -B tools/test_eight_encounters.py --engine glade 167/61/8 168/61/8 169/61/8
 Use another label for a retake. All launches are serialized by engine_lock.
+Create _art/preview/eight_encounters/LABEL.stop to finish after the current battle.
 """
+from collections import Counter
 from pathlib import Path
 import json
 import os
@@ -28,6 +33,46 @@ def setup(level, count, typical=False):
         gear = ec.typical_equip(known[0],known[1:],level,gear)
     party = ec.jobs_spec(ec.format_spec(known[0],known[1:],gear),level)
     return party, "G1162=1,G1363=1,G1160=" + ("0" if count==8 else "240")
+
+
+def route(gid):
+    """Set the branch conditions that still affect combat in a direct launch."""
+    flags=[]
+    if 154<=gid<=169:
+        flags.extend(("G1800","G1801","G1172"))
+    if gid==158:
+        flags.append("G050")
+    if gid in (159,160):
+        flags.append("G1210")  # Jinnai and the abbot are inside the stockade.
+    if gid in (160,162):
+        flags.append("G1175")  # Kage holds one flank on both waves.
+    if gid in (167,168,169):
+        flags.extend(("G1190","G1191"))
+        if gid>=168:
+            flags.append("G1192")
+        if gid==169:
+            flags.extend(("G1193","G1196"))
+    if gid==171:
+        flags.extend(("G1618","G507"))
+    if gid in (172,173,175):
+        flags.extend(("G1207","G1801"))
+    if gid==175:
+        flags.extend(("G1045","G1054","G1802"))
+    if gid==176:
+        flags.extend(("G286","G1870","G1871","G1872"))
+    return flags
+
+
+def opening(txt):
+    """The order preview is rolled before the jobs' first-action effects.
+
+    A Scout or Shinobi can catch the enemy unaware. Even the fastest enemy
+    may lose that action, so check executed commands separately from rank.
+    """
+    first=txt.split("[RT] order now:",2)[1]
+    return dict(order=first.splitlines()[0].strip().rstrip(">").split(">"),
+                surprise="[RT] surprise round (" in first,
+                actions=re.findall(r"^EXEC SkillCommand src=(.+?) skill=",first,re.M))
 
 
 def read(log, count):
@@ -57,24 +102,41 @@ def read(log, count):
     roster={name:int(lv) for name,lv in re.findall(r"\[RT\] stat (.+?) LV(\d+) HP",txt) if name in hp}
     adjusted=re.findall(r"\[RT\] reunion (.*)",txt)
     if count==4:assert not adjusted
-    return dict(rounds=turns, outcome="defeat" if "DEFEATED" in txt else "victory",
+    return dict(rounds=turns, opening=opening(txt), outcome="defeat" if "DEFEATED" in txt else "victory",
                 hp=current, initial=capacity, percent=round(100.*current/capacity,1),
                 dead=sum(v[0]==0 for v in hp.values()), party=hp, levels=roster,
                 dealt=dealt, taken=taken, healing=healing, adjustments=adjusted)
 
 
-def run(label, case):
+def inspect(log,gid,level,count):
+    result=read(log,count)
+    assert set(result["levels"].values())=={level},result["levels"]
+    if gid==176:
+        enemy=Counter(result["adjustments"])
+        expected=Counter({"M814 X176 E588 HP8400 AGI275":1,"M814 X176 E589 HP10560 AGI141":2})
+        assert enemy==(expected if count==8 else Counter()),enemy
+        if ec.job_level(level)<10:
+            assert not result["opening"]["surprise"]
+    if gid==170:
+        assert not result["adjustments"],"The other Nest encounter must keep its normal stats."
+    intro=result["opening"]
+    foes=[x for x in intro["actions"] if x not in result["party"]]
+    print(log.stem,result["outcome"],result["rounds"],result["percent"],result["dead"],
+          "surprise" if intro["surprise"] else "regular",foes,flush=True)
+    return result
+
+
+def run(label, case, review=False):
     assert re.fullmatch(r"[A-Za-z0-9_-]+",label)
     gid,level,count = map(int,case.split("/"))
     assert gid in (*range(154,174),175,176)
     args,flags = setup(level,count)
-    if gid in (172,173,175):
-        flags += ",G1207,G1801"
-    if gid==175:
-        flags += ",G1045,G1054,G1802"
-    REPORT.mkdir(exist_ok=True)
+    flags=",".join([flags,*route(gid)])
+    REPORT.mkdir(parents=True,exist_ok=True)
     tag = label + "_" + case.replace("/","_")
     log=REPORT/(tag+".log")
+    if review:
+        return inspect(log,gid,level,count)
     cmd=[str(TOOL/"rpgcobo.exe"),"-testplay","-battle","M001",str(gid),
          "-debuglv",str(level),"-rtauto","-rtfast","-rtvar",flags,"-rt",args]
     config=None
@@ -85,12 +147,32 @@ def run(label, case):
     with log.open("x") as sink:
         proc = engine_lock.launch(cmd,cwd=TOOL,stdout=sink,stderr=subprocess.STDOUT,startupinfo=config)
     tb.wait_end(proc,log,600)
-    result=read(log,count)
-    print(tag,result["outcome"],result["rounds"],result["percent"],result["dead"],flush=True)
+    result=inspect(log,gid,level,count)
     log.with_suffix(".json").write_text(json.dumps(dict(case=case,flags=flags,args=args,**result),indent=2))
 
 
 class CompanionSlots(unittest.TestCase):
+    def test_wave_flags(self):
+        self.assertEqual({i for i in range(154,177) if "G1210" in route(i)},{159,160})
+        self.assertEqual({i for i in range(154,177) if "G1175" in route(i)},{160,162})
+        for gid in (167,168,169):
+            self.assertNotIn(f"G{1192+gid-167}",route(gid))
+        self.assertFalse(set(route(176)) & {"G1873","G1874"})
+
+    def test_first_action_and_ambush(self):
+        text=("[RT] order now: Nest Onikage>Sayo>\n"
+              "[RT] surprise round (50%)\n"
+              "EXEC SkillCommand src=Sayo skill=Spear Throw attack\n"
+              "[RT] order now: Nest Onikage>Sayo>\n"
+              "EXEC SkillCommand src=Nest Onikage skill=Strike attack\n")
+        self.assertEqual(opening(text),dict(order=["Nest Onikage","Sayo"],
+                                            surprise=True,actions=["Sayo"]))
+        self.assertEqual(ec.job_level(49),9)
+        self.assertNotIn("J110",setup(49,8)[0])
+        self.assertNotIn("J126",setup(49,8)[0])
+        for perk in ("J110","J126"):
+            self.assertIn(perk,setup(61,8)[0])
+
     def test_ordinary(self):
         import balance_encounters as balance
         rows = [c for c in ec.plan(balance.PARTY) if c["map"] in ec.FINALE or c["kind"]=="postgame"]
@@ -114,8 +196,11 @@ class CompanionSlots(unittest.TestCase):
 
 
 if __name__=="__main__":
-    if sys.argv[1:2]==["--engine"]:
+    if sys.argv[1:2] in (["--engine"],["--inspect"]):
         for item in sys.argv[3:]:
-            run(sys.argv[2],item)
+            if sys.argv[1]=="--engine" and (REPORT/(sys.argv[2]+".stop")).exists():
+                print("Stopped before",item,flush=True)
+                break
+            run(sys.argv[2],item,sys.argv[1]=="--inspect")
     else:
         unittest.main()

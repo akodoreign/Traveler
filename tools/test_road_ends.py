@@ -34,7 +34,9 @@ class RoadEnd(unittest.TestCase):
             line = page["cmdblock"][0]["text"]
             self.assertIn("letter on the table" if mid in ("M509", "M529") else "road-marker", line)
             self.assertEqual(page["cmdblock"][2]["lvar"], f"G{1234+i}")
-            self.assertEqual(page["cmdblock"][-1]["cmdblocks"][2], [])
+            # The Lion camp clears the original Check on declining.
+            clear = {"cmd": "cmd_script", "code": "::rpgstage.searchpush = 0;", "desc": "SCRIPT"}
+            self.assertEqual(page["cmdblock"][-1]["cmdblocks"][2], [clear] if mid == "M273" else [])
         packed = json.loads((PROJECT / "rtpacks/active.json").read_bytes())["entries"]
         for model in ("hoshi_tea_table", "willow_papers", "scorp2_m_ojatara_stone_waypost"):
             path = PROJECT / "resource/native_environment" / model
