@@ -423,6 +423,14 @@ def build(mid, m, rows, index, world):
                     break
             assert pick, (key, name, "nowhere to stand")
             x, z = pick[2:]
+            if key == ("M405", "G1007"):
+                # The jade seam takes nearby Checks before the guard. Place
+                # him at the west jamb, half a metre ahead of the rocks.
+                # His 0.4 m radius lies inside the four cells around the joint.
+                x, z = 85, 40
+                footprint = {(x + dx, z + dz) for dx in (-1, 0) for dz in (-1, 0)}
+                if not footprint <= g.reach - closed or any(g.lvl(*c) != g.lvl(x, z) for c in footprint):
+                    raise ValueError("Mine-mouth Iuchi needs a clear gallery floor")
             used.append((x, z))
             face = FACE[side] if i == 0 else rnd.choice([FACE[side], (FACE[side] + 1) % 4, (FACE[side] + 3) % 4])
             guards.append({"col": 0, "flags": 1, "mdlid": ep, "memo": "barricade", "name": None, "page": guard_pages(key, name, line),

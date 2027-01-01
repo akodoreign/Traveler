@@ -1,0 +1,22 @@
+// Dry observer for road earnings and the retained grievance records.
+local s=::rpgstage,v=::rpgvar,t=::rpgstat;
+printf("[TRAIL] %S E%d Z%d J%d A%d W%d B%d R%d\n",s.mapid,int(v.ENCOUNTER||0),
+       int(t.money),t.countItems("I410",false),int(!!v.G992),int(!!v.G996),int(!!v.G997),int(!!v.G1454));
+flushStdOut();
+if(s.mapid=="M405"){
+    local d=s.searchdst;
+    printf("[JADE] X%.2f Z%.2f D%d I%d G%d%d%d V%d\n",s.player3d.pos.x,s.player3d.pos.z,
+           d && d["event"]?d.event.evid:-1,t.countItems("I410",false),
+           int(!!v.G1006),int(!!v.G1007),int(!!v.G1016),
+           int(s.player3d.visible && !s.mainevent && !s.battle));
+    flushStdOut();
+}
+if(["M404","M405","M406","M407"].indexOf(s.mapid)>=0){
+    local d=s.searchdst,crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+    printf("[GALLERY] %S D%d G%d%d%d%d L%d Y%d K%d N%d O%d V%d T%S\n",
+           s.mapid,d && d["event"]?d.event.evid:-1,int(!!v.G1007),int(!!v.G1008),
+           int(!!v.G1009),int(!!v.G1010),t.countItems("I413",false),t.countItems("W149",false),
+           t.countItems("W148",false),t.countItems("I414",false),int(v.G1227||0),
+           int(s.player3d.visible && !s.mainevent && !s.battle),crew);
+    flushStdOut();
+}

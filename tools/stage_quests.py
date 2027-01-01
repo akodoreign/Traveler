@@ -234,6 +234,7 @@ import kumpei_boathouse
 import iaijutsu_advice
 import cakon_dock
 import cakon_monk
+import lion_toll
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent / "_tools/rpgcobo-tool/project"
@@ -535,6 +536,7 @@ def apply(maps, gvars):
     iaijutsu_advice.stage(maps)
     cakon_dock.stage(maps)
     cakon_monk.stage(maps)
+    lion_toll.stage(maps)
 
 
 def retain_coast(mid, fresh, previous):

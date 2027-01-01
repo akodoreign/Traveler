@@ -782285,13 +782285,74 @@
                 ],
                 "wait": true,
                 "who": 1
+              },
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1227",
+                    "op": "==",
+                    "rvar": 158
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 207
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1094",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1097",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1113",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1138",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1154",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1241",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1363",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1801",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 5
           },
@@ -783054,6 +783115,46 @@
                     "lvar": "G1094",
                     "op": "==",
                     "rvar": false
+                  },
+                  {
+                    "lvar": "G1078",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1097",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1113",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1138",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1154",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1363",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -783065,6 +783166,46 @@
             "reqs": [
               {
                 "lvar": "G1094",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1078",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1097",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1113",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1138",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1154",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1241",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1363",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1801",
                 "op": "==",
                 "rvar": false
               }
@@ -783398,6 +783539,46 @@
             "lvar": "G1095",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1097",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1113",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1138",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1154",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1241",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1363",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1801",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1094",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -783719,6 +783900,46 @@
             "lvar": "G1095",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1097",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1113",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1138",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1154",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1241",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1363",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1801",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1094",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -784040,6 +784261,46 @@
             "lvar": "G1095",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1097",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1113",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1138",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1154",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1241",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1363",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1801",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1094",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -784463,6 +784724,19 @@
                                         "name": "Lion sergeant",
                                         "text": "Then go round. Or go home.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_move",
+                                        "dirbase": 0,
+                                        "movespd": 3,
+                                        "movetype": "walk",
+                                        "playani": true,
+                                        "pos": [
+                                          -2.0,
+                                          0
+                                        ],
+                                        "wait": true,
+                                        "who": 1
                                       }
                                     ]
                                   ],
@@ -784556,18 +784830,59 @@
                       ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the Village of the Wounded Lion, north, at the foot of the mountain.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 158
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1095",
+                          "op": "==",
+                          "rvar": false
+                        },
+                        {
+                          "lvar": "G1096",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G1227",
+                                "op": "==",
+                                "rvar": 158
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 207
+                                }
+                              ]
+                            ]
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: the Village of the Wounded Lion, north, at the foot of the mountain.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 158
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ],
@@ -784601,7 +784916,59 @@
           2
         ],
         "role": "custom",
-        "spawndist": 5
+        "spawndist": 5,
+        "reqs0": [
+          {
+            "lvar": "G1097",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1113",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1138",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1154",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1241",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1363",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1801",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1094",
+            "op": "==",
+            "rvar": true
+          },
+          {
+            "lvar": "G1095",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1096",
+            "op": "==",
+            "rvar": false
+          }
+        ]
       },
       "#80#": {
         "col": 0,
@@ -784771,7 +785138,131 @@
         "remap": true,
         "role": "portal",
         "spawndist": 5,
-        "wipe": 2
+        "wipe": 2,
+        "page": [
+          {
+            "ani": null,
+            "trigger": 5,
+            "wvarmap": {
+              "W": "dest",
+              "X": "wipe",
+              "Y": "remap",
+              "Z": "back"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1094",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G1095",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1096",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1097",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1113",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1138",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1154",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1241",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1363",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1801",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The Lion checkpoint first.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_move",
+                      "dirbase": 0,
+                      "movespd": 3,
+                      "movetype": "walk",
+                      "playani": true,
+                      "pos": [
+                        -2.0,
+                        0
+                      ],
+                      "wait": true,
+                      "who": 1
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1227",
+                          "op": "==",
+                          "rvar": 158
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 207
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_mapmove",
+                      "dest": null,
+                      "_var": {
+                        "dest": "W",
+                        "wipe": "X",
+                        "remap": "Y"
+                      }
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
       },
       "#9#": {
         "col": 0,
@@ -784894,6 +785385,19 @@
                                   "name": "Lion sergeant",
                                   "text": "Then go round. Or go home.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_move",
+                                  "dirbase": 0,
+                                  "movespd": 3,
+                                  "movetype": "walk",
+                                  "playani": true,
+                                  "pos": [
+                                    -2.0,
+                                    0
+                                  ],
+                                  "wait": true,
+                                  "who": 1
                                 }
                               ]
                             ],
@@ -784987,18 +785491,59 @@
                 ]
               },
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "Objective: the Village of the Wounded Lion, north, at the foot of the mountain.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_compute",
-                "desc": "RT objective",
-                "lvar": "G1227",
-                "op": "=",
-                "rvar": 158
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1095",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G1096",
+                    "op": "==",
+                    "rvar": false
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1227",
+                          "op": "==",
+                          "rvar": 158
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 207
+                          }
+                        ]
+                      ]
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "Objective: the Village of the Wounded Lion, north, at the foot of the mountain.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_compute",
+                      "desc": "RT objective",
+                      "lvar": "G1227",
+                      "op": "=",
+                      "rvar": 158
+                    }
+                  ]
+                ]
               }
             ],
             "memo": "",
@@ -785031,6 +785576,46 @@
             "lvar": "G1096",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1097",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1113",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1138",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1154",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1241",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1363",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1801",
+            "op": "==",
+            "rvar": false
+          },
+          {
+            "lvar": "G1094",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -1461628,9 +1462213,9 @@
           }
         ],
         "pos": [
-          86,
+          85,
           3,
-          38,
+          40,
           2
         ],
         "reqs0": [

@@ -23211,6 +23211,9 @@ def marker_pass(mp):
     shared_path = {m_: sorted({path_of[m_], "P104"}) for m_ in ("M241", "M242", "M248", "M250") if m_ in path_of}
     # The Lion visits Kamatori and Hoju's study during Chapter 1.
     shared_path.update({m_: sorted({path_of[m_], "P103"}) for m_ in ("M252", "M253") if m_ in path_of})
+    # Mitsue and Tamotsu both attend the tribunal at Buried Leaves.
+    if "M370" in path_of:
+        shared_path["M370"] = ["P105", "P106"]
     # the end-of-road objective (scene "G1230", shown once) stays due until that road is walked
     for b in beats:
         if b[3] and b[3][0][0] == "G1230" and path_of.get(b[0]) in PATH_WALKED:
@@ -23363,6 +23366,10 @@ def marker_pass(mp):
         if len(matches) != 1:
             raise ValueError(f"{mid} Gusai marker changed")
         matches[0][:5] = after
+
+    if "M429" in mp:
+        import lion_toll
+        lion_toll.markers(beats)
 
     def sq(v):
         return json.dumps(v).replace("false", "false").replace("true", "true").replace("null", "null")
