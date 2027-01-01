@@ -130,6 +130,10 @@ local hudSprite = function(){
 		tr = [tr[0], part[0] .. ". (+" .. (length( part) - 1) .. " more)"];
 	}
 	if( note) tr = ["Party", note.text];
+	if( !tr && ::rpgvar["G1801"]){
+		local reunion = this.reunionDirection();
+		if( reunion) tr = ["Story", reunion];
+	}
 	if( !tr && oi == 40 && ::rpgvar["G479"]) tr = ["Story", this.journalMainText()];
 	if( !tr && (oi == 135 || oi == 136)) tr = ["Story", this.journalMainText()];
 	if( !tr && oi == 230) tr = ["Story", this.journalMainText()];

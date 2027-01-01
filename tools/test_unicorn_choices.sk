@@ -1,0 +1,41 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,d=s.searchdst;
+local actor=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local lamps=function(keys){
+    local bits="";
+    foreach(n in keys)bits=bits..(v["G"..n]?"1":"0");
+    return bits;
+};
+printf("[PAGES] %S X%.2f Z%.2f D%d F%S W%S R%S O%d H%d I%d V%d T%S\n",s.mapid,
+       s.player3d.pos.x,s.player3d.pos.z,d && d["event"]?d.event.evid:-1,
+       lamps([978,979,980,981,982,983,985,990]),lamps([926,927,929,930,931,932,933,934,993,994]),
+       lamps([999,1025,1026,1027,1028,1032,1033,1034,1035]),int(v.G1227||0),
+       int(v.G060||0),t.countItems("I407",false),int(!s.mainevent && !s.battle && s.player3d.visible),
+       actor);
+printf("[TOLL] Z%d B%d J%d L%d F%d S%d A%d\n",int(t.money),t.countItems("I403",false),t.countItems("I405",false),
+       t.countItems("I417",false),t.countItems("I416",false),t.countItems("A157",false),t.countItems("A159",false));
+if(s.mapid=="M120" || s.mapid=="M413"){
+    local r=::Rokugan,g=r.mkGoal(s.mapid,r.mkRoad(s.mapid)),tr=r.journalTracked();
+    printf("[POST] %S J%d T%S A%S H%S P%S\n",s.mapid,r.pathsWalked(),tr?tr[0]:"-",
+           g?g[0]:"-",r.hud.key,r.journalMainText());
+}
+flushStdOut();
+if(s.mapid=="M903" && ::arguments.indexOf("-rtplens")>=0){
+    newthread().start(@(){
+        local camera=null,n=0,ms=-1.,last="";
+        while(true){
+            sleep(12);
+            local st=::rpgstage;
+            if(!st || !st["rtShahaiMeal"] || !st.rtShahaiMeal.owner){
+                if(camera)printf("[RICE-OUT] %d\n",n);
+                camera=null;last="";ms=-1.;continue;
+            }
+            local q=st.rtShahaiMeal,c=st.camwork;
+            if(!c || !q.aim || q.ms<1. || (ms==q.ms && last==q.key && c==camera))continue;
+            if(c!=camera)n++;
+            camera=c;ms=q.ms;last=q.key;
+            local a=q.aim,v=c.to;
+            printf("[RICE] %d %S %.1f %d %.6f %.6f %.6f %.6f %.6f %.6f\n",skGetTime(),last,ms,n,
+                   v.x-a[0],v.y-a[1],v.z-a[2],c.zoom,c.hpb[0],c.hpb[1]);
+        }
+    });
+}

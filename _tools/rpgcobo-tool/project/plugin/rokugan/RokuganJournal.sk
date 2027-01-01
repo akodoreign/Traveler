@@ -156,9 +156,29 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
     return null;
 };
 
+// The reunion keeps the ending objective in old and new saves until the first
+// visit to the plains. Limit the detour to the letter and marker directions.
+::Rokugan.reunionDirection <- function(){
+	local v=::rpgvar;
+	if(!v["G1801"] || v["G1162"] || v["G1197"]) return null;
+	switch(int(v["G1227"] || 0)){
+	case 209: case 210: case 211: case 212:
+	case 216: case 220: case 223: case 224: case 225: case 226: case 227: case 247:
+		break;
+	default: return null;
+	}
+	local m=::rpgstage ? ::rpgstage.mapid : null;
+	if(m=="M101") return "Speak to the Wall guard. Follow the road north to the Plains of Thunder.";
+	if(m=="M102") return "Continue west to the Kaiu Wall. Ask the guard for the road to the Plains of Thunder.";
+	if(m=="M120" || m=="M103") return "Leave Hoshi-no-Ichi to the west. Follow the Coast Road to the Kaiu Wall, then ask the guard for the road to the Plains of Thunder.";
+	return "Ask the Kaiu Wall guard for the road north to the Plains of Thunder.";
+};
+
 ::Rokugan.journalMainText <- function(){
 	local focus = this.forcedObjective() || this.wardObjective();
 	if( focus) return focus[1];
+	local reunion = this.reunionDirection();
+	if( reunion) return reunion;
 	local chain = this.jadeChainRoad();
 	if( chain) return chain[3];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];

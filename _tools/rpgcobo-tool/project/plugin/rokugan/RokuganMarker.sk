@@ -297,6 +297,12 @@
 		local s = ("JOURNAL_SIDE" in ::Rokugan) ? this.JOURNAL_SIDE.filter( @( v) v.id == tid) : [];
 		if( length( s) && !::rpgvar[s[0].done]) return [t[0], t[1], t[2]];
 	}
+    // An inherited save can still have early chapter flags after meeting Yosai.
+    if("M444" in road.dist && this.reunionDirection() && !this.forcedObjective() && !this.wardObjective()
+            && (storyOnly || !tid || !this.journalTracked())){
+        local goal = this.journeyGoal(11,cur,road.dist);
+        if(goal && goal[0]=="M444") return goal;
+    }
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }

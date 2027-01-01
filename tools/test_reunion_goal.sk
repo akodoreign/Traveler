@@ -1,0 +1,70 @@
+// Real field, reversible HUD and Journal probes. Never change the running quest or serialize the synthetic cases.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,t=::rpgstat;
+local visit=function(key){
+    local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid)), tracked=r.journalTracked(), focus=r.forcedObjective();
+    if(key=="tracked" || key=="well" || key=="sword"){
+        local dist=r.mkRoad(s.mapid).dist;
+        local near=key=="sword" ? null : r.journeyGoal(14,s.mapid,dist);
+        printf("[TRACK] %S %d%d %S %S %S\n",key,int("M418" in dist),int("M421" in dist),
+            near?near[0]:"-", tracked?tracked[0]:"-",tracked?tracked[1]:"-");
+    }
+    local story=r.journalTabs()[0][0].text;
+    local target=focus || tracked || ["Story",story];
+    if(goal)printf("[DEST] %S %S %S %.2f %.2f %d\n",key,r.journalLead(),goal[0],goal[1],goal[2],int(!!v.G1802));
+    local dynamic=r.hud.key.indexOf(target[0]..target[1])>=0;
+    printf("[REUNION] %S %S %S O%d F%d%d G%S U%d J%d V%d T%d D%d %S\n",
+        key,s.mapid,r.journalLead(),int(v.G1227||0),int(!!v.G1801),int(!!v.G1162),goal?goal[0]:"-",
+        int(dynamic),int(story==r.journalMainText()),int(r.hud.on && !s.mainevent && s.player3d.visible),
+        int(v.G1244||0),s.searchdst && s.searchdst["event"] ? s.searchdst.event.evid:-1,story);
+};
+visit("road");
+if(s.mapid=="M120" && !r["reviewEnding"] && ::arguments.indexOf("-rtreviewEnding")>=0){
+    r.reviewEnding<-true;
+    local squad=t.members,old={},ids=[216,220,212,223,247,225,226,227];
+    foreach(key in ["G1227","G1801","G1162","G1197","G1244","G831","G832","G837","G838","G839","G845","G869","G1363","G1802","G2511","G2512","G2513","G2514","G2515","G2516","G2517","G201","G347"])
+        old[key]<-v[key];
+    foreach(i,p in squad){
+        if(!p)continue;
+        local captain=squad[0];
+        squad[0]=p;squad[i]=captain;
+        v.G1227=ids[r.TRAVELERS.indexOf(p.dataid)];
+        if(p.dataid=="P100"){
+            v.G2511=false;
+            v.G1227=133;r.hudTick(s);visit("interview");
+            v.G1227=216;
+        }
+        // Formation changes the lead before the stage's next peopleTick.
+        r.peopleTick();r.hudTick(s);visit("captain");
+        if(p.dataid=="P100"){
+            local blocked=r.mkGoal(s.mapid,{dist={M120=0,M103=1}},true);
+            printf("[BLOCKED] %S G2511=%d\n",blocked ? blocked[0] : "-",int(!!v.G2511));
+        }
+        if(p.dataid=="P100" || p.dataid=="P101"){
+            local row=p.dataid=="P100" ? "G201" : "G347";
+            v[row]=false;r.hudTick(s);visit("inherited");
+            v[row]=old[row];
+        }
+        if(p.dataid=="P105"){
+            v.G831=true;v.G832=false;v.G837=false;v.G838=false;v.G839=false;v.G845=false;v.G869=false;v.G1363=false;
+            v.G1244=14;r.hudTick(s);visit("forced");
+            foreach(k,val in old)v[k]=val;
+        }
+        squad[i]=p;squad[0]=captain;
+    }
+    foreach(id in [209,210,211,224]){
+        v.G1227=id;r.hudTick(s);visit("old");
+    }
+    foreach(id in [0,133,174,221,222,228]){
+        v.G1227=id;r.hudTick(s);visit("other");
+    }
+    v.G1227=226;
+    foreach(k in ["G1801","G1162","G1197"]){
+        v[k]=k!="G1801";r.hudTick(s);visit(k);v[k]=old[k];
+    }
+    v.G1244=7;r.hudTick(s);visit("sword");
+    v.G1802=false;v.G1244=14;r.hudTick(s);visit("tracked");
+    v.G1802=true;r.hudTick(s);visit("well");
+    foreach(k,val in old)v[k]=val;
+    r.hudTick(s);visit("restored");
+}
+flushStdOut();

@@ -25,6 +25,21 @@ class JournalSortingTest(unittest.TestCase):
         quest_ids -= set(re.findall(r'\bid\s*=\s*(\d+),\s*who\s*=\s*\w+,\s*title\s*=\s*"[^"]*",\s*open\s*=\s*\["G1801"\]',
                                     manual))
         locations = {key: json.loads(row) for key, row in re.findall(r"\[(\d+)\]\s*=\s*(\[.*?\])", marker)}
+        # These postgame jobs move with the player. Both displays must use their registered provider.
+        registry = (plugin / "plugin.sk").read_text(encoding="utf-8")
+        journal = (plugin / "RokuganJournal.sk").read_text(encoding="utf-8")
+        compass = (plugin / "RokuganMarker.sk").read_text(encoding="utf-8")
+        for key, file, function in (("17", "FallenMaps", "fallenGoal"),
+                                    ("18", "TwelfthName", "payrollGoal"),
+                                    ("19", "Supper", "supperGoal")):
+            with self.subTest(quest=key):
+                script = "Rokugan" + file + ".sk"
+                self.assertIn(key, quest_ids)
+                self.assertIn('"/' + script + '"', registry)
+                self.assertIn("::Rokugan." + function + " <- function(", (plugin / script).read_text(encoding="utf-8"))
+                self.assertRegex(journal, rf"q\.id\s*==\s*{key}\b.*\bthis\.{function}\(")
+                self.assertRegex(compass, rf"\btid\s*==\s*{key}\b.*\breturn this\.{function}\(")
+                quest_ids.remove(key)
         self.assertFalse(quest_ids - locations.keys(), f"quests without target maps: {sorted(quest_ids - locations.keys())}")
         for key in quest_ids:
             self.assertGreaterEqual(len(locations[key]), 4, key)
