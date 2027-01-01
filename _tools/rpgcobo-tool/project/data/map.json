@@ -905768,11 +905768,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dojoLesson(\"lesson\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Hiruma Goro",
                 "text": "The court let you go? Good. Stand there. Feet wide. You're a mountain - things hit you and slide off. Again. Again.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dojoLesson(\"mountain\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -905788,11 +905798,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dojoLesson(\"gate\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Hiruma Goro",
                 "text": "Now go home. Back to the Wall - the gate garrison. Kage will want you beyond it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.dojoLesson(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1620612,11 +1620632,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hachimanRites(\"eaves\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The castle town's shrine to Hachiman. Notched arrows hang from the eaves: Crab prayers for a straight shot.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hachimanRites(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -1620633,20 +1620663,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hachimanRites(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hachimanRites(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hachimanRites(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hachimanRites(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1620670,11 +1620720,49 @@
                       "val": 100
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko kneels among the arrow-prayers until the court noise fades. (MP restored.)",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hachimanRites(\"meditate\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko kneels among the arrow-prayers until the court noise fades. (MP restored.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You kneel among the arrow-prayers until the court noise fades. (MP restored.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hachimanRites(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []

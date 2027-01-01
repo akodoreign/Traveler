@@ -1,0 +1,49 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtdojo_")).slice(3);
+local roster=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local ticks={lesson=[641,2314,2963,3912,4641,6119,6951,7590,8392],
+    mountain=[611,1876],gate=[772,1890,2487]};
+if(!r["dojoProbe"]){
+    r.dojoProbe<-true;
+    r.beforeDojo<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st["rtForestRoad"];
+        local flag=q && q.owner && q.dir.slot=="dojoLesson" && k=="end";
+        this.beforeDojo(k);
+        if(flag){
+            local n=0;
+            foreach(k,b in q.cast)if(b.visible)n++;
+            printf("[DOJO-FREE] V%d P%d H%d O%d T%S\n",n,int(!!q.party),int(st.player3d.visible),int(!!q.owner),roster());
+        }
+    };
+    newthread().start(@(){
+        local seen={};
+        while(true){
+            sleep(9);
+            local st=::rpgstage,q=st && st["rtForestRoad"];
+            if(!q || !q.owner || q.dir.slot!="dojoLesson")continue;
+            foreach(t in ticks[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local e=st.getEvent(2),ok=q.owner==e && q.owner==st.mainevent && !st.player3d.visible &&
+                    !st.screenfx.color && !r.autosaveFree(st) && !(e.rp3d && e.rp3d.visible);
+                foreach(k,b in q.cast){
+                    if(!b.visible || (b["nativeWeapon"] && b.nativeWeapon.visible))ok=false;
+                    foreach(j in ["handN","handF","footN","footF","pelvis","head"]){
+                        local p=r.roadMotion.joint(b,j);
+                        printf("[DOJO-POINT] %S %S %S %.6f %.6f %.6f\n",name,k,j,p.x,p.y,p.z);
+                    }
+                }
+                printf("[DOJO] %S %.4f G%d O%d T%S\n",name,q.formFrame,int(!!v.G1224),int(!!ok),roster());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if((tag.endsWith("_cut") && t==4641) || (tag.endsWith("_late") && t==772))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local s=::rpgstage,q=s["rtForestRoad"],g=s.mapid=="M164" && s.getEvent(2);
+printf("[DOJO-OUT] %S G%d%d%d D%d H%d O%d T%S\n",s.mapid,int(!!v.G216),int(!!v.G1224),
+    int(!!v.G1343),int(!!(g && g["rp3d"] && g.rp3d.visible)),int(!!s.player3d.visible),int(!!(q && q.owner)),roster());
+flushStdOut();

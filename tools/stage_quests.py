@@ -153,6 +153,8 @@ import donjon_trail
 import quick_throw
 import filed_chains
 import winter_verdict
+import dojo_lesson
+import hachiman_rites
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -463,6 +465,8 @@ def apply(maps, gvars):
     donjon_trail.stage(maps)
     filed_chains.stage(maps)
     winter_verdict.stage(maps)
+    dojo_lesson.stage(maps)
+    hachiman_rites.stage(maps)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)

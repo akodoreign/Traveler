@@ -1,0 +1,33 @@
+// Prove the dojo award survives a save without installing a live option.
+// Read the School list from Natsuko in combat, even if she is in the back row.
+local hero=::rpgstat.playermap.P100;
+local slot=::rpgstat.members.indexOf(hero);
+if(slot<0)throw "Natsuko missing";
+if(::rpgstage.mapid=="M164"){
+    if(::rpgstage.mainevent || !::rpgstage.player3d.visible)throw "Lesson still active";
+    local own=hero["ownoptions"];
+    if(own && own.find(@(o)(o instanceof ::RPGOption) && o.opd["opttype"]=="opt_getskill"))
+        throw "Live skill option in save";
+    local saved=ObjectInput.decode(ObjectOutput.encode(::rpgstat));
+    if(saved.members[slot]!=saved.playermap.P100)throw "Lost formation";
+    local p=saved.playermap.P100;
+    p.udpateOwnLists();
+    printf("[EARTH-SAVE] slot=%d flag=%d skill=%d\n",slot,int(!!saved.gvarmap["G1224"]),int(!!p.hasSkill("S740")));
+    newthread().start(@(){
+        for(local i=0;i<6400;i++){
+            sleep(25);
+            local s=::rpgstage;
+            if(!s || !s["battle"] || !s.battle["members"])continue;
+            foreach(b in s.battle.members)if(b && b.dataid=="P100"){
+                if(!!::rpgvar.G1224 && !b.hasSkill("S740"))continue;
+                local count=0;
+                foreach(item in ::Rokugan.ownedSkills(b,true))
+                    if(item.idx=="S740" && item.val==::conf.skill.S740)count++;
+                printf("[EARTH-SCHOOL] flag=%d skill=%d count=%d\n",int(!!::rpgvar.G1224),int(!!b.hasSkill("S740")),count);
+                return;
+            }
+        }
+    });
+}else{
+    printf("[EARTH-RETURN] %S slot=%d flag=%d\n",::rpgstage.mapid,slot,int(!!::rpgvar.G1224));
+}

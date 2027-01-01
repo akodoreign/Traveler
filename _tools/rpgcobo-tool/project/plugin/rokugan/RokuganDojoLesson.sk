@@ -1,0 +1,55 @@
+// Kyuden Hida. Goro sets the stance, then counts off three repetitions.
+// The existing page owns the award, and waits out the last strike first.
+local r=::Rokugan,m=r.roadMotion,floorY=1.01489,mat=2.0;
+local d={slot="dojoLesson",cover=[2],props=[],roles={teacher="EP381",scout="P100"},
+    motion={form="native_environment/dojo_earth"}};
+local holds={lesson=8863.,mountain=2241.,gate=2631.};
+local place=function(put,b,x,z,yaw,bank,f){
+    put(b,x,floorY-(b["fieldSupport"]||0.),z+mat,yaw);
+    b.setDir(yaw);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local view=function(q,id,x,y,z,lens,yaw,pitch){
+    z+=mat;
+    if(q.aim && q["angle"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-a.x,floorY+y-a.y-.9,z-a.z],fade=123,easing=2});
+    }
+    q.angle<-id;q.aim=[x,floorY+y,z,lens,yaw,pitch];
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local f=k=="lesson"?270.*m.unit(t/8694.):
+        k=="mountain"?270.+62.*m.unit(t/2108.):332.+75.*m.unit(t/2511.);
+    q.formFrame<-f;
+    place(put,q.cast.teacher,8.839,9.65,2.878,q.bank.form,f);
+    place(put,q.cast.scout,10.214,9.42,3.406,q.bank.form,408.+f);
+    if(k=="gate")view(q,k,9.622,.768,9.432,2.056,-34.,12.);
+    else if(k=="mountain")view(q,k,9.586,.749,9.394,1.971,-17.,13.);
+    else if(f<81.)view(q,"master",9.097,.797,9.431,1.911,43.,17.);
+    else if(f<123.)view(q,"stance",10.218,.411,9.424,1.068,18.,18.);
+    else if(f<169.)view(q,"first",9.537,.738,9.435,1.942,-11.,13.);
+    else if(f<212.)view(q,"again",10.153,.763,9.309,1.704,-39.,16.);
+    else view(q,"last",10.204,.747,9.338,1.854,-8.,12.);
+    r.roadSpeaker(q);
+};
+d.releaseCourt<-function(q){
+    // G1224 advances the teacher to his practice page before this Check
+    // releases. Both pages use the same field body, which we actually hid.
+    local st=::rpgstage,b=q.visible[2];
+    if(!b || !b.alive || !st || st.rtForestRoad!=q || st.mapid!="M164")return;
+    local e=st.getEvent(2);
+    if(e && e.stage==st && e["rp3d"]==b && e.page && e.selectPage() && !::rpgvar.G1343)
+        b.setVisible(true);
+};
+r.dojoLesson<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M164" || !st.mainevent || st.mainevent!=st.getEvent(2) || st.battle)return;
+    if(k=="lesson" && !::rpgstat.members.find(@(b)b && b["dataid"]=="P100"))return;
+    r.islandRoad(st,2,d,k,holds,k=="lesson");
+    // With the pupil away, the original dialogue runs without a motion
+    // hold. Consume this Check before Goro's practice page takes over.
+    if(k=="end" && st==::rpgstage && st.mainevent==st.getEvent(2))st.searchpush=0;
+};

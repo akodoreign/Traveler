@@ -91,6 +91,29 @@ class StagedStoryDataTest(unittest.TestCase):
                     winter_hearing.body(room).insert(-1, objective)
                 self.assertEqual(event, installed)
 
+    def test_hida_lesson_and_hachiman_rites(self):
+        from copy import deepcopy
+        import apply_dialog_fixes
+        import dojo_lesson
+        import gen_maps
+        import hachiman_rites
+
+        for mid, key, module in (("M164", "#2#", dojo_lesson), ("M141", "#19#", hachiman_rites)):
+            with self.subTest(mid=mid):
+                event = gen_maps.make(mid)[1].ev[key]
+                room = {"event": {key: event}}
+                maps = {mid: room}
+                # The authored altar still uses the old Taint wording. The
+                # installed event already has the revised prompt and voice line.
+                module.stage(maps)
+                self.assertEqual(module.original(room, mid)["event"][key],
+                                 module.original(self.maps[mid], mid)["event"][key])
+                apply_dialog_fixes.apply_edits(maps, apply_dialog_fixes.FIXES)
+                first = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(first, room)
+                self.assertEqual(room["event"][key], self.maps[mid]["event"][key])
+
     def test_filed_chains_through_the_verdict(self):
         from copy import deepcopy
         import apply_dialog_fixes

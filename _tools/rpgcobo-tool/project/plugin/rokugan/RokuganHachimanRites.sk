@@ -1,0 +1,117 @@
+// M141 #19. The wooden eave and the raised stone step are part of the town.
+local r=::Rokugan,m=r.roadMotion;
+local foot=2.018555,step=2.24815;
+local holds={eaves=2510.,cloud=3160.,clear=1642.,meditate=3970.};
+local lift=[-.0031,-.01235,-.0029,-.0025,-.0027,-.0026,-.0079,-.00255];
+local pins=[45.332,45.646,45.931,46.225,46.564,46.868,47.193,47.529,47.854];
+local place=function(a,x,y,z,h=0.,p=0.,b=0.,s=.03125){
+    a.scale(s);a.pos(x,y,z);a.rot.setHPB(h,p,b);
+    a.setVisible(true);a.matdirty=true;a.updateMatrix();a.matdirty=true;
+};
+local view=function(q,id,x,y,z,lens,h,pitch){
+    if(q.aim && q["shot"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=318,easing=2});
+    }
+    q.shot<-id;q.aim=[x,y,z,lens,h,pitch];
+};
+// Residents can cross the apron even while a Check is open. Track only
+// the bodies and held items we actually hide, without pausing town time.
+local clearPath=function(q){
+    local town=r["town"];
+    if(!town || town.stage!=::rpgstage || !town.folk)return;
+    if(!q["path"])q.path<-[];
+    foreach(a in town.folk){
+        if(!a || !a["rp3d"] || !a["awake"] || a.hidden)continue;
+        local b=a.rp3d,p=b.pos;
+        if(p.x<44.1 || p.x>49.5 || p.z<11.96 || p.z>15.63)continue;
+        if(b.visible){
+            q.path.append([a,b,null]);
+            b.setVisible(false);
+        }
+        if(a.tool && a.tools[a.tool] && a.tools[a.tool].visible){
+            local w=a.tools[a.tool];
+            q.path.append([a,w,a.tool]);
+            w.setVisible(false);
+        }
+    }
+};
+local release=function(q){
+    if(q["path"] && r.town.stage==::rpgstage && ::rpgstage.rtForestRoad==q)
+        foreach(p in q.path){
+            local a=p[0],b=p[1];
+            if(!a.hidden && a.awake && b && b.alive && (p[2]?a.tool==p[2] && a.tools[a.tool]==b:a.rp3d==b))
+                b.setVisible(true);
+        }
+    q.path<-null;
+    if(q["glaze"])foreach(c in q.glaze)if(c[0].m==c[2])c[0].m=c[1];
+    q.glaze<-null;
+};
+local direct=function(q,put,ease){
+    local k=q.key,o=q.props,t=q.ms;
+    local x=46.54,z=14.455;
+    clearPath(q);
+    // Preserve contrast in snow, scoped to this bowl and its water.
+    if(!q["glaze"]){
+        q.glaze<-[];
+        foreach(item in [o.basin,o.cloud])foreach(face in item.mesh.face){
+            local a=face.m,b=clone a;
+            b.colormat=Matrix.fromHSV(0.,1.,item==o.cloud?.74:.545);
+            q.glaze.append([face,a,b]);face.m=b;
+        }
+    }
+    place(o.basin,x,step,z);
+    foreach(i,pin in pins){
+        // Let the free end move, keeping the peg fixed to the timber.
+        local a=.0028*t+.66*i;
+        place(o["arrow"..i],pin,4.963,14.416,
+            .367*Math.sin(i*3.17+.72)+.051*Math.sin(a),.009*Math.sin(a+.61),
+            .019*Math.sin(a),.0309+.00143*Math.cos(i*2.392));
+    }
+    if(k=="eaves"){
+        local u=ease(t/2308.);
+        if(t<1124.)view(q,"nock",46.225+.094*u,4.642-.1*u,14.416,.694,25.,-5.);
+        else view(q,"line",46.142+.145*u,4.375,14.416,1.244,43.,-9.);
+    }else if(k=="meditate"){
+        local i=q.dir.lead,b=q.cast.hero,f=m.unit((t-209.)/3023.);
+        local first=i==1?0.:i==6?252.:126.;
+        local h=(i==1 || i==6)?-.0029+(lift[i]+.0029)*ease((125.*f-26.)/45.):lift[i];
+        put(b,x,foot+h-(b["fieldSupport"]||0.),13.824,0.);
+        b.setDir(0.);b.updateMatrix();b.matdirty=true;
+        b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+        m.pose(b,q.bank.kneel,first+125.*f);
+        local u=ease(f);
+        if(t<2316.)view(q,"kneel",x,foot+.993-.39*u,14.185,1.852,-97.,14.);
+        else view(q,"quiet",x,foot+.475,14.092,1.352,-60.,21.);
+    }else{
+        if(k=="cloud"){
+            local u=ease((t-378.)/764.)*(1.-ease((t-1654.)/1007.));
+            if(u>.002)place(o.cloud,x,step+.0986,z,t*.001,0.,0.,.02192*u);
+        }
+        q.aim=[x,step+.102,z,.461,2.,64.];
+    }
+};
+r.hachimanRites<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M141" || st.battle || !st.player3d ||
+       !st.mainevent || st.mainevent!=st.getEvent(19))return;
+    if(k=="end"){
+        local q=st.rtForestRoad;
+        if(q && q.owner && q.dir["hachiman"])r.islandRoad(st,19,q.dir,k,holds,false);
+        return;
+    }
+    local d={slot="hachiman",hachiman=true,cover=[],roles={},motion={},props=["basin","cloud"],
+        prefix="",direct=direct,releaseCourt=release,mesh=@(a)a=="cloud"?"pilgrim_cloud":a=="basin"?"hachiman_basin":"hachiman_arrow"};
+    foreach(i,x in pins)d.props.append("arrow"..i);
+    if(k=="meditate"){
+        local hero=::rpgstat.members.find(@(b)b && b.dataid=="P100") || ::rpgstat.members[0];
+        if(!hero || hero.dataid<"P100" || hero.dataid>"P107")return;
+        local i=int(hero.dataid.slice(1))-100;
+        if(i<0 || i>7)return;
+        d.slot=d.slot..hero.dataid;d.lead<-i;
+        d.roles.hero<-hero.dataid;
+        d.motion.kneel<-"native_environment/suitengu_kneel";
+    }
+    r.islandRoad(st,19,d,k,holds,true);
+};
