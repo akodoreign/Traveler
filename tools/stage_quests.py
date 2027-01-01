@@ -163,6 +163,7 @@ import hiruma_trail
 import storm_witness
 import unicorn_road
 import ide_inn
+import yotomo_pass
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -437,6 +438,7 @@ def apply(maps, gvars):
     hiruma_return.stage(maps)
     unicorn_road.stage(maps)
     ide_inn.stage(maps)
+    yotomo_pass.stage(maps)
     shahai_promise.stage(maps)
     shahai_steps.stage(maps)
     shahai_sleeve.stage(maps)

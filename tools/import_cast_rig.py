@@ -206,7 +206,16 @@ def build(root,pid,key,output,coif):
                         remap[j]=boneList.index(name)
                     x=remap[x]
                 data[a].append(x)
-        assert len(mats)>len(material) or key=='side_yosai',stem
+        # These cuts use scalp albedo. The old hair slot contains only facial
+        # features supplied by the new rig. Never drop selected locks or gear.
+        if len(mats)==len(material):
+            assert not np.any(select),stem
+            if key!='side_yosai':
+                assert key in {'side_akuja','side_hiro','side_ferryman','side_pilgrimagent'},stem
+                # 1,560 brow strips (8 vertices) and 96 lashes (10 vertices).
+                hair,=[t for mat,t in zip(mt,m.faces) if mat['name']=='hair']
+                assert len(hair)==10128 and np.unique(hair).size==1560*8+96*10,stem
+            assert not any(mat['name']=='worn' and len(tri) for mat,tri in zip(mt,m.faces)),stem
         out=mdl(m,{a:np.concatenate(x) for a,x in data.items()},ff,boneList)
         (folder/(stem+'.mdl')).write_bytes(out)
         header='/// CastRig '+pid+' '+meta['hash']+'\nreturn {\nmodeldata = "'+stem+'.mdl"\nbnd = [0.0,52.5,0.0,125.0,112.5,125.0]\nmaterial = [\n'

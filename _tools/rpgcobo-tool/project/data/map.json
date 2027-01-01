@@ -1220604,9 +1220604,83 @@
           0
         ],
         "remap": true,
+        "reqs0": [
+          {
+            "lvar": "G980",
+            "op": "==",
+            "rvar": true
+          }
+        ],
         "role": "portal",
         "spawndist": 5,
         "wipe": 2
+      },
+      "#86#": {
+        "col": 0,
+        "flags": 1,
+        "mdl": {
+          "r": [
+            0,
+            1.0,
+            0,
+            1.75,
+            1.5,
+            0.85
+          ]
+        },
+        "mdlid": "CE000",
+        "name": "*custom-86",
+        "page": [
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "Go back to the three guards by the powder kegs. The passage won't be safe until they're gone.",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_move",
+                "dirbase": 0,
+                "movespd": 3,
+                "movetype": "walk",
+                "playani": true,
+                "pos": [
+                  0,
+                  -4.0
+                ],
+                "wait": true,
+                "who": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": null,
+            "standani": null,
+            "trigger": 5
+          }
+        ],
+        "pos": [
+          84,
+          3,
+          46,
+          0
+        ],
+        "reqs0": [
+          {
+            "lvar": "G980",
+            "op": "==",
+            "rvar": false
+          }
+        ],
+        "role": "custom",
+        "spawndist": 5
       },
       "#9#": {
         "col": 0,

@@ -1,0 +1,27 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,r=::Rokugan;
+// Each map recalculates the encounter rate. Isolate the two scripted fights.
+s.encinc=0.;
+// A real portal starts a new walk. Keep the waypoint guard tied to this room.
+r.botleg=(s.mapid=="M396")?"M397":s.mapid;
+local crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+local f="",x=s.player3d.pos.x,z=s.player3d.pos.z;
+foreach(i in [978,979,980,981,982]){
+    f=f..(v["G"..i]?"1":"0");
+}
+local inBox=s.mapid=="M398" && Math.abs(x-30.5)<2.5 && Math.abs(z-11.)<2.5;
+printf("[PASS] %S X%.2f Z%.2f F%S O%d V%d M%S B%d T%S\n",s.mapid,x,z,f,
+       int(v.G1227||0),int(s.player3d.visible && !s.mainevent && !s.battle),
+       goal?goal[0]:"-",int(inBox),crew);
+if(s.mapid=="M397"){
+    local d=s.searchdst,items="";
+    foreach(i in [8,82,83]){
+        local e=s.getEvent(i);
+        items=items..(e && e.evar && e.evar.A?"1":"0");
+    }
+    printf("[STASH] D%d E%S I%d,%d,%d %S %.2f %.2f\n",
+           d && d["event"]?d.event.evid:-1,items,t.countItems("I409",false),
+           t.countItems("I446",false),t.countItems("I448",false),
+           goal?goal[0]:"-",goal?goal[1]:0.,goal?goal[2]:0.);
+}
+flushStdOut();
