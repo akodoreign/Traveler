@@ -320,7 +320,13 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( e.hasCondition( "K030")) e.removeCondition( "K030");
 	local rp = bt.getChara3D( e);
 	if( rp){
-		rp.fxtype = 1; rp.fxw = 1.0; rp.fxspd = -0.0015;		//	the death dissolve, run backwards
+		if( rp["nativeBody"]){
+			// Native foes hide their body on death and ignore stand while dissolving.
+			rp.fxtype = 0; rp.fxw = 0.0; rp.fxspd = 0.0;
+			rp.setVisible( true);
+		}else{
+			rp.fxtype = 1; rp.fxw = 1.0; rp.fxspd = -0.0015;		//	the death dissolve, run backwards
+		}
 		rp.anime2( {id="stand"});
 	}
 	this.pop( e, "RISES", 0xc070ffff);

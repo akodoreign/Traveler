@@ -1,0 +1,40 @@
+// Test-only. Start at the end of the native death effect and exercise the real wave timer.
+local b=::rpgstage.battle;
+local boss=b.enemies.find(@(e)e && e.name=="Nezumi Shaman");
+local minions=b.enemies.filter(@(e)e && e!=boss);
+local state={first=-1,done=false};
+::Rokugan._reviveBefore <- ::Rokugan.onPreTurn;
+::Rokugan.onPreTurn <- function(chr){
+    if(state.first<0){
+        state.first=b.turn;
+        foreach(e in minions){
+            local p=b.getChara3D(e);
+            e.HP=0;e.updateDead();
+            p.fxtype=1;p.fxw=1.;p.fxspd=0.;
+            p.anime2({id="die"});
+            if(p["nativeBody"])p.nativeBody.setVisible(false);
+        }
+    }
+    this._reviveBefore(chr);
+    if(state.done || b.turn==state.first)return;
+    state.done=true;
+    printf("[REVIVE] delay %d\n",b.turn-state.first);
+    newthread().start(@(){
+        sleep(600);
+        foreach(e in minions){
+            local p=b.getChara3D(e);
+            local live=!e.isDead() && e.HP==e.MAXHP;
+            local visible=p.visible;
+            if(p["nativeBody"]){
+                foreach(part in [p.nativeBody,p.nativeFace,p.nativeWeapon,p.nativeOutfit])
+                    if(part && !part.visible)visible=false;
+                printf("[REVIVE] %S native live%d visible%d fx%d\n",e.dataid,int(live),int(visible),p.fxtype);
+            }else printf("[REVIVE] %S classic live%d\n",e.dataid,int(live));
+        }
+        ::Rokugan.rtshot("tmp/rt_shot/bot_revive_check.raw");
+        printf("[REVIVE] complete\n");
+    });
+};
+// Keep attacks from changing health before the visibility check.
+::Rokugan.supportInject <- function(bt){bt.cmdqueue=[];};
+b.setAutoBattle(true);
