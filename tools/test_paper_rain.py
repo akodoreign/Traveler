@@ -68,7 +68,22 @@ class Umbrellas(unittest.TestCase):
         import paper_rain as e
         maps=json.loads((PROJ/"data/map.json").read_bytes())
         room=maps["M201"]
-        original=e.original(room)
+        import iaijutsu_advice
+        from copy import deepcopy
+        # Reverse the later duel pass first. Both routes retain the same
+        # bandit fight, with the wooden sword choice only for Rensei.
+        staged=deepcopy(room)
+        rows=e.story(staged)
+        lookup,branch=rows[3:5]
+        self.assertIn('"P101"',lookup['code'])
+        self.assertEqual(branch['reqs'],[dict(lvar='W',op='==',rvar=True)])
+        (choice,),(fight,)=branch['cmdblocks']
+        normal,bout=choice['cmdblocks']
+        self.assertEqual(normal,[fight])
+        self.assertEqual([c['gid'] for c in bout if c['cmd']=='cmd_battle1'],[179])
+        self.assertEqual(bout[-1]['cmdblocks'][1][-1],dict(cmd='cmd_ret'))
+        rows[3:5]=[fight]
+        original=e.original(staged)
         loc=original["event"]["#85#"]
         self.assertEqual(loc["pos"][:3],[86,4,24])
         self.assertEqual(loc["reqs0"],[dict(lvar="G2532",op="==",rvar=True),dict(lvar="G2533",op="==",rvar=False)])
@@ -81,8 +96,10 @@ class Umbrellas(unittest.TestCase):
         self.assertIn("Rensei lets him",win[0]["cmdblocks"][0][0]["text"])
         self.assertIn("You let him",win[0]["cmdblocks"][1][0]["text"])
         self.assertEqual(win[-1]["lvar"],"G2533")
+        maps["M201"]=original
         for _ in range(2):
-            e.stage({"M201":original})
+            e.stage(maps)
+            iaijutsu_advice.stage(maps)
             self.assertEqual(original,room)
 
     def test_counts(self):

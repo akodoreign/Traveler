@@ -1,0 +1,61 @@
+// The occupied slot is still Yosai's until the old event frees it.
+// Keep the returning companion a witness, not a temporary party member.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="ridgeFarewell",roles={monk="P132",captain="P101",escort="P100"},
+    props=[],prefix="",cover=[],motion={part="native_environment/ridge_parting"}};
+local holds={company=3186.,road=3890.};
+local act=function(a,q,put,x,y,z,h,f,id){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=id){
+        if(l)l.locked=0;
+        l=a.anime2({id=id});
+        if(l)l.id=id;
+    }
+    put(a,x,y,z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    if(!l)return;
+    l.animating=false;l.partsmap=q.bank.part.partsmap;l.frametime=f;l.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+d.direct<-function(q,put,ease){
+    local a=q.cast,road=q.key=="road";
+    local f=road?93.+138.*m.unit((q.ms-80.)/3670.):93.*m.unit((q.ms-115.)/2920.);
+    // On the turn the two planted feet alternate. The actor is midway
+    // between the feet during each step of the straight section.
+    local t=6.*m.unit((f-93.)/54.),j=Math.min(5,int(t)),u=ease(t-j);
+    local h=1.226+3.196*.2*(j==0?.5*u:j==5?4.5+.5*u:j-.5+u);
+    local s=6.*m.unit((f-147.)/84.),k=Math.min(5,int(s)),v=ease(s-k);
+    local x=.2305*(k==0?v:2.*k-1.+2.*v);
+    local y=2.,more=m.unit(x/2.5),natsu=q.dir.roles.escort=="P100";
+    act(a.monk,q,put,25.69+Math.sin(h)*x,y-.0006,9.73+Math.cos(h)*x,h,f,
+        road?"walk":"laugh");
+    act(a.captain,q,put,26.80,y,10.17,-1.948+.074*more,232.+93.*m.unit((q.clock-921.)/3040.),"stand");
+    act(a.escort,q,put,27.86,y+(natsu?-.002:.005),9.97,-1.67-.033*more,
+        232.+93.*m.unit((q.clock-1714.)/2840.),"stand");
+    q.aim=road?[26.61-.362*more,2.84,9.96,2.516,-7.,17.]:
+        [25.704,3.163,9.737,1.041,-88.,9.];
+};
+d.releaseCourt<-function(q){
+    foreach(id,a in q.cast){
+        local l=a.animlayers.layers[0];
+        if(l && l.partsmap==q.bank.part.partsmap){
+            l.locked=0;
+            a.anime2({id="stand"});
+        }
+    }
+};
+r.ridgeFarewell<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M215")return;
+    if(key=="company"){
+        if(!r.craneOverflow())return;
+        d.roles.escort=r.craneCompanion()?"P100":"P123";
+    }
+    r.holdRoadVisit(st,7,d,key,holds,key=="company");
+};

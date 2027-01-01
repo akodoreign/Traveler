@@ -25,6 +25,7 @@ import cove_rope
 import archive_quest
 import tidal_letter
 import crane_camp
+import ridge_farewell
 import turning_tide
 import third_step
 import garden_rehearsal
@@ -74,6 +75,7 @@ import cove_tax
 import cove_seam
 import white_sash
 import tide_toast
+import village_sake
 import falcon_read
 import miya_ford
 import broken_order
@@ -289,6 +291,7 @@ def apply(maps, gvars):
     archive_quest.stage(maps)
     tidal_letter.stage(maps)
     crane_camp.stage(maps)
+    ridge_farewell.stage(maps)
     turning_tide.stage(maps,gvars)
     third_step.practice(maps,gvars)
     garden_rehearsal.stage(maps)
@@ -341,6 +344,7 @@ def apply(maps, gvars):
     cove_seam.stage(maps)
     white_sash.stage(maps)
     tide_toast.stage(maps)
+    village_sake.stage(maps)
     falcon_read.stage(maps)
     miya_ford.stage(maps)
     broken_order.stage(maps)

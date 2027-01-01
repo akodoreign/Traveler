@@ -172592,6 +172592,28 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeFarewell(\"company\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "Togashi Yosai",
+                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
+                                  "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeFarewell(\"road\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ridgeFarewell(\"end\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_memberop",
                                   "op": 0,
                                   "playerid": "P132",
@@ -172602,13 +172624,6 @@
                                   "lvar": "G608",
                                   "op": "=",
                                   "rvar": false
-                                },
-                                {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Togashi Yosai",
-                                  "text": "Company! Then I'll wait at the next inn and recount my enemies. It's a long list. I'm very popular.",
-                                  "uiclose": 2
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -445753,20 +445768,40 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.villageSake(\"rensei\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "Rensei pays for the sake and drinks none of it. By the second jar the village has forgiven him.",
                                   "name": "",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.villageSake(\"end\");",
+                                  "desc": "SCRIPT"
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.villageSake(\"guest\");",
+                                  "desc": "SCRIPT"
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "You pay for the sake in Rensei's name. By the second jar the village has forgiven him.",
                                   "name": "",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.villageSake(\"end\");",
+                                  "desc": "SCRIPT"
                                 }
                               ]
                             ]

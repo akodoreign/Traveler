@@ -1,0 +1,48 @@
+// Read the real inn menu and the release back onto Pleasant Eaves' street.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(s)s.startsWith("-rtjar_")).slice(3);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["eavesRoundTest"]){
+    r.eavesRoundTest<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    newthread().start(@(){
+        local seen={};
+        for(local i=0;i<4928;i++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M202" || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("village_sake_"))continue;
+            foreach(ms in [447,1076,1617,2008,2368,2898,3618,4096,4341,4988,5624,6139,6894]){
+                local key=q.key..ms;
+                if(q.ms<ms || seen[key])continue;
+                seen[key]<-true;
+                local who="",active=0,o=q.props;
+                foreach(k in ["payer","host","porter","merchant"]){
+                    local b=q.cast[k];
+                    who+=b && b.visible?b.nativeKey:"?";
+                }
+                foreach(k in ["room","bottleA","bottleB","bowlA","bowlB"])if(o[k].visible)active++;
+                local own=q.owner==s.mainevent && q.owner==s.getEvent(16) && !s.player3d.visible;
+                printf("[JAR] %S O%d Z%d G%d C%S A%S V%d W%d%d%d%d\n",key,int(!!own),int(::rpgstat.money),
+                    int(v.G330||0),crew(),who,active,int(o.pourA.visible),int(o.pourB.visible),
+                    int(o.levelA.visible),int(o.levelB.visible));
+                local lip=Vector3D(0.,.084*32.,0.).transform(o.bottleA.gmat);
+                local a=r.roadMotion.joint(q.cast.host,"handN");
+                local b=r.roadMotion.joint(q.cast.host,"handF");
+                printf("[JAR-FIT] %S %.2f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                    key,q.ms,lip.x,lip.y,lip.z,a.x,a.y,a.z,b.x,b.y,b.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && ms==4096)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+local n=0,q=st.rtForestRoad;
+if(st.rtRoadSets)foreach(slot,b in st.rtRoadSets)if(slot.startsWith("village_sake_"))
+    foreach(group in [b.props,b.cast])foreach(k,a in group)if(a.visible)n++;
+local ok=st.player3d.visible && !st.mainevent && (!q || (!q.owner && !q.party));
+printf("[JAR-IDLE] %S D%d V%d H%d Z%d G%d C%S\n",st.mapid,dst,int(!!ok),n,
+    int(::rpgstat.money),int(v.G330||0),crew());

@@ -1,0 +1,75 @@
+// The choice has already spent fifty zeni and restored the village's
+// standing. Keep the payer empty-handed through both jars.
+local r=::Rokugan,m=r.roadMotion;
+local holds={rensei=7102.,guest=7102.};
+local scene={motion={serve="native_environment/eaves_sake",bow="native_environment/cedar_read"},
+    props=["room","bottleA","bottleB","pourA","pourB","bowlA","bowlB","levelA","levelB"],
+    cover=[],prefix="",mesh=@(k)k=="room"?"eaves_round":k.startsWith("bottle")?"eaves_jar":
+        k.startsWith("pour")?"eaves_stream":k.startsWith("bowl")?"yasuki_cup":"eaves_fill"};
+local x=16.5,y=20.,z=12.;
+local prop=function(o,px,py,pz,h=0.,pitch=0.,w=1.,height=1.){
+    o.scale(.03125*w,.03125*height,.03125*w);
+    o.pos(x+px,y+py,z+pz);
+    o.rot.setHPB(h,pitch,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local shot=function(q,id,px,py,pz,v,h,pitch){
+    local a=[x+px,y+py,z+pz,v,h,pitch];
+    if(q.aim && q["view"]!=id){
+        local st=::rpgstage,b=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=v,hpb=[h,pitch,0.],
+            dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=186,easing=2});
+    }
+    q.view<-id;q.aim=a;
+};
+scene.direct<-function(q,put,ease){
+    local server=r.lionPortrait(q,"host","EP339"),left=r.lionPortrait(q,"porter","EP495"),
+          right=r.lionPortrait(q,"merchant","EP340");
+    if(!server || !left || !right)return;
+    local o=q.props,t=q.ms,f=182.*m.unit((t-872.)/6024.);
+    prop(o.room,0.,0.,0.);
+    put(q.cast.payer,x,y+.0049,z-.521,0.,q.bank.bow,190.+54.*m.unit((t-28.)/1523.));
+    put(server,x,y+.00450,z+.443,Math.PI,q.bank.serve,f);
+    put(left,x-.621,y+.00465,z+.11,Math.HPI,q.bank.serve,183.+f);
+    put(right,x+.621,y+.00488,z+.11,-Math.HPI,q.bank.serve,366.+f);
+    local round=function(s,jar,bowl,pour,level){
+        local u=f-(s>0?64.:0.);
+        local lift=ease((u-3.)/20.)-ease((u-52.)/18.);
+        local turn=1.74*(ease((u-9.)/17.)-ease((u-48.)/15.));
+        local h=Math.PI-.72*s,bx=s*(.209+.048*lift),by=.925+.111*lift,bz=.284-.09*lift;
+        prop(jar,bx,by,bz,h,turn);
+        local v=f-(s>0?9.:0.),toast=ease((v-120.)/28.)-ease((v-160.)/29.);
+        local cx=s*(.332+.039*toast),cy=.843+(s>0?.226:.194)*toast;
+        prop(bowl,cx,cy,.11);
+        local fill=ease((u-27.)/20.),liquid=cy+.019+.022*fill;
+        if(fill>0.)prop(level,cx,liquid,.11,0.,0.,.616+.384*fill);
+        if(u>25. && u<49.){
+            // The stream emerges from the lower lip and falls into the
+            // receiving bowl. The bright surface rises only in that cup.
+            local drop=.084*Math.sin(turn)+.012*Math.cos(turn);
+            local top=by+.084*Math.cos(turn)-.012*Math.sin(turn);
+            local tail=ease(u-25.)-ease(u-48.);
+            prop(pour,bx+Math.sin(h)*drop,top,bz+Math.cos(h)*drop,h,0.,tail,(top-liquid+.001)*tail);
+        }
+    };
+    round(-1.,o.bottleA,o.bowlA,o.pourA,o.levelA);
+    round(1.,o.bottleB,o.bowlB,o.pourB,o.levelB);
+    if(t<1407.)shot(q,1,0.,1.027,-.412,.783,-152.,24.);
+    else if(f<67.)shot(q,2,-.309,.991,.108,.701,36.,30.);
+    else if(f<118.)shot(q,3,.311,.991,.108,.701,-36.,30.);
+    else shot(q,4,0.,1.079,.174,1.103,12.,19.);
+};
+r.villageSake<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M202" || !st.mainevent || st.mainevent!=st.getEvent(16) || st.battle)return;
+    local d=null;
+    if(k!="end"){
+        local who=k=="rensei"?"P101": ::rpgstat.members[0].dataid;
+        d=clone scene;d.slot<-"village_sake_"..who;d.roles<-{payer=who};
+    }else{
+        local q=st.rtForestRoad;
+        if(!q || q.owner!=st.mainevent || !q.dir["slot"] || !q.dir.slot.startsWith("village_sake_"))return;
+        d=q.dir;
+    }
+    r.holdRoadVisit(st,16,d,k,holds,k!="end");
+};

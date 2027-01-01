@@ -7,6 +7,7 @@ import unittest
 import gen_maps as g
 import people_quests
 import road_companion
+import iaijutsu_advice
 
 PROJECT = Path(__file__).resolve().parents[1] / "_tools/rpgcobo-tool/project"
 
@@ -25,6 +26,9 @@ class PassHunt(unittest.TestCase):
             road_companion.stage(maps, ids)
             import paper_rain
             paper_rain.stage(maps)
+            # The hunt is rebuilt before Rensei gets the wooden sword option.
+            iaijutsu_advice.stage(maps)
+            self.assertIn("Offer a bout for the umbrellas.", str(road["#85#"]["page"]))
             self.assertEqual(ids["G1637"], road_companion.DESC)
             self.assertEqual(road, original)
             self.assertEqual([k for k, e in road.items() if e.get("memo") == "people"], ["#85#"])
