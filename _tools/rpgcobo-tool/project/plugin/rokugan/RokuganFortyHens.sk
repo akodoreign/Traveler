@@ -1,0 +1,144 @@
+// Gonbei's brood. The original pages still select both choices, start
+// combat, set the three progress flags and pay on the first return only.
+local r=::Rokugan,m=r.roadMotion,street=2.015625,quarry=2.048828125;
+local holds={coop=2482.,ask=3192.,saddle=4815.,pair=5100.,count=5479.};
+local model=function(a,x,y,z,yaw=0.,roll=0.){
+    m.prop(a,x,y,z,yaw,roll);a.updateMatrix();a.matdirty=true;
+};
+local pose=function(b,put,x,y,z,h,bank,f){
+    put(b,x,y-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local meshes=function(k){
+    foreach(root in ["body","head","wing","foot","row","file","feet"])
+        if(k.startsWith(root))return root;
+    return k;
+};
+local birds=function(d,n){
+    for(local i=0;i<n;i++)foreach(k in ["body","head","wing","footN","footF"])d.props.append(k..i);
+};
+// Lift the returning foot, letting the other one move backwards at the
+// speed of the file. The six-hen batches share both phases on the road.
+local legs=function(p,name,i,x,y,z,heading,phase,stride){
+    local c=Math.cos(heading),s=Math.sin(heading);
+    for(local j=0;j<=1;j++){
+        local a=phase+.5*j;
+        a-=Math.floor(a);
+        local u=(a<.5?.5-2.*a:2.*a-1.5)*.144*stride;
+        local h=a>.5?.042*Math.sin(2.*Math.PI*(a-.5))*stride:0.;
+        local v=j==0?-.041:.041;
+        model(p[name..(j==0?"N":"F")..i],x+u*c+v*s,y+h,z+v*c-u*s,heading);
+    }
+};
+local hen=function(q,i,x,y,z,h,travel,walk,flap=0.){
+    local p=q.props,t=q.ms*.001,phase=travel/.288+.636*i;
+    local bob=.008*walk*Math.sin(phase*4.*Math.PI);
+    local neck=h+.27*Math.sin(3.7*t+1.31*i);
+    local tilt=.039*Math.sin(8.*t+i)+.26*flap*Math.sin(22.*t);
+    model(p["body"..i],x,y+bob,z,h);
+    // The neck pivots on the breast and the wings beat independently
+    // of the feet when the little saddle comes within reach.
+    model(p["head"..i],x+.093*(Math.cos(h)-Math.cos(neck)),y+bob+.008*Math.sin(7.*t+i),
+          z+.093*(Math.sin(neck)-Math.sin(h)),neck);
+    local wing=.197*Math.sin(tilt);
+    model(p["wing"..i],x+wing*Math.cos(h),y+bob+.197*(1.-Math.cos(tilt)),z-wing*Math.sin(h),h,tilt);
+    legs(p,"foot",i,x,y,z,h,phase,walk);
+};
+local coop={slot="hensMarket",steadyCuts=true,cover=[5],prefix="hens_",mesh=meshes,
+    roles={owner="EP329"},props=["coop","egg","feather"],motion={sit="native_environment/hens_owner"}};
+birds(coop,2);
+coop.direct<-function(q,put,ease){
+    local p=q.props,t=q.ms,count=q.key=="count";
+    local f=count?184.+164.*m.unit(t/5380.):q.key=="coop"?74.*m.unit(t/2371.):74.+109.*m.unit(t/3070.);
+    local b=q.cast.owner;
+    model(p.coop,40.5,street,17.);
+    pose(b,put,40.629,street+.391,17.089,Math.PI+.134,q.bank.sit,f);
+    if(!count){
+        local rig=b.nativeBody;
+        local top=Vector3D(1.63,17.45,-.68).transform(rig.findBone("head").mat).transform(rig.gmat);
+        model(p.feather,top.x,top.y,top.z,-.18,-.033*Math.sin(.004*q.clock));
+        q.aim=[40.46,street+.674,16.945,1.502,10.,14.];
+    }else{
+        // The last hen stepping off the straw reveals the egg.
+        local first=m.unit((t-182.)/2052.),last=m.unit((t-1224.)/2171.);
+        local a=.346*first,bx=.394*last;
+        hen(q,0,41.391-a,street,16.354,Math.PI,a,first>0. && first<1.?1.:0.);
+        hen(q,1,40.211+bx,street,16.542,0.,bx,last>0. && last<1.?1.:0.);
+        if(last>.03)model(p.egg,40.228,street+.005,16.589);
+        q.aim=[40.635,street+.523,16.751,1.503,11.,21.];
+    }
+    r.roadSpeaker(q);
+};
+
+local saddle={slot="hensSaddle",steadyCuts=true,prefix="hens_",mesh=meshes,roles={},
+    props=["saddle","row0","row1","row2"],cover=[2,4,5,6,15,88,89,90,94],motion={hand="native_environment/hens_grip"}};
+birds(saddle,1);
+saddle.direct<-function(q,put,ease){
+    local t=q.ms,p=q.props,x=33.,z=8.962;
+    local down=ease((t-471.)/1237.)-.86*ease((t-1843.)/471.)+
+               .86*ease((t-2530.)/1139.)-.79*ease((t-3833.)/612.);
+    local misses=ease((t-1480.)/210.)-ease((t-2086.)/431.)+
+               ease((t-3498.)/203.)-ease((t-4080.)/566.);
+    for(local i=0;i<2;i++){
+        local k="thief"..i;
+        if(!q.cast[k]){
+            local b=r.createNativeFoe({mdlid="EP106"});
+            if(!b || !b["nativeBody"])continue;
+            b.b3body=null;b.fidgetSource=null;b.fidgetChoices=null;
+            b.anime2({id="stand"});b.setVisible(false);
+            ::rpgstage.scn.addObject(b);q.cast[k]<-b;
+        }
+        local side=i==0?1.:-1.;
+        pose(q.cast[k],put,x-.603*side,quarry+.0008,z,Math.HPI*side,q.bank.hand,60.*down);
+    }
+    model(p.saddle,x,quarry+.538-.198*down,z);
+    hen(q,0,x,quarry,z-.048,Math.HPI,0.,0.,misses);
+    for(local i=0;i<3;i++)model(p["row"..i],x+(i==1?.116:-.063),quarry,9.688+.564*i);
+    q.aim=[33.,quarry+.367,9.46,2.726,-7.,26.];
+};
+local march={hensRoad=true,steadyCuts=true,prefix="hens_",mesh=meshes,
+    props=[],cover=[2,4,5,6,15,88,89,90,94],motion={walk="native_chara/town"}};
+birds(march,4);
+for(local i=0;i<6;i++)foreach(k in ["file","feetN","feetF"])march.props.append(k..i);
+march.direct<-function(q,put,ease){
+    // Two leading pairs followed by six files of three pairs apiece.
+    local t=q.ms,distance=3.235*m.unit(t/4861.);
+    // Keep both lines north of the quarry stone at (26.25, 9.25).
+    local moving=t<4861.?1.:0.,x=32.134+distance,z=10.03;
+    local hero=q.dir.roles.scout=="P100";
+    local stride=distance/(hero?.999:.943);
+    pose(q.cast.scout,put,x+.799,quarry+(hero?-.0016:0.),z,Math.HPI,q.bank.walk,
+         moving?2153.+32.*(stride-Math.floor(stride)):2186.);
+    for(local i=0;i<4;i++){
+        local side=i%2==0?-1.:1.;
+        hen(q,i,x-(i>1?.495:0.),quarry,z+side*.196,0.,distance,moving);
+    }
+    for(local i=0;i<6;i++){
+        local tail=x-.99-i*1.485,phase=distance/.288+i*.639;
+        model(q.props["file"..i],tail,quarry+.008*moving*Math.sin(phase*4.*Math.PI),z);
+        legs(q.props,"feet",i,tail,quarry,z,0.,phase,moving);
+    }
+    q.aim=[34.544,quarry+.431,10.025,3.324,-58.,22.];
+};
+r.fortyHens<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || st.battle)return;
+    if(st.mapid=="M103")r.islandRoad(st,5,coop,k,holds,k=="coop" || k=="count");
+    else if(st.mapid=="M104"){
+        local scene=saddle;
+        if(k=="end"){
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || (q.dir!=saddle && !q.dir["hensRoad"]))return;
+            scene=q.dir;
+        }else if(k=="pair"){
+            local crew=::rpgstat.members,lead=crew.find(@(a)a && a.dataid=="P100") || crew.find(@(a)a);
+            if(!lead)return;
+            scene=clone march;
+            scene.slot<-"hensRoad"..lead.dataid;
+            scene.roles<-{scout=lead.dataid};
+        }
+        r.islandRoad(st,94,scene,k,holds,k!="end");
+    }
+};

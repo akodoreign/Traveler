@@ -1,0 +1,153 @@
+// The kite child's exchange and Kanbe's box. The original M103 events
+// own all dialogue, item transfers, money, progress and old-save recovery.
+local r=::Rokugan,m=r.roadMotion;
+local holds={mirror=1860.,answer=1320.,feather=1760.,luck=1520.,sealed=1080.,
+    cut=2030.,inside=1440.,coins=788.,egg=812.,key=975.,under=1700.,empty=895.};
+local place=function(a,x,y,z,pitch=0.,roll=0.){
+    a.pos(x,y,z);
+    a.rot.setHPB(0.,pitch,roll);
+    if(!a.visible)a.setVisible(true);
+    a.matdirty=true;a.updateMatrix();a.matdirty=true;
+};
+local smooth=function(t){
+    local u=m.unit(t);
+    return u*u*(3.-2.*u);
+};
+// The middle tread of the actual kura stoop, east of the portal. None
+// of this dressing changes collision, the Check region or access to M125.
+local bx=32.924,by=2.240,bz=17.55;
+::RPGStage.rtHoshiLacquer<-null;
+local chest=function(st){
+    if(st.rtHoshiLacquer)return st.rtHoshiLacquer;
+    local p={state="",props={}};
+    foreach(k in ["box","lid","seal","cut","coins","egg","key","note"]){
+        local a=SK3DObject("/resource/native_environment/hoshi_gift_"..k..".pm");
+        a.scale(.03125);a.setVisible(false);
+        st.scn.addObject(a);p.props[k]<-a;
+    }
+    st.rtHoshiLacquer=p;
+    return p;
+};
+local arrange=function(p,k,t,old){
+    local o=p.props;
+    local closed=k=="sealed" || k=="returned";
+    local paid=k=="empty" || k=="under" || k=="saved" || old;
+    local open=closed?0.:k=="cut"?smooth((t-422.)/1340.):1.;
+    local angle=1.741*open;
+    foreach(name,a in o)if(a.visible)a.setVisible(false);
+    place(o.box,bx,by,bz);
+    place(o.lid,bx,by+.112,bz+.107,angle);
+    place(k=="sealed"?o.seal:o.cut,bx,by+.112,bz+.107,angle);
+    if(open<=0.)return;
+    if(paid){
+        // After the contents are taken the folded note lies flat inside.
+        // A save predating the key has one last object under its edge.
+        local lost=k!="empty";
+        local raise=k=="under"?smooth((t-280.)/1120.):k=="key"?1.:0.;
+        if(lost)place(o.key,bx,by+.024,bz);
+        place(o.note,bx,by+(lost?.034:.024),bz+.065,raise*1.16);
+        return;
+    }
+    // A note against the inside of the raised lid, facing out.
+    place(o.note,bx,by+.112+.039*Math.sin(angle)-.004*Math.cos(angle),
+        bz+.107-.039*Math.cos(angle)-.004*Math.sin(angle),angle,Math.PI);
+    if(k!="egg" && k!="key")place(o.coins,bx,by+.024,bz);
+    if(k!="key")place(o.egg,bx+.082,by+.024,bz);
+    place(o.key,bx-.076,by+.024,bz+.055);
+};
+local field=function(st){
+    local p=chest(st);
+    local state=!::rpgvar["G054"] && !::rpgvar["G297"]?"sealed":
+        !::rpgvar["G297"] ? "returned" : ::rpgstat.countItems("I573",false)>0 ? "empty" : "saved";
+    if(state==p.state)return;
+    arrange(p,state,0.,false);
+    p.state=state;
+};
+local box={slot="hoshiBox",steadyCuts=true,cover=[],roles={},motion={},props=[],prefix="hoshi_gift_"};
+box.direct<-function(q,put,ease){
+    local p=chest(::rpgstage);
+    if(q.key=="cut" || q.key=="sealed" || q.key=="empty" || q.key=="under")
+        q.recovery<-q.key=="under";
+    if(p.state!=q.key || (q.key=="cut" && q.ms<1880.) || (q.key=="under" && q.ms<1550.)){
+        arrange(p,q.key,q.ms,q["recovery"]);
+        p.state=q.key;
+    }
+    if(q.key=="sealed" || q.key=="cut" || q.key=="empty")
+        q.aim=[bx,by+.113,bz,.572,-11.,43.];
+    else
+        q.aim=[bx,by+.071,bz,.423,-7.,63.];
+};
+box.releaseCourt<-function(q){
+    local st=::rpgstage;
+    if(st && st.mapid=="M103" && st.rtForestRoad==q && st.rtHoshiLacquer){
+        st.rtHoshiLacquer.state="";
+        field(st);
+    }
+};
+::RPGStage.rtBeforeHoshiLacquer<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    rtBeforeHoshiLacquer(dt);
+    if(mapid!="M103" || battle || !player3d || !rtEnvironmentKit)return;
+    if(rtForestRoad && rtForestRoad.owner && rtForestRoad.dir.slot==box.slot)return;
+    field(this);
+};
+
+// Both pairs of hands are fitted on the level path beside the shrine.
+local cx=62.96,cy=5.015625,cz=33.943;
+local role=function(q,put,b,i,f){
+    local side=i?1.:-1.,h=-Math.HPI*side;
+    put(b,cx+side*.409,cy+(i?.00395:-.00254)-(b["fieldSupport"]||0.),cz,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.hands,f+180.*i);
+};
+local exchange=function(q,put,ease){
+    local guest=!q.cast["scout"],k=q.key;
+    local u=m.unit(q.ms/(holds[k]-84.));
+    // A visitor sees the child's hands from their own side. The voice and
+    // text are still the original event's, but there is no absent scout.
+    local f=k=="mirror"?(guest?36.+18.*u:54.*u):k=="answer"?54.+36.*u:
+        k=="feather"?90.+45.*u:135.+(guest?7.:44.)*u;
+    if(!guest)role(q,put,q.cast.scout,0,f);
+    role(q,put,q.cast.child,1,f);
+    local a=1.-smooth((f-1.)/35.),b=smooth((f-55.)/35.);
+    place(q.props.mirror,cx-.126*a+.098*b,cy+.911+.057*a-.103*b,cz-.123-.052*b);
+    local g=1.-smooth((f-91.)/34.),h=smooth((f-143.)/34.);
+    place(q.props.feather,cx+.137*g-.086*h,cy+.908-.230*g+.051*h,cz+.126+.054*g);
+    if(guest)q.aim=[cx+.253,cy+.876,cz,.926,67.,25.];
+    else if(k=="mirror" || k=="answer")q.aim=[cx,cy+.971,cz,1.498,-11.,24.];
+    else q.aim=[cx+.018,cy+.944,cz+.027,1.184,14.,35.];
+};
+local restore=function(q){
+    local st=::rpgstage,b=q.visible[7];
+    if(!b || !b.alive || !st || st.rtForestRoad!=q || st.mapid!="M103")return;
+    local e=st.getEvent(7);
+    // I110 leaves before the first cue. EP333 stays on all three pages,
+    // including the G063 repeat selected before the final release.
+    if(e && e.stage==st && e["rp3d"]==b && e.page && e.selectPage() && !b.visible)
+        b.setVisible(true);
+};
+local child=function(guest){
+    return {slot=guest?"hoshiGuest":"hoshiChild",steadyCuts=true,cover=[7],
+        roles=guest?{child="EP333"}:{child="EP333",scout="P100"},
+        props=["mirror","feather"],prefix="hoshi_gift_",direct=exchange,releaseCourt=restore,
+        motion={hands="native_environment/hoshi_gift_hands"}};
+};
+local pair=child(false),visitor=child(true);
+r.hoshiGifts<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M103" || st.battle || !st.mainevent)return;
+    local id=st.mainevent==st.getEvent(7)?7:12;
+    if(st.mainevent!=st.getEvent(id))return;
+    local first=k=="mirror" || k=="cut" || k=="sealed" || k=="empty" || k=="under";
+    local d=box;
+    if(!first){
+        local q=st.rtForestRoad;
+        if(!q || q.owner!=st.mainevent || (q.dir!=box && q.dir!=visitor && q.dir!=pair))return;
+        d=q.dir;
+    }else if(id==7){
+        d=visitor;
+        foreach(pc in ::rpgstat.members)if(pc && pc.dataid=="P100"){d=pair;break;}
+    }
+    r.islandRoad(st,id,d,k,holds,first);
+};

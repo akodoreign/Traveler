@@ -109,11 +109,15 @@ def apply(mp, g=None):
     # would delete the graded encounters and move the addresses in old saves.
     staged_lion = "lionBeat" in str(mp["M241"]["event"].get("#140#"))
     staged_kamatori = "kamatoriBeat" in str(mp["M252"]["event"].get("#141#"))
+    staged_hens = "fortyHens(" in str(mp["M104"]["event"].get("#94#"))
     shared_hunts = {}
     for mid in mp:                                                          # an earlier run's work comes off first
         ev = mp[mid].get("event") or {}
         for k in [k for k, e in ev.items() if e.get("memo") == "people"]:
             if staged_kamatori and mid in ("M251","M252") and "kamatoriBeat" in str(ev[k]): continue
+            # Later residents follow the quarry hunt. Its address belongs to saved games.
+            if mid == "M104" and k == "#94#" and ev[k].get("reqs0") == [req("G2520"), req("G2521", False)]:
+                shared_hunts["G2520"] = k
             # The umbrella hunt precedes Seigen's two encounters on the same road.
             if mid == "M201" and k == "#85#" and ev[k].get("reqs0") == [req("G2532"), req("G2533", False)]:
                 shared_hunts["G2532"] = k
@@ -171,6 +175,9 @@ def apply(mp, g=None):
                     if e.get("memo") == "barricade":
                         e["page"].append(pg(bare([g.say(gate["guard"], gate["says"])]), [req(road["start"])]))
     pup_den.apply(mp)
+    if staged_hens:
+        import forty_hens
+        forty_hens.stage(mp)
     print("people: %d roads, %d quests" % (len(ROADS), sum(len(r["quests"]) for r in ROADS)))
 
 

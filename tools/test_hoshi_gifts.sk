@@ -1,0 +1,70 @@
+// Observe the original Check, inventory, actors, camera and world-space handoff.
+local r=::Rokugan,s=::rpgstage,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtgift_")).slice(3);
+local show=@(a)int(a && a.visible?1:0);
+local count=@(id)::rpgstat.countItems(id,false);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["hoshiWatcher"]){
+    r.hoshiWatcher<-true;
+    newthread().start(@(){
+        local times={mirror=[470,1450],answer=[791],feather=[557,1450],luck=[1214],
+            sealed=[701],cut=[330,1764],inside=[805],coins=[380],egg=[446],key=[610],
+            empty=[512],under=[211,1453]};
+        local seen={},cam=null;
+        for(local j=0;j<8920;j++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M103" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir.slot.startsWith("hoshi"))continue;
+            local k=q.key;
+            if(st.camwork!=cam){cam=st.camwork;printf("[GIFT-CAM] %S\n",k);}
+            local aim=q.aim,a=cam.to;
+            if(q.ms>228. && (!aim || cam!=q.roadCamera || r.closeup.zoomed ||
+                Math.abs(a.x-aim[0])>.0005 || Math.abs(a.y-aim[1])>.0005 ||
+                Math.abs(a.z-aim[2])>.0005 || Math.abs(cam.zoom-aim[3])>.0005 ||
+                Math.abs(cam.hpb[0]-aim[4]*Math.DTOR)>.0005 ||
+                Math.abs(cam.hpb[1]-aim[5]*Math.DTOR)>.0005))
+                printf("[GIFT-DRIFT] %S %.0f\n",k,q.ms);
+            foreach(t in times[k]){
+                local mark=k..t;
+                if(q.ms<t || seen[mark])continue;
+                seen[mark]<-true;
+                local b=q.cast["child"],n=q.cast["scout"],e=st.getEvent(7);
+                local o=st.rtHoshiLacquer.props;
+                printf("[GIFT] %S %.1f A%d%d%d%d K%d%d%d%d%d%d%d%d C%S\n",
+                    mark,q.ms,show(b),show(n),show(st.player3d),show(e.rp3d),
+                    show(o.box),show(o.lid),show(o.seal),show(o.cut),show(o.note),
+                    show(o.coins),show(o.egg),show(o.key),crew());
+                if(b){
+                    foreach(id,body in {child=b,scout=n}){
+                        if(!body)continue;
+                        foreach(side in ["N","F"]){
+                            local p=m.joint(body,"hand"..side),w=body.travelerWidth;
+                            printf("[GIFT-HAND] %S %S%S %.6f %.6f %.6f\n",mark,id,side,
+                                body.pos.x+(p.x-body.pos.x)*w,p.y,body.pos.z+(p.z-body.pos.z)*w);
+                        }
+                    }
+                    foreach(id,prop in q.props){
+                        local p=prop.gmat.getTranslation(Vector3D());
+                        printf("[GIFT-PROP] %S %S %.6f %.6f %.6f\n",mark,id,p.x,p.y,p.z);
+                    }
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..mark..".raw");
+                if((tag.endsWith("_cut") && mark=="mirror1450") ||
+                    (tag.endsWith("_hinge") && mark=="cut330"))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+if(s.mapid=="M103"){
+    local q=s.rtForestRoad,c=s.rtHoshiLacquer,b=s.getEvent(7),v=::rpgvar;
+    local id=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+    local n=0;
+    if(q && q.dir.slot.startsWith("hoshi"))foreach(g in [q.cast,q.props])foreach(k,a in g)n+=show(a);
+    local ok=!s.mainevent && (!q || (!q.owner && !q.aim && !q.party)) && s.player3d.visible && !n;
+    printf("[GIFT-OUT] D%d V%d A%d %S M%d F%d E%d K%d Z%d G%d%d C%S\n",id,int(!!ok),
+        show(b.rp3d),c?c.state:"none",count("I110"),count("I117"),count("I114"),count("I573"),
+        int(::rpgstat.money),int(!!v.G063),int(!!v.G297),crew());
+}

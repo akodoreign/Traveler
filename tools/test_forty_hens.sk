@@ -1,0 +1,104 @@
+// Watch the actual pages. No inventory, progress, actor or camera changes.
+// cut interrupts the staged group once; loss only affects combat strategy.
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rthens_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local flags=@()""..int(!!v.G2520)..int(!!v.G2521)..int(!!v.G2522);
+if(!r["hensProbe"]){
+    // Already collected the lucky feather from #7 on this legacy return.
+    if(tag.endsWith("_return"))::rpgstat.addItemID("I117",1);
+    local stats={lens=null,ticks=0,error=0.};
+    r.hensProbe<-true;
+    r.beforeHensEnd<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st.rtForestRoad;
+        local end=k=="end" && q && q.owner && q.dir.slot.startsWith("hens");
+        this.beforeHensEnd(k);
+        if(!end)return;
+        local n=0;
+        foreach(group in [q.props,q.cast])foreach(id,b in group)if(b.visible)n++;
+        printf("[HEN-END] %S V%d L%d P%d %d %.6f\n",q.dir.slot,n,
+               int(!q.owner && !q.party && !q.aim),int(!!st.player3d.visible),stats.ticks,stats.error);
+        stats.lens=null;stats.ticks=0;stats.error=0.;
+    };
+    if(tag.endsWith("_loss")){
+        r.hensOrders<-r.smartCommand;
+        r.smartCommand=function(b,pc){
+            if(::rpgstage.battle && pc.isCommandable())return SkillCommand(pc,::conf.skill["S001"],[pc]);
+            return this.hensOrders(b,pc);
+        };
+    }
+    newthread().start(@(){
+        local seen={},fighting=false,lost=false,last=null,idle=0;
+        local marks={coop=[579,2111],ask=[847,2418],saddle=[447,1766,2228,3683,4436],
+            pair=[438,1890,3549,4910],count=[581,1480,2682,3831,5124]};
+        while(true){
+            sleep(9);
+            local st=::rpgstage;
+            if(!st)continue;
+            if(st.battle){
+                if(!fighting && st.battle.enemies && st.battle.enemies.find(@(p)p)){
+                    fighting=true;
+                    printf("[HEN-BATTLE] %S O%d G%S T%S\n",st.mapid,int(!!(last && last.owner)),flags(),team());
+                }
+                if(!lost && fighting && tag.endsWith("_loss") && !::rpgstat.members.find(@(p)p && !p.isDead())){
+                    lost=true;printf("[HEN-FALL] G%S\n",flags());
+                }
+                continue;
+            }
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir.slot.startsWith("hens") || q.ms<1.){
+                idle=0;continue;
+            }
+            last=q;
+            local c=st.camwork,d=q.aim;
+            if(!stats.lens)stats.lens=c;
+            local t0=skGetTime();
+            if(idle && t0-idle>60)printf("[HEN-GAP] %d %S %.1f %.1fms\n",t0,q.key,q.ms,t0-idle);
+            idle=t0;
+            if(stats.lens!=c || !c || !d)stats.error=100.;
+            else{
+                local got=[c.to.x,c.to.y,c.to.z,c.zoom,c.hpb[0]/Math.DTOR,c.hpb[1]/Math.DTOR];
+                for(local i=0;i<6;i++)stats.error=Math.max(stats.error,Math.abs(got[i]-d[i]));
+                stats.ticks++;
+            }
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(st.mapid=="M103"?5:94)
+                       && !st.player3d.visible && !r.autosaveFree(st) && !st.screenfx.color;
+                local n=0,birds=0,feather=false,egg=false;
+                foreach(k,b in q.cast){
+                    if(!b.visible)continue;
+                    n++;
+                    if(k.startsWith("thief")){
+                        local rig=b.nativeBody;
+                        local p=Vector3D(7.75,-24.,7.5).transform(rig.findBone("arm-1").mat).transform(rig.gmat);
+                        local s=q.props.saddle.pos;
+                        printf("[HEN-GRIP] %S %S %.5f %.5f %.5f\n",name,k,p.x-s.x,p.y-s.y,p.z-s.z);
+                    }
+                }
+                foreach(k,b in q.props)if(b.visible){
+                    if(k.startsWith("row"))birds+=13;
+                    if(k.startsWith("file"))birds+=6;
+                    if(k.startsWith("body"))birds++;
+                    if(k=="feather")feather=true;
+                    if(k=="egg")egg=true;
+                    if((k.startsWith("foot") || k.startsWith("feet")) && b.pos.y<(st.mapid=="M103"?2.0155:2.0487))ok=false;
+                }
+                printf("[HEN] %S O%d C%d B%d F%d E%d T%S\n",name,int(!!ok),n,birds,int(feather),int(egg),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");idle=0;
+                if(tag.endsWith("_cut") && name=="saddle1766")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local st=::rpgstage,d=st.searchdst,q=st.rtForestRoad;
+local free=st.player3d.visible && !st.mainevent && !st.battle && (!q || !q.owner);
+printf("[HEN-STATE] %S D%d G%S Z%d H%d A%d S%d T%S\n",st.mapid,
+       d && d["event"]?d.event.evid:-1,flags(),int(::rpgstat.money),::rpgstat.countItems("I001",false),
+       int(!!v.G1823),int(!!free),team());
+flushStdOut();
+printf("[HEN-LUCK] %d %d\n",int(!!v.G063),::rpgstat.countItems("I117",false));

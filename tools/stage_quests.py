@@ -157,6 +157,8 @@ import dojo_lesson
 import hachiman_rites
 import wall_watch
 import tomoe_report
+import forty_hens
+import hoshi_gifts
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -471,6 +473,8 @@ def apply(maps, gvars):
     hachiman_rites.stage(maps)
     wall_watch.stage(maps)
     tomoe_report.stage(maps)
+    forty_hens.stage(maps)
+    hoshi_gifts.stage(maps)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)

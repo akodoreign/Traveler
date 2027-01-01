@@ -59872,11 +59872,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"sealed\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "A lacquer box on the storehouse step, tied shut with the magistrate's seal.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -59893,11 +59903,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"cut\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The magistrate's seal has been cut. A note, in a careful hand: \"Goods seized for the inquiry. There was no inquiry. Returned. - Kanbe\"",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"inside\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -59910,6 +59930,11 @@
                 "amount": 200,
                 "cmd": "cmd_moneyop",
                 "op": 0
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"coins\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -59926,6 +59951,11 @@
                 "op": 0
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"egg\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -59940,6 +59970,11 @@
                 "op": 0
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"key\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -59951,6 +59986,11 @@
                 "lvar": "G297",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -59978,11 +60018,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"empty\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "An empty lacquer box. The magistrate's note is still in it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -60005,6 +60055,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"under\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -60019,11 +60074,21 @@
                 "op": 0
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"key\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Got the Storehouse Key.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -63022,11 +63087,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"coop\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Gonbei sits on an empty hen coop with a feather in his hair. He has stopped shouting. That is somehow worse.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"ask\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -63035,6 +63110,11 @@
                 "name": "Gonbei",
                 "uiclose": 2,
                 "emo": "worried"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_choices",
@@ -63130,12 +63210,22 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"count\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Thirty-eight, thirty-nine... forty! And that one's laid an egg. That's breakfast, Hiruma-sama. By tomorrow we'll have enough for the whole street.",
                 "name": "Gonbei",
                 "uiclose": 2,
                 "emo": "happy"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -64230,11 +64320,21 @@
                 "op": 1
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"mirror\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Natsuko hands over the little mirror.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"answer\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -64259,11 +64359,21 @@
                 "op": 0
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"feather\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Got a Crow Feather.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"luck\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -64277,6 +64387,11 @@
                 "lvar": "G063",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hoshiGifts(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -64332,9 +64447,9 @@
           }
         ],
         "pos": [
-          122,
+          126,
           10,
-          67,
+          68,
           2
         ],
         "reqs0": null,
@@ -1466591,11 +1466706,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"saddle\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The goblins are trying to put a saddle on a hen. Thirty-nine more look on, unimpressed.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.fortyHens(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_battle1",
@@ -1466617,11 +1466742,49 @@
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "text": "The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
-                      "name": "",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fortyHens(\"pair\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "text": "The hens fall in behind Natsuko, two by two. Nobody on the Wall is ever going to believe this.",
+                            "name": "",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The hens fall in behind you, two by two. Nobody on the Wall is ever going to believe this.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.fortyHens(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
