@@ -534629,11 +534629,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.forestMarch(\"rice\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "A waystone at the end of the road, where the pilgrims to Osano-Wo turn back. Someone left it a rice ball, and a jade bead.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.forestMarch(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -1244133,25 +1244143,87 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "At the last she breaks, and flees into the forest.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1194",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.nashikoFlight(\"scatter\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "At the last she breaks, and flees into the forest.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "She runs into the Shinomen, down every path at once.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1194",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.nashikoFlight(\"fork\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "She runs into the Shinomen, down every path at once.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Every path is blocked.",
-                      "uiclose": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1194",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.nashikoFlight(\"halt\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Every path is blocked.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.nashikoFlight(\"end\");",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     },
                     {
                       "cmd": "cmd_if",
@@ -1604163,11 +1604235,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.forestMarch(\"host\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A Shadowlands host marches out of the great forest, the Shinomen Mori, toward a shrine full of monks, peasants, and jade.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.forestMarch(\"back\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_script",

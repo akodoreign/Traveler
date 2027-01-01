@@ -24,6 +24,8 @@ def active(commands, bits):
 class GateRoster(unittest.TestCase):
     def test_roster_and_swaps(self):
         maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        import forest_march
+        maps["M446"] = forest_march.original(maps["M446"], "M446")
         import ram_road
         maps["M445"]["event"] = ram_road.original(maps["M445"]["event"])
         import shrine_relief

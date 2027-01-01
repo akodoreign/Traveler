@@ -146,6 +146,8 @@ class EightRoads(unittest.TestCase):
     def test_authored(self):
         import roads_together as q
         db=json.loads((PROJ/"data/map.json").read_bytes())
+        import forest_march
+        db["M444"]=forest_march.original(db["M444"],"M444")
         for mid,ev in [("M120","#500#"),("M444","#3#")]:
             events=db[mid]["event"]
             raw=q.original(events,mid)

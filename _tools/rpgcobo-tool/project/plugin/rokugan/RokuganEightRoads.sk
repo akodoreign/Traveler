@@ -16,7 +16,7 @@ local grip=function(b){
 };
 local make=function(st,k){
     local q={owner=null,frames=0,key=k,ms=0.,time=0.,shown=true,party=null,aim=null,
-             inn=k=="gather",march=k=="march",roster=[],cast={},props={},cart=null,horse=null};
+             inn=k=="gather",march=k=="march",roster=[],cast={},props={},cart=null,wheels=[],horse=null};
     q.pose<-::getMotionData(::getResource("/resource/native_environment/eight_ink.mot"));
     q.walk<-::getMotionData(::getResource("/resource/native_chara/town.mot"));
     if(!q.pose || !q.walk)return null;
@@ -55,6 +55,8 @@ local make=function(st,k){
             local b=SK3DObject("/resource/native_environment/escort_cart_wheel.pm");
             b.pos(x,.43,-.13);b.rot.setHPB(x<0.?Math.PI:0.,0.,0.);
             q.cart.addChild(b);
+            b.setVisible(false);
+            q.wheels.append(b);
         }
     }
     st.rtEightRoads=q;
@@ -66,6 +68,7 @@ local stop=function(st,q){
     foreach(n,a in q.cast){hide(a);m.release(a);}
     foreach(n,o in q.props)hide(o);
     hide(q.horse);hide(q.cart);
+    foreach(w in q.wheels)w.setVisible(false);
     if(st.player3d)st.player3d.setVisible(q.shown);
     ::Rokugan.resumeStageFollowers(q.party);
     q.party=null;q.key="";q.ms=0.;q.aim=null;
@@ -135,6 +138,7 @@ local act=function(st,q){
     }
     foreach(n,o in p)hide(o);
     m.prop(q.cart,21.9,2.019,7.15,1.570796,0.);
+    foreach(w in q.wheels)show(w);
     m.prop(p.jade,21.9,2.708,7.05,1.570796,0.);
     if(c["P132"])put(q,c.P132,21.472,8.151,-1.008,k=="ninth"?360.+58.*u:motion(8));
     // Mitsue comes from the southern track. The last pair clear their

@@ -19256,11 +19256,12 @@ AKURO_STUDENT = [
 
 # ---- M444 the Plains of Thunder (the level bridge; F01 the eight roads)
 F01_ROAD = [narrate("The Plains of Thunder, at the end of the Month of the Monkey, 1123."),
-            narrate("A Shadowlands host marches out of the Shinomen Mori toward a shrine full of monks, peasants, and "
-                    "jade."),
+            narrate("A Shadowlands host marches out of the great forest, the Shinomen Mori, toward a shrine full of "
+                    "monks, peasants, and jade."),
             narrate("And eight people, on eight roads, who were not sent by anyone."),
             narrate("Where the roads cross the plain, eight figures arrive from eight directions. They stop, and look "
                     "at each other."),
+            narrate("More than one of them has been following the same woman."),
             say("Natsuko", "Nobody sent me. I followed smoke."),
             say("Rensei", "Nobody sent me either. (beat) Lady Sanae suggested it. Strongly."),
             say("Gendo", "(spreading a map; the lines converge) I followed a map of everywhere she's been. It points "
@@ -20467,7 +20468,7 @@ F10_FLIGHT = [
     narrate("Cornered, her face flickers through every disguise from eight stories."),
     say("Doji Nashiko", "I was going to be Empress..."),
     say("Gendo", "You were going to be a footnote."),
-    narrate("A beat."),
+    narrate("A pause."),
     say("Gendo", "I've filed a thousand of those.")]
 F11_DEATH = [
     narrate("Her body becomes an inky void. A white porcelain mask, jewelled, falls out of it and cracks."),

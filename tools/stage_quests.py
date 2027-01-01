@@ -115,6 +115,8 @@ import camp_fire
 import stockade_dusk
 import shrine_welcome
 import roads_together
+import nashiko_flight
+import forest_march
 import first_stance
 import duel_sand
 import border_report
@@ -378,6 +380,8 @@ def apply(maps, gvars):
     well_and_petal.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)
+    nashiko_flight.stage(maps)
+    forest_march.stage(maps)
     first_stance.stage(maps)
     duel_sand.stage(maps)
     border_report.stage(maps)

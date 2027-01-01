@@ -1,0 +1,66 @@
+// Observe the live road and the original waystone choices without replacing either.
+local r=::Rokugan,v=::rpgvar,st=::rpgstage;
+local name=::arguments.find(@(a)a.startsWith("-rtmori_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local wheels=function(q,tag){
+    local count=0;
+    foreach(w in q.wheels)if(w.visible)count++;
+    printf("[MORI-CART] %S W%d/%d C%d\n",tag,count,length(q.wheels),int(!!(q.cart && q.cart.visible)));
+};
+if(!r["moriLens"]){
+    r.moriLens<-true;
+    if(name.endsWith("_rest"))
+        foreach(p in ::rpgstat.members)if(p){p.HP=1;p.MP=0;}
+    newthread().start(@(){
+        local seen={},count=0,inside=false;
+        for(local j=0;j<10543;j++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s || !s.player3d)continue;
+            local q=s["rtForestMarch"],b=s["rtEightRoads"];
+            local k=null,t=0.,list=null;
+            if(q && q.owner){
+                if(!inside){inside=true;count++;}
+                k=q.kind..count;t=q.ms;
+                list=q.kind=="rice"?[421,1254,1871,2395]:[546,1497,2701,3417];
+            }else{
+                inside=false;
+                if(!b || !b.owner || !(b.key=="march" || b.key=="meet" || b.key=="ninth"))continue;
+                k=b.key;t=b.ms;list=[575];
+            }
+            foreach(check in list){
+                local tag=k.."_"..check;
+                if(seen[tag] || t<check)continue;
+                seen[tag]<-true;
+                local n=0,x=0.,frame=0.;
+                if(q && q.kind=="host"){
+                    foreach(a in q.cast)if(a.visible)n++;
+                    x=q.cast[0].pos.x;frame=q.cast[0].animlayers.layers[0].frametime;
+                }
+                local tray=q && q.kind=="rice" && q.tray.visible;
+                printf("[MORI] %S C%d X%.4f F%.4f R%d P%d T%S\n",tag,n,x,frame,int(!!tray),
+                    int(s.player3d.visible),team());
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..tag..".raw");
+                if(b && (k=="meet" || k=="march" || k=="ninth"))wheels(b,k);
+                if(k=="meet" && name.endsWith("_cut")){
+                    r.eightRoads("end");
+                    wheels(b,"cut");
+                    printf("[MORI-CUT] U%d P%d\n",int(!!b.owner),int(s.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}
+if(st.mapid=="M903")return;
+for(local j=0;j<764 && st.mainevent;j++)sleep(85);
+local q=st["rtForestMarch"],b=st["rtEightRoads"],left=0,healed=0;
+if(q && q.kind=="host"){
+    foreach(a in q.cast)if(a.visible)left++;
+    foreach(p in q.props)if(p.visible)left++;
+}
+if(b)wheels(b,"end");
+foreach(p in ::rpgstat.members)if(p && p.HP==p.MAXHP && p.MP==p.MAXMP)healed++;
+printf("[MORI-END] %S A%d L%d G%d%d%d O%d H%d T%S\n",st.mapid,
+    int(!st.mainevent && st.player3d.visible && (!b || !b.owner) && (!q || !q.owner)),left,
+    int(!!v.G1801),int(!!v.G1162),int(!!v.G608),int(v.G1227||0),healed,team());

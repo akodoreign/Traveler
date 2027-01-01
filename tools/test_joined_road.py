@@ -15,7 +15,9 @@ class JoinedRoad(unittest.TestCase):
     def test_reunion_summary(self):
         data = json.loads((PROJECT / "data/map.json").read_bytes())
         from roads_together import original as recover
-        route = recover(data["M444"]["event"], "M444")["#3#"]
+        import forest_march
+        plain = forest_march.original(data["M444"], "M444")
+        route = recover(plain["event"], "M444")["#3#"]
         intro = data["M120"]["event"]["#500#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
         body = route["page"][1]["cmdblock"][0]["cmdblocks"][0]
         road, = [c for c in body if c.get("reqs") == [g.flag("G1801")]]

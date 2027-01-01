@@ -1,0 +1,138 @@
+// Two sights on the same road. The old reunion keeps the player, cart,
+// followers and guest under its own control throughout the cut to the host.
+::RPGStage.rtForestMarch <- null;
+local r=::Rokugan,m=r.roadMotion;
+local aim=function(st,d,ms){
+    local p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],yoffs=0.,
+        dpos=[d[0]-p.x,d[1]-p.y,d[2]-p.z],fade=ms,easing=2});
+};
+local finish=function(st,q){
+    if(!q || !q.owner)return;
+    q.owner=null;
+    if(q.kind=="host"){
+        foreach(a in q.cast)if(a.visible){a.setVisible(false);m.release(a);}
+        foreach(p in q.props)if(p.visible)p.setVisible(false);
+        local b=st.rtEightRoads;
+        if(b && b.owner && b.key=="forest"){b.key="sky";b.aim=q.before;}
+    }else if(st.player3d && st==::rpgstage){
+        st.player3d.setVisible(q.was);
+        r.resumeStageFollowers(q.party);
+        st.resetCamerawork({fade=220,easing=2});
+        q.party=null;
+    }
+};
+local rice=function(st,k){
+    local q=st.rtForestMarch;
+    if(k=="end"){finish(st,q);return;}
+    if(k!="rice" || !st.player3d || !st.rtEnvironmentKit)return;
+    if(!q){
+        // Turn the table with the existing step. It stays at the foot of
+        // the shrine after the close view, without a trigger of its own.
+        local tray=st.rtEnvironmentKit.add("pilgrim_rest",23.05546,2.01935,12.29737,.03125,.28);
+        st.rtForestMarch=q={kind="rice",tray=tray,owner=null,party=null,was=true,ms=0.};
+    }
+    if(q.owner)return;
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_waystone",@()finish(st,q));
+    q.was=st.player3d.visible;
+    q.party=r.pauseStageFollowers(st);
+    st.player3d.setVisible(false);
+    q.ms=0.;
+    aim(st,[23.135,2.637,12.619,1.824,27.,19.],270);
+    for(local i=0;i<157 && q.owner && st==::rpgstage && st.mainevent==q.owner;i++){
+        q.ms=i*17.;
+        if(i==58)aim(st,[23.055,2.26,12.309,.453,7.,19.],348);
+        sleep(17);
+    }
+    if(st!=::rpgstage || q.owner!=st.mainevent)finish(st,q);
+};
+// Goblins first, then the ogres. Carry the edge of the Shinomen with
+// them so the march can be seen from the road before any battle starts.
+local rows=[
+    [32.84,8.91,0,0.],[33.09,10.19,0,.42],
+    [34.28,8.81,0,.71],[34.63,10.17,0,.22],
+    [36.17,9.54,1,.17],
+    [37.82,8.89,0,.37],[38.01,10.15,0,.95],
+    [39.53,9.49,1,.68],
+    [41.06,8.86,0,.34],[41.21,10.18,0,.57]
+];
+local prepare=function(st){
+    local q={kind="host",owner=null,cast=[],props=[],ms=0.,before=null,bank=[]};
+    foreach(k in ["goblin","ogre"]){
+        local bank=::getMotionData(::getResource("/resource/native_environment/forest_"..k..".mot"));
+        if(!bank)return null;
+        q.bank.append(bank);
+    }
+    foreach(row in rows){
+        local a=r.createNativeFoe({mdlid=row[2]?"EP118":"EP110"});
+        if(!a || !a["nativeBody"])return null;
+        a.b3body=null;a.setVisible(false);q.cast.append(a);
+    }
+    foreach(a in q.cast)st.scn.addObject(a);
+    local put=function(key,x,y,z,s,h){
+        local p=st.rtEnvironmentKit.add(key,x,y+18.,z,s,h);
+        p.setVisible(false);q.props.append(p);
+    };
+    put("m446_thunder_exterior",0.,0.,0.,1.,0.);
+    foreach(row in [[31.,12.52,.94],[34.83,13.57,1.04],[37.77,12.44,.86],[40.4,12.61,1.06],
+                    [43.33,12.49,.96],[46.4,11.98,.97],[42.96,7.2,.92],[39.44,6.1,.79]]){
+        put("thunder_prop_cedar",row[0],1.904,row[1],row[2],row[0]);
+    }
+    foreach(row in [[31.5,11.5,.83],[35.,12.,.95],[37.,11.5,1.07],[40.5,11.,.71]])
+        put("thunder_prop_reed",row[0],1.904,row[1],row[2],row[0]);
+    st.rtForestMarch=q;
+    return q;
+};
+local march=function(st,q){
+    local t=q.ms*.00092;
+    foreach(i,row in rows){
+        local kind=row[2],a=q.cast[i],phase=row[3]+t/(kind?1.063:.734);
+        local x=row[0]-t;
+        if(x<24.)x+=17.*(1.+Math.floor((24.-x)/17.));
+        m.place(a,x,20.019043,row[1],-Math.HPI);
+        if(!a.visible)a.setVisible(true);
+        m.pose(a,q.bank[kind],64.*(phase-Math.floor(phase)));
+    }
+};
+r.forestMarch<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || st.battle)return;
+    if(st.mapid=="M446" && st.mainevent==st.getEvent(7)){rice(st,k);return;}
+    if(st.mapid!="M444" || st.mainevent!=st.getEvent(3))return;
+    local q=st.rtForestMarch,b=st.rtEightRoads;
+    if(k=="back"){
+        if(!q || !q.owner)return;
+        for(local i=0;i<292 && q.owner && q.ms<3646.;i++)sleep(17);
+        finish(st,q);
+        return;
+    }
+    if(k!="host" || !b || b.owner!=st.mainevent || b.key!="sky" || !st.rtEnvironmentKit)return;
+    if(!q)q=prepare(st);
+    if(!q || q.owner)return;
+    for(local i=0;i<45 && !q.cast[0].alive;i++)sleep(17);
+    if(!q.cast[0].alive || !b.owner || b.owner!=st.mainevent || st!=::rpgstage)return;
+    q.owner=st.mainevent;
+    q.owner._setstopfunc("rt_mori",@()finish(st,q));
+    q.before=b.aim;q.ms=0.;
+    foreach(p in q.props)p.setVisible(true);
+    b.key="forest";b.ms=0.;
+    b.aim=[34.25,20.922,9.571,4.362,54.,17.];
+    march(st,q);
+    aim(st,b.aim,151);
+};
+// Use the same post-integration phase as Eight Roads. Setting the walk in
+// the event thread lets a creature's stand layer overwrite the next footfall.
+::RPGStage.rtBeforeForestMarch <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeForestMarch(dt);
+    local q=rtForestMarch;
+    if(!q || !q.owner || q.kind!="host")return;
+    local b=rtEightRoads;
+    if(mainevent!=q.owner || !b || b.owner!=q.owner || b.key!="forest"){
+        finish(this,q);
+        return;
+    }
+    q.ms=b.ms;
+    march(this,q);
+};

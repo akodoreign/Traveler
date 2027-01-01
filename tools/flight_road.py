@@ -26,7 +26,8 @@ def stage(maps):
     room=maps.get("M453")
     if not room or original(room)!=room:return
     rows=route(room)
-    assert rows[60]["text"]=="Every path is blocked."
+    from nashiko_flight import message
+    assert message(rows[60])["text"]=="Every path is blocked."
     assert rows[66]["reqs"][0]["lvar"]=="G429"
     for i,(flag,tag,ms,phrase)in enumerate(CUES,FIRST):
         assert rows[i]["reqs"]==[dict(lvar=f"G{flag:03}",op="==",rvar=True)]

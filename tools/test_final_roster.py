@@ -60,7 +60,9 @@ class FinalRoster(unittest.TestCase):
             import plum_field
             import votive_road,valley_road,last_roads,falling_glaze,morning_root
             return last_orbit.original(crane_return.original(flight_road.original(plum_field.original(votive_road.original(valley_road.original(last_roads.original(falling_glaze.original(morning_root.original(room)))))))))
-        evt = original(before_time(before_mask(maps["M453"])))["event"]["#3#"]
+        import nashiko_flight
+        court = nashiko_flight.original(maps["M453"], "M453")
+        evt = original(before_time(before_mask(court)))["event"]["#3#"]
         steps = evt["page"][1]["cmdblock"][0]["cmdblocks"][0]
         self.assertEqual(82, len(steps))
         for place in CHANGED:
