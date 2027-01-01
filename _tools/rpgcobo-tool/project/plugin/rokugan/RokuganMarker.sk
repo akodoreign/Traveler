@@ -211,6 +211,10 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
+    if(pid=="P100" && ::rpgvar["G1227"]==231){
+        local trail=this.donjonDirection(cur);
+        if(trail && (trail[0] in road.dist)) return [trail[0],trail[1],trail[2]];
+    }
 	if(pid=="P104"){
         local evening=this.snowRoad(cur,road);
         if(evening) return evening;

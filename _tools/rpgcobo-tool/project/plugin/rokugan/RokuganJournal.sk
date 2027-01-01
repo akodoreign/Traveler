@@ -135,12 +135,37 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	if(v.G441) return ["M242", 20.5, 15., "Return to Hiruto's castle. Raise the chains at the west tower."];
 	return null;
 };
+// The court sends her directly through the stair. Keep step 231 for old saves
+// and resolve the next local landmark from the flags the scenes already set.
+::Rokugan.donjonDirection <- function(cur){
+    local v=::rpgvar;
+    if(v["G1227"]!=231 || v["G211"]<1 || v["G227"] || v["G214"] || v["G1644"]) return null;
+    if(cur=="M148"){
+        if(!v["G224"]) return [cur,30.5,5.,"Follow the grey mud into the cells."];
+        if(v["G218"] && !v["G213"])
+            return ["M149",30.5,8.,"Reach the catacombs beyond the cells. Squeak's crawlspace by the entrance bypasses the goblins."];
+        if(!v["G213"]) return [cur,30.5,15.,"Follow the trail past the open cell. Clear the passage to the catacombs."];
+        return ["M149",30.5,8.,"Take the far passage to the catacombs."];
+    }
+    if(cur=="M149"){
+        if(!v["G225"]) return [cur,30.5,8.,v["G234"] ? "Cross the roller trap on the third stone." : "Find a safe footing across the stone path."];
+        if(!v["G226"]) return [cur,30.5,12.5,"Check the floor beyond the roller trap for signs of the fugitive."];
+        return ["M150",28.,7.,"Follow the trail beyond the jade dust into the lower chamber."];
+    }
+    if(cur=="M150") return [cur,28.,7.,"Find the escaped troll in the lower chamber."];
+    return null;
+};
+
 ::Rokugan.journalMainText <- function(){
 	local focus = this.forcedObjective() || this.wardObjective();
 	if( focus) return focus[1];
 	local chain = this.jadeChainRoad();
 	if( chain) return chain[3];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
+	if( oi == 230 && ::rpgstage){
+		local step = this.donjonDirection( ::rpgstage.mapid);
+		if( step) return step[3];
+	}
 	if( oi == 174 && !this.fBits()) return "Go east to the stockade gate when you're ready. Hold it for seven waves. Once the fighting starts, the wounded will fill the pilgrim hall.";
 	if( oi == 177 && ::rpgvar["G1187"]) return objs[178];
 	if( oi == 177 && !::rpgvar["G1178"]) return "Continue to the glade.";

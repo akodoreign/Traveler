@@ -16,7 +16,7 @@ def duel(case):
     if shrine:
         flags = flags.replace('G210', 'G209')
     start = ('M147', 65, 10) if shrine else ('M504', 52, 48)
-    steps = ['untilmap M148 245000', 'wait 1500', 'vars G229 G210 G211 G608 G230 G293 G294',
+    steps = ['untilmap M148 245000', 'wait 1500', 'vars G229 G210 G211 G608 G230 G293 G294 G224 G1227',
              'evalf ' + str(Path(__file__).resolve().with_suffix('.sk')), 'pos', 'shot ' + name + '_after']
     _, late = playbot._launch(name, *start, steps, vars_=flags, lead='P100', lv='39',
                               choice='0', party='P132,P123' if recruiting else party, extra=['tank'], quiet=True, hidden=True,
@@ -29,6 +29,9 @@ def duel(case):
         assert log.count('[RT] MSG : Isawa Michio joins the party.') == int(recruiting)
         assert log.count('[RT] join Isawa Michio LV39 ') == int(recruiting)
     roster = ['P100', *party.split(',')]
+    assert log.count("Following the grey mud: down past the sake barrels") == 1
+    assert log.count("The Champion has his culprit. The mud doesn't care.") == 1
+    assert log.index('solo fight over:') < log.index('Following the grey mud:') < log.index('[COURT]')
     assert log.count('solo fight P100: companions sit out') == 1
     assert log.count(f'solo fight over: {len(roster)} members back') == 1
     turns = [line for line in log.splitlines() if '[RT] order now:' in line]
@@ -36,7 +39,7 @@ def duel(case):
                          for line in turns), turns
     expected = ','.join(roster + ['-'] * (8 - len(roster)))
     assert f'[COURT] {expected} snapshot=0' in log
-    for k,v in [('G211',1),('G608','true'),('G230','true'),('G293',7),('G294',3)]:
+    for k,v in [('G211',1),('G608','true'),('G230','true'),('G293',7),('G294',3),('G224','true'),('G1227',231)]:
         assert f'BOT var {k} = {v}\n' in log
     print(case, 'solo duel, party, hireling and cellar return passed')
 

@@ -75,9 +75,10 @@ class TestOutdoor(unittest.TestCase):
 
     def test_ground_marks(self):
         from build_field_sumai import assets, RADIUS
+        from human_fit import read
         script = (P/"plugin/rokugan/RokuganFieldSumai.sk").read_text()
         for path, data in assets().items():
-            self.assertEqual((P/"resource/native_environment"/path).read_bytes(), data)
+            self.assertEqual(read(f"resource/native_environment/{path}"), data)
         self.assertNotIn("sumai_dohyo", script)
         self.assertIn(f"edge>={RADIUS}", script)
         self.assertIn('ctl("back")', script)
@@ -98,8 +99,9 @@ class TestOutdoor(unittest.TestCase):
         # Wear the actual Traveler under a single cotton shell.
         self.assertEqual(len(kit.faces), 1)
         self.assertGreater(len(kit.faces[0]), 140000)
-        folder = P / "resource/native_tailoring"
-        material = (folder / "mawashi_hiruma.pm").read_text(encoding="utf8")
+        from io import BytesIO
+        folder = "resource/native_tailoring"
+        material = hf.read(f"{folder}/mawashi_hiruma.pm").decode("utf8")
         self.assertIn('"Crab_cotton"', material)
         self.assertNotIn('Hiruma_athlete', material)
         body = "trav_natsuko_female_kit_body"
@@ -110,7 +112,7 @@ class TestOutdoor(unittest.TestCase):
         for slot, suffix in enumerate(("", "_n", "_s")):
             texture = f"tex/crab/mawashi_hiruma{suffix}.png"
             self.assertIn(f'texture{slot} = "{texture}"', material)
-            with Image.open(folder / texture) as dye:
+            with Image.open(BytesIO(hf.read(f"{folder}/{texture}"))) as dye:
                 self.assertEqual(dye.size, (4096, 4096))
         # A missed ray in the open armhole used to pull the binding into a spike.
         for start in (13786, 17905):

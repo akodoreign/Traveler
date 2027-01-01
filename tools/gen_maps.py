@@ -29577,6 +29577,20 @@ def make(i):
         ev.scene(65, 12, "G1664", S01_SHRINE, after="G1663")
     if ev is not None and i in HIDDEN_FINDS:
         hidden_finds(i, ev)
+    if i == "M535":
+        # The barracks objective is stamped after party_npc_pass. Keep the
+        # shipped trigger for visits with Sachiko already in the party.
+        source = ev.ev["#10#"]
+        twin = party_twin(source, "G1340")
+        twin["name"] = "*custom-87"
+        if (source["mdlid"] != EP["sachiko"] or source["pos"] != [52, 4, 14, 2]
+                or flag("G1340", False) not in source["reqs0"]):
+            raise ValueError("Review the barracks companion trigger")
+        if ev.n == 86 and "#87#" not in ev.ev:
+            ev.n = 87
+            ev.ev["#87#"] = twin
+        elif ev.ev.get("#87#") != twin:
+            raise ValueError("Conflicting barracks companion trigger")
     if i == "M101":
         # The shipped G1340 companion trigger moved to #505 when the gate
         # was rebuilt. Keep both Sachiko pages at the same point on reload.

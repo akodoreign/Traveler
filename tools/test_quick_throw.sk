@@ -1,0 +1,75 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtthrow_")).slice(3);
+local roster=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local state=function(){
+    local s=::rpgstage,b=s["rtForestRoad"];
+    printf("[THROW-OUT] %S %d%d H%d R%d J%d U%d A%d O%d C%d T%S\n",s.mapid,
+        int(!!v.G062),int(!!v.G208),int(v.G060||0),int(v.G061||0),int(v.G293||0),int(v.G294||0),
+        int(::rpgstat.money),int(!!(b && b.owner)),int(v.G1231||0),roster());
+};
+if(!r["throwProbe"]){
+    r.throwProbe<-true;
+    // A result fixture exists only in this process. Unmarked probes run
+    // the normal timer-seeded roll. No change to the playable game.
+    local mode=::arguments.find(@(a)a.startsWith("-rtresult"));
+    if(mode){
+        r.throwRandom<-r.roll;
+        r.roll=function(p){
+            this.roll=this.throwRandom;
+            printf("[THROW-ROLL] %d %S\n",int(p),mode);
+            return mode=="-rtresultwin";
+        };
+    }
+    r.beforeThrow<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st["rtForestRoad"];
+        local use=k=="end" && q && q.owner && q.dir["quickPair"];
+        this.beforeThrow(k);
+        if(use){
+            local n=0;
+            foreach(k,b in q.cast)if(b.visible)n++;
+            printf("[THROW-FREE] V%d P%d H%d O%d T%S\n",n,int(!!q.party),int(st.player3d.visible),
+                int(!!q.owner),roster());
+        }
+    };
+    newthread().start(@(){
+        local seen={};
+        while(true){
+            sleep(9);
+            local st=::rpgstage;
+            if(!st)continue;
+            local q=st["rtForestRoad"];
+            if(!q || !q.owner || !q.dir["quickPair"])continue;
+            local rec=q.key=="recover",ticks=rec?[565,1161]:[316,725,1055,1302,1824];
+            foreach(t in ticks){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local id=q.dir.spot[0],cast=q.cast;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(id) && !st.player3d.visible &&
+                    !st.screenfx.color && !r.autosaveFree(st);
+                foreach(k,b in cast){
+                    if(!b.visible || (b["nativeWeapon"] && b.nativeWeapon.visible))ok=false;
+                    foreach(j in ["handN","handF","footN","footF","pelvis","head"]){
+                        local point=r.roadMotion.joint(b,j);
+                        printf("[THROW-MARK] %S %S %S %.5f %.5f %.5f\n",name,k,j,point.x,point.y,point.z);
+                    }
+                }
+                foreach(i in q.dir.cover){
+                    local e=st.getEvent(i);
+                    if(e && e["rp3d"] && e.rp3d.visible)ok=false;
+                }
+                if(st.mapid=="M535" && id==87){
+                    local sachiko=st.getEvent(10);
+                    if(!v.G1340 || (sachiko && sachiko["rp3d"] && sachiko.rp3d.visible))ok=false;
+                }
+                printf("[THROW] %S %S D%d O%d T%S\n",name,st.mapid,id,int(!!ok),roster());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && t==725)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+state();
+flushStdOut();

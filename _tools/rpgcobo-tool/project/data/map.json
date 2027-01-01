@@ -55483,11 +55483,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -55556,11 +55571,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -61634,11 +61664,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -61709,11 +61754,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -64902,11 +64962,26 @@
                                   "cmdblocks": [
                                     [
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"throw\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "Natsuko takes the belt, drops her hips, and throws.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"recover\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -64947,11 +65022,26 @@
                                     ],
                                     [
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"tumble\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "Natsuko goes for the belt and ends up in the dust.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"recover\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.quickThrow(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -86892,11 +86982,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"trail\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Following the grey mud: down past the sake barrels, a secret door, the donjon. The troll's cell door hangs open. Its chains lie in pieces, the cuts clean and bright.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"file\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -86912,6 +87012,11 @@
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.donjonTrail(\"doubt\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "emo": "determined",
@@ -86940,11 +87045,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.donjonTrail(\"squeak\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A familiar squeak in the dark.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.donjonTrail(\"vent\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -86968,6 +87083,11 @@
                           "rvar": true
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -87300,11 +87420,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.donjonTrail(\"bars\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The troll's cell. The door hangs open; the chains lie in pieces, the cuts clean and bright.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.donjonTrail(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -267855,11 +267985,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -267928,11 +268073,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -268337,11 +268497,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -268412,11 +268587,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -355460,11 +355650,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -355535,11 +355740,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -549582,11 +549802,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the veteran's belt and puts him in the sawdust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -549710,11 +549945,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"rebound\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The veteran plants his feet like the Wall itself. Natsuko bounces off.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -552686,11 +552936,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the veteran's belt and puts him in the sawdust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -552814,11 +553079,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"rebound\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The veteran plants his feet like the Wall itself. Natsuko bounces off.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1124694,11 +1124974,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1124769,11 +1125064,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1620597,11 +1620907,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1620670,11 +1620995,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1621079,11 +1621419,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"throw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko takes the belt, drops her hips, and throws.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1621154,11 +1621509,26 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"tumble\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Natsuko goes for the belt and ends up in the dust.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"recover\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.quickThrow(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1636497,6 +1636867,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"stone\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1636507,6 +1636882,11 @@
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.donjonTrail(\"mai\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "emo": "happy",
@@ -1636524,6 +1636904,11 @@
                           "rvar": true
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -1636866,11 +1637251,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"dust\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A jade-dust trip line, fresh. Someone came this way who didn't want to touch it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"point\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "point",
@@ -1636881,6 +1637276,11 @@
                       "text": "Every Crab walks through jade dust without thinking. Somebody stepped over it.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.donjonTrail(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],

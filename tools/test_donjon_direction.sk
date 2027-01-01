@@ -1,0 +1,34 @@
+// Only used in a disposable playbot session. Advance clues in place so
+// the story box must refresh even though the objective number stays 231.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,k=s.mapid,road=r.mkRoad(k);
+local read=function(label){
+    sleep(450);
+    local g=r.mkGoal(k,road), p=r.mkPoint(s,g,road), text=r.journalMainText();
+    local seen=r.hud.key && r.hud.key.indexOf(text)>=0;
+    printf("[DONJON-DIR] %S %S %.2f %.2f %.2f %.2f %d %S\n",label,g[0],g[1],g[2],p[0],p[1],int(!!seen),text);
+};
+if(k=="M148"){
+    read("entrance");
+    v["G224"]=true;
+    read("guards");
+    v["G218"]=true;
+    read("squeak");
+    v["G213"]=true;
+    read("cleared");
+}else if(k=="M149"){
+    read("stones");
+    v["G234"]=true;
+    read("warned");
+    v["G225"]=true;
+    read("dust");
+    v["G226"]=true;
+    read("beyond");
+}else read("troll");
+v["G227"]=true;
+local closed=!r.donjonDirection(k);
+v["G227"]=false;
+v["G1644"]=true;
+local siege=!r.donjonDirection(k);
+v["G1644"]=false;
+v["G1227"]=230;
+printf("[DONJON-OUT] %d%d%d\n",int(closed),int(siege),int(!r.donjonDirection(k)));

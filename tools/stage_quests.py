@@ -149,6 +149,8 @@ import shrine_vigil
 import shrine_lantern
 import shrine_discovery
 import winter_hearing
+import donjon_trail
+import quick_throw
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -455,6 +457,8 @@ def apply(maps, gvars):
     two_swords.stage(maps)
     quarry_camp.apply(maps,gvars)
     field_sumai.apply(maps)
+    quick_throw.stage(maps)
+    donjon_trail.stage(maps)
     night_road.apply(maps,gvars)
     inn_window.apply(maps,gvars)
     egg_altar.apply(maps,gvars)

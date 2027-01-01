@@ -364,10 +364,10 @@ class QuarryTests(unittest.TestCase):
 
     def test_rig_and_floor(self):
         import numpy as np
-        from motfile import load
+        from human_fit import motion
         from drop_soup_motion import local_matrix
-        rig=load(PROJECT/"resource/native_chara/town.mot")["parts"]
-        actors=load(PROJECT/"resource/native_environment/quarry_sumai.mot")["parts"]
+        rig=motion("native_chara/town")
+        actors=motion("native_environment/quarry_sumai")
         self.assertEqual(len(actors),len(rig))
         for old,new in zip(rig,actors):
             for k in ("name","id","parent","bind"):

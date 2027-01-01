@@ -91,6 +91,49 @@ class StagedStoryDataTest(unittest.TestCase):
                     winter_hearing.body(room).insert(-1, objective)
                 self.assertEqual(event, installed)
 
+    def test_barracks_and_donjon_survive_rebuilding_their_maps(self):
+        from copy import deepcopy
+        import apply_dialog_fixes
+        import castle_after
+        import donjon_trail
+        import field_sumai
+        import gen_maps
+        import quick_throw
+
+        for mid, slots in (("M535", (10, 87)), ("M148", (3, 4)), ("M149", (3, 4))):
+            with self.subTest(mid=mid):
+                events = gen_maps.make(mid)[1].ev
+                room = {"event": {f"#{i}#": events[f"#{i}#"] for i in slots}}
+                maps = {mid: room}
+                castle_after.guard_siege(maps)
+                if mid == "M535":
+                    for event in room["event"].values():
+                        self.assertEqual(field_sumai.upgrade(event["page"][0]["cmdblock"]), 1)
+                module = quick_throw if mid == "M535" else donjon_trail
+                before = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(module.original(room, mid), before)
+                apply_dialog_fixes.apply_edits(maps, apply_dialog_fixes.FIXES)
+                first = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(first, room)
+                for key, event in room["event"].items():
+                    installed = deepcopy(self.maps[mid]["event"][key])
+                    # The expression pass and HUD objective pass run after staging.
+                    spoken = [n for n in walk(event) if n.get("cmd") == "cmd_showmsg"]
+                    voiced = [n for n in walk(installed) if n.get("cmd") == "cmd_showmsg"]
+                    for line, final in zip(spoken, voiced, strict=True):
+                        if "emo" not in line:
+                            final.pop("emo", None)
+                    if mid == "M535":
+                        menu = installed["page"][0]["cmdblock"][-1]
+                        for arm in menu["cmdblocks"][:2]:
+                            result, = [block for cmd in walk(arm) for block in cmd.get("cmdblocks", [])
+                                       if block and block[-1].get("lvar") == "G1227"]
+                            self.assertEqual(result.pop(), dict(cmd="cmd_compute", lvar="G1227", op="=",
+                                                                rvar=232, desc="RT objective"))
+                    self.assertEqual(event, installed)
+
     def test_story_map_variables_are_registered(self):
         map_ids = ("M101", "M147", "M205", "M210", "M245", "M274", "M275", "M281", "M296",
                    "M297", "M314", "M322", "M370", "M379", "M408", "M412", "M439", "M444",

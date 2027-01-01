@@ -1,0 +1,92 @@
+// Quick throw only. The map has already rolled W and selected this result.
+// The full field match and Gonta's quarry both keep their own finishes.
+local r=::Rokugan,m=r.roadMotion;
+local places={
+    M101=[[40,"EP387",1,25.80,1.51904,8.014]],
+    M103=[[8,"EP334",0,25.58,2.015625,14.29],[28,"EP391",2,28.,1.515625,7.73]],
+    M141=[[20,"EP389",3,33.2,2.01856,18.61],[21,"EP392",4,43.65,2.01856,18.61]],
+    M151=[[14,"EP389",3,33.2,2.01856,18.61],[15,"EP392",4,43.65,2.01856,18.61]],
+    M172=[[11,"EP393",5,34.26,2.01856,10.]],
+    M500=[[26,"EP395",6,35.35,2.01856,15.35]],
+    M535=[[10,"EP334",0,27.,2.01856,10.],[87,"EP334",0,27.,2.01856,10.]]
+};
+local holds={recover=1236.,tumble=2184.,rebound=2184.};
+holds["throw"]<-2184.;
+local anchor=function(put,b,x,y,z,d,bank,f){
+    put(b,x,y-(b["fieldSupport"]||0.),z,d);
+    b.setDir(d);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local direct=function(q,put,ease){
+    local p=q.dir.spot,x=p[3],y=p[4],z=p[5],rise=q.key=="recover";
+    if(!rise)q.finish<-q.key;
+    local won=q.finish=="throw",bounce=q.finish=="rebound";
+    local start=(bounce?28:p[2]*4+(won?0:2))*86;
+    local f=rise?50.+35.*m.unit((q.ms-68.)/1094.):50.*m.unit((q.ms-215.)/1731.);
+    anchor(put,q.cast.scout,x-.191,y,z,Math.HPI,q.bank.hold,start+f);
+    anchor(put,q.cast.other,x+.191,y,z,-Math.HPI,q.bank.hold,start+86.+f);
+    // Follow the landing, retaining the planted feet of the winner.
+    local slide=(won?1.:-1.)*(bounce?.11:.386)*(ease((f-17.)/19.)-ease((f-54.)/26.));
+    local wide=rise || f>18.;
+    local d=[x+slide,y+.778-.295*Math.abs(slide),z,wide?1.916:1.884,won?16.:-16.,wide?18.:12.];
+    if(p[0]==8){d[4]=-16.;d[5]=27.;}
+    if(q.aim && wide && !q["wide"]){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
+            dpos=[d[0]-a.x,d[1]-a.y-.9,d[2]-a.z],fade=168,easing=2});
+    }
+    q.wide<-wide;q.aim=d;
+};
+r.quickThrow<-function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || st.battle || !places[st.mapid])return;
+    if(key=="end" || key=="recover"){
+        local q=st.rtForestRoad;
+        if(q && q.owner==st.mainevent && q.dir["quickPair"])
+            r.islandRoad(st,q.dir.spot[0],q.dir,key,holds,false);
+        return;
+    }
+    if(!::rpgstat.members.find(@(b)b && b["dataid"]=="P100"))return;
+    foreach(p in places[st.mapid]){
+        if(st.mainevent!=st.getEvent(p[0]))continue;
+        local d={slot="quickThrow"..p[0],quickPair=true,spot=p,
+            cover=[st.mapid=="M535"?11:p[0]],props=[],direct=direct,
+            motion={hold="native_environment/quick_throw"},roles={scout="P100",other=p[1]}};
+        r.islandRoad(st,p[0],d,key,holds,true);
+        return;
+    }
+};
+
+// At the Hida reception desk the sign's touch volume reaches past the
+// sapper. Keep the sign unless a closer speaker is directly in front.
+import GamepadButtonCode;
+::RPGStage.rtBeforeReceptionSearch <- ::RPGStage.updateSearchTarget;
+::RPGStage.updateSearchTarget <- function(){
+    rtBeforeReceptionSearch();
+    if(mapid!="M500" || mainevent || !searchdst || !searchdst["event"] || searchdst.event.evid!=8)return;
+    local p=player3d.pos,d=Vector3D(0.,.75,1.).rotate(player3d.dir,0.,0.);
+    local center=Vector3D(d).scale(1.4).add(p),shape=#b3Shape.createCylinder(1.25,1.,1.25);
+    local dx=searchdst.gbnd.x-p.x,dz=searchdst.gbnd.z-p.z;
+    local best=null,dist=Math.sqrt(dx*dx+dz*dz)-.12;
+    foreach(b in b3world.contactTest(0,shape,center,-1,0x400|0x100).getReferences()){
+        local e=b["event"];
+        if(!e || (e.evid!=26 && e.evid!=6) || !b.visible || !e.page || e.page["trigger"]!=2 || !e.eventTriggerable())continue;
+        local x=b.gbnd.x-p.x,z=b.gbnd.z-p.z,n=Math.sqrt(x*x+z*z);
+        if(n<.08 || n>=dist || x*d.x+z*d.z<.94*n || !reachTest(player3d,b))continue;
+        best=b;dist=n;
+    }
+    if(!best)return;
+    searchdst=best;
+    searchpop.setTarget(best);
+    searchpop.setValue("lbl",RichText(`[+4]${buttonicon(BTN_A)}[+0]  ${best.getSearchButtonLabel()}`));
+};
+::RPGStage.rtBeforeReceptionCheck <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    local e=mapid=="M500" && searchpush && searchdst ? searchdst["event"] : null;
+    if(e && (e["trgdisable"] || e["trgcooltime"]))e=null;
+    rtBeforeReceptionCheck(dt);
+    // Consume the buffered Check only once the selected page has fired.
+    if(e && searchpush && (e.evid==6 || e.evid==8 || e.evid==26) &&
+        (e["trgdisable"] || e["trgcooltime"] || !e["page"]))searchpush=0;
+};

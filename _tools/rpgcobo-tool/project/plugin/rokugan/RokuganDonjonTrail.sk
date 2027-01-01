@@ -1,0 +1,114 @@
+// Kyuden Hida. The existing relief carries the bar piers, all six
+// pressure stones, and the three strips of jade dust at z12.734.
+local r=::Rokugan,m=r.roadMotion;
+local grade=1.521,stoneY=1.5214844;
+local holds={trail=6372.,file=3837.,doubt=1518.,squeak=1956.,vent=1807.,
+    bars=2849.,stone=4695.,mai=1594.,dust=1783.,point=2354.};
+local cell={slot="donjonCells",cover=[5,6,7],roles={scout="P100",rat="EP351"},
+    props=["casks","panel"],prefix="donjon_",
+    motion={walk="native_environment/donjon_walk",pace="native_environment/hearing_winter"}};
+local pit={slot="donjonTrap",cover=[],roles={scout="P100"},props=["roller","dust"],prefix="donjon_",
+    motion={walk="native_environment/donjon_walk",pace="native_environment/hearing_winter"}};
+local place=function(o,x,y,z){
+    m.prop(o,x,y,z,0.,0.);o.updateMatrix();o.matdirty=true;
+};
+// The door and the loose links belong to the room, not the cutaway.
+// Keep one instance per scene even on a return through the rat-way.
+::RPGStage.rtDonjonCell<-null;
+local furnish=function(st){
+    if(!st || !st.scn || st.mapid!="M148" || st.battle)return;
+    local a=st.rtDonjonCell;
+    if(!a || a.scn!=st.scn){
+        local b=SK3DObject("/resource/native_environment/donjon_cell.pm");
+        b.scale(.03125);st.scn.addObject(b);
+        place(b,28.45,grade,12.75);
+        st.rtDonjonCell={scn=st.scn,gate=b};
+    }
+};
+::RPGStage.beforeDonjonCell<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeDonjonCell(dt);
+    if(mapid=="M148" && scn && player3d && !this["battle"])furnish(this);
+};
+local view=function(q,id,x,y,z,lens,h,pitch){
+    if(q.aim && q["shot"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=73,easing=2});
+    }
+    q.shot<-id;q.aim=[x,y,z,lens,h,pitch];
+};
+local scout=function(q,put,x,y,z,h,bank,f){
+    local a=q.cast.scout;
+    put(a,x,y-(a["fieldSupport"]||0.),z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    m.pose(a,bank,f);
+};
+local end=function(q){q.shot<-null;q.sneak<-false;};
+cell.releaseCourt<-end;
+pit.releaseCourt<-end;
+cell.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    furnish(::rpgstage);
+    if(k=="trail" && t<3450.){
+        // Slide the panel into the pocket *behind* the row of casks.
+        local u=ease((t-479.)/1010.),step=m.unit((t-1610.)/1626.);
+        place(q.props.casks,30.874,grade,3.997);
+        place(q.props.panel,30.874-1.193*u,grade,3.997);
+        if(t>1260.)scout(q,put,30.874,grade-.00254,3.555+1.236*step,0.,q.bank.pace,470.+48.*step);
+        view(q,"casks",30.989,2.256,4.341,2.573,169.,15.);
+    }else if(k=="trail" || k=="bars"){
+        local clock=k=="bars"?t:t-3450.;
+        if(clock<1586.)view(q,"door",29.196,2.265,12.877,2.993,26.,22.);
+        else view(q,"cuts",29.414,1.587,11.914,.819,-5.,46.);
+    }else if(k=="file" || k=="doubt"){
+        local f=k=="file"?102.*m.unit((t-116.)/3433.):102.;
+        scout(q,put,29.27,grade-.00298,11.355,0.,q.bank.walk,f);
+        if(k=="doubt")view(q,"doubt",29.275,2.231,11.632,.872,-156.,-3.);
+        else if(t<1287.)view(q,"kneel",29.249,1.946,11.578,1.328,-84.,19.);
+        else if(t<2369.)view(q,"file",29.441,1.625,11.819,.511,-127.,23.);
+        else view(q,"think",29.271,2.181,11.684,.841,-121.,7.);
+    }else{
+        // This is the same crawlspace the player can Check after G218.
+        local a=q.cast.rat,walk=k=="squeak",u=walk?m.unit((t-183.)/1357.):1.;
+        local moving=u>0. && u<1.;
+        if(moving!=!!q["sneak"]){
+            q.sneak<-moving;a.anime2({id=moving?"walk":"stand"});
+        }
+        local turn=walk?ease((t-1320.)/563.):1.;
+        put(a,28.849+.839*u,grade,5.06,Math.HPI+.211*turn);
+        scout(q,put,30.688,grade-.00254,4.961,-1.481,q.bank.pace,427.);
+        if(walk)view(q,k,29.216,2.073,5.056,1.759,-43.,18.);
+        else view(q,k,30.133,2.248,5.006,1.943,-13.,13.);
+    }
+    r.roadSpeaker(q);
+};
+pit.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="stone" || k=="mai"){
+        place(q.props.roller,30.75,stoneY,8.887);
+        local u=k=="mai"?1.:m.unit((t-1188.)/3253.);
+        scout(q,put,30.665,stoneY-.00298,7.588+1.776*u,0.,q.bank.walk,103.+72.*u);
+        if(k=="mai")view(q,k,30.67,2.751,9.365,1.085,153.,8.);
+        else if(t<1223.)view(q,"trap",30.722,2.432,8.337,3.522,-17.,18.);
+        else if(t<2804.)view(q,"foot",30.742,1.669,8.228,.989,-54.,31.);
+        else view(q,"safe",30.667,2.292,8.837,2.823,165.,13.);
+    }else{
+        place(q.props.dust,30.75,stoneY,12.734);
+        local u=k=="point"?m.unit(t/2188.):0.;
+        scout(q,put,30.578,stoneY-.00254,12.037,0.,q.bank.pace,133.+38.*u);
+        if(k=="dust")view(q,k,30.704,1.567,12.746,.861,179.,67.);
+        else if(t<1414.)view(q,"point",30.578,2.734,12.268,1.068,-137.,11.);
+        else view(q,"jade",30.582,2.768,12.093,1.162,158.,15.);
+    }
+    r.roadSpeaker(q);
+};
+r.donjonTrail<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent || (st.mapid!="M148" && st.mapid!="M149"))return;
+    local i=st.mainevent==st.getEvent(3)?3:st.mainevent==st.getEvent(4)?4:0;
+    if(!i)return;
+    local first=k=="trail" || k=="bars" || k=="stone" || k=="dust";
+    r.islandRoad(st,i,st.mapid=="M148"?cell:pit,k,holds,first);
+};
