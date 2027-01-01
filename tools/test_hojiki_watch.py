@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
+import borrowed_body
 from hojiki_watch import CELL,LINE,home,original,stage
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,7 +33,8 @@ class GuardTest(unittest.TestCase):
         cls.before={k:original(maps[k],k) for k in ("M245","M246")}
         cls.rooms=deepcopy(cls.before)
         stage(cls.rooms)
-        cls.hall=maps["M248"]["event"]["#4#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
+        court=borrowed_body.original(maps["M248"],"M248")
+        cls.hall=court["event"]["#4#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]
 
     def test_stage_twice_and_reverse(self):
         rooms=deepcopy(self.rooms)

@@ -1,0 +1,24 @@
+// Temporary battle only. Frame the actual rig independently of incidental damage text.
+// -testplay -battle M001 54 -debuglv 20 -rtfast -rtbot evalf,../../tools/test_otamai_bindings.sk
+local r=::Rokugan, b=::rpgstage.battle, foe=b.enemies[0], host=b.getChara3D(foe);
+if(host.nativeKey!="EP133" || foe.data["rt_chains"]!=3)throw Exception("Wrong opponent");
+local old=::RPGCameraworkFixed.updateBody;
+::RPGCameraworkFixed.updateBody <- function(stage,dt){
+    old.call(this,stage,dt);
+    to(r.bodyPoint(host)).add(0.,-.13,0.);
+    zoom=2.6;
+};
+sleep(1650);
+for(local n=1;n<=3;n++){
+    r.onBroken(foe);
+    if(r.chains.n!=n || !!foe.escaped!=(n==3))throw Exception("Wrong fastening");
+    sleep(186);
+    r.rtshot("tmp/rt_shot/bot_jadebreak_flash"..n..".raw");
+    if(n<3){
+        sleep(1050);
+        r.rtshot("tmp/rt_shot/bot_jadebreak_worn"..n..".raw");
+    }
+}
+sleep(800);
+::RPGCameraworkFixed.updateBody <- old;
+printf("[JADE] COMPLETE\n");

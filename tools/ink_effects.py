@@ -245,6 +245,28 @@ def contact(kind, t, size):
     elif kind == "glint":
         b.halo((0, 0), 99, 0xECFDFF, .92*(1-ease(t/.78)))
         glint(b, t*.42, 0x9BEAFF, -.45, 2.1)
+    elif kind == "binding":
+        # Two lengths of jade meet at the lock, pull taut and settle on
+        # the smaller links worn by the actor once this stroke fades.
+        take = ease(t/.31)
+        settle = ease((t-.4)/.52)
+        alpha = ease(t/.09)*(1-ease((t-.54)/.42))
+        spread = 1-.63*settle
+        b.halo((0, 0), 55*spread, 0x68FFD7, .8*alpha, .62)
+        for side in (-1, 1):
+            for i in range(5):
+                x = side*((i+1)*17+44*(1-take))*spread
+                y = (-.0021*x*x+side*(1-take)*16)*spread
+                fade = alpha*(1-ease((abs(x)-88)/25))
+                height = (8 if i%2==0 else 4.7)*spread
+                tilt = -.0042*x
+                for width, color in ((8,0x02362D),(5,0x44F8B4),(1.8,0xEDFFF6)):
+                    points = arc(x,y,11.6*spread,height,0,pi if width<2 else 2*pi,tilt,n=23)
+                    b.stroke(points,width*spread,color,fade,taper=0)
+        seal = ease((t-.16)/.15)*alpha
+        for radius,color in ((18,INK),(15,SUN),(11,0x8E281E),(6,0x67FFD7)):
+            a=radius*spread
+            b.paint([(-a,0),(0,-a),(a,0),(0,a)],color,seal)
     elif kind == "jade":
         for i in range(7):
             a = i*2*pi/7 + .31
@@ -330,7 +352,7 @@ HITS = {"blade": (485, 3.36, 18, 192), "spear": (445, 3.3, 16, 192),
         "knife": (385, 3.2, 15, 160), "hammer": (570, 3.6, 18, 192),
         "blow": (405, 2.9, 16, 160), "staff": (460, 3.37, 16, 192),
         "arrow": (375, 3.45, 15, 160), "miss": (350, 3.02, 14, 160),
-        "guard": (500, 3.05, 16, 160), "jade": (555, 3.4, 16, 160),
+        "guard": (500, 3.05, 16, 160), "jade": (555, 3.4, 16, 160), "binding": (680, 3.2, 18, 160),
         "critical": (625, 3.9, 18, 192), "glint": (165, .77, 8, 80),
         "flight": (180, 1.86, 1, 128), "shatter": (640, 3.75, 18, 192)}
 LIT = {"blade", "spear", "knife", "hammer", "blow", "staff", "arrow", "guard"}

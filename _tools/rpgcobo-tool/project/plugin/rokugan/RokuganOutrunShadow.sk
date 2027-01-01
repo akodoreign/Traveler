@@ -1,0 +1,157 @@
+// A chase on the testimony route. Keep the two junctions in the original
+// event and let each of its four arms lead into the same private chamber.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="outrunShadow",prefix="",cover=[3,6],roles={lion="P103",phoenix="P104"},
+    motion={race="native_environment/over_rail",court="native_environment/lion_hall",
+        frost="native_environment/jade_compass"},
+    props=["wall","boards","roofs","slip","left","right","stair","rail","sill",
+           "spirit","near","far","seat","jade_chain","jade_ice"],
+    mesh=@(k)k.startsWith("wrap")?"scholar_roll":k=="seat"?"field_hiruto_dais":k.startsWith("jade_")?k:
+        "outrun_"..((k=="left" || k=="right")?"paper":k)};
+foreach(role in ["lion","phoenix","lord"])foreach(side in ["N","F"])d.props.append("wrap"..role..side);
+local holds={wall=2806.,tiles=2450.,screens=2450.,stair=2530.,vault=2448.,
+    door=2003.,uncle=1496.,still=1539.,pursuit=3186.};
+local bank={tiles=0.,screens=97.,stair=194.,vault=291.,door=388.,uncle=485.,run=582.,phoenix=679.};
+local X=11.,Y=19.,Z=7.;
+local pi=Math.PI;
+local piece=function(o,x,y,z,tilt=0.){
+    o.scale(.03125,.03125,.03125);
+    r.fordProp(o,X+x,Y+y,Z+z);
+    if(tilt!=0.){
+        o.rot.setHPB(0.,0.,tilt);o.matdirty=true;
+        o.updateMatrix();o.matdirty=true;
+    }
+};
+local shot=@(x,y,w,h,p)[X+x,Y+y,Z,w,h,p];
+local pose=function(a,put,x,y,z,h,motion,f){
+    put(a,X+x,Y+y-(a["fieldSupport"]||0.),Z+z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    m.pose(a,motion,f);
+};
+// The shadow crawls along the wall, separate from the living witnesses.
+// Both shoulder pivots match the projected pose of the Red-shadow Oni.
+local shade=function(q,x,y){
+    local a=.008*q.clock,p=q.props;
+    y+=.031*Math.cos(2.*a);
+    piece(p.spirit,x,y,.812);
+    piece(p.near,x-.226,y+.913,.799,-.34+.54*Math.sin(a));
+    piece(p.far,x+.226,y+.913,.786,.57-.66*Math.sin(a));
+};
+local carrier=function(q,a,haruki){
+    local joint=m.joint(a,"handN");
+    local w=haruki?1.:1.045;
+    local x=a.pos.x+(joint.x-a.pos.x)*w+(haruki?.051:.046);
+    local y=joint.y+(haruki?-.003:.001);
+    local z=a.pos.z+(joint.z-a.pos.z)*w;
+    r.fordProp(q.props.jade_chain,x,y,z,Math.HPI);
+    r.fordProp(q.props.jade_ice,x,y-.196,z,Math.HPI);
+};
+local runner=function(q,put,k,t,x,z){
+    local ph=k=="phoenix",a=ph?q.cast.phoenix:q.cast.lion;
+    pose(a,put,x,ph?-.0021:k=="stair"?.00035:0.,z,Math.HPI,q.bank.race,bank[k]+12.*t);
+    if(k!="run")carrier(q,a,ph);
+};
+local start=function(q,put,ease,u){
+    local p=q.props,k=q.key;
+    piece(p.boards,0.,0.,0.);
+    if(k=="wall"){
+        pose(q.cast.lion,put,-.93,.0004,0.,Math.HPI,q.bank.frost,60.);
+        carrier(q,q.cast.lion,false);
+        shade(q,-1.82+3.43*ease(u),.224);
+        q.aim=shot(-.406+1.11*u,1.012,2.184,-5.,8.);
+    }else{
+        local t=8.*u;
+        local x=.58*(t-4.);
+        runner(q,put,"run",t,x,-.113);
+        runner(q,put,"phoenix",t,x-.998,.096);
+        shade(q,x+.913,.215);
+        q.aim=shot(x-.151,1.026,2.16,9.,11.);
+    }
+};
+local road=function(q,put,ease,u){
+    local p=q.props,k=q.key,t=8.*u,x=.58*(t-4.),level=0.;
+    if(k=="tiles" || k=="screens")
+        x-=.274*(ease((t-3.6)/.85)-ease((t-4.59)/3.11));
+    if(k=="tiles"){
+        // The tile under her planted foot skids into a missing neighbour.
+        piece(p.roofs,0.,0.,0.);
+        piece(p.slip,-.224*ease((t-3.8)/.53),0.,0.);
+        q.aim=shot(x+.263,.666,1.957,-31.,23.);
+    }else if(k=="screens"){
+        piece(p.boards,0.,0.,0.);
+        local slide=.49+.74*ease((t-2.49)/1.07);
+        piece(p.left,.058,0.,slide);
+        piece(p.right,0.,0.,-slide);
+        q.aim=shot(x+.196,.812,2.117,-34.,12.);
+    }else if(k=="stair"){
+        piece(p.stair,0.,0.,0.);
+        level=1.08*m.unit((t-1.)/6.);
+        q.aim=shot(x+.316,.846+level,2.051,16.,12.);
+    }else{
+        piece(p.boards,0.,0.,0.);
+        piece(p.rail,0.,0.,0.);
+        local flight=1.-Math.pow((t-4.)/1.27,2.);
+        q.aim=shot(x+.123,.831+.32*Math.max(0.,flight),2.183,-41.,23.);
+    }
+    runner(q,put,k,t,x,0.);
+};
+local chamber=function(q,put,ease,u){
+    local k=q.key,p=q.props,entry=k=="door",talk=k=="uncle";
+    local lord=r.lionPortrait(q,"lord","EP311");
+    if(!lord)return;
+    piece(p.boards,0.,0.,0.);
+    piece(p.sill,0.,0.,0.);
+    p.seat.scale(1.,1.,1.);
+    r.fordProp(p.seat,X+1.637,Y+.007,Z,-Math.HPI);
+    local t=8.*u,x=entry?.58*(Math.min(t,4.)-4.):0.;
+    runner(q,put,entry?"door":"uncle",entry || talk?t:8.,x,0.);
+    local f=entry?233.:talk?233.+12.*u:245.+29.*u;
+    pose(lord,put,1.60,.5241,0.,-Math.HPI,q.bank.court,f);
+    shade(q,entry?x-.782+.218*ease(u):-.564,.198);
+    if(entry)q.aim=shot(.491+.672*x,1.041,2.982,3.,10.);
+    else if(talk)q.aim=shot(.167,1.018,1.077,-51.,10.);
+    else q.aim=shot(1.57,1.456,1.027,31.,9.);
+};
+// The two glove hems expose the end of the clipped field body when the
+// wrist bends back. Follow the actual forearm with a short bound cuff.
+// The rolled core is reused only on these six private, hidden-on-release props.
+local hems=function(q,id,a,width,tint){
+    if(!a || !a.visible)return;
+    foreach(side in ["N","F"]){
+        local key="wrap"..id..side,o=q.props[key];
+        if(!q.hems[key]){
+            local face=o.mesh.face[0],old=face.m,dyed=clone old;
+            dyed.basecol=tint;
+            q.hems[key]<-{before=old,surface=face};
+            face.m=dyed;
+        }
+        local wrist=m.joint(a,"hand"..side),elbow=m.joint(a,"fore"..side);
+        local x=(wrist.x-elbow.x)*width,y=wrist.y-elbow.y,z=(wrist.z-elbow.z)*width;
+        local l=Math.sqrt(x*x+z*z),t=.016/Math.sqrt(l*l+y*y);
+        local u=a.pos.x+(wrist.x-a.pos.x)*width,v=a.pos.z+(wrist.z-a.pos.z)*width;
+        o.scale(.094,.314,.314);
+        m.prop(o,u-t*x,wrist.y-t*y,v-t*z,Math.atan2(-z,x),Math.atan2(y,l));
+        o.updateMatrix();o.matdirty=true;
+    }
+};
+d.releaseCourt<-function(q){
+    if(!q["hems"])return;
+    foreach(id,p in q.hems)p.surface.m=p.before;
+    q.hems={};
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,u=m.unit((q.ms-85.)/(holds[k]-206.));
+    piece(q.props.wall,0.,0.,0.);
+    if(k=="wall" || k=="pursuit")start(q,put,ease,u);
+    else if(k=="door" || k=="uncle" || k=="still")chamber(q,put,ease,u);
+    else road(q,put,ease,u);
+    if(!q["hems"])q.hems<-{};
+    hems(q,"lion",q.cast.lion,1.045,0x7a3442ff);
+    hems(q,"phoenix",q.cast.phoenix,1.,0x94432bff);
+    hems(q,"lord",q.cast["lord"],1.,0x725336ff);
+    r.roadSpeaker(q);
+};
+r.outrunShadow<-function(k){
+    r.hirutoVisit(::rpgstage,d,k,holds,k=="wall" || k=="pursuit");
+};

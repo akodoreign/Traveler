@@ -185,7 +185,7 @@ READER: "I forged the chains myself. I have never forgiven myself for the boy."
 MAP: `hiruto_castle` (hall, night) · TRIGGER: return with the chains
 (Everyone gathers: Hiruto, Kamasari, Ashimita, Yachiko, Ijako, Hojiki under guard. The chains hang in Shizue's hands,
 freezing.)
-AKODO IJAKO: He's impatient now. He'll do something tonight.
+AKODO IJAKO: He's here. In this room. The dead have stopped whispering.
 > CHOICE "How do we end it?"
   - "A · Bind him into a body." → [SET climax_route A] (recommended)
       AKODO HOJIKI: Use me. It's my body he's been borrowing. Let him have it one last time — in chains.
@@ -217,7 +217,7 @@ HARUKI: (lifting the chain) That's why I won't let you make anyone pay it again.
 - "Soul damage": the red-shadow oni drains SP/VP. AKODO IJAKO: "It's eating our breath, not our blood!"
 - Each Suki on O-Tamai → command **[Jade Chain]** appears: "Bind a chain around him!" (3 chains = victory)
 - Chain 1, O-TAMAI: "Cold! Cold!" · Chain 2: "Not again — not AGAIN—" · Chain 3: (a scream that becomes silence)
-(The spirit-wasteland status clears. Somewhere, very faintly, a kami in the garden starts humming again.)
+(The silence of the spirit wasteland lifts. Somewhere, very faintly, a kami in the garden starts humming again.)
 
 ## S09 — The Weight of a Raid
 MAP: `hiruto_castle` · TRIGGER: after the boss
@@ -236,7 +236,7 @@ AKODO HIRUTO: I can't reward you for it. It would shame them.
 AKODO HIRUTO: The black stones. You always play black.
 SHIZUE: (holding them) …You noticed.
 AKODO HIRUTO: I notice everything, Shizue. I just don't say so. It's a Lion habit. Break it, if you can.
-(A messenger: Shizue is to join the Lion retinue at the Champion's Winter Court.)
+(A messenger: Shizue is to join the Lion retinue at the Winter Court of Akodo Toturi, the Lion Champion.)
 AKODO HIRUTO: The most junior seat. The far end of the hall.
 SHIZUE: (smiling) Good. You see the whole board from the far end.
 [ITEM +Hiruto's Go Stones (accessory: +1 Command use per battle)]

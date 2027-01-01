@@ -1,0 +1,110 @@
+// Observe the real Check-free arrivals, choices, mixed party and live battles.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtbody_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local flags=@()""..int(!!v.G481)..int(!!v.G482)..int(!!v.G483)..int(!!v.G484)..int(!!v.G486)..
+    int(!!v.G487)..int(!!v.G602);
+local count=@(k)::rpgstat.countItems(k,false);
+if(!r["bodyRead"]){
+    r.bodyRead<-true;
+    // Live Phoenix arrival carries the spell penalty from Hoju's death.
+    // The memory and north visits also exercise old saves without it.
+    if(tag.endsWith("_pursuit") || tag.endsWith("_phoenix"))v.G588=true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    if(tag.endsWith("_host") || tag.endsWith("_tiles"))r.crossJoin("P104");
+    if(tag.endsWith("_phoenix") || tag.endsWith("_pursuit"))r.crossJoin("P103");
+    if(!count("I152"))::rpgstat.addItem(::RPGObject.create("I152"));
+    // Two adjacent scenes can release and reclaim the cached cast within
+    // one event tick, so observe the actual end function synchronously.
+    r.originalHallVisit<-r.forestRoad;
+    r.forestRoad<-function(k){
+        local st=::rpgstage;
+        local q=st && st.mapid=="M248"?st.rtForestRoad:null;
+        local close=k=="end" && q && q.owner && q.dir.slot=="borrowedBody";
+        r.originalHallVisit(k);
+        if(!close)return;
+        local visible=0;
+        foreach(group in [q.cast,q.props])foreach(name,b in group)if(b.visible)visible++;
+        printf("[HALL-OUT] V%d P%d L%d T%S\n",visible,int(!!q.party || !!q.owner || !st.player3d.visible),
+            int(!!q["redLight"] && q.redLight.power!=0.),team());
+    };
+    newthread().start(@(){
+        local marks={hall=[891,2782],
+            north=[891,2782],
+            question=[738],
+            whisper=[772],
+            borrow=[1244],
+            curse=[717],
+            three=[1195],
+            answer=[833],
+            consult=[833],
+            chooses=[751],
+            lend=[421,1961],
+            release=[851,1722],
+            truce=[538,1875,2374],
+            offer=[1556],
+            no=[553],
+            clean=[1016],
+            lash=[919],
+            recalled=[1880,3461,4962],
+            rise=[410,1371,2145,3101,4068],
+            lions=[1029],
+            war=[1154],
+            take=[672],
+            rebuke=[711],
+            priest=[711],
+            child=[1037],
+            cost=[979],
+            again=[1127]};
+        local seen={},visit=null,chains=0;
+        while(1){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st)continue;
+            if(st.battle && visit!=st && st.battle.enemies && st.battle.enemies.len() &&
+                (st.mapid=="M834" || st.mapid=="M836")){
+                local ids=st.battle.enemies.filter(@(e)e).map(@(e)e.dataid);
+                if(ids.len()>=2){
+                    printf("[HALL-FIGHT] %S G%S E%S T%S\n",st.mapid,flags(),ids.join(","),team());
+                    printf("[SILENCE] %S G%d\n",st.mapid,int(!!v.G588));
+                    visit=st;
+                }
+            }
+            if(st.battle && r.chains.battle==st.battle && r.chains.n>chains){
+                chains=r.chains.n;
+                sleep(chains==3?94:172);
+                if(st==::rpgstage && st.battle && r.chains.battle==st.battle){
+                    printf("[HALL-JADE] %S C%d T%S\n",st.mapid,chains,team());
+                    r.rtshot("tmp/rt_shot/bot_"..tag.."_chain"..chains..".raw");
+                }
+                continue;
+            }
+            local q=st.rtForestRoad;
+            if(st.mapid!="M248" || !q || !q.owner || q.dir.slot!="borrowedBody")continue;
+            foreach(at in marks[q.key]){
+                local shot=q.key..at;
+                if(seen[shot] || q.ms<at)continue;
+                seen[shot]<-true;
+                local shown=[],a=q.cast,p=q.props;
+                foreach(id,b in a)if(b.visible)shown.append(id);
+                local own=q.owner==st.mainevent && st.getEvent(q.owner.evid)==q.owner &&
+                    !st.player3d.visible && !st.screenfx.color;
+                foreach(id in [3,6]){
+                    local b=r.roadMotion.actor(st,id);
+                    if(b && b.visible)own=false;
+                }
+                printf("[HALL-SHOT] %S D%d G%S H%d C%d%d J%d B%d S%d A%S T%S\n",
+                    shot,q.owner.evid,flags(),int(own),int(p.jade_chain.visible),int(p.jade_ice.visible),
+                    int(p.hojiki_cuffs.visible),int(p.tamai_peace.visible),
+                    int(p.tamai_shadow.visible && q["redLight"] && q.redLight.power>0.),
+                    shown.join(","),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..shot..".raw");
+                if(tag.endsWith("_stop") && shot=="rise2145")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local free=s.player3d.visible && !s.screenfx.color && (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[HALL] %S G%S F%d T%S\n",s.mapid,flags(),int(!!free),team());
+printf("[SILENCE] %S G%d\n",s.mapid,int(!!v.G588));

@@ -1,0 +1,228 @@
+// Both accounts use the real hall. Keep Hojiki's custodian and the guest
+// speakers distinct, including when a prior choice is remembered in absentia.
+local r=::Rokugan,m=r.roadMotion;
+r.hirutoVisit<-function(st,d,key,holds,first){
+    if(!st || st.mapid!="M248" || !st.mainevent)return;
+    local id=st.mainevent.evid;
+    if(id==4 || id==5)r.holdRoadVisit(st,id,d,key,holds,first);
+};
+
+local d={slot="borrowedBody",prefix="",cover=[3,6],
+    roles={lion="P103",phoenix="P104",blood="EP133",oni="EP134",phoenixGuard="EP504"},
+    motion={cold="native_environment/jade_compass",cuffs="native_environment/hojiki_guard",
+        council="native_environment/lion_hall",guard="native_environment/guest_answer",
+        threat="native_environment/tamai_lion",claw="native_environment/tamai_oni"},
+    props=["jade_chain","jade_ice","hojiki_cuffs","tamai_shadow","tamai_peace","m248_rs1_room","mini_room_m248"]};
+local holds={hall=3375.,north=3617.,answer=1482.,consult=1482.,question=1621.,whisper=1745.,borrow=2392.,
+    curse=1534.,three=2077.,chooses=1818.,lend=2118.,release=1872.,truce=2886.,offer=2280.,
+    no=971.,clean=1746.,lash=1520.,recalled=5791.,rise=4328.,lions=1814.,war=2029.,
+    take=1438.,rebuke=1511.,priest=1511.,child=2051.,cost=1885.,again=2031.};
+local start={hall=1,north=1,chooses=1,lend=1,truce=1,recalled=1,rise=1};
+local duel={truce=1,offer=1,no=1,clean=1,lash=1,recalled=1};
+local boss={rise=1,lions=1,war=1,take=1,rebuke=1,priest=1,child=1,cost=1,again=1};
+local flame=function(q,x,y,z,power){
+    if(!q["redLight"]){
+        local light=Light();
+        light.ch=1;light.type=2;light.k1=.77;light.color=0xff180dff;
+        light.spotout=-1.;light.spotsharp=1.;light.power=0.;
+        ::rpgstage.scn.addLight(light);
+        q.redLight<-light;
+    }
+    q.redLight.setMatrix(Matrix().translate(x,y,z));
+    q.redLight.power=power;
+};
+d.releaseCourt<-function(q){
+    if(q["redLight"])q.redLight.power=0.;
+};
+// The real south wall is cut away for the overhead field camera. Place the
+// reverse paper panels entirely behind its rail in the two close angles.
+local south=function(q){
+    foreach(name in ["m248_rs1_room","mini_room_m248"]){
+        local o=q.props[name];
+        o.scale(1.,1.,.07);
+        r.fordProp(o,23.,-.028,4.58,Math.PI);
+    }
+};
+local reframe=function(q,part,view){
+    q.aim=view;
+    if(q["angle"]==part)return;
+    q.angle<-part;
+    if(part==0)return;
+    local st=::rpgstage,p=st.player3d.pos;
+    st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
+        dpos=[view[0]-p.x,view[1]-p.y-.9,view[2]-p.z],fade=238,easing=2});
+};
+local has=@(id)!!::rpgstat.members.find(@(p)p && p.dataid==id);
+// Pose attached pieces against this frame's transform, including while
+// walking. A just-placed actor's child matrix still holds the previous step.
+local fit=function(put,b,x,y,z,h,bank,f){
+    put(b,x,y,z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local chain=function(q,put,phoenix,x,z,h,f){
+    local a=phoenix?q.cast.phoenix:q.cast.lion;
+    put(a,x,phoenix?1.001:1.,z,h,q.bank.cold,f+(phoenix?61.:0.));
+    local u=m.unit(f/25.),w=m.unit((f-24.)/36.);
+    u=u*u*(3.-2.*u);w=w*w*(3.-2.*w);
+    local forward=.093+.125*u+.067*w+(phoenix?.051:.046),across=-.196+.088*w;
+    local gx=x+forward*Math.sin(h)-across*Math.cos(h);
+    local gz=z+forward*Math.cos(h)+across*Math.sin(h);
+    local gy=a.pos.y+.717+.053*u+.308*w+(phoenix?-.003:.001);
+    r.fordProp(q.props.jade_chain,gx,gy,gz,h);
+    r.fordProp(q.props.jade_ice,gx,gy-.196,gz,h);
+};
+
+local circle=function(q,put,ease){
+    local k=q.key,t=q.ms,c=q.cast,ph=q.owner.evid==5;
+    local fighting=boss[k],trial=duel[k],decision=(k=="chooses" || k=="lend" || k=="release");
+    local royal=r.lionPortrait(q,"lord","EP311"),prince=r.lionPortrait(q,"prince","EP557");
+    local escort=r.lionPortrait(q,"escort","EP318"),court=r.lionPortrait(q,"court","EP321");
+    local priest=r.lionPortrait(q,"ijako","EP312");
+    local caged=::rpgvar.G469;
+    local brother=r.lionPortrait(q,"brother","EP556");
+    local soldier=caged?c.phoenixGuard:r.lionPortrait(q,"lionGuard","EP1148");
+    local u=ease(t/holds[k]),stance=q.bank.guard;
+    put(royal,11.,1.5171,9.463,Math.PI,q.bank.council,274.+41.*u);
+    put(prince,12.842,1.0054,8.727,-2.418,stance,k=="release"?70.*u:0.);
+    put(escort,13.51,1.0054,8.06,-1.982,stance,0.);
+    put(court,fighting?8.074:8.634,1.0051,8.703,2.247,stance,0.);
+    local attack=(k=="borrow" || k=="whisper" || k=="consult" || k=="priest");
+    put(priest,trial?10.026:9.942,1.0054,trial?7.114:6.108,
+        trial?3.113:1.188-(attack?.224*u:0.),stance,attack?44.*u:0.);
+    // The captive steps forward only on his own proposal. Keep both guard
+    // posts clear of the entity that occupies the center of the floor.
+    local change=k=="release" && caged?1.:decision?.82:0.;
+    if(!fighting){
+        local n=k=="lend"?4.*m.unit((t-128.)/1830.):k=="release"?4.:0.;
+        local step=@(a)ease((a-.06)/.88);
+        local dist=.5*(.253*step(n)+.547*step(n-1.)+.603*step(n-2.)+.309*step(n-3.));
+        local h=2.11;
+        fit(put,brother,10.193+dist*Math.sin(h),1.0049,8.035+dist*Math.cos(h),h,
+            caged?q.bank.cuffs:stance,caged?17.*n:(n>0.?122.+n*12.75:0.));
+        if(caged){
+            local a=m.joint(brother,"handF"),b=m.joint(brother,"handN");
+            r.fordProp(q.props.hojiki_cuffs,.5*(a.x+b.x),.5*(a.y+b.y),.5*(a.z+b.z),h);
+        }
+    }
+    if(k=="release"){
+        // Kamasari calls Hojiki back from guard. The guard steps away,
+        // leaving the irons on as Hojiki has just asked.
+        local n=4.*m.unit((t-473.)/1287.);
+        local step=@(a)ease((a-.06)/.88);
+        local walk=.5*(.253*step(n)+.547*step(n-1.)+.603*step(n-2.)+.309*step(n-3.));
+        // Follow the left edge of the dais, clear of the corner and Yachiko.
+        local h=-.39;
+        put(soldier,9.547+Math.sin(h)*walk,1.0054,7.996+Math.cos(h)*walk,
+            2.128+(h-2.128)*ease((t-94.)/379.),stance,
+            n>0.?122.+12.75*n:0.);
+    }else put(soldier,fighting?8.79:9.547,1.0054,7.996,1.876+.307*change,stance,0.);
+    local first=k=="hall" || k=="north";
+    local frame=first?31.+29.*ease((t-274.)/2173.):60.;
+    if(ph){
+        chain(q,put,true,11.936,6.028,-.438,frame);
+        if(has("P103") || trial){
+            put(c.lion,10.939,1.0006,5.986,trial?-1.826:.226,stance,
+                trial?0.:(k=="answer" || k=="rebuke"?58.*u:0.));
+        }
+    }else{
+        chain(q,put,false,11.034,6.001,trial?-1.922:(k=="question" || k=="take"?-.772:-.369),frame);
+        if(has("P104"))put(c.phoenix,12.012,1.001,6.057,-.508,stance,
+            k=="cost" || k=="again"?61.*u:0.);
+    }
+};
+local council=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="hall" || k=="north"){
+        local north=k=="north";
+        reframe(q,t<1951.?0:1,t<1951.?[11.096,1.908,7.623,3.421,1.,19.]:
+            north?[11.807,1.963,6.261,1.025,-147.,8.]:[10.936,1.938,6.198,.997,-145.,8.]);
+        if(t>=1951.)south(q);
+    }else if(k=="question" || k=="answer" || k=="three"){
+        south(q);
+        q.aim=[10.728,1.931,6.091,1.182,-132.,11.];
+    }else if(k=="whisper" || k=="borrow" || k=="consult"){
+        south(q);
+        q.aim=[10.049,1.947,6.184,k=="borrow"?.847:1.196,-81.,8.];
+    }else if(k=="curse")q.aim=[11.21,2.11,8.492,2.363,16.,9.];
+    else if(k=="release")q.aim=[11.112,1.978,8.134,2.369,-12.,22.];
+    else q.aim=[10.181+(k=="lend"?.381*ease(t/1511.):0.),1.936,7.773,1.427,-32.,11.];
+};
+
+local truce=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local crane=r.lionPortrait(q,"crane","EP565");
+    local recall=k=="recalled",approach=k=="truce" || recall;
+    local u=approach?m.unit((t-103.)/1782.):1.;
+    local n=3.*u,step=@(v)ease((v-.064)/.86);
+    local dist=.448*(.48*step(n)+step(n-1.)+.52*step(n-2.));
+    local x=8.569+dist,z=5.342+dist*.291;
+    local bow=approach?m.unit((t-1890.)/866.):1.;
+    fit(put,crane,x,1.0043,z,1.289,q.bank.guard,u<1.?122.+51.*u:71.+50.*bow);
+    local hip=m.joint(crane,"pelvis");
+    r.fordProp(q.props.tamai_peace,hip.x,hip.y,hip.z,1.289);
+    local temptation=k=="offer" || (recall && t>=2421. && t<4017.);
+    if(temptation){
+        // Move out of the shadow at the Lion's shoulder, keeping the offer
+        // and refusal on the original narrator and Shizue respectively.
+        local whisper=recall?t-2421.:t;
+        local lean=ease(whisper/1093.);
+        put(q.cast.blood,11.335,1.005,6.327,-2.32,q.bank.guard,72.+24.*lean);
+        flame(q,11.144,2.251,6.283,8.941*lean);
+    }else if(k=="lash" || recall && t>=4017.){
+        local h=recall?t-4017.:t;
+        flame(q,10.406,1.617,5.961,6.48*ease(h/741.));
+    }
+    if(k=="truce" || recall && t<2421.){
+        reframe(q,0,[9.235+dist*.64,1.786,5.677,1.807,-36.,21.]);
+    }else if(temptation){
+        south(q);
+        reframe(q,recall?1:0,[11.121,2.024,6.127,.754,118.,13.]);
+    }else if(k=="no"){
+        south(q);
+        q.aim=[10.967,1.998,5.979,.724,104.,8.];
+    }else{
+        reframe(q,recall?2:0,[10.341,1.865,5.766,1.548,17.,23.]);
+    }
+};
+local breakFree=function(q,put,ease){
+    local k=q.key,t=q.ms,first=k=="rise",u=first?ease(t/1274.):1.;
+    local x=11.218,z=7.537;
+    local fall=first?m.unit((t-439.)/2261.):1.;
+    local f=first?74.*fall:k=="lions"?74.+29.*m.unit(t/1696.):
+        k=="war"?103.+72.*m.unit(t/1903.):175.;
+    put(q.cast.blood,x,1.0054,z,Math.PI+(k=="child"?-.583*ease(t/771.):-.048),q.bank.threat,f);
+    local claw=first?90.*m.unit((t-882.)/3204.):90.;
+    local o=q.props.tamai_shadow,h=2.531;
+    local size=first?.182+1.014*ease(t/994.):1.196;
+    o.scale(.03125*size,.03125,.03125*size);
+    r.fordProp(o,10.079,1.005,8.302,h);
+    if(claw>0.)put(q.cast.oni,10.079,1.002,8.302,h,q.bank.claw,claw);
+    flame(q,11.114,2.318,6.736,15.61*u+.142*Math.sin(q.clock*.008));
+    if(first){
+        q.aim=[10.795,1.896+.121*u,7.829,2.462,25.,17.];
+    }else if(k=="lions" || k=="war" || k=="child"){
+        q.aim=[11.105,2.041,7.529,k=="war"?1.416:1.164,12.,8.];
+    }else{
+        south(q);
+        if(k=="priest")q.aim=[10.018,1.93,6.229,.866,-107.,11.];
+        else if(k=="take" || k=="rebuke")q.aim=[10.981,1.981,6.119,.956,-147.,12.];
+        else q.aim=[11.917,1.994,6.183,k=="cost"?1.139:.976,-143.,10.];
+    }
+};
+d.direct<-function(q,put,ease){
+    if(q["lastRoomBeat"]!=q.key){q.angle<-0;q.lastRoomBeat<-q.key;}
+    if(q["redLight"])q.redLight.power=0.;
+    circle(q,put,ease);
+    if(boss[q.key])breakFree(q,put,ease);
+    else if(duel[q.key])truce(q,put,ease);
+    else council(q,put,ease);
+    r.roadSpeaker(q);
+};
+r.borrowedBody<-function(key){
+    local st=::rpgstage;
+    if(!st || !st.mainevent)return;
+    local first=start[key] && !(key=="lend" && st.mainevent.evid==4 && ::rpgvar.G1238);
+    r.hirutoVisit(st,d,key,holds,first);
+};

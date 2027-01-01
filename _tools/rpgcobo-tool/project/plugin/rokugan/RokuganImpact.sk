@@ -40,6 +40,17 @@ local mark = function( stage, kind, at, inverse, reverse, size, bank=root ){
 	return fx;
 };
 
+// Announce a fastening at battle distance. The fitted geometry stays
+// on the actor after the short camera-facing stroke has died away.
+::Rokugan.showJadeBinding <- function( host, n ){
+	local stage = ::rpgstage, inverse = Matrix();
+	stage.cam.viewmat.invert34u( inverse );
+	local at = this.bodyPoint( host );
+	at.add( 0., n == 1 ? -.19 : -.06, 0. );
+	foreground( at, inverse, 1.1 );
+	return mark( stage, "binding", at, inverse, n == 2, 1.0 );
+};
+
 // Match the condition as well as its stock cue. Leave custom replacements
 // and unregistered or hidden conditions alone. The HUD owns the later icon.
 local statusRoot = "/resource/efx/rt/status/";

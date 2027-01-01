@@ -1146331,11 +1146331,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"hall\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Everyone gathers: Akodo Hiruto, Isawa Kamasari, Shiba Ashimita, Miya Yachiko, Akodo Ijako, Akodo Hojiki under guard. The chains hang in Akodo Shizue's hands, freezing.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"question\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1146347,11 +1146357,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"whisper\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Ijako",
                       "text": "He's here. In this room. The dead have stopped whispering.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"borrow\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1146362,11 +1146382,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"curse\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Iuchiban was the darkest blood sorcerer in the Empire's history. His followers are called Bloodspeakers.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"three\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -1146380,15 +1146410,30 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"chooses\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Before Shizue can choose, Akodo Hojiki chooses for her.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"lend\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1146409,6 +1146454,11 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"release\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "...Bring the Lion back from my guard.",
@@ -1146417,6 +1146467,11 @@
                                 }
                               ]
                             ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -1146431,6 +1146486,11 @@
                             "backenable": false,
                             "cmdblocks": [
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"lend\");",
+                                  "desc": "SCRIPT"
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
@@ -1146450,6 +1146510,11 @@
                                   "cmdblocks": [
                                     [
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.borrowedBody(\"release\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "...Bring the Lion back from my guard.",
@@ -1146460,6 +1146525,11 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"end\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_compute",
                                   "lvar": "G481",
                                   "op": "=",
@@ -1146468,6 +1146538,11 @@
                               ],
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"truce\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "A Crane duellist arrives under truce to settle the border by iaijutsu: Kakita Mizochi.",
@@ -1146475,11 +1146550,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"offer\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "O-Tamai, whispering in Shizue's ear: \"Let me lend you Hojiki's hands, Lion. You'll win. The Crane will die.\"",
                                   "name": "",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"no\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1146490,12 +1146575,22 @@
                                   "emo": "determined"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"clean\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "I'll face you clean, Kakita-san.",
                                   "name": "Akodo Shizue",
                                   "uiclose": 2,
                                   "emo": "determined"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"lash\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1146505,6 +1146600,11 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"end\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_compute",
                                   "lvar": "G482",
                                   "op": "=",
@@ -1146512,6 +1146612,11 @@
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"wall\");",
+                                  "desc": "SCRIPT"
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
@@ -1146525,6 +1146630,11 @@
                                   "cmdblocks": [
                                     [
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.outrunShadow(\"tiles\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "Tiles slide under Shizue's feet. She loses a step, and claws it back.",
@@ -1146533,6 +1146643,11 @@
                                       }
                                     ],
                                     [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.outrunShadow(\"screens\");",
+                                        "desc": "SCRIPT"
+                                      },
                                       {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
@@ -1146556,6 +1146671,11 @@
                                   "cmdblocks": [
                                     [
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.outrunShadow(\"stair\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "Shizue comes up the stair two steps at a time.",
@@ -1146564,6 +1146684,11 @@
                                       }
                                     ],
                                     [
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.outrunShadow(\"vault\");",
+                                        "desc": "SCRIPT"
+                                      },
                                       {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
@@ -1146582,11 +1146707,21 @@
                                   "text1": "Vault the veranda rail."
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"door\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "Lord Hiruto's doorway. The red shadow, and Shizue a breath ahead of it.",
                                   "name": "",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"uncle\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1146599,11 +1146734,21 @@
                                   "zoom": true
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"still\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "I wasn't going to.",
                                   "name": "Akodo Hiruto",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1146633,11 +1146778,21 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The air goes red. O-Tamai rises in a borrowed body; a shadow-oni crawls up behind it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"lions\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1146647,11 +1146802,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"war\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "O-Tamai",
                       "text": "I owe you a war. Let me pay my debt!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"take\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1146672,11 +1146837,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"child\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "O-Tamai",
                             "text": "And a Phoenix! The Phoenix killed a child to bind me! Tell them, little Isawa!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"cost\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1146685,6 +1146860,11 @@
                             "name": "Isawa Haruki",
                             "text": "Yes. We did. And I know exactly what that costs.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"again\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1146703,6 +1146883,11 @@
                           "rvar": true
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1147456,6 +1147641,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"north\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1147479,6 +1147669,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"answer\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "He's impatient now. He'll do something tonight.",
@@ -1147489,6 +1147684,11 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"consult\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "He's impatient now. He'll do something tonight.",
@@ -1147497,6 +1147697,11 @@
                           }
                         ]
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1147515,11 +1147720,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"recalled\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "A Crane duellist, Kakita Mizochi, has come under truce to settle the border by iaijutsu. O-Tamai whispers an offer into the Lion's ear. She refuses, and the spirit lashes out.",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
@@ -1147540,20 +1147755,40 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"pursuit\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "A red shadow crawls along the wall toward Lord Hiruto's chamber. Shizue is already running. Haruki runs after her with the chains.",
                                   "name": "",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.outrunShadow(\"end\");",
+                                  "desc": "SCRIPT"
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"lend\");",
+                                  "desc": "SCRIPT"
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "Use me. It's my body he's been borrowing. Let him have it one last time - in chains.",
                                   "name": "Akodo Hojiki",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.borrowedBody(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_if",
@@ -1147583,6 +1147818,11 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1147590,11 +1147830,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"lions\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "O-Tamai",
                       "text": "Lions! You broke my prison to burn a granary!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"war\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1147620,6 +1147870,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"rebuke\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "The dead want their house back, spirit.",
@@ -1147632,6 +1147887,11 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.borrowedBody(\"priest\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "The dead want their house back, spirit.",
@@ -1147642,11 +1147902,21 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"child\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "O-Tamai",
                       "text": "And a Phoenix! The Phoenix killed a child to bind me! Tell them, little Isawa!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"cost\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1147657,12 +1147927,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"again\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Isawa Haruki",
                       "text": "That's why I won't let you make anyone pay it again.",
                       "uiclose": 2,
                       "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.borrowedBody(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",

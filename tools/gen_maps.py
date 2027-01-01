@@ -8044,7 +8044,7 @@ ROUTE_A = [say("Hojiki", "Use me. It's my body he's been borrowing. Let him have
 ROUTE_B = [narrate("A Crane duellist arrives under truce to settle the border by iaijutsu: Kakita Mizochi."),
            narrate("O-Tamai, whispering in Shizue's ear: \"Let me lend you Hojiki's hands, Lion. You'll win. The Crane "
                    "will die.\""),
-           say("Shizue", "No."), say("Shizue", "I'll face you clean, Kakita-san."),
+           sayd("Shizue", "No.", "determined"), sayd("Shizue", "I'll face you clean, Kakita-san.", "determined"),
            narrate("Refused, O-Tamai lashes out."), setf("G482")]
 ROUTE_C = [narrate("A red shadow crawls across the courtyard wall, toward Lord Hiruto's chamber."),
            choices(("Cut across the roofs.", [narrate("Tiles slide under Shizue's feet. The shadow is faster.")]),
@@ -8060,15 +8060,32 @@ BOSS_BATTLE = [narrate("Each time O-Tamai's guard breaks (Suki), a jade chain go
                    [if_([flag("G469")], [battle("M001", 56)], [battle("M001", 54)])]), setf("G484")]
 # First road binds (user 2026-11-28): if Haruki's road already played this night (route A, Hojiki the host), the
 # Lion's view replays it instead of choosing again.
-S07_CL1 = cl1("S07", stop_at="> CHOICE") + [if_([road_walked("P104")], [
+def lion_hall_opening():
+    # Stage the same lines as the dialogue pass, including its insertion tags.
+    # On regeneration its second pass then recognizes the separated replies.
+    from apply_dialog_fixes import FIXES, insertion
+    crowd, warning = cl1("S07", stop_at="> CHOICE")
+    edits = {fx[0]: insertion(fx)[0] for fx in FIXES
+             if fx[0] in ("before", "after") and fx[1] == "M248" and fx[2] == warning["text"]}
+    ijako, plan = edits["after"]
+    history = narrate("Iuchiban was the darkest blood sorcerer in the Empire's history. "
+                      "His followers are called Bloodspeakers.")
+    return [crowd, *edits["before"], warning, ijako, history, plan]
+
+
+def otamai_answer():
+    return [sayd("Haruki", "Yes. We did. And I know exactly what that costs.", "worried"),
+            sayd("Haruki", "That's why I won't let you make anyone pay it again.", "determined")]
+
+
+S07_CL1 = lion_hall_opening() + [if_([road_walked("P104")], [
     narrate("Before Shizue can choose, Akodo Hojiki chooses for her.")] + ROUTE_A, [choices(
     ("A - Bind him into a body.", ROUTE_A), ("B - Settle it by duel.", ROUTE_B),
     ("C - Protect my uncle.", ROUTE_C))])] + cl1("S08", stop_at="[IF haruki_in_party]") + [
     in_party("P104"), if_([flag("W")], [
         say("O-Tamai", "And a Phoenix! The Phoenix killed a child to bind me! Tell them, little Isawa!"),
-        say("Haruki", "Yes. We did. And I know exactly what that costs."),
-        say("Haruki", "That's why I won't let you make anyone pay it again.")])] + BOSS_BATTLE + \
-    cl1("S08", start_at="(The spirit-wasteland") + DARK + cl1("S09") + [setf("G485")] + \
+        *otamai_answer()])] + BOSS_BATTLE + \
+    cl1("S08", start_at="(The silence of the spirit wasteland") + DARK + cl1("S09") + [setf("G485")] + \
     got("A129", "Hiruto's Go Stones") + [
     narrate("\"The Blood of Family\" - complete."),
     narrate("A raid broke a shrine and freed a Bloodspeaker. Shizue followed the truth into her own family, and bound "
@@ -8079,6 +8096,11 @@ S07_CL1 = cl1("S07", stop_at="> CHOICE") + [if_([road_walked("P104")], [
                                                       "sleeping in him now. (Look in on him before you go.)")]),
     setf("G486")] + cross_leave("P104", note="(Isawa Haruki rides east with the skull and the Phoenix embassy.)") + \
     DARK + [go("M242", 30, 6)]
+for _reply in S07_CL1:
+    if _reply.get("text") == "The Lion acknowledge your patience.":
+        _reply["emo"] = "neutral"
+
+
 # S-07 the barracks after the binding: Hojiki wakes; the false wound-stone; a go stone back in the bowl (G1668)
 S07_HOJIKI = [
     narrate("The barracks, the morning after the binding. Akodo Hojiki lies on the end futon under two blankets. The "
@@ -9627,7 +9649,7 @@ S08_PHX1 = [narrate("Night. Lord Hiruto's hall. Everyone gathers: Lord Hiruto, K
                 [say("Ijako", "He's impatient now. He'll do something tonight.")]),
             if_([road_walked("P103"), flag("G482")], [
                 narrate("A Crane duellist, Kakita Mizochi, has come under truce to settle the border by iaijutsu. "
-                        "O-Tamai whispers an offer into the Lion's ear. She refuses it, and it lashes out.")], [
+                        "O-Tamai whispers an offer into the Lion's ear. She refuses, and the spirit lashes out.")], [
                 if_([road_walked("P103"), flag("G483")], [
                     narrate("A red shadow crawls along the wall toward Lord Hiruto's chamber. Shizue is already "
                             "running. Haruki runs after her with the chains.")], [
@@ -9637,11 +9659,10 @@ S08_PHX1 = [narrate("Night. Lord Hiruto's hall. Everyone gathers: Lord Hiruto, K
     _SHI + [if_([flag("W")], [sayd("Shizue", "The dead want their house back, spirit.", "determined", "point", True)],
                 [say("Ijako", "The dead want their house back, spirit.")]),
     say("O-Tamai", "And a Phoenix! The Phoenix killed a child to bind me! Tell them, little Isawa!"),
-    say("Haruki", "Yes. We did. And I know exactly what that costs."),
-    say("Haruki", "That's why I won't let you make anyone pay it again."),
+    *otamai_answer(),
     narrate("Each time O-Tamai's guard breaks (Suki), a jade chain goes round him. Three chains hold him. (The red "
             "shadow eats MP and VP, not HP.)"),
-    battle("M001", 79), setf("G484"), setf("G588", False)] + cl1("S08", start_at="(The spirit-wasteland") + [
+    battle("M001", 79), setf("G484"), setf("G588", False)] + cl1("S08", start_at="(The silence of the spirit wasteland") + [
     narrate("Morning. The skull, wrapped in new jade, goes east with the Phoenix. Haruki rides at the back, carrying "
             "the papers.")] + cross_leave("P103", note="(Akodo Shizue stays at her uncle's side.)") + \
     DARK + [go("M253", 12, 5, padded=False)]
@@ -23901,6 +23922,8 @@ def register(specs, events):
     import hoju_chains, jade_compass
     hoju_chains.stage(mp)
     jade_compass.stage(mp)
+    import borrowed_body
+    borrowed_body.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

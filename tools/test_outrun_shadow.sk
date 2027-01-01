@@ -1,0 +1,71 @@
+// Loaded after test_borrowed_body.sk to observe just the pursuit, including
+// the handoff back to the host scene without an extra battle or inventory grant.
+local r=::Rokugan,tag=::arguments.find(@(k)k.startsWith("-rtbody_")).slice(3);
+if(!r["chaseVisit"]){
+    r.chaseVisit<-r.forestRoad;
+    r.forestRoad<-function(k){
+        local st=::rpgstage,q=st && st.mapid=="M248"?st.rtForestRoad:null;
+        local end=k=="end" && q && q.owner && q.dir.slot=="outrunShadow";
+        r.chaseVisit(k);
+        if(!end)return;
+        local n=0;
+        foreach(bag in [q.cast,q.props])foreach(key,a in bag)if(a.visible)n++;
+        local bound=0;
+        if(q["hems"])foreach(id,pair in q.hems)bound++;
+        printf("[CHASE-HEMS] R%d\n",int(!bound));
+        printf("[CHASE-OUT] V%d P%d I%d\n",n,int(!q.party && !q.owner && st.player3d.visible),
+            ::rpgstat.countItems("I152",false));
+    };
+    newthread().start(@(){
+        local times={wall=[471,2223],tiles=[807,1316,2035],screens=[732,1145,1903],
+            stair=[563,1247,1972],vault=[608,1160,1779],door=[390,1580],
+            uncle=[783],still=[881],pursuit=[475,1334,2566]};
+        local seen={};
+        while(1){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M248" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="outrunShadow")continue;
+            foreach(t in times[q.key]){
+                local key=q.key..t;
+                if(seen[key] || q.ms<t)continue;
+                seen[key]<-true;
+                local ph=q.key=="pursuit",b=ph?q.cast.phoenix:q.cast.lion,p=q.props;
+                local h=r.roadMotion.joint(b,"handN"),c=Vector3D(0.,0.,0.).transform(p.jade_chain.gmat);
+                local l=r.roadMotion.joint(q.cast.lion,"handF");
+                local hero=q.cast.lion;
+                local count=0,error=0.;
+                foreach(id in ["lion","phoenix","lord"]){
+                    local who=q.cast[id];
+                    if(!who || !who.visible)continue;
+                    foreach(side in ["N","F"]){
+                        local o=p["wrap"..id..side];
+                        if(!o.visible)continue;
+                        local pin=Vector3D(.016/.094,0.,0.).transform(o.gmat);
+                        local w=r.roadMotion.joint(who,"hand"..side);
+                        local d=id=="lion"?1.045:1.;
+                        local x=pin.x-who.pos.x-(w.x-who.pos.x)*d;
+                        local z=pin.z-who.pos.z-(w.z-who.pos.z)*d;
+                        error=Math.max(error,Math.sqrt(x*x+z*z+(pin.y-w.y)*(pin.y-w.y)));
+                        count++;
+                    }
+                }
+                printf("[CHASE-HEM] %S N%d D%.6f\n",key,count,error);
+                local clean=!st.player3d.visible && q.owner==st.mainevent;
+                foreach(i in [3,6]){
+                    local e=st.getEvent(i);
+                    if(e && e.rp3d && e.rp3d.visible)clean=false;
+                }
+                printf("[CHASE] %S E%d O%d C%d%d L%d%d%d M%d F%.3f B%.5f,%.5f,%.5f H%.5f,%.5f,%.5f J%.5f,%.5f,%.5f A%.5f,%.5f,%.5f\n",
+                    key,q.owner.evid,int(clean),int(p.jade_chain.visible),int(p.jade_ice.visible),
+                    int(hero.visible),int(q.cast.phoenix.visible),int(!!(q.cast["lord"] && q.cast.lord.visible)),
+                    int(p.spirit.visible && p.near.visible && p.far.visible),b.animlayers.layers[0].frametime,
+                    b.pos.x,b.pos.y,b.pos.z,h.x,h.y,h.z,c.x,c.y,c.z,l.x,l.y,l.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && key=="tiles1316")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}

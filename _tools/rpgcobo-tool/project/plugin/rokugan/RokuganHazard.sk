@@ -918,6 +918,13 @@ local WARDS = { ["Oni no Tsukakoro"] = 11 };			//	boss name -> ELEMS bit (11 = J
 	if( !need || e.escaped) return;
 	local c = this.chainState();
 	c.n++;
+	// All three versions of O-Tamai wear the same robe. Each break adds a
+	// skinned binding to this opponent, including the clasp on the third.
+	local host = ::rpgstage.battle.getChara3D( e);
+	if( host && host["nativeBody"] && host.nativeKey == "EP133" && c.n <= 3){
+		host.addNativePart( "/resource/native_environment/otamai_bind%d" % c.n);
+		if( this.showJadeBinding( host, c.n)) log( "jade fastening %d on %S" % (c.n, e.name));
+	}
 	this.pop( e, "JADE CHAIN %d/%d" % (c.n, need), 0x80ff9cff);
 	this.bark( "chain" .. c.n, e, this.CHAIN_BARKS[Math.min( c.n, 3) - 1]);
 	log( "jade chain %d/%d on %S" % (c.n, need, e.name));
