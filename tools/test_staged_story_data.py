@@ -48,6 +48,25 @@ class StagedStoryDataTest(unittest.TestCase):
                 self.assertTrue(any(c.get("cmd") == "cmd_compute" and c.get("lvar") == flag
                                     and c.get("rvar") is True for c in walk(matches[0])))
 
+    def test_shrine_event_ids_survive_a_fresh_build(self):
+        import gen_maps
+        import shrine_lantern
+        import shrine_vigil
+
+        events = gen_maps.make("M147")[1].ev
+        installed = self.maps["M147"]["event"]
+        self.assertEqual(set(events), set(installed))
+        for key, event in events.items():
+            with self.subTest(event=key):
+                for field in ("pos", "mdlid", "role", "reqs0"):
+                    self.assertEqual(event.get(field), installed[key].get(field))
+        rebuild = {"M147": {"event": events}}
+        for _ in range(2):
+            shrine_vigil.stage(rebuild)
+            shrine_lantern.stage(rebuild)
+            for key in ("#8#", "#81#", "#82#", "#83#", "#84#"):
+                self.assertEqual(events[key], installed[key], key)
+
     def test_story_map_variables_are_registered(self):
         map_ids = ("M101", "M147", "M205", "M210", "M245", "M274", "M275", "M281", "M296",
                    "M297", "M314", "M322", "M370", "M379", "M408", "M412", "M439", "M444",

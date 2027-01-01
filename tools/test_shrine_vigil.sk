@@ -1,0 +1,71 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtvigil_")).slice(3);
+local team=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local status=function(){
+    local st=::rpgstage,q=st.rtForestRoad;
+    printf("[VIGIL-OUT] %S G%d%d%d%d A%d J%d T%S O%d\n",st.mapid,
+      int(!!v.G1663),int(!!v.G1664),int(!!v.G1665),int(!!v.G240),int(v.G211),
+      ::rpgstat.countItems("I130",false),team(),int(!!(q && q.owner)));
+};
+if(!r["vigilProbe"]){
+    r.vigilProbe<-true;
+    r.oldVigilProbe<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st["rtForestRoad"];
+        local scene=k=="end" && q && q.owner && q.dir.slot=="shrineVigil";
+        this.oldVigilProbe(k);
+        if(scene){
+            local n=0;
+            foreach(a,l in [q.cast,q.props])foreach(k,b in l)if(b.visible)n++;
+            local hall=st.rtEnvironmentKit.memorialHall;
+            printf("[VIGIL-HALL] %.3f\n",hall.gmat.getTranslation(Vector3D()).z);
+            printf("[VIGIL-FREE] V%d P%d H%d O%d\n",n,int(!!q.party),int(st.player3d.visible),int(!!q.owner));
+        }
+    };
+    newthread().start(@(){
+        local seen={},marks={sandals=[992],knee=[947],bow=[661],robe=[1062],servants=[896],taint=[852],
+            door=[776],named=[621],admit=[590],silent=[926],half=[971],yogo=[1135],yes=[947],think=[586],
+            knew=[788],night=[900],heard=[1287],sad=[724],twice=[782],beads=[350,568,1220,1986],kuni=[714],
+            splinter=[931],roots=[882],prayer=[921],someone=[671],kuhime=[832],mud=[892],
+            rise=[503,1323,1664,2544],map=[937],father=[705],clan=[717],object=[750],daimyo=[912],
+            light=[697],depart=[398,1167,1921,2542,3024,3928,4942,5556],kneel=[376,1588,2591],
+            promise=[1352],road=[1464]};
+        while(true){
+            sleep(12);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M147")continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="shrineVigil")continue;
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(84) &&
+                    !st.player3d.visible && !st.screenfx.color && !r.autosaveFree(st);
+                local d=q.cast.daimyo,n=q.cast.scout,p=q.props;
+                local hidden=true;
+                foreach(id in [2,82,83]){
+                    local e=st.getEvent(id);
+                    if(e && e["rp3d"] && e.rp3d.visible)hidden=false;
+                    if(id==83 && e && e["rp3d"] && e.rp3d["memorialLight"] && e.rp3d.memorialLight.visible)hidden=false;
+                }
+                local hall=st.rtEnvironmentKit.memorialHall;
+                if(Math.abs(hall.gmat.getTranslation(Vector3D()).z-17.27)>.002)hidden=false;
+                printf("[VIGIL] %S O%d D%d S%d W%d C%d L%d F%d P%d G%d%d T%S\n",name,int(!!ok),
+                    int(d.visible),int(n.visible),int(d.nativeWeapon && d.nativeWeapon.visible),
+                    int(hidden),int(p.lamp.visible),int(p.fire.visible),
+                    int(p.sandals.visible && p.robe.visible && p.beads.visible && p.snow.visible),
+                    int(!!v.G1664),int(!!v.G1665),team());
+                if(q.key=="depart"){
+                    local a=r.roadMotion.joint(d,"footN"),b=r.roadMotion.joint(d,"footF");
+                    printf("[VIGIL-STEP] %S %.4f %.4f %.4f %.4f %.4f %.4f\n",name,a.x,a.y,a.z,b.x,b.y,b.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && name=="rise1323")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+status();
+flushStdOut();

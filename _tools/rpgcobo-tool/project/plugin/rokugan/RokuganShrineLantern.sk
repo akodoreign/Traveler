@@ -1,0 +1,140 @@
+// The older memorial sits beside the sandals. Ide Keiyomi's paper lantern
+// is lit on the wider eastern tread, without changing either vigil flag.
+local r=::Rokugan,m=r.roadMotion;
+local grade=6.19678;
+local lift=[-.0031,-.01235,-.0029,-.0025,-.0027,-.0026,-.0079,-.00255];
+local holds={steps=1896.,cloud=3160.,clear=1624.,sit=3832.,light=5360.,tribute=2468.};
+local set=function(o,x,y,z,h=0.,p=0.,b=0.,s=.03125){
+    o.scale(s);
+    o.pos(x,y,z);o.rot.setHPB(h,p,b);
+    o.setVisible(true);o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+local view=function(q,id,x,y,z,lens,h,pitch){
+    local d=[x,y,z,lens,h,pitch];
+    if(q.aim && q["shot"]!=id){
+        local st=::rpgstage,a=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=72,easing=2});
+    }
+    q.shot<-id;q.aim=d;
+};
+local pose=function(put,b,x,z,h,offset,bank,f){
+    put(b,x,grade+offset-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+r.shrinePaper<-function(base,fire,x,y,z,lit,ms){
+    set(base,x,y,z);
+    if(lit)set(fire,x,y,z,0.,0.,0.,.03125*(1.+.0017*Math.sin(.016*ms)));
+    else fire.setVisible(false);
+};
+// The snowy front of the hall projects past the upper tread. Pull that
+// same scenery back to the rear edge only while this event owns the view.
+local shelf=function(o,x,y,z){
+    o.pos(x,y,z);o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+r.clearVigilStep<-function(q){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M147" || st.rtForestRoad!=q || !q.owner)return;
+    local e=st.getEvent(83),lamp=e?e["rp3d"]:null;
+    if(lamp && lamp.visible){q.visible[83]<-lamp;lamp.setVisible(false);}
+    // EP220 is a Dressing. Its child has a separate visibility bit.
+    local child=lamp?lamp["memorialLight"]:null;
+    if(child && child.visible){
+        q.andon<-child;
+        child.setVisible(false);
+    }
+    if(q["shelf"])return;
+    local kit=st.rtEnvironmentKit,o=kit?kit.memorialHall:null;
+    if(!o)return;
+    o.updateMatrix();
+    local p=o.gmat.getTranslation(Vector3D());
+    q.shelf<-{model=o,x=p.x,y=p.y,z=p.z};
+    shelf(o,p.x,p.y,p.z+.54);
+};
+r.restoreVigilStep<-function(q){
+    local a=q["shelf"],child=q["andon"],st=::rpgstage;
+    if(child){
+        q.andon=null;
+        local e=st && st.mapid=="M147"?st.getEvent(83):null;
+        if(e && e.rp3d && e.rp3d["memorialLight"]==child && child.alive)child.setVisible(true);
+    }
+    if(!a)return;
+    q.shelf=null;
+    if(a.model && a.model.alive)shelf(a.model,a.x,a.y,a.z);
+};
+local tend=function(q,put,ease){
+    local i=q.dir.lead,o=q.props,t=q.ms;
+    local leave=q.key=="tribute",extra=i==6?.078:0.,x=33.972+extra,z=14.378;
+    // Both props use the same authored frame as the two hands. The taper
+    // meets the wick at frame 43. The base meets the stone at 112.
+    local f=Math.floor((leave?155.+65.*m.unit((t-47.)/2224.):155.*m.unit((t-181.)/4881.))+.5);
+    pose(put,q.cast.hero,x,z,-Math.HPI,lift[i],q.bank.tend,i*221.+f);
+    local u=ease((f-17.)/26.)-ease((f-54.)/27.),v=ease((f-70.)/42.);
+    local cx=33.558-.038*v,cy=grade+.088*(1.-v)+.028*Math.sin(Math.PI*v);
+    local wx=x-.339-(.075+extra)*u,wy=grade+.373-.040*u,wz=z+.203-.158*u;
+    r.shrinePaper(o.paper,o.fire,cx,cy,14.25,f>=46.,t);
+    set(o.taper,wx,wy,wz,Math.PI);
+    if(f<62.)set(o.spark,wx,wy,wz-.173);
+    if(leave)view(q,"tribute",33.783,grade+.476,14.355,1.294,46.,17.);
+    else if(f<27.)view(q,"bring",33.741,grade+.449,14.342,1.229,42.,16.);
+    else if(f<77.)view(q,"wick",33.58,grade+.337,14.311,.578,51.,21.);
+    else if(f<126.)view(q,"stone",33.595,grade+.268,14.316,.789,23.,21.);
+    else view(q,"lit",33.743,grade+.441,14.299+extra,1.321,41.,22.);
+};
+local direct=function(q,put,ease){
+    r.clearVigilStep(q);
+    local t=q.ms,o=q.props,k=q.key;
+    if(::rpgvar.G1664){
+        set(o.sandals,33.1,grade,14.23);
+        r.shrinePaper(o.memory,o.lit,32.648,grade,14.231,true,t);
+    }
+    local x=32.012,z=14.313;
+    set(o.jade,x,grade,z);
+    if(k=="steps"){
+        local u=ease(t/1704.);
+        q.aim=[32.62+.19*u,grade+.145,14.35,2.879-.26*u,14.-12.*u,22.];
+    }else if(k=="cloud" || k=="clear"){
+        if(k=="cloud"){
+            local a=ease((t-378.)/764.)*(1.-ease((t-1654.)/1007.));
+            if(a>.002)set(o.cloud,x,grade+.07315,z,t*.001,0.,0.,.01619*a);
+        }
+        q.aim=[x,grade+.065,z,.408,2.,53.];
+    }else if(k=="sit"){
+        local i=q.dir.lead,f=m.unit((t-174.)/3023.);
+        local first=i==1?0.:i==6?252.:126.;
+        local height=(i==1 || i==6)?-.0029+(lift[i]+.0029)*ease((125.*f-27.)/54.):lift[i];
+        pose(put,q.cast.hero,33.972,14.312,-Math.HPI,height,q.bank.kneel,first+125.*f);
+        q.aim=[33.702,grade+.737-.319*ease(f),14.304,1.814-.388*ease(f),41.,17.];
+    }else tend(q,put,ease);
+};
+local mesh={jade="rites_jade",cloud="pilgrim_cloud",sandals="vigil_sandals",
+    paper="shrine_paper",fire="shrine_fire",memory="shrine_paper",lit="shrine_fire",
+    taper="shrine_taper",spark="shrine_spark"};
+r.shrineLantern<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M147" || !st.player3d || !st.mainevent ||
+       st.mainevent!=st.getEvent(8) || st.battle)return;
+    if(k=="end" || k=="tribute"){
+        local q=st.rtForestRoad;
+        if(q && q.owner && q.dir["shrineLantern"])r.islandRoad(st,8,q.dir,k,holds,false);
+        return;
+    }
+    local d={slot="shrineLantern",lead=-1,cover=[2,82,83],shrineLantern=true,
+        roles={},motion={},props=["jade","cloud","memory","lit","sandals"],prefix="",
+        direct=direct,releaseCourt=r.restoreVigilStep,mesh=@(a)mesh[a]};
+    if(k=="sit" || k=="light"){
+        local hero=::rpgstat.members.find(@(a)a && a.dataid=="P100") || ::rpgstat.members[0];
+        if(!hero || hero.dataid<"P100" || hero.dataid>"P107")return;
+        local i=int(hero.dataid.slice(1))-100;
+        if(i<0 || i>=8)return;
+        d.lead=i;d.roles.hero<-hero.dataid;d.slot=d.slot..k..hero.dataid;
+        if(k=="sit")d.motion.kneel<-"native_environment/suitengu_kneel";
+        else{
+            d.motion.tend<-"native_environment/shrine_tend";
+            foreach(name in ["paper","fire","taper","spark"])d.props.append(name);
+        }
+    }
+    r.islandRoad(st,8,d,k,holds,true);
+};

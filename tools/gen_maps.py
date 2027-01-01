@@ -2836,10 +2836,7 @@ def womens_shrine():
     for x, z, k in ((34, 18, "mutsuye"), (44, 18, "kuhime"), (31, 16, "oshito"), (47, 16, "akiko")):
         ev.npc(x, z, SC[k], "...", reqs=[flag("G210", False)])
     ev.scene(39, 6, "G229", S03, after="G209")
-    # S-01 (Crab Ch3 opens here at dawn): Kage kneels by Mutsuye's sandals on the top step
-    ev.prop(38, 21, SC["kage_ch3"], reqs=[flag("G1663"), flag("G1664", False)], d=0)
-    ev.prop(40, 21, DECOR_EP["candle"], reqs=[flag("G1663")], d=0)
-    ev.scene(39, 8, "G1664", S01_SHRINE, after="G1663")
+    # Add the later dawn visit after the portal, preserving the altar at #8.
     shrine_rites(ev, 34, 24, "The women's shrine. Someone has swept the steps where Ide Keiyomi lay.",
                  "Natsuko sits on the cold steps and lets the mountain be quiet for her.",
                  extra=[("Light a lantern for Ide Keiyomi.", [
@@ -29568,6 +29565,16 @@ def make(i):
                 (None, AKURO_STUDENT),
                 ([flag("G1804")], [say("Yosai", "Half an answer is still more than I expected.")]),
             ], reqs=[flag("G1801")])
+    if i == "M147":
+        # The original shrine, followers and landing occupy #1–81.
+        # These three Chapter 3 additions use padded coordinates.
+        if ev.n != 81 or ev.ev["#81#"]["role"] != "portal":
+            raise ValueError("Review the shrine landing before adding Kage")
+        waiting = [flag("G1663"), flag("G1664", False), flag("G1346", False)]
+        ev.prop(64, 25, SC["kage_ch3"], reqs=waiting, d=0)
+        ev.ev["#82#"]["page"][0]["reqs"] = list(waiting)
+        ev.prop(66, 25, DECOR_EP["candle"], reqs=[flag("G1663")], d=0)
+        ev.scene(65, 12, "G1664", S01_SHRINE, after="G1663")
     if ev is not None and i in HIDDEN_FINDS:
         hidden_finds(i, ev)
     if i == "M101":

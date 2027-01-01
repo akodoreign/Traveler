@@ -34,7 +34,7 @@ class TestShrineVoice(unittest.TestCase):
         hall = self.maps["M501"]["event"]["#27#"]["page"][0]["cmdblock"][0]
         self.assertIn({"lvar": "G204", "op": "==", "rvar": True}, hall["reqs"])
         self.assertEqual(hall["cmdblocks"][0][0]["lvar"], "G209")
-        opts = shrine["#8#"]["page"][0]["cmdblock"][1]
+        opts, = (c for c in shrine["#8#"]["page"][0]["cmdblock"] if c["cmd"] == "cmd_choices")
         self.assertIn("lantern", opts["text2"])
         for case, page in (("garden", garden[2]), ("discovery", shrine["#7#"]["page"][1]),
                            ("lantern", opts["cmdblocks"][2]), ("leave", opts["cmdblocks"][3])):

@@ -1,0 +1,111 @@
+// Women's shrine, before dawn. The memorial lamp belongs at Kage's knee.
+// The Check for Keiyomi can add a second lantern after this visit.
+local r=::Rokugan,m=r.roadMotion,h=6.19678;
+local holds={sandals=2291.,knee=2392.,bow=1580.,robe=2086.,servants=1468.,taint=1136.,door=1244.,
+    named=1015.,admit=811.,silent=1455.,half=1623.,yogo=1690.,yes=1462.,think=1032.,knew=1444.,
+    night=1230.,heard=1826.,sad=974.,twice=1356.,beads=2691.,kuni=1215.,splinter=1922.,
+    roots=1991.,prayer=1518.,someone=1104.,kuhime=1648.,mud=1531.,rise=2949.,
+    map=1304.,father=1041.,clan=1533.,object=969.,daimyo=1753.,light=1089.,
+    depart=5890.,kneel=2910.,promise=2062.,road=1841.};
+local felt={sandals=true,knee=true,bow=true,robe=true,servants=true,taint=true,door=true,
+    named=true,admit=true,silent=true,half=true,yogo=true,yes=true,think=true,knew=true,
+    night=true,heard=true,sad=true,twice=true,beads=true,kuni=true,splinter=true,roots=true,
+    prayer=true,someone=true,kuhime=true,mud=true};
+local near={taint=true,think=true,admit=true,sad=true,kuni=true,someone=true,kuhime=true,
+    mud=true,object=true,father=true};
+local prop=function(obj,x,y,z,angle=0.){
+    m.prop(obj,x,y,z,angle,0.);
+    obj.updateMatrix();obj.matdirty=true;
+};
+local stance=function(put,b,x,y,z,heading,bank,f){
+    put(b,x,y-(b["fieldSupport"]||0.),z,heading);
+    b.setDir(heading);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,bank,f);
+};
+local frame=function(q,key,x,y,z,lens,yaw,pitch){
+    if(q.aim && q["take"]!=key){
+        local s=::rpgstage,b=s.player3d.pos;
+        s.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-b.x,y-b.y-.9,z-b.z],fade=72,easing=2});
+    }
+    q.take<-key;q.aim=[x,y,z,lens,yaw,pitch];
+};
+local lantern=function(q,ease){
+    local p=q.props,t=q.ms;
+    prop(p.sandals,33.1,h,14.23);
+    prop(p.robe,33.413,h,14.47);
+    prop(p.beads,32.917,h,14.645);
+    prop(p.snow,32.84,h,14.35);
+    local gutter=q.key=="beads" && ((t>493. && t<692.) || (t>863. && t<1014.));
+    r.shrinePaper(p.lamp,p.fire,32.648,h,14.231,!gutter,q.clock);
+    // Local drift only. Do not own the chapter clock or weather.
+    for(local i=0;i<35;i++){
+        local v=q.clock/(3318.+95.*(i%9))+i*.63632;
+        local z=(i*217%331)*.01;
+        prop(p["fall"..i],31.24+(i*173%307)*.01+.09*Math.sin(v*13.),
+             8.81-3.26*(v-Math.floor(v)),11.59+z);
+    }
+};
+local directions=function(q,put,ease){
+    r.clearVigilStep(q);
+    local c=q.cast,p=q.props,k=q.key,t=q.ms,u=m.unit(t/holds[k]);
+    local seated=!!felt[k],out=k=="depart",alone=k=="kneel" || k=="promise" || k=="road";
+    local step=out?m.unit((t-581.)/5120.):0.;
+    lantern(q,ease);
+    if(!alone){
+        local turn=out?ease(t/535.):0.;
+        local f=seated?307.+66.*u:k=="rise"?125.-125.*m.unit((t-239.)/2475.):
+            out?126.+180.*step:374.+66.*u;
+        stance(put,c.daimyo,31.985,h+.00512-2.09488*step,14.35-4.70*step,Math.HPI*(1.+turn),q.bank.steps,f);
+        if(!out || t<318.){
+            local a=m.joint(c.daimyo,"upperN"),b=m.joint(c.daimyo,"upperF");
+            prop(p.shoulder,.5*(a.x+b.x),.5*(a.y+b.y)+.039,.5*(a.z+b.z),Math.HPI*turn);
+        }
+    }
+    if(k=="kneel" || k=="promise"){
+        local f=k=="kneel"?125.*m.unit((t-126.)/2470.):125.;
+        stance(put,c.scout,31.985,h-.0015,14.35,Math.HPI,q.bank.pray,126.+f);
+    }else{
+        local turn=k=="road"?ease((t-147.)/1245.):out?.319*ease(step/.525):0.;
+        stance(put,c.scout,33.827,h-.0015,14.238,-Math.HPI*(1.+turn),q.bank.steps,
+               (k=="bow"?441.:374.)+66.*u);
+    }
+    if(k=="sandals")frame(q,k,33.064,h+.067,14.28,1.158,-18.,49.);
+    else if(k=="knee")frame(q,k,32.329,h+.511,14.315,1.453,-15.,15.);
+    else if(k=="robe")frame(q,k,33.366,h+.132,14.391,1.212,26.,46.);
+    else if(k=="beads"){
+        if(t<1354.)frame(q,k,32.63,h+.391,14.222,1.445,9.,16.);
+        else frame(q,"jade",32.898,h+.431,14.594,1.368,9.,16.);
+    }else if(k=="rise")frame(q,k,32.125,h+.502+.295*ease(u),14.328,1.463,-38.,12.);
+    else if(out){
+        if(t<2404.)frame(q,k,32.428,h+.77-.228*ease(step/.44),14.124-1.583*step,2.542,-33.,13.);
+        else if(t<3751.)frame(q,"turn",31.985,7.72-2.11*step,15.201-4.97*step,1.067,-14.,8.);
+        else frame(q,"below",32.106,7.38-2.59*step,14.93-5.21*step,1.984,-164.,39.);
+    }else if(k=="kneel" || k=="promise"){
+        if(k=="kneel")frame(q,k,32.387,h+.824-.242*ease(u),14.286,1.771,-12.,16.);
+        else frame(q,k,32.325,h+.574,14.265,1.467,-25.,14.);
+    }else if(k=="road")frame(q,k,33.042,h+.814,14.268,2.068,-17.,14.);
+    else if(k=="bow" || k=="door" || k=="half" || k=="roots" || k=="clan")
+        frame(q,k,32.942,h+.772,14.334,2.167,k=="clan"?9.:-8.,14.);
+    else if(near[k])frame(q,k,33.766,h+1.246,14.23,.853,48.,8.);
+    else if(seated)frame(q,k,32.097,h+.736,14.35,.746,-42.,12.);
+    else frame(q,k,32.072,h+1.102,14.35,.833,-36.,11.);
+    r.roadSpeaker(q);
+};
+local d={slot="shrineVigil",roles={daimyo="EP386",scout="P100"},
+         cover=[2,3,4,5,6,82,83],direct=directions,
+         motion={steps="native_environment/vigil_steps",pray="native_environment/suitengu_kneel"},
+         props=["sandals","robe","beads","lamp","fire","snow","shoulder"],prefix=""};
+for(local i=0;i<35;i++)d.props.append("fall"..i);
+d.mesh<-function(k){
+    if(k=="lamp")return "shrine_paper";
+    if(k=="fire")return "shrine_fire";
+    return k.startsWith("fall")?"vigil_flake":"vigil_"..k;
+};
+d.releaseCourt<-function(q){r.restoreVigilStep(q);};
+r.shrineVigil<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M147" || !st.mainevent || st.mainevent!=st.getEvent(84) || st.battle)return;
+    r.islandRoad(st,84,d,k,holds,k=="sandals");
+};

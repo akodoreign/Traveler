@@ -110,6 +110,7 @@ local decor = {
 local postPairs = { M290=7, M306=8, M308=8, M313=6, M316=7, M324=6, M327=6,
                     M400=8, M402=5, M411=10, M412=5 };
 local Dressing = class extends RPG3DPicture {
+    memorialLight = null;
     // The shelf and weapon stand remain after the story takes the item.
     keepsake = null;
     takenFlag = null;
@@ -202,7 +203,8 @@ local Dressing = class extends RPG3DPicture {
                 place("field_flask", source, 18.25, y, z, 1.0, 0.0);
             }
         }
-        place(name, source, x, y, z, size, yaw);
+        local placed=place(name, source, x, y, z, size, yaw);
+        if(mid=="M147" && n==83 && id=="EP220") memorialLight=placed;
     }
     function place(name, source, x, y, z, size, yaw){
         local child = SK3DObject("/resource/native_environment/" .. name .. ".pm");

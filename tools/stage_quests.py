@@ -145,6 +145,8 @@ import wall_shore
 import wall_rites
 import wall_dawn
 import wall_letter
+import shrine_vigil
+import shrine_lantern
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -426,6 +428,8 @@ def apply(maps, gvars):
     wall_rites.stage(maps)
     wall_dawn.stage(maps)
     wall_letter.stage(maps)
+    shrine_vigil.stage(maps)
+    shrine_lantern.stage(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

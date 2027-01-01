@@ -22,6 +22,7 @@ class RokuganEnvironmentKit {
     cask = null;
     iuchiCase = null;
     shrineFooting = null;
+    memorialHall = null;
     routeFooting = null;
     fordCanopies = null;
     fordReady = false;
@@ -196,6 +197,7 @@ class RokuganEnvironmentKit {
                     row=[row[0],54.96,row[2],17.39,row[4],row[5]];
             }
             local obj = add(row[0],row[1],row[2],row[3],row[4],row[5]);
+            if(stage.mapid=="M147" && row[0]=="hida_mountain_shrine_hall") memorialHall=obj;
             if(stage.mapid=="M267" && row[0].startsWith("field_ford_camp")){
                 // The old flat shelters let a jump land one metre above the road.
                 // Keep their footprint and fill the space up to the new ridge.

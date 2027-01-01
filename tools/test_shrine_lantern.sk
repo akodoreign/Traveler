@@ -1,0 +1,72 @@
+// Read the actor who actually knelt, both fire sleeves, and all three shrine outcomes.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtlantern_")).slice(3);
+local party=@()::rpgstat.members.filter(@(p)p);
+local team=@()party().map(@(p)p.dataid).join(",");
+local dirty=@()int(::rpgstat.members[0].hasCondition(r.TAINT));
+local show=@(a)int(a && a.visible?1:0);
+local edge=function(stage,k){
+    if(stage.mapid!="M147")return;
+    local a=stage.rtEnvironmentKit.memorialHall,e=stage.getEvent(83);
+    local p=a.gmat.getTranslation(Vector3D());
+    local lamp=e?e["rp3d"]:null;
+    printf("[TREAD] %S %.5f %.5f %.5f D%d%d\n",k,p.x,p.y,p.z,show(lamp),lamp?show(lamp["memorialLight"]):0);
+};
+if(!r["lanternTrial"]){
+    r.lanternTrial<-true;
+    if(tag.endsWith("_water") || tag.endsWith("_leave"))::rpgstat.members[0].putCondition(r.TAINT);
+    foreach(p in party())p.setPoint("MP",0);
+    newthread().start(@(){
+        local seen={},owned=false;
+        local marks={steps=[1408],cloud=[312,1421,2901],clear=[738],sit=[556,1822,3312],
+            light=[546,1301,1789,2341,3073,3883,4842],tribute=[1184,2285]};
+        for(local i=0;i<5480;i++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M147" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(owned && (!q || !q.owner)){
+                edge(st,"released");
+                owned=false;
+            }
+            if(!q || !q.owner || !q.dir["shrineLantern"])continue;
+            owned=true;
+            foreach(t in marks[q.key]){
+                local key=q.key..t;
+                if(seen[key] || q.ms<t)continue;
+                seen[key]<-true;
+                edge(st,key);
+                local a=q.props,b=q.cast["hero"],w=q.owner;
+                local own=w==st.mainevent && w==st.getEvent(8) && !st.player3d.visible && !r.autosaveFree(st);
+                printf("[LAMP] %S %.2f O%d W%d%d K%d%d%d L%d%d%d%d %S C%S\n",key,q.ms,int(!!own),
+                    show(a.jade),show(a.cloud),show(a.sandals),show(a.memory),show(a.lit),
+                    show(a["paper"]),show(a["fire"]),show(a["taper"]),show(a["spark"]),
+                    show(b)?q.dir.roles.hero:"none",team());
+                if(show(a["paper"])){
+                    local p=a.paper.gmat.getTranslation(Vector3D());
+                    local stick=a.taper.gmat.getTranslation(Vector3D());
+                    local tip=Vector3D(0.,0.,.173*32.).transform(a.taper.gmat);
+                    local n=r.roadMotion.joint(b,"handN"),f=r.roadMotion.joint(b,"handF");
+                    printf("[LAMP-GRIP] %S %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n",
+                        key,p.x,p.y,p.z,stick.x,stick.y,stick.z,tip.x,tip.y,tip.z,n.x,n.y,n.z,f.x,f.y,f.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && key=="light1789"){
+                    r.forestRoad("end");
+                    edge(st,"cut");
+                }
+                break;
+            }
+        }
+    });
+}
+foreach(p in party())printf("[LAMP-MP] %S %d/%d\n",p.dataid,p.MP,p.MAXMP);
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local n=0,q=s.rtForestRoad;
+if(s.rtRoadSets)foreach(slot,b in s.rtRoadSets)if(slot.startsWith("shrineLantern"))
+    foreach(group in [b.props,b.cast])foreach(k,a in group)n+=show(a);
+local ok=s.player3d.visible && !s.mainevent && (!q || (!q.owner && !q.party));
+edge(s,"free");
+local prior=s.getEvent(83);
+printf("[LAMP-END] %S D%d V%d H%d T%d G%d%d%d A%d C%S\n",s.mapid,dst,int(!!ok),n,dirty(),
+       int(!!v.G216),int(!!v.G1663),int(!!v.G1664),prior?show(prior.rp3d):0,team());

@@ -1437211,11 +1437211,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.shrineLantern(\"steps\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The women's shrine. Someone has swept the steps where Ide Keiyomi lay.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.shrineLantern(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -1437232,20 +1437242,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineLantern(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineLantern(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineLantern(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineLantern(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1437269,28 +1437299,137 @@
                       "val": 100
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko sits on the cold steps and lets the mountain be quiet for her. (MP restored.)",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineLantern(\"sit\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko sits on the cold steps and lets the mountain be quiet for her. (MP restored.)",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You sit on the cold steps and listen to the quiet of the mountain. (MP restored.)",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineLantern(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko lights a paper lantern and sets it on the step. The wind leaves it alone.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineLantern(\"light\");",
+                      "desc": "SCRIPT"
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "emo": "worried",
-                      "key": "message_talk",
-                      "name": "Hiruma Natsuko",
-                      "text": "You danced. Nobody else in that castle had the nerve.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko lights a paper lantern and sets it on the step. The wind leaves it alone.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You light a paper lantern for Ide Keiyomi and set it on the step. The wind leaves it alone.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineLantern(\"tribute\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "emo": "worried",
+                            "key": "message_talk",
+                            "name": "Hiruma Natsuko",
+                            "text": "You danced. Nobody else in that castle had the nerve.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You bow to the woman who dared to dance at court.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineLantern(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
@@ -1437594,6 +1437733,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"sandals\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "The women's shrine, in the grey hour before dawn. Snow on the steps. On the top step, a pair of woman's sandals, set neatly side by side, toes toward the drop.",
@@ -1437601,11 +1437745,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"knee\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Hiruma Kage kneels beside them, in a plain kimono, no armour. He has knelt there long enough that the snow has stopped melting on his shoulders. A paper lantern burns at his knee.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"bow\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437617,11 +1437771,21 @@
                       "act": "rei"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"robe\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "She folded her outer robe. Did you see? Folded it, and weighted it with a stone so the wind wouldn't take it.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"servants\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437631,12 +1437795,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"taint\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "...She was Tainted. She couldn't bear it.",
                       "name": "Hiruma Natsuko",
                       "uiclose": 2,
                       "emo": "worried"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"door\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437657,11 +1437831,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"named\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You named her. In front of the whole court.",
                             "name": "Hiruma Kage",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"admit\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1437673,11 +1437857,21 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"silent\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "And I stood beside the Champion and let them close her door. I didn't say a word.",
                             "name": "Hiruma Kage",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"half\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1437700,6 +1437894,11 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"yogo\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "They took the Yogo's head at sunrise, the morning after the hearing. She asked me if it was over now.",
@@ -1437707,11 +1437906,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"yes\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "I told her yes. It was the last thing I ever told her.",
                                   "name": "Hiruma Kage",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"think\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1437723,6 +1437932,11 @@
                                   "act": "think"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"knew\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "I know. So did she. She smiled anyway, so that I would feel better.",
@@ -1437732,11 +1437946,21 @@
                               ],
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"night\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "You asked the Champion for one more night. Nobody asks Hida Kisada for anything.",
                                   "name": "Hiruma Kage",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"heard\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1437746,6 +1437970,11 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"sad\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "...She said that?",
@@ -1437753,6 +1437982,11 @@
                                   "uiclose": 2,
                                   "emo": "sad",
                                   "zoom": true
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineVigil(\"twice\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -1437768,11 +1438002,21 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"beads\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "The lantern gutters. Natsuko looks at the jade beads on the shrine's offering rail, still bright.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"kuni\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437784,11 +1438028,21 @@
                       "act": "think"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"splinter\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Fresh Taint comes out like a splinter, they told me. Jade, a prayer, a night of fever, and it's gone. Every Crab on the Wall has had it drawn a dozen times.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"roots\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437798,11 +1438052,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"prayer\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "The Kuni prayed over her for nine nights. It only went deeper.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"someone\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437814,11 +1438078,21 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"kuhime\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Lady Kuhime sat up with her every one of those nights. She told me Mutsuye was getting better.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"mud\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437829,6 +1438103,11 @@
                       "emo": "worried"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Kage rises. His knees crack like a much older man's.",
@@ -1437836,11 +1438115,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"map\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Your father's road. The one on the map. Is it real?",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"father\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437851,11 +1438140,21 @@
                       "emo": "neutral"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"clan\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Then out there is a place where the Hiruma stood before there was a Wall. I'd like to stand there once.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"object\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437867,6 +1438166,11 @@
                       "act": "surprise"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"daimyo\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "I know what's out there, Natsuko. I am the daimyo of it.",
@@ -1437874,11 +1438178,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"light\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Keep her lantern lit.",
                       "name": "Hiruma Kage",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"depart\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1437893,11 +1438207,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"kneel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Natsuko kneels where he knelt. The step is still warm.",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"promise\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1437911,6 +1438235,11 @@
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineVigil(\"road\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
@@ -1437927,6 +1438256,11 @@
                       },
                       "text0": "Kneel by the sandals.",
                       "text1": "Go after him."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineVigil(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
