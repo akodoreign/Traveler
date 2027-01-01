@@ -29,14 +29,13 @@ local TRACK = "G1244";
 	{ id = 9, who = null, title = "The Moto Curse", open = ["G507", "G1162"], done = "G1214",
 	  text = "The Plains of Thunder road: Moto Benjiro, in white death-paint, at the side of the road." },
 	{ id = 10, who = null, title = "Shiro Hiruma", open = ["G1215"], done = "G1218",
-	  text = "The Shadowlands deep, east along the Hiruma road: Shiro Hiruma, the castle on Natsuko's father's map. "
-		.. "The outer bailey, Oni no Okura's hall, then the keep." },
+	  text = "Follow the Hiruma road east to the castle on Natsuko's father's map. The war room leads to the lord's hall." },
 	{ id = 11, who = null, title = "The Shrine and Nashiko", open = ["G1801"], done = "G1197",
 	  text = "From the Kaiu Wall, follow the road to the Plains of Thunder and the Shrine of Osano-Wo. Help the shrine, then pursue Nashiko into the Shinomen." },
 	{ id = 12, who = null, title = "The road to Shiro Hiruma", open = ["G1801"], done = "G1218",
-	  text = "At the Shrine of Osano-Wo, ask the guard about the road beyond the Wall. Cross the Shadowlands deep to Shiro Hiruma." },
+	  text = "Find the Crab rider at the gate of the Shrine of Osano-Wo. Ride to the Kaiu Wall and take the Fallen road toward Shiro Hiruma." },
 	{ id = 13, who = null, title = "The Orochi", open = ["G1801"], done = "G1221",
-	  text = "At the Shrine of Osano-Wo, speak to the sailor about the dark water and the Orochi." },
+	  text = "Ask the ship's master at the Shrine of Osano-Wo for passage to the Crane coast. Once at sea, sail south to the black water." },
 	{ id = 14, who = null, title = "Hiro's cure", open = ["G1801"], done = "G1803",
 	  text = "Find Hiro in the eta village outside Cakon, then meet him at the old well near Tomie Cho's hut beyond the paddies." },
 	{ id = 15, who = null, title = "Akuro's student", open = ["G1801"], done = "G1804",
@@ -143,6 +142,19 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
     return ["M140",65.5,11.];
 };
 
+// A legacy castle quest and the reunited party's journey share these rooms.
+local hirumaDirections = {
+    M457 = "Go through the Shinomen gate at the Wall to reach the Fallen road.",
+    M458 = "Read the scout's chant on the Hiruma waymarker before heading east into the shifting waste.",
+    M460 = "Follow the Hiruma road east. Climb through the thorns to Shiro Hiruma.",
+    M461 = "From the outer bailey, go through the keep or cross the wall towers to reach the war room.",
+    M186 = "Climb out of the undercroft into the keep, then head for the war room.",
+    M462 = "Take the northeast passage in the keep to the war room.",
+    M184 = "Cross the wall towers to the east to reach the war room.",
+    M185 = "Enter the lord's hall from the north side of the war room.",
+    M463 = "Face Oni no Okura at the throne in the lord's hall."
+};
+
 ::Rokugan.journalSideText <- function(q){
     local v=::rpgvar;
     if(q.id==17) return this.fallenTask(q.text);
@@ -154,6 +166,12 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
         if(v["G1871"]) return "Look for the sentry's son at the shelter east of the shrine on Hida road.";
         if(v["G1870"]) return "Find the missing watch by the wayside shrine on Hida road, east of Kyuden Hida.";
         return q.text;
+    }
+    if((q.id==10 || (q.id==12 && v["G1801"])) && ::rpgstage){
+        local mid=::rpgstage.mapid;
+        if(mid in hirumaDirections) return hirumaDirections[mid];
+        if(["M459","M465","M466","M467","M468","M469"].indexOf(mid)>=0)
+            return "Follow the scout's chant from the Fallen road to find your way through the shifting waste.";
     }
     if(v["G1801"] && q.id>=11 && q.id<=15){
         local mid=::rpgstage ? ::rpgstage.mapid : null;
@@ -169,11 +187,9 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
                 return "Defend the stockade gate at the Shrine of Osano-Wo. Wave %d of 7 is approaching." % wave;
             }
         }
-        if(q.id==12 && ["M457","M458","M459","M465","M466","M467","M468","M469","M460","M461","M462","M184","M185","M186","M463"].indexOf(mid)>=0)
-            return mid=="M463" ? "Face Oni no Okura in the lord's hall." :
-                "Cross the deep Shadowlands and reach the lord's hall at Shiro Hiruma.";
         if(q.id==13 && (mid=="M491" || mid=="M464"))
-            return mid=="M464" ? "Face the Orochi in the dark water." : "Sail to the dark water off the Crane coast.";
+            return mid=="M464" ? "Face the Orochi. To challenge it again, call to it near the east end of the deck." :
+                "Sail to the black water in the southwest of the Crane sea to find the Orochi.";
         if(q.id==14 && v["G1802"]) return "Meet Hiro at the old well behind Tomie Cho's hut, beyond the paddies.";
     }
     if(q.id==7 && v["G1616"] && (!v["G270"] || v["G286"]))

@@ -104,6 +104,7 @@ import shinomen_trace
 import orochi_water
 import orochi_return
 import shrine_return
+import shrine_routes
 import hiruma_home
 import hiruma_return
 import shahai_promise
@@ -366,6 +367,7 @@ def apply(maps, gvars):
     orochi_water.stage(maps)
     orochi_return.stage(maps)
     shrine_return.stage(maps)
+    shrine_routes.stage(maps)
     hiruma_home.stage(maps)
     hiruma_return.stage(maps)
     shahai_promise.stage(maps)

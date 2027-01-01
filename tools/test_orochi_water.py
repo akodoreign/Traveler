@@ -17,10 +17,10 @@ TRACE = "evalf " + str(Path(__file__).resolve().with_suffix(".sk"))
 
 def engine(k):
     import playbot
-    assert k in ("first", "retry", "stop", "loss", "wait", "calm", "rail", "wreck", "eight")
+    assert k in ("first", "retry", "stop", "loss", "wait", "calm", "rail", "wreck", "eight", "muster")
     tag = "deep_" + k
     flags = "G060=22,G1207,G1801,G1227=14"
-    if k == "eight":
+    if k in ("eight","muster"):
         flags += ",G1162=1"
     retry = k in ("retry", "wait", "calm", "rail", "wreck")
     if retry:
@@ -37,7 +37,7 @@ def engine(k):
         steps += ["until G1221 318000"]
     steps += ["untilmap M464 150000", "wait 1382", TRACE, "shot " + tag + "_field", "wait 629"]
     _, late = playbot._launch(tag, "M903", 27.5, 22.5, steps, vars_=flags, lead="P107",
-                              party="" if k in ("loss", "eight") else "P100,P102,P104",
+                              party="" if k in ("loss", "eight", "muster") else "P100,P102,P104",
                               lv={"loss":"1", "eight":"98"}.get(k,"99"),
                               choice="1" if k == "wait" else "0", fast=True, hidden=True, laptop=True,
                               quiet=True, extra=[tag, "clock 22.", "encinc 0"] + (["tank"] if win and k!="eight" else []), secs=520)
@@ -54,14 +54,17 @@ def verify(k):
     rows = re.findall(r"^\[DEEP\] (.+)$", log, re.M)
     assert rows and " A0 P0 Q0 M1 " in rows[-1], rows[-1:]
     logged = {row.split()[0] for row in rows}
-    probe = k in ("rail", "wreck")
+    probe = k in ("rail", "wreck", "muster")
     won = k in ("first", "retry", "stop", "rail", "wreck", "eight")
     assert log.count("[DEEP-PROBE]") == int(probe)
     assert log.count("[RT] ARRIVE M809") == int(k in ("first", "retry", "stop", "loss","eight"))
-    if k=="eight":
+    if k in ("eight","muster"):
         assert all(row.endswith(" CP107P100P101P102P103P104P105P106") for row in rows)
         assert any(row.startswith("storm810 ") and " A8 " in row for row in rows),rows[0]
-        assert log.count("[RT] reunion M809 X173 E607")==1
+        assert log.count("[RT] reunion M809 X173 E607")==int(k=="eight")
+        if k=="muster":
+            for cue in ("rise1270","challenge946"):
+                assert any(row.startswith(cue+" ") and " A9 " in row for row in rows),rows[:7]
         assert not any("tank" in line for line in log.splitlines() if "[RT] arg " in line)
     if k in ("retry", "rail", "wreck", "wait"):
         assert log.count("The sea is very still, and very dark.") == 1
@@ -69,10 +72,10 @@ def verify(k):
     if k == "calm":
         assert "Calm water, all the way to the horizon." in log
     assert (" G11" if won or k == "calm" else " G10") in rows[-1]
-    assert log.count("Nobody said it talks.") == int(k in ("first", "loss", "stop","eight"))
+    assert log.count("Nobody said it talks.") == int(k in ("first", "loss", "stop","eight","muster"))
     assert log.count("Got 20000 zeni.") == int(won)
     expected = set()
-    if k in ("first", "loss", "stop","eight"):
+    if k in ("first", "loss", "stop","eight","muster"):
         expected.update(("storm810", "rise1270"))
         if k == "stop":
             assert any("stopped M464 G100 A0 P0 Q0 M1" in row for row in rows)
@@ -80,7 +83,7 @@ def verify(k):
             expected.update("rise2220 rise2580 watch817 sayo886 challenge946".split())
     elif k == "retry" or probe:
         expected.add("call1981")
-    if k == "loss":
+    if k in ("loss","muster"):
         expected.add("patience1459")
         assert "The sea is patient." in log
     if won:

@@ -1,0 +1,32 @@
+// Query journal text synchronously on a test stage. Do not travel, tick or save.
+local r=::Rokugan, st=::rpgstage, v=::rpgvar, initial=st.mapid, old={};
+foreach(k in ["G1215","G1218","G1221","G1801"]) old[k]<-v[k];
+local castle=r.JOURNAL_SIDE.find(@(q) q.id==10);
+local wall=r.JOURNAL_SIDE.find(@(q) q.id==12);
+local ocean=r.JOURNAL_SIDE.find(@(q) q.id==13);
+local read=function(q,mid){
+    st.mapid=mid;
+    printf("[ROUTE-TEXT] %d %S %S\n",q.id,mid,r.journalSideText(q));
+};
+local valid=true;
+v.G1215=true;
+v.G1218=false;
+v.G1221=false;
+foreach(joined in [false,true]){
+    v.G1801=joined;
+    local q=joined?wall:castle;
+    valid=valid && r.journalSideOpen(q) && !r.journalSideOpen(joined?castle:wall);
+    foreach(mid in ["M445","M457","M458","M459","M465","M466","M467","M468","M469",
+                    "M460","M461","M462","M184","M185","M186","M463"]) read(q,mid);
+    v.G1218=true;
+    valid=valid && !r.journalSideOpen(q);
+    v.G1218=false;
+}
+valid=valid && r.journalSideOpen(ocean);
+foreach(mid in ["M445","M491","M464"]) read(ocean,mid);
+v.G1221=true;
+valid=valid && !r.journalSideOpen(ocean);
+st.mapid=initial;
+foreach(k,value in old) v[k]=value;
+if(!valid || st.mapid!="M903")throw "Unexpected journey visibility";
+printf("[ROUTE-TEXT] restored %S\n",st.mapid);

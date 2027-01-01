@@ -132,11 +132,11 @@
     case 12:
         if( v["G1218"]) return null;
         if( cur != "M445" && "M463" in reachable) return ["M463",20.,14.5];
-        return v["G1207"] ? ["M445",59.,9.5] : ["M445",50.5,8.5];
+        return ["M445",50.5,8.5];
     case 13:
         if( v["G1221"]) return null;
         if( cur != "M445" && "M464" in reachable) return ["M464",36.,8.];
-        return v["G1207"] ? ["M445",57.,8.5] : ["M445",53.5,8.5];
+        return ["M445",53.5,8.5];
     case 14:
         if( v["G1803"]) return null;
         return v["G1802"] ? ["M421",44.5,9.] : ["M418",34.5,10.5];

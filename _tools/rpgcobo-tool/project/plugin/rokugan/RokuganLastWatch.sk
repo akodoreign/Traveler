@@ -1,0 +1,139 @@
+// The Last Watch. The field actors stay bound to their current event pages.
+// Choices, progress, encounter and the single W164 grant are map commands.
+local r=::Rokugan,m=r.roadMotion;
+local hall={slot="watch_hall",prefix="watch_",roles={hida="P100"},cover=[],
+    props=["club"],motion={hands="native_environment/watch_hands"}};
+local father={slot="watch_father",prefix="watch_",roles={hida="P100"},cover=[],
+    props=["wrap0","wrap1","wrap2"],motion={hands="native_environment/watch_hands"}};
+local shelter={slot="watch_shelter",prefix="watch_",roles={hida="P100",mount="EP116",east="EP208",west="EP208"},
+    cover=[],props=["arrows","grass"],motion={crop="native_environment/watch_horse"}};
+local beats={
+    audience=[0.,0.,1080.],trail=[0.,0.,780.],request=[0.,0.,630.],accept=[0.,39.,1240.],
+    report=[0.,39.,1280.],teacher=[0.,0.,920.],late=[0.,0.,880.],laugh=[0.,39.,910.],
+    offer=[40.,82.,1410.],jade=[82.,96.,930.],take=[96.,131.,1260.],oath=[131.,159.,1040.],
+    arm=[0.,20.,810.],wrap=[20.,57.,1610.],tight=[57.,95.,1480.],bound=[0.,0.,1270.],
+    cover=[0.,0.,1050.],look=[0.,0.,770.],graze=[0.,38.,1660.],shafts=[38.,80.,1580.],son=[0.,0.,1040.]
+};
+local holds={};
+foreach(k,c in beats)holds[k]<-c[2];
+local frame=function(q){
+    local c=beats[q.key];
+    return Math.lerp(c[0],c[1],m.unit(q.ms/c[2]));
+};
+local show=function(a,x,y,z){
+    a.pos(x,y,z);a.rot.setHPB(0.,0.,0.);
+    a.updateMatrix();a.matdirty=true;a.setVisible(true);
+};
+local restore=function(q){
+    if(q["mount"]){
+        local skin=q.mount;
+        if(skin.mesh.vtx==skin.newskin)skin.mesh.vtx=skin.oldskin;
+        q.mount=null;
+    }
+    local p=q["keeper"];
+    if(!p)return;
+    q.keeper=null;
+    foreach(orn in p.hats)orn.part.bnd.set(orn.x,orn.y,orn.z,orn.r,orn.s,orn.t);
+    local b=p.body,st=p.stage,e=st.getEvent(p.id);
+    if(st!=::rpgstage || st.rtForestRoad!=q || !b || !b.alive || !e || e.stage!=st ||
+       e!=q.owner || e["rp3d"]!=b || !p.page || e.page!=p.page || e.selectPage()!=p.page)return;
+    b.setFieldNpcScale(p.scale);
+    b.animlayers.layers[0]=p.a;b.animlayers.layers[1]=p.b;b.manuaction=p.manual;
+    m.place(b,p.x,p.y,p.z,p.h);
+    if(b.nativeWeapon && b.nativeWeapon==p.gear)b.nativeWeapon.setVisible(p.shown && b.visible);
+    b.animlayers.integrateBonePoses(b.nativeBody.bones,b.nativeBody.gmat,true);
+    b.animating=b.nativeBody.animating=true;
+};
+hall.releaseCourt<-restore;
+father.releaseCourt<-restore;
+shelter.releaseCourt<-restore;
+local anchor=function(q,put,id,x,y,z,h,f=null){
+    local st=::rpgstage,a=m.actor(st,id);
+    if(!a || !a.alive || !a["nativeBody"] || (q["keeper"] && q.keeper.body!=a)){
+        if(st.rtForestRoad==q && st.mainevent==q.owner)r.forestRoad("end");
+        return false;
+    }
+    if(!q["keeper"]){
+        local p=a.pos,v=a.animlayers.layers;
+        q.keeper<-{stage=st,id=id,page=q.owner.page,body=a,scale=a.fieldNpcScale,
+            x=p.x,y=p.y,z=p.z,h=a.dir,a=v[0],b=v[1],manual=a.manuaction,gear=a.nativeWeapon,
+            shown=!!a.nativeWeapon && !!a.nativeWeapon.visible,hats=[]};
+        // The kabuto has tight standing-pose bounds. Include the seated head
+        // during the audience and restore the same ornament on every release.
+        if(id==11 && a["nativeOrnaments"])foreach(part in a.nativeOrnaments){
+            if(!part || part.bnd.y<100.)continue;
+            local b=part.bnd;
+            q.keeper.hats .. {part=part,x=b.x,y=b.y,z=b.z,r=b.r,s=b.s,t=b.t};
+            b.set(10.,73.,0.,45.,61.,32.);
+        }
+        a.setFieldNpcScale(1.);
+        v[0]=null;v[1]=null;a.anime2({id="stand"});
+    }
+    put(a,x,y-(a["fieldSupport"]||0.),z,h,f==null?null:q.bank.hands,f==null?0.:f);
+    return true;
+};
+hall.direct<-function(q,put,ease){
+    local k=q.key,x=26.,y=5.51904,z=26.67,f=frame(q);
+    if(!anchor(q,put,11,x,y,z+.74,Math.PI,160.+f))return;
+    put(q.cast.hida,x,y,z,0.,q.bank.hands,k=="laugh"?0.:f);
+    if(f>=40.){
+        local up=ease((f-44.)/39.),inward=ease((f-114.)/36.);
+        // Let the studded shaft settle into Natsuko's slightly smaller palms.
+        local cy=y+.539+.133*up-.112*inward+.004*(1.-ease((f-68.)/15.));
+        local cz=z+.498-.128*up-.108*inward;
+        show(q.props.club,x,cy,cz);
+        if(k=="offer")q.aim=[x,y+.64,z+.438,1.6,56.,29.];
+        else if(k=="jade")q.aim=[x+.038,cy,cz,.846,-62.,41.];
+        else if(k=="take")q.aim=[x,cy-.012,cz,.959,61.,19.];
+        else q.aim=[x,y+.627,z+.21,1.55,-113.,22.];
+    }else if(k=="trail" || k=="late")q.aim=[x,y+.756,z+.104,.940,113.,13.];
+    else if(k=="request" || k=="teacher" || k=="laugh")q.aim=[x,y+.858,z+.635,1.249,-36.,15.];
+    else q.aim=[x,y+.541,z+.375,1.43,-68.,23.];
+    r.roadSpeaker(q);
+};
+father.direct<-function(q,put,ease){
+    local x=36.5,y=2.01855,z=11.,f=frame(q),k=q.key;
+    if(!anchor(q,put,87,x,y,z,Math.PI,320.))return;
+    put(q.cast.hida,x-.10,y,z-.675,0.,q.bank.hands,321.+(k=="bound"?95.:f));
+    for(local i=0;i<3;i++)if(k=="bound" || f>=22.+14.*i)show(q.props["wrap"..i],x,y,z);
+    if(k=="arm")q.aim=[x-.08,y+.548,z-.295,1.42,-83.,19.];
+    else if(k=="wrap")q.aim=[x-.12,y+.457,z-.306,.696,88.,22.];
+    else if(k=="bound")q.aim=[x-.082,y+.55,z-.265,1.194,91.,17.];
+    else q.aim=[x-.12,y+.587,z-.368,1.276,-99.,27.];
+    r.roadSpeaker(q);
+};
+shelter.direct<-function(q,put,ease){
+    local k=q.key,y=2.01855;
+    if(!anchor(q,put,88,59.264,y,11.46,-2.13))return;
+    if(k=="graze" || k=="shafts"){
+        if(!q["mount"]){
+            local body=q.cast.mount.nativeBody.mesh;
+            local skin=::getModelData(::getResource("/resource/native_environment/watch_horse.mdl"));
+            q.mount<-{mesh=body,oldskin=body.vtx,newskin=skin.vtx};
+            body.vtx=skin.vtx;
+        }
+        local x=69.49,z=10.365;
+        put(q.cast.mount,x,2.065,z,Math.HPI,q.bank.crop,frame(q));
+        put(q.cast.west,67.944,2.02,10.864,1.061);
+        put(q.cast.east,71.241,2.02,10.734,-1.03);
+        show(q.props.arrows,x,2.065,z);show(q.props.grass,x,2.065,z);
+        if(k=="graze")q.aim=[x,2.68,z,3.285,-165.,25.];
+        else q.aim=[x+.237,3.004,z+.374,.866,178.,12.];
+    }else{
+        put(q.cast.hida,58.457,y,10.956,k=="look"?1.13+ease(q.ms/570.)*.55:1.02);
+        if(k=="cover")q.aim=[58.921,2.902,11.284,2.108,-25.,16.];
+        else if(k=="look")q.aim=[58.547,3.232,11.042,1.116,-103.,18.];
+        else q.aim=[58.936,3.103,11.197,1.758,-4.,14.];
+    }
+    r.roadSpeaker(q);
+};
+r.lastWatch<-function(k){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent)return;
+    local id=st.mapid=="M504"?11:st.mapid=="M140"?(st.mainevent==st.getEvent(87)?87:88):0;
+    if(!id || st.mainevent!=st.getEvent(id))return;
+    local d=id==11?hall:id==87?father:shelter;
+    local first=k=="audience" || k=="report" || k=="arm" || k=="bound" || k=="cover";
+    if(first && !m.actor(st,id))return;
+    r.holdRoadVisit(st,id,d,k,holds,first);
+};

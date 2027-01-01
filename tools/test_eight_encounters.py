@@ -40,6 +40,10 @@ def route(gid):
     flags=[]
     if 154<=gid<=169:
         flags.extend(("G1800","G1801","G1172"))
+    if 154<=gid<=163:
+        # M445 starts the defence before X154 and closes it after X163.
+        # Keep the optional three-clan Resolve benefit off in this baseline.
+        flags.append("G1173")
     if gid==158:
         flags.append("G050")
     if gid in (159,160):
@@ -47,7 +51,7 @@ def route(gid):
     if gid in (160,162):
         flags.append("G1175")  # Kage holds one flank on both waves.
     if gid in (167,168,169):
-        flags.extend(("G1190","G1191"))
+        flags.extend(("G1190","G1191","G1195"))
         if gid>=168:
             flags.append("G1192")
         if gid==169:
@@ -153,6 +157,8 @@ def run(label, case, review=False):
 
 class CompanionSlots(unittest.TestCase):
     def test_wave_flags(self):
+        self.assertEqual({i for i in range(154,177) if "G1173" in route(i)},set(range(154,164)))
+        self.assertEqual({i for i in range(154,177) if "G1195" in route(i)},{167,168,169})
         self.assertEqual({i for i in range(154,177) if "G1210" in route(i)},{159,160})
         self.assertEqual({i for i in range(154,177) if "G1175" in route(i)},{160,162})
         for gid in (167,168,169):

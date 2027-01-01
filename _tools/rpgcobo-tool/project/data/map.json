@@ -375173,7 +375173,7 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
-                "text": "(The post-game: the deep Shadowlands, Lv 61+. Recommended level 61.)",
+                "text": "(The Fallen road into the deep Shadowlands begins just beyond the Shinomen gate. Recommended level 61.)",
                 "uiclose": 2
               },
               {
@@ -375239,9 +375239,9 @@
           }
         ],
         "pos": [
-          118,
+          101,
           4,
-          19,
+          17,
           2
         ],
         "reqs0": [
@@ -375355,7 +375355,7 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "(A superboss: the Orochi. Recommended level 95+.)",
+                      "text": "(Once at sea, sail south to the black water to face the Orochi. Recommended level 95+.)",
                       "uiclose": 2
                     },
                     {
@@ -375424,7 +375424,7 @@
           }
         ],
         "pos": [
-          114,
+          107,
           4,
           17,
           2
@@ -376594,7 +376594,7 @@
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
-                "text": "(The deep Shadowlands. Recommended level 61.)",
+                "text": "(Take the Fallen road beyond the Shinomen gate to reach Shiro Hiruma. Recommended level 61.)",
                 "uiclose": 2
               },
               {
@@ -376781,7 +376781,7 @@
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
-                      "text": "(A superboss: the Orochi. Recommended level 95+.)",
+                      "text": "(Once at sea, sail south to the black water to face the Orochi. Recommended level 95+.)",
                       "uiclose": 2
                     },
                     {
@@ -598750,12 +598750,22 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"audience\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Two men still have the watch on Hida road. I sent their relief at dawn. The relief came back alone.",
                 "name": "Hida Kisada",
                 "uiclose": 2,
                 "emo": "worried"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"trail\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -598765,6 +598775,11 @@
                 "uiclose": 2,
                 "emo": "neutral",
                 "act": "think"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"request\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -598780,6 +598795,11 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"accept\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "I'll start at the shrine.",
@@ -598787,6 +598807,11 @@
                       "uiclose": 2,
                       "emo": "determined",
                       "act": "rei"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -598803,6 +598828,11 @@
                       "name": "Hida Kisada",
                       "uiclose": 2,
                       "emo": "neutral"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -598883,6 +598913,11 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"report\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Both accounted for, my lord. They held the road against two oni and an onikage.",
@@ -598890,6 +598925,11 @@
                 "uiclose": 2,
                 "emo": "neutral",
                 "act": "rei"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"teacher\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -598900,12 +598940,22 @@
                 "emo": "neutral"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"late\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "He told me I was late.",
                 "name": "Hiruma Natsuko",
                 "uiclose": 2,
                 "emo": "surprised"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"laugh\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -598916,12 +598966,32 @@
                 "emo": "happy"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"jade\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Here. Take my tetsubo. When the jade stirs under your hand, look to the dark.",
                 "name": "Hida Kisada",
                 "uiclose": 2,
                 "emo": "determined"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"take\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"oath\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -598931,6 +599001,11 @@
                 "uiclose": 2,
                 "emo": "determined",
                 "act": "rei"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_itemop",
@@ -1477300,6 +1477375,16 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"arm\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"wrap\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Tighter. There. My boy's at the shelter to the east. He drew them off me.",
@@ -1477308,12 +1477393,22 @@
                       "emo": "worried"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"tight\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Stay low. I'll find him.",
                       "name": "Hiruma Natsuko",
                       "uiclose": 2,
                       "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lastWatch(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -1477373,12 +1477468,22 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"bound\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The shelter's east of here. Hurry.",
                 "name": "Watch veteran",
                 "uiclose": 2,
                 "emo": "worried"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"end\");",
+                "desc": "SCRIPT"
               }
             ]
           },
@@ -1477421,12 +1477526,22 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"bound\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "My boy's safe? Good. Give the Bear my regards.",
                 "name": "Watch veteran",
                 "uiclose": 2,
                 "emo": "happy"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"end\");",
+                "desc": "SCRIPT"
               }
             ]
           }
@@ -1477481,12 +1477596,22 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"cover\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Keep down! There's a horse by the milestone. I put two arrows through its heart.",
                 "name": "Shelter sentry",
                 "uiclose": 2,
                 "emo": "worried"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"look\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1477497,6 +1477622,16 @@
                 "emo": "worried"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"graze\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"shafts\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Still grazing. Two oni with it. Did you see my father?",
@@ -1477505,12 +1477640,22 @@
                 "emo": "worried"
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"son\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "He's waiting for you. Cover me from here.",
                 "name": "Hiruma Natsuko",
                 "uiclose": 2,
                 "emo": "determined"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.lastWatch(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",

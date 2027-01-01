@@ -1,0 +1,40 @@
+// Observe the actual readers without replacing event or battle commands.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local arg=::arguments.find(@(s)s.startsWith("-rtlast_"));
+if(!arg)throw "Missing Last Watch selector";
+local name=arg.slice(3),small=name.endsWith("_lone");
+if(st.mapid=="M903"){
+    if(!small)r.fJoinAll();
+    newthread().start(@(){
+        local sight={audience=647,trail=511,request=406,accept=651,
+            report=645,teacher=515,late=533,laugh=443,offer=853,jade=512,take=653,oath=874,
+            arm=566,wrap=1287,tight=833,bound=809,cover=671,look=537,graze=837,shafts=746,son=616};
+        local seen={};
+        while(true){
+            sleep(19);
+            local stage=::rpgstage;
+            if(!stage || stage.battle || (stage.mapid!="M140" && stage.mapid!="M504"))continue;
+            local q=stage.rtForestRoad;
+            if(!q || !q.owner || !sight[q.key] || seen[q.key] || q.ms<sight[q.key])continue;
+            local k=q.key,n=0,t=0;
+            seen[k]<-true;
+            foreach(id,b in q.cast)if(b.visible)n++;
+            foreach(id,p in q.props)if(p.visible)t++;
+            local bound=q["keeper"] && q.owner==stage.mainevent && q.keeper.body==q.owner["rp3d"];
+            printf("[POST] %S %S A%d P%d B%d W%d\n",stage.mapid,k,n,t,int(!!bound),::rpgstat.countItems("W164",false));
+            r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+            if(name.endsWith("_stop") && k=="shafts"){
+                local p=q.keeper,skin=q.mount;
+                r.forestRoad("end");
+                printf("[POST-STOP] release%d scale%d skin%d visible%d\n",int(!q.owner && !q.keeper && !q.mount),
+                    int(p.body.fieldNpcScale==p.scale),int(skin.mesh.vtx==skin.oldskin),int(p.body.visible));
+            }
+        }
+    });
+}else{
+    local n=0,q=st.rtForestRoad;
+    if(q)foreach(parts in [q.cast,q.props])foreach(id,b in parts)if(b.visible)n++;
+    printf("[POST-END] %S clear%d objects%d hero%d team%d G%d%d%d%d%d W%d\n",
+        st.mapid,int(!q || (!q.owner && !q["keeper"] && !q["mount"])),n,int(st.player3d.visible),r.partyCount(),
+        int(!!v.G1870),int(!!v.G1871),int(!!v.G1872),int(!!v.G1873),int(!!v.G1874),::rpgstat.countItems("W164",false));
+}

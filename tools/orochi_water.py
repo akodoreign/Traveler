@@ -1,4 +1,10 @@
 """First night and retry at the rail. Keep X173 and its result contiguous."""
+# M464 terrain rebuild note for build_night_water.py / night_water_scenery.rig.
+# The three nwa_fiber stays currently end in air. Add deck fittings under their
+# existing (x, z, y) endpoints (20.34, 12.76, 2.68), (32.26, 12.70, 2.69)
+# and (29.28, 7.13, 2.61), or lead each free end to a rail stanchion.
+# Deck y is 2.0132. Keep the forward post at (32.5, 6.0) clear for EP198.
+# Check the joins in both deep_muster_storm810 and deep_muster_challenge946.
 from copy import deepcopy
 from kudo_staging import code, flag
 

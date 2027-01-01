@@ -1,0 +1,8 @@
+local st=::rpgstage, pos=st.player3d.pos;
+printf("[RIDER] D%d P%.3f %.3f %.3f\n",
+    st.searchdst && st.searchdst["event"] ? st.searchdst.event.evid : -1,pos.x,pos.y,pos.z);
+foreach(id in [17,20,21,500,501]){
+    local e=st.getEvent(id), actor=e && e["rp3d"] ? e.rp3d : null;
+    if(actor)printf("[RIDER-CHECK] E%d at %.3f %.3f %.3f reachable=%d\n",id,
+        actor.pos.x,actor.pos.y,actor.pos.z,int(!!st.reachTest(st.player3d,actor)));
+}

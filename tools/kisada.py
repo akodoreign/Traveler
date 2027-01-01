@@ -53,6 +53,7 @@ def variables(gv):
 
 def stage(mp, g):
     """Keep the Champion's existing seat, audience and siege visibility."""
+    import last_watch
     f, setf, say = g.flag, g.setf, g.sayd
     hall = mp["M504"]["event"]
     seat = hall["#11#"]
@@ -125,5 +126,6 @@ def stage(mp, g):
         if key in ("#87#", "#88#"):
             for page in row["page"][1:]:
                 page["reqs"] = row["reqs0"] + page["reqs"]
-        assert key not in road or road[key] in (original, row), key
+        assert key not in road or last_watch.original_event(road[key], "M140", int(key[1:-1])) in (original, row), key
         road[key] = row
+    last_watch.stage(mp)

@@ -114,11 +114,12 @@ d.direct<-function(q,put,ease){
             q.startled<-true;s.anime2({id="surprise"});
         }
     }
+    // Return to the very same deck when Sayo turns back to the water.
+    local together=(k=="storm" || rise || k=="challenge") && r.reunionWitnesses(q,put,watch);
     if(k=="storm"){
-        q.aim=r.reunionWitnesses(q,put,watch)?[32.52,2.84,7.82,4.34,164.,26.]:
+        q.aim=together?[33.71,2.72,7.08,4.80,165.,18.]:
                                                [31.72,2.77,7.29,3.94,166.,18.+5.*ease(t/1320.)];
     }else if(rise){
-        if(k=="call")r.reunionWitnesses(q,put,watch);
         if(u<.92)prop(p.tide_ripple,x0,1.086,z0,0.,0.,2.3+7.*u);
         q.aim=[32.85,1.48+1.64*u,4.38,4.30,164.,24.-13.*u];
     }else if(k=="sayo"){
@@ -128,7 +129,7 @@ d.direct<-function(q,put,ease){
     }else if(k=="watch" || k=="patience"){
         q.aim=[32.54,3.75,4.57,2.15,165.,8.];
     }else{
-        q.aim=[32.68,2.82,5.83,4.54,164.,13.];
+        q.aim=together?[33.71,2.72,7.08,4.80,165.,18.]:[32.68,2.82,5.83,4.54,164.,13.];
     }
     local bolt=rise?Math.max(0.,1.-Math.abs(u-.85)*13.):0.;
     shine(q,32.48,4.53,6.13,1.43+7.4*bolt,0xafdaffff);

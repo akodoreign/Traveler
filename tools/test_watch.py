@@ -8,7 +8,9 @@ import playbot
 
 ROOT=Path(__file__).resolve().parents[1]
 CHECK="evalf "+str(Path(__file__).resolve().with_suffix(".sk"))
-FLAGS="G286,G255,G270,G054,G233,G234,G235,G236,G292,G1244=16,G1227=215"
+# The wedding (#24) precedes G286. A partial G270 history triggers it
+# automatically in the middle of the return Check in the audience hall.
+FLAGS="G286,G255,G270,G054,G233,G234,G235,G236,G292,G1244=16,G1227=215,G271"
 
 
 def run(case,mid,x,z,phase,steps,choices="",extra=None,lv="65"):
@@ -21,6 +23,7 @@ def run(case,mid,x,z,phase,steps,choices="",extra=None,lv="65"):
     rows=[line.split() for line in re.findall(r"\[WATCH\] (.*)",text)]
     print(case,*rows,sep="\n",flush=True)
     assert not late and "BOT finished" in text
+    assert "Summer at Kyuden Hida." not in text
     assert not any(s in text for s in ("Exception in thread","NOT set","NOT reached"," threw ","BOT STUCK","missing scene actor"))
     assert all(r[3]=="215" for r in rows)
     return text,rows
