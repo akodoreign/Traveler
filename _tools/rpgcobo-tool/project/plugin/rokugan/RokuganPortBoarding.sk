@@ -1,0 +1,76 @@
+// The lady answers in her west-pier rooms. Only the camera and two
+// portraits make the crossing. The event's G1649 command admits guest 18.
+local r=::Rokugan,m=r.roadMotion;
+local paths={panel="pier_panel",fan="sanae_fan",ramp="white_board",deck="crane_junk_story_deck",sea="nwa_orochi_storm"};
+local d={slot="portBoarding",cover=[3],roles={captain="P101"},prefix="",
+    props=["panel","fan","ramp","deck","sea"],mesh=@(k)paths[k],
+    motion={step="native_environment/sanae_gangway"}};
+local holds={fetch=1662.,dignity=1742.,board=5210.};
+local show=function(o,x,y,z,h=0.){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local place=function(q,put,b,x,y,z,h,f){
+    put(b,x,y,z,h);
+    // The fan and wrist must share this frame's turn and planted step.
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.step,f);
+};
+local dress=function(q,put,woman,x,y,z,h,f){
+    place(q,put,woman,x,y,z,h,f);
+    local v=m.joint(woman,"handN");
+    show(q.props.fan,v.x+.044*Math.sin(h),v.y-.024,v.z+.044*Math.cos(h),h+Math.PI);
+};
+local level=function(z){
+    return 2.013427734375+.56787109375*m.unit((8.18994140625-z)/1.89990234375);
+};
+d.direct<-function(q,put,ease){
+    local b=r.lionPortrait(q,"lady","EP305"),a=q.cast.captain,o=q.props,t=q.ms;
+    if(!b || !a)return;
+    local x=19.42,y=19.,z=10.85;
+    if(q.key!="board"){
+        local asked=q.key=="fetch",f=asked?51.*m.unit((t-74.)/1462.):51.+57.*m.unit((t-54.)/1544.);
+        o.panel.scale(.04375,.03125,.03125);
+        show(o.panel,x,y,z);
+        place(q,put,a,x-.414,y+.0024414,z-.115,Math.HPI,298.+f);
+        dress(q,put,b,x+.426,y+.0024414,z-.086,-Math.HPI,f);
+        if(asked)q.aim=[x,y+.825,z-.108,1.591,-4.,11.];
+        else q.aim=[x+.281,y+.979,z-.095,1.095,22.,10.];
+        return;
+    }
+    // Use the same gangway and the very same hull as the Kakita escort.
+    x=38.434;y=14.;z=4.;
+    o.deck.scale(1.);o.sea.scale(1.);
+    show(o.deck,14.,y,z);show(o.sea,14.,y,z);show(o.ramp,x,y,z);
+    local frame=188.*m.unit((t-82.)/4935.);
+    local pace=Math.min(17.,frame*.1),start=Math.max(0.,1.-pace),settle=Math.max(0.,pace-16.);
+    local u=5.832+.204*(pace-.5+.5*start*start-.5*settle*settle),v=u+.147;
+    place(q,put,a,x-.286,y+level(v),z+v,0.,407.+frame);
+    dress(q,put,b,x+.286,y+level(u),z+u,0.,109.+frame);
+    local close=t>3240.;
+    local view=close?[x+.031,y+level(u)+.907,z+u+.085,1.232,147.,12.]:
+                     [x,y+level(u)+.579,z+u+.135,2.818,42.,25.];
+    if(close && !q["onDeck"]){
+        q.onDeck<-true;
+        local st=::rpgstage,p=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
+             dpos=[view[0]-p.x,view[1]-p.y-.9,view[2]-p.z],fade=94,easing=2});
+    }
+    q.aim=view;
+};
+d.releaseCourt<-function(q){
+    q.onDeck<-false;
+    // G1649 can switch to the ordinary commission page before the old
+    // owner unpins its page. Restore only that same, still-live lady.
+    local st=::rpgstage,b=q.visible[3],e=q.owner;
+    if(!b || !b.alive || !st || st.rtForestRoad!=q || e!=st.getEvent(3) ||
+       e.stage!=st || e.rp3d!=b || e.page!=e.pagelist[1] || e.selectPage()!=e.pagelist[0])return;
+    b.setVisible(true);
+};
+r.portBoarding<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M220" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(3))return;
+    if(k=="fetch" && !r.journalPartyHas("P101"))return;
+    r.holdRoadVisit(st,3,d,k,holds,k=="fetch");
+};

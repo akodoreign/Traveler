@@ -1,0 +1,52 @@
+// Observe the port Check, the wrist, the ship and the third-row support
+// gate. Bot input supplies the party and history, never this observer.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtpassage_")).slice(3);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local scene=@(s)s.rtRoadSets && s.rtRoadSets["portBoarding"]?s.rtRoadSets.portBoarding:null;
+local seen=function(q){
+    local total=0;
+    if(q)foreach(group in [q.cast,q.props])foreach(k,o in group)if(o.visible)total++;
+    return total;
+};
+local q=scene(st),e=st.mapid=="M220"?st.getEvent(3):null;
+local who=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+local clean=st.player3d.visible && !st.mainevent && (!q || !q.owner && !q.party) &&
+            (!st.rtPortDispatch || !st.rtPortDispatch.owner);
+printf("[PIER-WAIT] %S D%d V%d A%d G%d%d%d%d%d W%d B%d C%S P%d E%d\n",st.mapid,who,
+    int(!!clean),seen(q),int(!!v.G385),int(!!v.G401),int(!!v.G415),int(!!v.G402),
+    int(!!v.G403),int(!!v.G1649),int(!!r.guestPresent(18)),crew(),
+    e && e.page?e.pagelist.indexOf(e.page):-1,int(!!e && !!e.rp3d && e.rp3d.visible));
+if(r["gangwayWatch"])return;
+r.gangwayWatch<-true;
+newthread().start(@(){
+    local done={};
+    for(local iter=0;iter<3640;iter++){
+        sleep(18);
+        local s=::rpgstage;
+        if(!s || s.mapid!="M220" || s.battle)continue;
+        local b=s.rtForestRoad;
+        if(!b || !b.owner || b.dir["slot"]!="portBoarding")continue;
+        foreach(now in [["fetch",109],["fetch",445],["fetch",907],["fetch",1549],["dignity",746],["dignity",1548],
+                         ["board",452],["board",1187],["board",1986],["board",2791],
+                         ["board",3129],["board",3594],["board",4238],["board",5024]]){
+            local key=now[0]..now[1];
+            if(done[key] || b.key!=now[0] || b.ms<now[1])continue;
+            done[key]<-true;
+            local p=b.cast.lady,c=b.cast.captain,o=b.props;
+            local hand=m.joint(p,"handN"),fan=o.fan.gmat.getTranslation(Vector3D());
+            local resident=s.getEvent(3),at=b.key=="board";
+            local h=at?0.:-Math.HPI;
+            local bound=b==s.rtForestRoad && b.owner==s.mainevent && b.owner==resident &&
+                !s.player3d.visible && (!resident.rp3d || !resident.rp3d.visible) &&
+                o.fan.visible && c.visible && p.visible && p.nativeKey=="side_sanae" && c.nativeKey=="trav_rensei";
+            printf("[PIER-STEP] %S %.1f O%d A%d W%d B%d C%S %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                key,b.ms,int(!!bound),seen(b),int(!!v.G1649),int(!!r.guestPresent(18)),crew(),
+                fan.x-hand.x-.044*Math.sin(h),fan.y-hand.y+.024,fan.z-hand.z-.044*Math.cos(h),
+                p.pos.y,p.pos.z,c.pos.y,c.pos.z);
+            r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+            if(key=="board1986" && tag.endsWith("_cut"))r.forestRoad("end");
+            break;
+        }
+    }
+});

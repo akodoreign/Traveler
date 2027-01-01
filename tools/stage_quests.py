@@ -135,6 +135,8 @@ import white_silk
 import morishu_dawn
 import screen_tea
 import port_dispatch
+import sanae_recall
+import port_boarding
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -406,6 +408,8 @@ def apply(maps, gvars):
     morishu_dawn.stage(maps,gvars)
     screen_tea.stage(maps,gvars)
     port_dispatch.stage(maps)
+    sanae_recall.stage(maps)
+    port_boarding.stage(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

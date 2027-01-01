@@ -194,7 +194,8 @@ class PortDispatch(unittest.TestCase):
     def test_legacy(self):
         import port_dispatch as q
         import hashlib
-        dock=deepcopy(self.port)
+        import port_boarding
+        dock=port_boarding.original({"event":self.port},"M220")["event"]
         office=dock["#3#"]
         desk=dock["#2#"]
         dockside=dock["#29#"]["page"][1]
@@ -225,8 +226,10 @@ class PortDispatch(unittest.TestCase):
             e=dock[f"#{number}#"]
             self.assertEqual(hashlib.sha256(json.dumps(e,sort_keys=True).encode()).hexdigest(),digest)
         q.stage({"M220":{"event":dock}})
+        port_boarding.stage({"M220":{"event":dock}})
         self.assertEqual(dock,self.port)
         q.stage({"M220":{"event":dock}})
+        port_boarding.stage({"M220":{"event":dock}})
         self.assertEqual(dock,self.port)
 
     def test_returns(self):

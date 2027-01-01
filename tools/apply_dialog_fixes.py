@@ -46,6 +46,10 @@ SANAE_WAITS = {"cmd": "cmd_compute", "lvar": "G1649", "op": "=", "rvar": True}  
 SANAE_BACK = {"cmd": "cmd_compute", "lvar": "G1649", "op": "=", "rvar": False}      # (RokuganBattle guestPresent)                                                 # direction shorthands (RokuganCloseup.sk)
 
 
+# Reproduce the return marker on both invitations when rebuilding the maps.
+SANAE_RECALL = dict(SANAE_BACK, rtfx="c19cd11a2bf6")
+
+
 def A(act, zoom=False):
     return {"act": act, "zoom": True} if zoom else {"act": act}
 
@@ -397,7 +401,7 @@ FIXES = [
         ("Kakita Rensei", "I need you to listen, my lady. Both of them, both sides of the border.", "worried", A("rei")),
     ]),
     ("page", "M217/#6#", [{"lvar": "G1649", "op": "==", "rvar": True}], [
-        ("Doji Sanae", "So. You need me after all, Rensei-san."), SANAE_BACK,
+        ("Doji Sanae", "So. You need me after all, Rensei-san."), SANAE_RECALL,
         ("", "Lady Sanae gathers her fan and her scrolls. (She stands in the third row again.)"),
         {"cmd": "cmd_script", "code": "::rpgstage.searchpush = 0;", "desc": "SCRIPT"}]),
     ("after", "M220", "Ship travel unlocked: your ship is moored at the west pier.", [
@@ -408,7 +412,7 @@ FIXES = [
     ("page", "M220/#3#", [{"lvar": "G1649", "op": "==", "rvar": True},
                          {"lvar": "G385", "op": "==", "rvar": True},
                          {"lvar": "G401", "op": "==", "rvar": False}], [
-        ("Doji Sanae", "So you need me now, do you?!"), SANAE_BACK,
+        ("Doji Sanae", "So. You need me after all, Rensei-san."), SANAE_RECALL,
         ("Doji Sanae", "Very well. I shall be seasick with great dignity."),
         ("", "Lady Sanae comes aboard. (She stands in the third row again.)"),
         {"cmd":"cmd_script","code":"::rpgstage.searchpush = 0;","desc":"SCRIPT"}]),

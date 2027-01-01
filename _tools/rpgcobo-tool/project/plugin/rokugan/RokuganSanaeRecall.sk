@@ -1,0 +1,53 @@
+// Lady Sanae comes back to Support. The original event owns the guest bit;
+// the copies here exist only while Sanae answers and packs her belongings.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="sanaeRecall",roles={escort="P101"},prefix="sanae_",cover=[6],
+    motion={reach="native_environment/sanae_reach",bow="native_environment/sanae_gangway"},
+    props=["fan","scrolls","stand"]};
+local holds={answer=1798.,gather=5456.};
+local prop=function(o,x,y,z,h){
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    local lady=r.lionPortrait(q,"lady","EP305");
+    if(!lady)return;
+    local gather=q.key=="gather",t=q.ms;
+    local f=gather?166.*m.unit((t-91.)/5112.):0.;
+    local fan=ease((f-61.)/35.),roll=ease((f-100.)/35.),back=ease((f-124.)/37.);
+    local x=9.50,z=8.,y=1.;
+    put(lady,x,y+.00464,z,Math.HPI,q.bank.reach,f);
+    put(q.cast.escort,x+1.117,y,z+.03,-Math.HPI,q.bank.bow,298.);
+    prop(q.props.stand,x,y,z,0.);
+    prop(q.props.fan,x+.287-.029*back,y+.738+.133*fan+.018*back,z-.167+.016*back,Math.HPI);
+    prop(q.props.scrolls,x+.287-.029*roll,y+.738+.151*roll,z+.167-.016*roll,-Math.HPI);
+    if(!gather)q.aim=[x+.525,y+.912,z,2.238,-9.,11.];
+    else if(f<76.)q.aim=[x+.192,y+.884,z-.097,.913,-28.,39.];
+    else{
+        local wide=f>=128.,slot=wide?2:1;
+        local aim=wide?[x+.544,y+.957,z,2.175,-14.,12.]:
+            [x+.192,y+.884,z+.108,.913,-152.,42.];
+        q.aim=aim;
+        if(q["lens"]!=slot){
+            q.lens<-slot;
+            local st=::rpgstage,p=st.player3d.pos;
+            st.setCamerawork({type=1,target=0,viewport=aim[3],hpb=[aim[4],aim[5],0.],
+                dpos=[aim[0]-p.x,aim[1]-p.y-.9,aim[2]-p.z],fade=95,easing=2});
+        }
+    }
+};
+d.releaseCourt<-function(q){
+    q.lens<-0;
+    // Clearing G1649 changes page selection while the engine still holds
+    // the invitation. This NPC also belongs to both earlier pages.
+    local st=::rpgstage,e=q.owner,b=q.visible[6];
+    if(!b || !b.alive || !st || st.rtForestRoad!=q || e!=st.getEvent(6) ||
+       e.stage!=st || e.rp3d!=b || e.page!=e.pagelist[2])return;
+    local next=e.selectPage();
+    if(next==e.pagelist[0] || next==e.pagelist[1])b.setVisible(true);
+};
+r.sanaeRecall<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M217")return;
+    r.holdRoadVisit(st,6,d,k,holds,k=="answer");
+};

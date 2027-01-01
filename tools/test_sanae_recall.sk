@@ -1,0 +1,49 @@
+// Read the real page, Support eligibility, both grips and the released field.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtfetch_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local visible=@()s.getEvent(6) && s.getEvent(6)["rp3d"] && s.getEvent(6).rp3d.visible;
+if(r["recallStage"]!=s){
+    r.recallStage<-s;
+    // Emulate a stale presence flag after the roster cache has settled.
+    if(tag.endsWith("_stale"))v.G1321=true;
+    newthread().start(@(){
+        local seen={},last=null;
+        while(s==::rpgstage){
+            sleep(16);
+            if(last && !last.owner){
+                local n=0;
+                foreach(g in [last.props,last.cast])foreach(id,b in g)if(b.visible)n++;
+                printf("[FETCH-OUT] V%d P%d H%d\n",n,int(!!last.party),int(!!s.player3d.visible));
+                last=null;
+            }
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="sanaeRecall")continue;
+            last=q;
+            foreach(t in q.key=="answer"?[548,1391]:[512,1498,1964,2279,2696,3212,3688,3901,4492,5186]){
+                local name=q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local a=q.cast.lady,p=q.props.fan.pos,b=q.props.scrolls.pos;
+                local near=r.roadMotion.joint(a,"handN"),far=r.roadMotion.joint(a,"handF");
+                local ok=q.owner==s.mainevent && q.owner==s.getEvent(6) && !s.player3d.visible &&
+                    !s.screenfx.color && !r.autosaveFree(s) && !visible() &&
+                    a.visible && !a.b3body && (!a.nativeWeapon || !a.nativeWeapon.visible) &&
+                    q.cast.escort.visible && q.props.fan.visible && q.props.scrolls.visible && q.props.stand.visible;
+                printf("[FETCH] %S O%d G%d S%d T%S\n",name,int(!!ok),int(!!v.G1649),int(!!r.guestPresent(18)),team());
+                printf("[FETCH-GRIP] %S %.4f %.5f %.5f %.5f %.5f %.5f %.5f\n",name,
+                    a.animlayers.layers[0].frametime,p.x,p.y,p.z,b.x,b.y,b.z);
+                printf("[FETCH-HANDS] %S %.5f %.5f %.5f %.5f %.5f %.5f\n",name,
+                    near.x,near.y,near.z,far.x,far.y,far.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && name=="gather2279")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,dst=s.searchdst;
+local ok=!s.mainevent && !s.screenfx.color && s.player3d.visible && (!q || (!q.owner && !q.party));
+printf("[FETCH-ROOM] %S D%d F%d V%d C%d W%d S%d T%S\n",s.mapid,
+    dst && dst["event"]?dst.event.evid:-1,int(!!ok),int(!!visible()),int(!!v.G1321),int(!!v.G1649),int(!!r.guestPresent(18)),team());
+flushStdOut();

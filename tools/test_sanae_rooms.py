@@ -10,6 +10,8 @@ from unittest.mock import patch
 import apply_dialog_fixes as fixes
 import gen_maps as g
 import border_report
+import sanae_recall
+import port_boarding
 import test_dialog_reconciliation as reconciliation
 from pack_voices import key
 
@@ -57,7 +59,11 @@ class SanaeRooms(unittest.TestCase):
                 self.assertEqual(chosen, [])
 
     def test_early_fetch_and_late_port(self):
-        first, go, fetch = self.sanae["page"]
+        # The choreography must invert to the same voiced invitation.
+        room = sanae_recall.original({"event": self.room}, "M217")
+        quay = port_boarding.original({"event": self.port}, "M220")
+        first, go, fetch = room["event"]["#6#"]["page"]
+        boarding = quay["event"]["#3#"]["page"][1]
         box = phase(self.room)
         self.assertEqual(box[3]["reqs"], [g.flag("G1649")])
         self.assertEqual(box[3]["cmdblocks"][1], [])
@@ -65,7 +71,7 @@ class SanaeRooms(unittest.TestCase):
         self.assertEqual(greeting["text"], fetch["cmdblock"][0]["text"])
         self.assertEqual(greeting["name"], "Doji Sanae")
         self.assertEqual(fetch["cmdblock"][-1], g.script("::rpgstage.searchpush = 0;"))
-        for command in (box[4], fetch["cmdblock"][1], self.port["#3#"]["page"][1]["cmdblock"][1]):
+        for command in (box[4], fetch["cmdblock"][1], boarding["cmdblock"][1]):
             self.assertEqual((command["lvar"], command["rvar"]), ("G1649", False))
         self.assertEqual(box[5]["name"], "Kakita Rensei")
         self.assertEqual(box[13]["cmd"], "cmd_choices")
@@ -91,7 +97,13 @@ class SanaeRooms(unittest.TestCase):
             self.assertEqual(phase(result)[3], phase(self.room)[3])
             self.assertEqual(phase(result)[5]["text"], phase(self.room)[5]["text"])
             self.assertEqual(len(result["#6#"]["page"]), 3)
-            cmds = result["#6#"]["page"][2]["cmdblock"]
+            if source is self.room:
+                plain = sanae_recall.original({"event": result}, "M217")
+                cmds = deepcopy(plain["event"]["#6#"]["page"][2]["cmdblock"])
+                sanae_recall.stage({"M217": plain})
+                self.assertEqual(plain["event"], result)
+            else:
+                cmds = result["#6#"]["page"][2]["cmdblock"]
             self.assertEqual(cmds[-1], g.script("::rpgstage.searchpush = 0;"))
             self.assertEqual(cmds[0]["text"], phase(result)[3]["cmdblocks"][0][0]["text"])
             if source is self.room:
@@ -99,7 +111,8 @@ class SanaeRooms(unittest.TestCase):
 
     def test_original_conversations(self):
         # Only the outer party/chapter filters, conditional welcome and release changed.
-        events = border_report.original({k: deepcopy(self.room[k]) for k in ("#4#", "#6#")})
+        room = sanae_recall.original({"event": self.room}, "M217")["event"]
+        events = border_report.original({k: deepcopy(room[k]) for k in ("#4#", "#6#")})
         for p in events["#6#"]["page"]:
             p["reqs"] = p["reqs"][len(events["#6#"]["reqs0"]):] or None
         events["#6#"]["reqs0"] = None
