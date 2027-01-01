@@ -189,7 +189,11 @@ class Sayo(unittest.TestCase):
                     flags[c["lvar"]]=c["rvar"]
                 elif c["cmd"]=="cmd_battle1":
                     fights.append(c["gid"])
-        menu,=[c for c in self.event(439,5)["page"][1]["cmdblock"] if c["cmd"]=="cmd_choices"]
+        menus=[c for c in walk(self.event(439,5)["page"][1]["cmdblock"]) if c["cmd"]=="cmd_choices"]
+        self.assertEqual(len(menus),3)
+        menu=menus[0]
+        for variant in menus[1:]:
+            self.assertEqual(variant["cmdblocks"],menu["cmdblocks"])
         for road,key,helped,cured in product((1,2),(False,True),(False,True),(False,True)):
             flags=dict(G1147=True,G1137=key,G1112=helped,G1136=cured)
             fights=[]

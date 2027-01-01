@@ -16,3 +16,10 @@ if(s.mapid=="M429"){
         page?gate.pagelist.indexOf(page):-1,on(5),on(6),on(7),int(s.player3d.visible && !s.mainevent && !s.battle),
         marker?marker[0]:"-",marker?marker[1]:0.,marker?marker[2]:0.);
 }
+if(s.mapid=="M442"){
+    local marker=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+    printf("[LANTERN] %.2f %.2f G%d%d%d O%d C%d %S %.2f %.2f\n",
+        s.player3d.pos.x,s.player3d.pos.z,int(!!::rpgvar.G1149),int(!!::rpgvar.G1150),int(!!::rpgvar.G1151),
+        int(::rpgvar.G1227||0),int(s.player3d.visible && !s.mainevent && !s.battle),
+        marker?marker[0]:"-",marker?marker[1]:0.,marker?marker[2]:0.);
+}

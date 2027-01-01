@@ -15,9 +15,80 @@ ROSTER="P107,P104,P102,P106,P100,P103,P105,P101"
 
 
 LION="evalf "+str(Path(__file__).resolve().with_suffix(".sk"))
+ROUTES={
+    # Each chosen side and the actual number of remaining fights.
+    "pilgrim":(0,3,""),"cliff":(1,5,",G1136"),
+    "friends":(0,2,",G1112"),"priest":(1,4,",G1137"),
+    "allies":(0,2,",G1112,G1137,G1136"),
+}
 TOLL=("papers","decline","short","old","pay","guards")
 GATE=("bypass","closed","north","barrier","other","outside","through","late","return","visitor","west","start")
 NORTH=STORY+",G1039=1,G1068,G1960,G1962,G1965,G1071,G1093,G1072,G1074,G1075,G1078,G1094"
+
+
+class OracleRace(unittest.TestCase):
+    def test_projection(self):
+        import gen_maps as gm
+        import oracle_race as route
+        shipped=json.loads((PROJECT/"data/map.json").read_bytes())
+        for mid,event in (("M439","#5#"),("M442","#9#")):
+            for fresh in (False,True):
+                room=deepcopy({"event":gm.make(mid)[1].ev} if fresh else shipped[mid])
+                clean=room if fresh else route.original(room,mid)
+                before=json.dumps(clean)
+                route.stage({mid:room})
+                once=json.dumps(room)
+                route.stage({mid:room})
+                self.assertEqual(once,json.dumps(room))
+                self.assertEqual(before,json.dumps(route.original(room,mid)))
+                self.assertNotEqual(once,before)
+                if not fresh:
+                    self.assertEqual(room,shipped[mid])
+                    self.assertEqual([k for k,c in room["event"].items() if c!=clean["event"][k]],[event])
+
+    def test_road_counts_and_turnback(self):
+        from itertools import product
+        rooms=json.loads((PROJECT/"data/map.json").read_bytes())
+        def event(mid,id,idx=0):
+            return rooms[f"M{mid}"]["event"][f"#{id}#"]["page"][idx]["cmdblock"]
+        def play(rows,flags,seen,side):
+            for c in rows:
+                if c["cmd"]=="cmd_if":
+                    take=all(flags.get(i["lvar"],False)==i["rvar"] for i in c["reqs"])
+                    if take or len(c["cmdblocks"])>1:play(c["cmdblocks"][int(not take)],flags,seen,side)
+                elif c["cmd"]=="cmd_compute":flags[c["lvar"]]=c["rvar"]
+                elif c["cmd"]=="cmd_choices":
+                    if c["cmdblocks"][0] and c["cmdblocks"][0][0].get("lvar")=="G1144":
+                        seen.append(c[f"text{side}"])
+                        play(c["cmdblocks"][side],flags,seen,side)
+                elif c["cmd"]=="cmd_battle1":seen.append(c["gid"])
+                elif c["cmd"]=="cmd_move":seen.append("back")
+
+        def selected(flags):
+            # Mirror RPGEvent.selectPage(), which starts at the last page.
+            return next(p["cmdblock"] for p in reversed(rooms["M442"]["event"]["#9#"]["page"])
+                        if all(flags.get(r["lvar"],False)==r["rvar"] for r in (p.get("reqs") or [])))
+        for side,key,allies,healed in product((0,1),repeat=4):
+            flags=dict(G1137=key,G1112=allies,G1136=healed)
+            seen=[]
+            play(event(439,5,1),flags,seen,side)
+            self.assertEqual(flags["G1144"],1+side)
+            self.assertTrue(flags["G1145"])
+            for id in (9,10):play(event(441,id),flags,seen,side)
+            for id in (5,6,7):play(event(442,id),flags,seen,side)
+            label,*fights=seen
+            self.assertEqual(fights[:2],[147,148])
+            self.assertIn(f"({len(fights)} fights before the lantern)",label)
+            play(selected(flags),flags,seen,side)
+            self.assertTrue(flags["G1151"])
+            self.assertNotIn("back",seen)
+        for visited,done in product((False,True),repeat=2):
+            flags=dict(G1144=2,G1148=True,G1149=visited,G1151=done,G1227=172)
+            before=flags.copy()
+            seen=[]
+            play(selected(flags),flags,seen,1)
+            self.assertEqual(flags,before)
+            self.assertEqual(seen,[] if done else ["back"])
 
 
 class LionToll(unittest.TestCase):
@@ -261,19 +332,28 @@ def run(label,case):
         flags,choice,opening,money=toll(case)
         steps+=opening
         args+=[money]
-    elif case in ("pilgrim","cliff"):
-        choice="0" if case=="pilgrim" else "1"
+    elif case in ROUTES:
+        side,_,more=ROUTES[case]
+        flags+=more
+        choice=str(side)
         steps+=["warp M439 70.2 19","wait 6513","hold up 212","wait 629","face 70 23","wait 543","pos",
                 "hold z 151","until G1145 28700","untilmap M441 32826","wait 1481",WATCH]
-        for x,var in [(47,"G1146"),(85,"G1147")]:
-            steps+=[f"warp M441 {x} 19","wait 2994","hold right 674",f"until {var} 15721",
-                    "wait 1942","untilmap M441 75621","wait 1320",WATCH,TRACE]
-    elif case=="skirt":
-        # Try the open mountain side around the cliff-only switchbacks and
-        # the old narrow gate. The pilgrim shortcut must stay separate.
-        flags+=",G1144=2,G1145,G1146,G1147,G1148"
+        if case in ("pilgrim","cliff"):
+            for x,var in [(47,"G1146"),(85,"G1147")]:
+                steps+=[f"warp M441 {x} 19","wait 3356","hold right 1037",f"until {var} 15721",
+                        "wait 1942","untilmap M441 75621","wait 1320",WATCH,TRACE]
+    elif case in ("skirt","back","turn","legacy","second"):
+        flags+=",G1144=2,G1145,G1146,G1147,G1148,G1227="+("173" if case=="legacy" else "172")
+        if case=="turn":flags+=",G1137"
+        if case=="legacy":flags+=",G1151"
+        if case=="second":flags+=",G1149"
         steps+=["warp M442 66 19","wait 3421","goto 66 26 3267","goto 87 26 4458",
-                "goto 110 26 5291","goto 119 19 3241","wait 4953",TRACE,WATCH]
+                "goto 110 26 5291","goto 112 19 3682","wait 582","hold right 1036","wait 4143",LION,WATCH]
+        if case in ("turn","back"):
+            steps+=["goto 113 26 4234","goto 87 26 5749","goto 87 19 4357","wait 553","hold left 1489",
+                    "until G1149 12124","wait 2731","untilmap M442 71622","wait 1777",LION,WATCH,
+                    "hold right 2865","until G1150 12773","wait 4271","untilmap M442 71570","wait 2062",LION,WATCH,
+                    "goto 112 19 4587","wait 587","hold right 1063","until G1151 16615","wait 4367",LION,WATCH]
     elif case=="resume":
         raw=(OUT/f"crater_{label}_lantern"/"state.bin").read_bytes()
         assert len(raw)>1024
@@ -281,8 +361,8 @@ def run(label,case):
         slot=next(saves/f"save{n:03d}.bin" for n in range(90,97) if not (saves/f"save{n:03d}.bin").exists())
         args+=["loadsave "+slot.stem[4:]]
         flags,lead="G000",""
-        steps=["untilmap M442 45212","wait 3378",TRACE,WATCH,"hold right 2168","until G1152 17863",
-               "untilmap M443 122000","wait 5223","hold right 2645","until G1154 21233",
+        steps=["untilmap M442 45212","wait 11752","pos",TRACE,LION,WATCH,"hold right 2645","pos","until G1152 15163",
+               "untilmap M443 122000","wait 5532","hold right 2214","pos","until G1154 21233",
                "untilmap M438 42914","wait 5398",TRACE,WATCH]
     else:
         route=2 if case in ("key","ledge") else 1
@@ -359,13 +439,39 @@ def verify(label,case):
             assert "BOT var G1097 = true" in log
     elif case in TOLL:
         verify_toll(log,case)
-    elif case in ("pilgrim","cliff"):
-        assert f'BOT var G1144 = {1 if case=="pilgrim" else 2}' in log
-        assert "BOT var G1147 = true" in log and log.count("BOT MAP M895")==2
-    elif case=="skirt":
-        assert "BOT var G1149 = false" in log and "BOT var G1150 = false" in log
-        assert "BOT var G1151 = false" in log and "WAIT FOR US!" not in log
+    elif case in ROUTES:
+        side,total,_=ROUTES[case]
+        assert f"BOT var G1144 = {side+1}" in log and "BOT var G1145 = true" in log
+        way="Cliff path" if side else "Pilgrim road"
+        assert log.count(f"CHOICE {side}: {way} ({total} fights before the lantern)")==1
+        if case in ("pilgrim","cliff"):
+            assert "BOT var G1147 = true" in log and log.count("BOT MAP M895")==2
+        else:
+            assert "BOT var G1146 = false" in log and "BOT done M441" in log
+    elif case in ("skirt","turn","back","legacy","second"):
+        rows=re.findall(r"^\[LANTERN\] (.+)$",log,re.M)
+        print(case,rows,flush=True)
+        assert rows and all("C1" in s for s in rows)
+        assert log.count("They are still behind you.")==int(case!="legacy")
+        if case=="legacy":
+            assert "G001 O173 C1 M442 65.00 9.50" in rows[0]
+            assert float(rows[0].split()[0])>=57.88
+        else:
+            marker="G100 O172 C1 M442 50.00 9.50" if case=="second" else "G000 O172 C1 M442 39.00 9.50"
+            assert marker in rows[0]
+            assert float(rows[0].split()[0])<57.88 and "BOT var G1151 = false" in log
+        if case in ("turn","back"):
+            assert len(rows)==4 and "G100 O172 C1 M442 50.00 9.50" in rows[1]
+            assert "G110 O172 C1 M442 60.00 9.50" in rows[2]
+            assert "G111 O173 C1 M442 65.00 9.50" in rows[3]
+            assert log.count("BOT MAP M896")== (1 if case=="turn" else 2)
+            assert log.count("WAIT FOR US!")==1
+            assert ("the old priest's key" in log)==(case=="turn")
+        else:
+            assert "WAIT FOR US!" not in log and "BOT MAP M896" not in log
     elif case=="resume":
+        assert "Resume scene 1173 on M442 after save" in log and ROSTER in log
+        assert "G011 O173 C1 M442 65.00 9.50" in log and "BOT done M438" in log
         assert "BOT var G1152 = true" in log and "BOT var G1154 = true" in log and "BOT var G1227 = 227" in log
         assert log.count("BOT MAP M896")==1 and log.count("Got the Naga Pearl.")==1
         assert "WAIT FOR US!" not in log and "BOT var G1398 = 0" in log

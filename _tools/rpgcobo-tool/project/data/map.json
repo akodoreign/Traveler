@@ -1395108,33 +1395108,123 @@
                 "uiclose": 2
               },
               {
-                "cmd": "cmd_choices",
-                "backenable": false,
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1137",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1144",
-                      "op": "=",
-                      "rvar": 1
+                      "cmd": "cmd_choices",
+                      "backenable": false,
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1144",
+                            "op": "=",
+                            "rvar": 1
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1144",
+                            "op": "=",
+                            "rvar": 2
+                          }
+                        ]
+                      ],
+                      "pos": {
+                        "left": 385,
+                        "right": 385,
+                        "y": 380
+                      },
+                      "text0": "Pilgrim road (2 fights before the lantern)",
+                      "text1": "Cliff path (4 fights before the lantern)"
                     }
                   ],
                   [
                     {
-                      "cmd": "cmd_compute",
-                      "lvar": "G1144",
-                      "op": "=",
-                      "rvar": 2
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1112",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1144",
+                                  "op": "=",
+                                  "rvar": 1
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1144",
+                                  "op": "=",
+                                  "rvar": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 385,
+                              "right": 385,
+                              "y": 380
+                            },
+                            "text0": "Pilgrim road (2 fights before the lantern)",
+                            "text1": "Cliff path (5 fights before the lantern)"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_choices",
+                            "backenable": false,
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1144",
+                                  "op": "=",
+                                  "rvar": 1
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1144",
+                                  "op": "=",
+                                  "rvar": 2
+                                }
+                              ]
+                            ],
+                            "pos": {
+                              "left": 385,
+                              "right": 385,
+                              "y": 380
+                            },
+                            "text0": "Pilgrim road (3 fights before the lantern)",
+                            "text1": "Cliff path (5 fights before the lantern)"
+                          }
+                        ]
+                      ]
                     }
                   ]
-                ],
-                "pos": {
-                  "left": 385,
-                  "right": 385,
-                  "y": 380
-                },
-                "text0": "The pilgrim road: crowded; fewer fights.",
-                "text1": "The cliff path: faster; two more fights."
+                ]
               },
               {
                 "cmd": "cmd_compute",
@@ -1511624,6 +1511714,61 @@
             "movespd": 4,
             "pararun": false,
             "reqs": null,
+            "standani": null,
+            "trigger": 5
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "cmdblock": [
+              {
+                "cmd": "cmd_showmsg",
+                "key": "message_talk",
+                "name": "",
+                "text": "The path on is narrow. (They are still behind you.)",
+                "uiclose": 2
+              },
+              {
+                "cmd": "cmd_move",
+                "dirbase": 0,
+                "movespd": 3,
+                "movetype": "walk",
+                "playani": true,
+                "pos": [
+                  -2.0,
+                  0
+                ],
+                "wait": true,
+                "who": 1
+              }
+            ],
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G1151",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G1148",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1144",
+                "op": "==",
+                "rvar": 2
+              },
+              {
+                "lvar": "G1150",
+                "op": "==",
+                "rvar": false
+              }
+            ],
             "standani": null,
             "trigger": 5
           }
