@@ -1621,9 +1621,17 @@ local CUE_UNIT = 1.0;										//	dt is in milliseconds (a 700 ms wait logs ~716
 };
 local leavingRace = { stage = null };
 local returningToCourt = { stage = null };
+// The four field exits remove the wax with their own arrival line. Keep
+// it in during either trip through the castle, even after the ending.
+local waxRoad = ["M399","M400","M401","M402","M403","M404","M408","M409","M410","M411","M412"];
 ::Rokugan.resumeTick <- function( st){
 	local k = int( ::rpgvar["G1398"] || 0);
 	if( st["battle"] || !st["player3d"] || st != ::rpgstage || st["paused"]) return;
+	// The Doji has fallen. Clear the wax silently in the valley, including
+	// older saves that continued on to another road with Covered Ears.
+	if( ::rpgvar["G999"] && ::rpgvar["G1029"] && st["mapid"] &&
+		(st.mapid == "M413" || (::rpgvar["G1031"] && !st.mainevent && !length( st.manumacros) &&
+		waxRoad.indexOf( st.mapid) < 0))) ::rpgvar["G999"] = false;
 	// Older Mieko saves can leave the journal pointing to the forest.
 	// Reuse the cellar directions only while the old goal is still active.
 	if( k == 0 && st.mapid == "M294" && !st.mainevent && !length( st.manumacros) &&

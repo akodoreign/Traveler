@@ -1,0 +1,16 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,d=s.searchdst;
+local actor=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local lamps=function(keys){
+    local bits="";
+    foreach(n in keys)bits=bits..(v["G"..n]?"1":"0");
+    return bits;
+};
+printf("[PAGES] %S X%.2f Z%.2f D%d F%S W%S R%S O%d H%d I%d V%d T%S\n",s.mapid,
+       s.player3d.pos.x,s.player3d.pos.z,d && d["event"]?d.event.evid:-1,
+       lamps([978,979,980,981,982,983,985,990]),lamps([926,927,929,930,932,933,934,993,994]),
+       lamps([998,999,1020,1021,1001,1000,1002,1003,1004,1005]),int(v.G1227||0),
+       int(v.G060||0),t.countItems("I407",false),int(!s.mainevent && !s.battle && s.player3d.visible),
+       actor);
+if(s.mapid=="M408")
+    printf("[SOUNDS] %S %S\n",::Rokugan.ambientCue(s,false),::Rokugan.ambientCue(s,true));
+flushStdOut();

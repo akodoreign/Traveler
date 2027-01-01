@@ -16067,7 +16067,9 @@ EARS_OFF = [setf("G999", False), narrate("(The wax comes out. Birds. Wind. Your 
 
 def ears_off_here(ev, x, z):
     """A safe map: the wax comes out on arrival (autorun while G999 is set)."""
-    ev.talk(x, z, "CE000", [([flag("G999")], EARS_OFF)], trigger=6)
+    # Both castle exits can put the party well outside the event's camera range.
+    eid = ev.talk(x, z, "CE000", [([flag("G999")], EARS_OFF)], trigger=6)
+    ev.ev["#%d#" % eid]["spawndist"] = 5
 
 
 # ---- M399 the star field outside Shiro Iuchi (S01)
