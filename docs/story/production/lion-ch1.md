@@ -171,6 +171,7 @@ HARUKI: In a chest under his desk. With his tea. (beat) He always said history a
 (Hoju's study. His unfinished family history, read aloud.)
 READER: "A Bloodspeaker, O-Tamai, who called himself the beloved of Iuchiban, wore the body of the young shugenja
 Kaiki for two years."
+NARRATION: Iuchiban: the Bloodspeaker of old, the darkest sorcerer the Empire has ever known.
 READER: "We could not cast him out. So we killed the boy, and bound the spirit to its skull in jade."
 READER: "I forged the chains myself. I have never forgiven myself for the boy."
 (In the chest: the jade chains. The lock grows cold when it faces west.)

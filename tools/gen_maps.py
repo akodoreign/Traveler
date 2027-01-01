@@ -8006,9 +8006,10 @@ def kamatori():
 
 
 S06_CL1 = cl1("S06", stop_at="[IF haruki_in_party]") + [in_party("P104"), if_([flag("W")], [
-    say("Haruki", "This was my teacher's home."), say("Shizue", "Then you'll know where he kept his secrets."),
-    say("Haruki", "In a chest under his desk. With his tea. He always said history and tea should be kept "
-                  "together.")], [narrate("A nervous young Isawa acolyte meets them: the castle's last scholar, who "
+    sayd("Haruki", "This was my teacher's home.", "worried"),
+    sayd("Shizue", "Then you'll know where he kept his secrets.", "neutral"),
+    sayd("Haruki", "In a chest under his desk. With his tea. He always said history and tea should be kept "
+                   "together.", "neutral")], [narrate("A nervous young Isawa acolyte meets them: the castle's last scholar, who "
                                           "reads them Hoju's history.")])] + \
     cl1("S06", start_at="(Hoju's study.") + got("I152", "the Jade Chains") + [
     setf("G470"),
@@ -23897,6 +23898,9 @@ def register(specs, events):
     import bunk_pebble, hojiki_watch
     bunk_pebble.stage(mp)
     hojiki_watch.stage(mp)
+    import hoju_chains, jade_compass
+    hoju_chains.stage(mp)
+    jade_compass.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

@@ -1,0 +1,53 @@
+// Verify the render, owner, item timing and the two character tracks.
+local s=::rpgstage,v=::rpgvar,r=::Rokugan;
+local tag=::arguments.find(@(a)a.startsWith("-rtstudy_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local inv=@(i)::rpgstat.countItems(i,false);
+if(!r["checkKamatori"]){
+    r.checkKamatori<-true;
+    newthread().start(@(){
+        local marks={sun=[540,2154],home=[1279],ask=[910],tea=[1240],
+            meet=[983],fetch=[1026],walk=[1681],page=[657,2145],kaiki=[1034],
+            old=[841],bind=[1043],boy=[1171],box=[870,2106,3518],lock=[621,1853,2910]};
+        local seen={};
+        for(local n=0;n<12200;n++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M253")continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="hoju_chains" || !marks[q.key])continue;
+            foreach(at in marks[q.key]){
+                local label=q.key..at;
+                if(q.ms<at || seen[label])continue;
+                seen[label]<-true;
+                local count=0,who=q.reader?q.cast.haruki:q.cast["scholar"];
+                foreach(k,b in q.cast)if(b.visible)count++;
+                local own=q.owner==st.mainevent && q.owner==st.getEvent(10) && !st.player3d.visible;
+                local e=st.getEvent(3);
+                printf("[HISTORY] %S A%d R%d O%d I%d G%d%d V%d T%S\n",label,count,int(q.reader),int(own),
+                    inv("I152"),int(!!v.G479),int(!!v.G470),int(!!(e && e.rp3d && e.rp3d.visible)),team());
+                if(q.props.book.visible){
+                    local a=q.key=="box" || q.key=="lock"?q.cast.lion:who;
+                    local target=a==who?q.props.book:q.props.tray;
+                    local p=Vector3D(0.,0.,0.).transform(target.gmat);
+                    local h=r.roadMotion.joint(a,"handN");
+                    printf("[HISTORY-HAND] %S F%.2f H%.6f,%.6f,%.6f P%.6f,%.6f,%.6f\n",label,
+                        a.animlayers.layers[0].frametime,h.x,h.y,h.z,p.x,p.y,p.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..label..".raw");
+                if(tag.endsWith("_cut") && label=="page2145"){
+                    r.forestRoad("end");
+                    printf("[HISTORY-CUT] P%d O%d\n",int(st.player3d.visible),int(!!q.owner));
+                }
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,shown=0;
+if(q && q.dir["slot"]=="hoju_chains"){
+    foreach(bag in [q.cast,q.props])foreach(k,b in bag)if(b && b.visible)shown++;
+}
+printf("[HISTORY-STATE] %S P%d L%d I%d S%d G%d%d%d%d T%S\n",s.mapid,
+    int(s.player3d.visible && !s.mainevent && (!q || (!q.party && !q.owner))),shown,
+    inv("I152"),inv("I153"),int(!!v.G467),int(!!v.G479),int(!!v.G470),int(!!v.G478),team());

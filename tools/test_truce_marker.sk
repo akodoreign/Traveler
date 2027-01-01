@@ -23,3 +23,21 @@ if(s.mapid=="M246" && !v.G452){
     v.G1244=k;
     printf("[TRUCE-GUIDE] %S\n",r.journalMainText());
 }else if(s.mapid=="M246")goal("sixth");
+else if(s.mapid=="M253"){
+    if(v.G585){
+        printf("[CHAIN-PHOENIX] %d\n",int(!!r.jadeChainRoad()));
+    }else{
+        local a=v.G471,b=v.G472,c=v.G473,d=v.G474,k=v.G1244;
+        for(local i=0;i<4;i++){
+            v.G471=i>0;v.G472=i>1;v.G473=i>2;
+            goal("west"..i);
+            printf("[CHAIN-GUIDE] %d %S\n",i,r.journalMainText());
+        }
+        v.G1244=8;
+        goal("westJob");
+        goal("westStory",true);
+        v.G1244=k;v.G474=true;
+        printf("[CHAIN-DONE] %d\n",int(!!r.jadeChainRoad()));
+        v.G471=a;v.G472=b;v.G473=c;v.G474=d;
+    }
+}

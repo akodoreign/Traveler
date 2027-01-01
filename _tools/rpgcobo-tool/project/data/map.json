@@ -387922,6 +387922,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"lion\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -387929,11 +387934,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"frost\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Cold. Frost on the lacquer.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -387972,6 +387987,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"phoenix\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -387979,11 +387999,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"frost\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Cold. Frost on the lacquer.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -520562,11 +520592,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"tower\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Shizue faces the west tower and holds up the Jade Chains.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"ice\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -520582,11 +520622,21 @@
                 "rvar": true
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"tonight\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Akodo Ijako",
                 "text": "He's impatient now. He'll do something tonight.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1049838,6 +1049888,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"sun\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -1049854,6 +1049909,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuChains(\"home\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "emo": "worried",
                             "key": "message_talk",
@@ -1049862,12 +1049922,22 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuChains(\"ask\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "emo": "neutral",
                             "key": "message_talk",
                             "name": "Akodo Shizue",
                             "text": "Then you'll know where he kept his secrets.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuChains(\"tea\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1049880,11 +1049950,21 @@
                         ],
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuChains(\"meet\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A nervous young Isawa acolyte meets them: the castle's last scholar, who reads them Hoju's history.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.hojuChains(\"fetch\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1049897,11 +1049977,26 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"walk\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"page\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Isawa Hoju's study. His unfinished family history, read aloud.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"kaiki\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1049911,11 +1050006,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"old\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Iuchiban: the Bloodspeaker of old, the darkest sorcerer the Empire has ever known.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"bind\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -1049925,6 +1050030,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"boy\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Reader",
@@ -1049932,11 +1050042,26 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"box\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "In the chest: the jade chains. The lock grows cold when it faces west.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"lock\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.hojuChains(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "LV": 1,
@@ -1216045,6 +1216170,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"lion\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1216052,11 +1216182,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"colder\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Colder.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -1216095,6 +1216235,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"phoenix\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1216102,11 +1216247,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"colder\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "Colder.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -1216500,6 +1216655,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"lion\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1216507,11 +1216667,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"cool\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The lock is cool.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",
@@ -1216545,6 +1216715,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"phoenix\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1216552,11 +1216727,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"cool\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "The lock is cool.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.jadeCompass(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_compute",

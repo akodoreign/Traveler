@@ -69,6 +69,16 @@ def verify(label,case):
     assert log.count("This was my teacher's home.")==int(phoenix)
     assert log.count("A nervous young Isawa acolyte meets them")==int(not phoenix)
     assert log.count("Got the Jade Chains.")==1
+    if phoenix:
+        assert "[CHAIN-PHOENIX] 0" in log
+    else:
+        expected=["M251 54.5 12.0","M251 29.5 12.0","M250 34.5 12.5","M242 20.5 15.0"]
+        assert [road["west"+str(i)] for i in range(4)]==expected,road
+        assert road["westJob"]==road["job"] and road["westStory"]==expected[-1],road
+        guides=re.findall(r"^\[CHAIN-GUIDE\] \d (.*)$",log,re.M)
+        assert len(guides)==4 and all(hint in line for hint,line in zip(
+            ("first damaged shrine","next shrine","Magonojo","west tower"),guides)),guides
+        assert "[CHAIN-DONE] 0" in log
     print(name,road,rows,flush=True)
 
 

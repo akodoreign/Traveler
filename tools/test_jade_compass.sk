@@ -1,0 +1,61 @@
+// The four station readings have independent Check targets and camera owners.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtice_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local item=@()::rpgstat.countItems("I152",false);
+local flags=@()""..int(!!v.G471)..int(!!v.G472)..int(!!v.G473)..int(!!v.G474);
+if(!r["watchChain"]){
+    r.watchChain<-true;
+    if(!tag.endsWith("_bare"))::rpgstat.addItem(::RPGObject.create("I152"));
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    newthread().start(@(){
+        local marks={lion=[542,1661,2415],phoenix=[542,1661,2415],
+            tower=[501,1834,2806],cool=[1263],colder=[1276],frost=[425,1764],ice=[429,1854],tonight=[1175]};
+        local seen={},last=null;
+        for(local n=0;n<26000;n++){
+            sleep(16);
+            if(last && !last.owner){
+                local visible=0;
+                foreach(a in [last.props,last.cast])foreach(k,b in a)if(b.visible)visible++;
+                printf("[COMPASS-OUT] V%d P%d T%S\n",visible,int(!!last.party),team());
+                last=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="jadeCompass")continue;
+            last=q;
+            foreach(at in marks[q.key]){
+                local shot=st.mapid.."_"..q.owner.evid.."_"..q.key..at;
+                if(seen[shot] || q.ms<at)continue;
+                seen[shot]<-true;
+                local o=q.props,a=q.cast,shown=0;
+                foreach(id,b in a)if(b.visible)shown++;
+                local own=q.owner==st.mainevent && q.owner==st.getEvent(q.owner.evid) &&
+                    !st.player3d.visible && !st.screenfx.color;
+                foreach(patch in [o.jade_cool,o.jade_colder,o.jade_frost,o.jade_ice]){
+                    if(!patch.visible)continue;
+                    if(Math.abs(patch.pos.x-o.jade_chain.pos.x)>.0005 ||
+                       Math.abs(patch.pos.y-o.jade_chain.pos.y+.196)>.0005 ||
+                       Math.abs(patch.pos.z-o.jade_chain.pos.z)>.0005)own=false;
+                }
+                printf("[COMPASS-SHOT] %S G%S A%d L%d P%d H%d B%d C%d%d%d%d I%d T%S\n",
+                    shot,flags(),shown,int(!!a.lion.visible),int(!!a.phoenix.visible),
+                    int(own),int(!!o.jade_chain.visible),int(!!o.jade_cool.visible),
+                    int(!!o.jade_colder.visible),int(!!o.jade_frost.visible),int(!!o.jade_ice.visible),item(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..shot..".raw");
+                if(tag.endsWith("_cut") && shot=="M242_18_tower1834")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local free=!s.rtScoutSlot && !s.rtEmbassySlot && s.player3d.visible && !s.screenfx.color &&
+    (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[COMPASS] %S D%d G%S J%d I%d F%d T%S\n",s.mapid,dst,flags(),int(v.G1227),item(),int(free),team());
+if(tag.endsWith("_lion") && s.mapid!="M903"){
+    local g=r.jadeChainRoad(),a=r.mkGoal(s.mapid,r.mkRoad(s.mapid),false);
+    local same=g?(a && g[0]==a[0] && g[1]==a[1] && g[2]==a[2]):v.G474;
+    printf("[COMPASS-GUIDE] J%d %S %.1f %.1f H%d\n",int(v.G1227),g?g[0]:"none",g?g[1]:0.,g?g[2]:0.,int(!!same));
+}

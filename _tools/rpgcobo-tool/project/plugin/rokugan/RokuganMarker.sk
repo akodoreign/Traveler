@@ -292,6 +292,8 @@
 	// Kamatori meeting even if Yachiko's optional clue is still available.
 	if( ::rpgvar["G1227"] == 41 && ::rpgvar["G467"] &&
 		!::rpgvar["G479"] && ("M253" in road.dist)) return ["M253", 8.0, 6.5];
+	local chain = this.jadeChainRoad();
+	if( chain && chain[0] in road.dist) return [chain[0], chain[1], chain[2]];
     if(pid=="P102" && ::rpgvar["G710"] && !::rpgvar["G711"] && ("M306" in road.dist)){
         local v=::rpgvar;
         if(cur=="M305") return ["M305",3.,5.5];

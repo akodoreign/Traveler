@@ -1,0 +1,134 @@
+// Hoju's unfinished history on Shizue's visit. The prologue, the tea
+// shelf, and the Phoenix chapter's later visit do not enter this director.
+local r=::Rokugan,m=r.roadMotion;
+local models={keep="m252_rs1_town",street="m252_rs1_ground",sky="kamatori_dusk",
+    study="m253_rs1_room",reverse="m253_rs1_room",desk="hoju_stand",book="hoju_ledger",casewood="hoju_chest",
+    cover="hoju_lid",pull="hoju_pull",liner="hoju_insert",tray="hoju_caddy",coil="jade_coil"};
+local d={slot="hoju_chains",prefix="",roles={lion="P103",haruki="P104"},
+    cover=[3,4,100,101],props=[],mesh=@(k)models[k],
+    motion={book="native_environment/hoju_visit",stride="native_environment/guest_answer"}};
+foreach(k,v in models)d.props.append(k);
+local holds={sun=2766.,home=1738.,ask=1356.,tea=2118.,meet=2187.,fetch=1503.,
+    walk=2342.,page=2674.,kaiki=1907.,old=1606.,bind=1897.,boy=2112.,box=3923.,lock=3341.};
+local beats={page=[0.,68.],kaiki=[68.,101.],old=[101.,128.],bind=[128.,162.],
+    boy=[162.,194.],box=[0.,94.],lock=[94.,184.]};
+
+local piece=function(o,x,y,z,small=false,angle=0.){
+    local a=small?.03125:1.;
+    o.scale(a,a,a);
+    r.fordProp(o,x,y,z);
+    if(angle>0.){
+        o.rot.setHPB(0.,angle,0.);o.matdirty=true;
+        o.updateMatrix();o.matdirty=true;
+    }
+};
+local dress=function(a,put,x,y,z,h,bank,f,role="stand"){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=role){
+        if(l)l.locked=0;
+        l=a.anime2({id=role});
+        if(l)l.id=role;
+    }
+    put(a,x,y-(a["fieldSupport"]||0.),z,h);
+    a.setDir(h);a.updateMatrix();a.matdirty=true;
+    a.nativeBody.matdirty=true;a.nativeBody.updateMatrix();a.nativeBody.matdirty=true;
+    if(!l)return;
+    l.animating=false;l.partsmap=bank.partsmap;l.frametime=f;l.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+d.releaseCourt<-function(q){
+    foreach(k,b in q.cast){
+        if(!b || !b.alive || !b["animlayers"])continue;
+        local l=b.animlayers.layers[0];
+        if(l)l.locked=0;
+        b.anime2({id="stand"});
+    }
+};
+local travel=function(f,ease){
+    local a=3.*f,u=@(n)ease((n-.064)/.86);
+    return .5*(.48*u(a)+u(a-1.)+.52*u(a-2.));
+};
+local lane=function(q,put,ease,u){
+    local p=q.props,k=q.key,a=q.cast,walk=k=="sun";
+    piece(p.keep,-40.,18.,-5.);
+    piece(p.street,-40.,18.,-5.);
+    piece(p.sky,10.,20.,22.,true);
+    local step=walk?.92*travel(u,ease):.92;
+    dress(a.lion,put,10.94,20.0043,6.335+step,walk?0.:-1.435,q.bank.stride,
+        walk?122.+51.*u:k=="ask"?44.*u:0.);
+    if(q.reader)dress(a.haruki,put,9.96,20.0007,6.55+step,walk?0.:1.68*ease(k=="home"?u:1.),
+              q.bank.stride,walk?122.+51.*u:k=="tea"?174.+31.*u:0.,walk?"stand":"think");
+    if(walk)q.aim=[10.6-.43*u,23.66,10.7,9.56,-7.,8.];
+    else if(k=="ask")q.aim=[10.796,20.961,7.284,1.016,75.,14.];
+    else q.aim=[10.123,21.021,7.473,1.125,-78.,12.];
+};
+local study=function(q,put,ease,u){
+    local k=q.key,p=q.props,a=q.cast,br=q.reader;
+    local who=br?a.haruki:r.lionPortrait(q,"scholar","EP564");
+    if(!who)return;
+    local entry=k=="meet" || k=="fetch" || k=="walk";
+    local take=k=="box" || k=="lock",s=beats[k];
+    local f=s?s[0]+(s[1]-s[0])*u:0.;
+    local leaf=entry?0.:take?194.:f,t=take?f:0.;
+    local lift=ease((leaf-38.)/30.);
+    local grasp=ease((t-141.)/36.),up=ease((t-131.)/38.);
+    local angle=1.677*ease((t-32.)/52.);
+    local height=19.186+.246*up,z=7.827-.158*grasp;
+    piece(p.study,0.,18.,0.);
+    if(k=="kaiki" || k=="bind" || k=="boy"){
+        // Supply the wall hidden by the normal cutaway, just behind its rail.
+        local o=p.reverse;
+        o.scale(1.,1.,.075);
+        m.prop(o,17.,17.978,5.228,Math.PI,0.);
+        o.updateMatrix();o.matdirty=true;
+    }
+    piece(p.desk,8.11,19.,7.94,true);
+    piece(p.book,7.75,19.779+.082*lift+.003*Math.sin(.106*Math.max(0.,leaf-68.)),
+          7.825-.042*lift,true);
+    piece(p.casewood,8.49,19.,7.85);
+    piece(p.cover,8.49,19.2426,8.03,false,angle);
+    piece(p.pull,8.49,19.2426,8.03,true,angle);
+    piece(p.liner,8.49,19.,7.827,true);
+    piece(p.tray,8.49,height,z,true);
+    piece(p.coil,8.49,height+.014,z,true);
+    local walk=k=="walk";
+    local dest=entry?(walk?travel(u,ease):0.):1.;
+    if(entry){
+        local bow=k=="meet"?71.+50.*u:0.;
+        local begin=k=="meet"?0.:k=="fetch"?ease(u):1.;
+        local turn=br?0.:1.812*(1.-begin);
+        dress(who,put,7.75,br?19.0007:19.0095,6.60+.92*dest,turn,
+            q.bank.stride,walk?122.+51.*u:bow,k=="meet"?"rei":"stand");
+    }else dress(who,put,7.75,br?19.0007:19.0095,7.52,0.,q.bank.book,
+            (br?0.:195.)+leaf,"think");
+    if(take)dress(a.lion,put,8.49,19.0002,7.33,0.,q.bank.book,390.+t,"think");
+    else dress(a.lion,put,8.49,19.0043,6.41+.92*dest,entry?(walk?0.:-1.32):-.639,
+               q.bank.stride,walk?122.+51.*u:0.);
+    if(k=="meet")q.aim=[8.154,19.918,6.539,1.474,-14.,12.];
+    if(k=="fetch")q.aim=[7.969,19.963,6.728,1.046,-37.,17.];
+    if(walk)q.aim=[8.063,19.778,6.897+.673*dest,1.975,9.,23.];
+    if(k=="page")q.aim=[7.813,19.889,7.723,1.128,-28.,26.];
+    if(k=="kaiki")q.aim=[7.816,20.025,7.568,.756,-127.,31.];
+    if(k=="old")q.aim=[7.75,19.868,7.791,.392,-154.,62.];
+    if(k=="bind")q.aim=[8.411,20.,7.367,.810,121.,24.];
+    if(k=="boy")q.aim=[7.751,20.079,7.622,.628,-154.,28.];
+    if(k=="box")q.aim=[8.427,19.348,7.634,1.027,-37.,21.];
+    if(k=="lock")q.aim=[8.503,19.246+.193*up,7.823-.152*grasp,.292,-105.,31.];
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,u=m.unit((q.ms-89.)/(holds[k]-227.));
+    if(k=="sun")q.reader<-!!::rpgstat.members.find(@(p)p && p.dataid=="P104");
+    if(k=="sun" || k=="home" || k=="ask" || k=="tea")lane(q,put,ease,u);
+    else study(q,put,ease,u);
+    r.roadSpeaker(q);
+};
+r.hojuChains<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M253" || st.battle)return;
+    r.holdRoadVisit(st,10,d,k,holds,k=="sun");
+};

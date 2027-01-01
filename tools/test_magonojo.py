@@ -287,13 +287,18 @@ class Magonojo(unittest.TestCase):
         self.assertIn("G1398",end[14]["code"])
 
     def test_art(self):
+        from human_fit import Mesh,motion,read
         folder=PROJECT/"plugin/rokugan"
         self.assertIn(story.MARKER,(folder/"RokuganMarker.sk").read_text(encoding="utf8"))
-        root=PROJECT/"resource/native_environment"
-        self.assertTrue((root/"magonojo.mot").is_file())
+        tracks=motion("native_environment/magonojo")
+        self.assertEqual((len(tracks),tracks[0]["name"]),(66,"pelvis"))
+        self.assertTrue(all(len(t["keys"])>=270 for t in tracks))
         for prop in "ash crate splinters lid marker frost foam shore shrine".split():
-            for ext in ("mdl","pm"):
-                self.assertTrue((root/f"magonojo_{prop}.{ext}").is_file())
+            stem="resource/native_environment/magonojo_"+prop
+            self.assertIn(f'modeldata = "magonojo_{prop}.mdl"',read(stem+".pm").decode())
+            model=Mesh(read(stem+".mdl"))
+            self.assertGreater(len(model.points),0)
+            self.assertTrue(any(len(face) for face in model.faces))
 
 
 if __name__=="__main__":

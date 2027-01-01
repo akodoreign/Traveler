@@ -227,9 +227,14 @@ class HojuHistory(unittest.TestCase):
         import audit_scene_staging as audit
         for line in ("He counts on his fingers.","Haruki's hand closes over the note."):
             self.assertIn("object",audit.cues(line))
+        from human_fit import Mesh, read
         for kind in ("book","chest","jade","lid","open_note","slip"):
-            for ext in ("mdl","pm"):
-                self.assertTrue((PROJECT/f"resource/native_environment/hoju_{kind}.{ext}").is_file())
+            with self.subTest(kind=kind):
+                stem=f"resource/native_environment/hoju_{kind}"
+                self.assertIn(f'modeldata = "hoju_{kind}.mdl"',read(stem+".pm").decode())
+                model=Mesh(read(stem+".mdl"))
+                self.assertGreater(len(model.points),0)
+                self.assertTrue(any(len(face) for face in model.faces))
 
 
 def verify(case,rows,log):

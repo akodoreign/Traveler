@@ -1,0 +1,64 @@
+// Only the active compass checks take the lens. The crossing, G1898 frost
+// scene and ordinary completed shrine messages remain independent.
+local r=::Rokugan,m=r.roadMotion;
+local models=["jade_chain","jade_cool","jade_colder","jade_frost","jade_ice"];
+local d={slot="jadeCompass",roles={lion="P103",phoenix="P104"},cover=[],props=models,
+    motion={lock="native_environment/jade_compass"},prefix=""};
+local hold={lion=2641.,phoenix=2641.,tower=3028.,cool=2018.,colder=2048.,
+    frost=2444.,ice=2585.,tonight=2220.};
+local readings={cool=1,colder=2,frost=3,ice=4};
+local stations={M250=[35.245,10.887,-.508],M251=[30.412,10.676,-.56],
+    M242=[21.247,13.779,.508]};
+local place=function(o,x,y,z,h){
+    r.fordProp(o,x,y,z,h);
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,st=::rpgstage;
+    local a=stations[st.mapid],tower=st.mapid=="M242",right=st.mapid=="M251" && q.owner.evid==4;
+    local x=a[0]+(right?25.:0.),z=a[1],h=a[2];
+    local opening=k=="lion" || k=="phoenix" || k=="tower";
+    if(opening)q.phx<-k=="phoenix";
+    local b=q.phx?q.cast.phoenix:q.cast.lion;
+    local time=opening?60.*m.unit((t-326.)/(tower?2395.:1986.)):60.;
+    local u=ease(time/25.),w=ease((time-24.)/36.);
+    local forward=.093+.125*u+.067*w+(q.phx?.051:.046);
+    local across=-.196+.088*w;
+    local gx=x+forward*Math.sin(h)-across*Math.cos(h);
+    local gz=z+forward*Math.cos(h)+across*Math.sin(h);
+    local y=q.phx?2.001:2.;
+    put(b,x,y,z,h,q.bank.lock,time+(q.phx?61.:0.));
+    local gy=b.pos.y+.717+.053*u+.308*w+(q.phx?-.003:.001);
+    local stage=k=="tonight"?4:(readings[k] || 0);
+    local chain=q.props.jade_chain;
+    place(chain,gx,gy,gz,h);
+    if(stage){
+        local chill=Math.min(stage,1+int(t/323.));
+        if(k=="tonight")chill=4;
+        // Frost belongs on the lacquered lock, below the cord in the palm.
+        place(q.props[models[chill]],gx,gy-.196,gz,h);
+    }
+    if(tower){
+        local ijako=r.lionPortrait(q,"ijako","EP312");
+        if(ijako)put(ijako,22.47,2.005,13.746,k=="tonight"?-1.31-.59*ease(t/958.):-1.31);
+    }
+    if(opening){
+        if(tower)q.aim=[21.729,3.393,14.641,2.76,-10.,-8.];
+        else q.aim=[x-.122,2.855,z+.267,1.641,-76.,12.];
+    }else if(k=="tonight"){
+        q.aim=[22.048,2.889,13.866,1.236,1.,15.];
+    }else{
+        q.aim=[gx,gy-.045,gz,.558,tower?-118.:119.,6.];
+    }
+    r.roadSpeaker(q);
+};
+r.jadeCompass<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !stations[st.mapid])return;
+    local id=st.mainevent.evid;
+    if(st.mapid=="M242"){
+        if(id==18)r.embassyVisit(st,id,d,k,hold,k=="tower");
+        return;
+    }
+    if(id!=3 && !(id==4 && st.mapid=="M251"))return;
+    r.holdRoadVisit(st,id,d,k,hold,k=="lion" || k=="phoenix");
+};

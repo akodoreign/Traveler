@@ -249,8 +249,8 @@ class HojuStudy(unittest.TestCase):
     def test_poses_and_cues(self):
         import audit_scene_staging as audit
         import hoju_motion
-        from motfile import load
-        bank=load(PROJECT/"resource/native_environment/hoju_night.mot")["parts"]
+        from human_fit import motion
+        bank=motion("native_environment/hoju_night")
         self.assertEqual(len(bank),66)
         for bone in bank:
             self.assertEqual(len(bone["keys"]),hoju_motion.FRAMES)

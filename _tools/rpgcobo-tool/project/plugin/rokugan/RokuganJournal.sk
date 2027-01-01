@@ -124,9 +124,22 @@ local allOf = function( a){ foreach( f in a) if( !::rpgvar[f]) return false; ret
 	}
 	return next ? this.journalSideText( next) : cured;
 };
+// The study gives the Lion the chains without changing objective 41.
+// Read the existing clues so earlier saves get directions on the way home too.
+::Rokugan.jadeChainRoad <- function(){
+	local v = ::rpgvar;
+	if(v.G1227 != 41 || !v.G467 || !v.G479 || !v.G470 || v.G474 || v.G585) return null;
+	if(!v.G471) return ["M251", 54.5, 12., "Take the shrine road west from Kamatori. Raise the Jade Chains at the first damaged shrine."];
+	if(!v.G472) return ["M251", 29.5, 12., "Follow the cold. Test the chains at the next shrine to the west."];
+	if(!v.G473) return ["M250", 34.5, 12.5, "Cross into Lion lands and test the chains at the shrine by the Magonojo."];
+	if(v.G441) return ["M242", 20.5, 15., "Return to Hiruto's castle. Raise the chains at the west tower."];
+	return null;
+};
 ::Rokugan.journalMainText <- function(){
 	local focus = this.forcedObjective() || this.wardObjective();
 	if( focus) return focus[1];
+	local chain = this.jadeChainRoad();
+	if( chain) return chain[3];
 	local oi = int( ::rpgvar["G1227"] || 0) - 1, objs = this["OBJECTIVES"] || [];
 	if( oi == 174 && !this.fBits()) return "Go east to the stockade gate when you're ready. Hold it for seven waves. Once the fighting starts, the wounded will fill the pilgrim hall.";
 	if( oi == 177 && ::rpgvar["G1187"]) return objs[178];
