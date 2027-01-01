@@ -1,0 +1,156 @@
+// The chapter still owns the original arrival, named voices and completion.
+local r=::Rokugan,m=r.roadMotion,grade=1.51904;
+local holds={road=4679.,early=875.,rest=911.,eye=1187.,hard=840.,seal=2980.,runner=1532.,
+    castle=986.,leave=866.,fortune=1054.,nobody=1325.,me=1295.};
+local d={slot="wallLetter",roles={scout="P100",friend="EP303",rat="EP351",kaiu="EP389"},
+    cover=[3,8,9,10,11,38,39],motion={reply="native_environment/summons_reply",walk="native_chara/town"},
+    prefix="summons_",props=["tube","letter"]};
+
+// Tint only the fitted skin below her eye. Keep all face-take positions,
+// tangents, UVs and weights. Restore the unmodified stream on release.
+local bruise=function(q,b){
+    if(q["face"] || !b.nativeFace || !b.faceTake ||
+        !b.facePath || !b.facePath.startsWith("/resource/native_human/trav_natsuko_modelled_portrait_face"))return;
+    local f=b.faceTake,n=f.base.len();
+    if((n!=204256 && n!=235239 && n!=197308) || f.part!=b.nativeFace)return;
+    local raw=::getResource(b.facePath..".mdl").loadData(),color=56+n*18;
+    if(raw.get4Code()!="SMDL")return;
+    raw.pos=9;
+    if(raw.getb()!=7 || raw.geti()!=52*n || raw.geti()!=0x00010003)return;
+    raw.pos=color-14;
+    if(raw.geti()!=0x02050104)return;
+    local buf=ByteBuffer();
+    buf.endian=1;buf.puti(7);raw.pos=10;buf.putBuffer(raw,4+7*14+46*n);
+    local count=0;
+    // These rows are from the portrait's skin only, excluding lashes and hair.
+    for(local i=13000;i<17500;i++){
+        raw.pos=28+12*i;
+        local x=raw.getf(),y=raw.getf(),z=raw.getf();
+        if(x<3.)continue;
+        local u=(z-2.18)/1.02,v=(y-106.05+.071*(z-2.18))/.42;
+        local w=1.-u*u-v*v;
+        if(w<=0.)continue;
+        w=w*w*(3.-2.*w);
+        raw.pos=color+i*4;
+        buf.pos=color-6+i*4;
+        buf.putb(int((raw.getb()&255)*(1.-.45*w)));
+        buf.putb(int((raw.getb()&255)*(1.-.55*w)));
+        buf.putb(int((raw.getb()&255)*(1.-.125*w)));
+        count++;
+    }
+    if(count!=258)return;
+    buf.pos=0;
+    local vb=VertexBuffer();
+    vb.loadData(buf);
+    if(vb.len()!=n)return;
+    q.face<-{take=f,neutral=f.base,saved=f.cache,tint=vb};
+    f.base=vb;f.cache={};f.last=0;f.part.mesh.vtx=vb;
+};
+local release=function(q){
+    q.checked<-false;
+    local a=q["face"];
+    if(a){
+        local f=a.take;
+        if(f.base==a.tint){
+            f.base=a.neutral;f.cache=a.saved;f.last=0;f.part.mesh.vtx=a.neutral;
+        }
+        q.face=null;
+    }
+};
+
+local view=function(q,k,x,y,z,lens,h,pitch){
+    local v=[x,y,z,lens,h,pitch];
+    if(q.aim && q["take"]!=k){
+        local st=::rpgstage,b=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-b.x,y-b.y-.9,z-b.z],fade=60,easing=2});
+    }
+    q.take<-k;q.aim=v;
+};
+local prop=function(a,x,y,z,h){
+    a.pos(x,y,z);a.rot.setHPB(h-Math.HPI,0.,0.);
+    a.matdirty=true;a.updateMatrix();a.matdirty=true;a.setVisible(true);
+};
+local actor=function(q,put,who,x,z,h,f,dist=0.){
+    local b=q.cast[who],scout=who=="scout",friend=who=="friend";
+    local i=scout?0:friend?1:2,dy=scout?-.0016:friend?.00522:.00494;
+    put(b,x,grade+dy-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    if(dist>0.){
+        local steps=dist/(scout?.999:.929);
+        m.pose(b,q.bank.walk,2153.+32.*(steps-Math.floor(steps)));
+    }else m.pose(b,q.bank.reply,129.*i+f);
+    if(scout){
+        local anchor=m.joint(b,"spine");
+        prop(q.props.tube,anchor.x,anchor.y,anchor.z,h);
+    }
+};
+local present=function(q,put,x,z,h,f,ease){
+    actor(q,put,"kaiu",x,z,h,f);
+    local up=ease((f-20.)/70.),dx=.261+.082*up;
+    prop(q.props.letter,x+Math.sin(h)*dx,grade+.882+.116*up,z+Math.cos(h)*dx,h);
+};
+local road=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local walk=k=="road",u=walk?m.unit((t-94.)/2387.):1.;
+    local x=46.486+3.11*(1.-u);
+    local f=k=="rest"?35.*ease(t/858.):k=="eye"?35.+29.*ease(t/964.):
+        k=="hard"?64.+14.*ease(t/809.):0.;
+    local hand=k=="early"?34.*ease(t/836.):k=="rest"?34.:
+        k=="eye"?34.+30.*ease(t/887.):k=="hard"?64.+26.*ease(t/734.):0.;
+    actor(q,put,"scout",x,3.68,-Math.HPI+.153*ease((u-.84)/.16),f,u<1.?3.11*u:0.);
+    actor(q,put,"friend",45.538,3.836,1.733,hand);
+    // She pauses. The apparent passer-by turns away and studies the verge.
+    local a=walk?m.unit((t-742.)/2463.):1.;
+    local b=q.cast.rat,sneak=a>0. && a<1.;
+    if(sneak!=!!q["sneak"]){
+        q.sneak<-sneak;b.anime2({id=sneak?"walk":"stand"});
+    }
+    local turn=walk?ease((t-3199.)/733.):1.;
+    if(walk)put(b,50.101+2.34*(1.-a),grade,3.455,-Math.HPI+2.227*turn);
+    if(walk){
+        if(t<2568.)view(q,"road",x-.367,grade+1.053,3.72,2.435,-28.,12.);
+        else view(q,"verge",49.13,grade+.864,3.518,2.982,38.,11.);
+    }else if(k=="early")view(q,k,45.865,grade+1.133,3.793,1.488,-28.,12.);
+    else if(k=="rest")view(q,k,46.373,grade+1.274,3.702,.983,46.,9.);
+    else if(k=="eye")view(q,k,45.968,grade+1.143,3.728,1.33,4.,14.);
+    else view(q,k,46.451,grade+1.342,3.704,.539,58.,7.);
+};
+local gate=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    // Continue west, now at the portcullis. The runner displays his seal;
+    // the messenger remains responsible for the writ.
+    local first=k=="seal",u=first?m.unit((t-74.)/1262.):1.;
+    local sf=k=="nobody"?78.+28.*ease(t/1201.):k=="me"?106.+22.*ease(t/807.):78.;
+    local hf=k=="castle"?34.+30.*ease(t/844.):k=="leave"?64.+26.*ease(t/839.):
+        k=="fortune"?90.+38.*ease(t/934.):k=="nobody" || k=="me"?128.:34.;
+    actor(q,put,"scout",19.68+1.35*(1.-u),21.62,-Math.HPI+.61*ease((u-.77)/.23),sf,u<1.?u*1.35:0.);
+    local look=first || k=="runner"?0.:k=="castle"?ease(t/520.):1.;
+    actor(q,put,"friend",18.65+1.09*(1.-u),21.43,-Math.HPI+1.51*ease((u-.71)/.29)+1.52*look,
+        hf,u<1.?u*1.09:0.);
+    present(q,put,19.115,22.48,2.571,first?95.*ease((t-994.)/1013.):95.,ease);
+    if(first){
+        if(t<1690.)view(q,k,19.401,grade+.904,21.933,2.36,-3.,15.);
+        else view(q,"wax",19.296,grade+1.004,22.191,.487,2.,59.);
+    }else if(k=="runner")view(q,k,19.161,grade+1.088,22.372,.85,-13.,14.);
+    else if(k=="castle" || k=="fortune")view(q,k,18.737,grade+1.173,21.449,.849,-34.,16.);
+    else if(k=="leave")view(q,k,19.572,grade+1.251,21.769,1.271,59.,12.);
+    else if(k=="nobody")view(q,k,19.607,grade+1.207,21.737,.913,24.,14.);
+    else view(q,k,19.647,grade+1.299,21.685,.677,81.,17.);
+};
+d.releaseCourt<-release;
+d.direct<-function(q,put,ease){
+    local k=q.key;
+    if(k=="road" && !q["checked"]){
+        q.checked<-true;
+        bruise(q,q.cast.scout);
+    }
+    if(k=="road" || k=="early" || k=="rest" || k=="eye" || k=="hard")road(q,put,ease);
+    else gate(q,put,ease);
+};
+r.wallLetter<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M101" || !st.mainevent || st.mainevent!=st.getEvent(31) || st.battle)return;
+    r.islandRoad(st,31,d,k,holds,k=="road");
+};

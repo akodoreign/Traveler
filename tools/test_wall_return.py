@@ -70,6 +70,36 @@ class WallReturn(unittest.TestCase):
             if not fresh:
                 self.assertEqual(self.road,road)
 
+    def test_gate_scenes_match_clean_build(self):
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+        import gen_maps as gm
+        import wall_dawn,wall_letter
+
+        # Run the upstream story passes in a scratch directory so the
+        # generated HUD and objective registry never touch the checkout.
+        rooms={mid:{"name":r.get("name","")} for mid,r in self.maps.items() if isinstance(r,dict)}
+        events=gm.make("M101")[1].ev
+        rooms["M101"]["event"]=events
+        self.assertNotIn("#159#",events)
+        with tempfile.TemporaryDirectory() as td,patch.object(gm,"PROJ",td),patch.object(gm,"HERE",td):
+            Path(td,"plugin","rokugan").mkdir(parents=True)
+            shutil.copy(ROOT/"tools/_objectives.json",td)
+            gm.ladder_hint_pass(rooms)
+            gm.chapter_end_pass(rooms)
+            gm.objective_pass(rooms)
+        wall={"M101":rooms["M101"]}
+        gate.apply(wall,{})
+        for _ in range(2):
+            wall_dawn.stage(wall)
+            wall_letter.stage(wall)
+            for key,index in (("#10#",1),("#505#",1),("#10#",2),("#505#",2),("#502#",1),("#31#",0)):
+                with self.subTest(key=key):
+                    event=wall["M101"]["event"][key]
+                    self.assertEqual(event["pos"],self.road[key]["pos"])
+                    self.assertEqual(event["page"][index],self.road[key]["page"][index])
+
     def test_dawn_save_includes_gate_unlock(self):
         import gen_maps
         for road in (self.road, gen_maps.make("M101")[1].ev):

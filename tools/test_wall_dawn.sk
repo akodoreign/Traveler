@@ -1,0 +1,63 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtgatefall_")).slice(3);
+local team=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local status=function(k){
+    local st=::rpgstage,d=st.searchdst,q=st.rtForestRoad;
+    printf("[SUN-SITE] %S %S D%d G%d%d%d%d%d J%d T%S O%d\n",k,st.mapid,
+        d && d["event"]?d.event.evid:-1,int(!!v.G1663),int(!!v.G1664),int(!!v.G1665),
+        int(!!v.G240),int(!!v.G1340),::rpgstat.countItems("I130",false),team(),int(!!(q && q.owner)));
+};
+if(!r["watchDawn"]){
+    r.watchDawn<-true;
+    r.beforeDawnEnd<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,last=st && st["rtForestRoad"];
+        local owned=k=="end" && last && last.owner && last.dir["dawn"];
+        this.beforeDawnEnd(k);
+        if(owned){
+            local n=0;
+            foreach(group in [last.cast,last.props])foreach(id,b in group)if(b.visible)n++;
+            printf("[SUN-FREE] V%d P%d H%d O%d\n",n,int(!!last.party),
+                   int(st.player3d.visible),int(!!last.owner));
+        }
+    };
+    newthread().start(@(){
+        local seen={};
+        while(true){
+            sleep(13);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M101" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["dawn"])continue;
+            local marks={dawn=[643,1720],name=[708],night=[1029],kage=[651],priests=[1144],
+                again=[896],steps=[608,1512],alone=[964],sentries=[882],arrive=[342,714,1249,1925],
+                line=[951],back=[765],volunteer=[719],order=[799],
+                jade=[414,982,1297,1886,2381,2951],go=[634],finger=[1533]};
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && !st.player3d.visible && !st.screenfx.color && !r.autosaveFree(st);
+                local n=0;
+                foreach(k,a in q.cast)if(a.visible)n++;
+                printf("[SUN] %S E%d O%d A%d P%d W%d C%S T%S\n",name,q.owner.evid,int(!!ok),n,
+                   int(q.props.pouch.visible),int(!!q.cast.kaiu["nativeWeapon"] && q.cast.kaiu.nativeWeapon.visible),
+                   q.dir.roles.friend,team());
+                if(q.key=="jade"){
+                    local p=q.props.pouch.pos,h=r.roadMotion.joint;
+                    foreach(role,a in {donor=q.cast.kaiu,receiver=q.cast.scout}){
+                        local l=h(a,"handN"),b=h(a,"handF");
+                        printf("[SUN-FIT] %S %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",name,role,
+                                p.x,p.y,p.z,l.x,l.y,l.z,b.x,b.y,b.z);
+                    }
+                }
+                if(q.key=="go" || q.key=="finger" || q.key=="again" || q.key=="name")status(q.key);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && name=="jade1297")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+status("free");
+flushStdOut();

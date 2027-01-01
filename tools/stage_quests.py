@@ -143,6 +143,8 @@ import castle_find
 import castle_return
 import wall_shore
 import wall_rites
+import wall_dawn
+import wall_letter
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -422,6 +424,8 @@ def apply(maps, gvars):
     castle_return.stage(maps)
     wall_shore.stage(maps)
     wall_rites.stage(maps)
+    wall_dawn.stage(maps)
+    wall_letter.stage(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

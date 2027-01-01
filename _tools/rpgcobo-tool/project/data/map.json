@@ -351475,11 +351475,21 @@
                       "desc": "RT objective"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"dawn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Grey dawn at the Wall gate. Hida Sachiko waits, for once not smiling.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"name\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -351489,11 +351499,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"night\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "She went up to the women's shrine last night. She didn't come down.",
                       "name": "Hida Sachiko",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"kage\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -351504,11 +351524,21 @@
                       "emo": "worried"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"priests\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Still up there. He sent the priests down. Nobody's heard him say a word since midnight.",
                       "name": "Hida Sachiko",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -351553,7 +351583,13 @@
                       "remap": true
                     }
                   ],
-                  []
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstage.searchpush = 0;",
+                      "desc": "SCRIPT"
+                    }
+                  ]
                 ],
                 "pos": {
                   "left": 430,
@@ -351594,11 +351630,21 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallDawn(\"again\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "He's still up at the women's shrine, Hiruma. Go on.",
                 "name": "Hida Sachiko",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallDawn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_screenfxon",
@@ -354583,6 +354629,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"road\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -354590,11 +354641,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"early\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Hida Sachiko",
                       "text": "You're back early!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"rest\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -354605,11 +354666,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"eye\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Hida Sachiko",
                       "text": "You've got a black eye.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"hard\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -354620,11 +354691,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"seal\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A Runner in Kaiu colours waits at the gate, a sealed letter in his hand.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"runner\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -354642,11 +354723,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"castle\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Hida Sachiko",
                       "text": "Kyuden Hida! The Champion's castle! What did you do?",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"leave\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -354657,12 +354748,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"fortune\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "emo": "happy",
                       "name": "Hida Sachiko",
                       "text": "Fortunes help us. Never let her rest again.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"nobody\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -354673,12 +354774,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"me\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "happy",
                       "key": "message_talk",
                       "name": "Hiruma Natsuko",
                       "text": "Oh... Huh. That would be me.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallLetter(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357696,11 +357807,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"steps\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "The Wall gate, in the first grey light. Hida Sachiko is at the foot of the steps.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"alone\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357710,6 +357831,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"sentries\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "The sentries let him. He's their daimyo. What could they do?",
@@ -357717,11 +357843,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"arrive\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Kaiu Takakana arrives at a run, naginata over his shoulder.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"line\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357732,12 +357868,22 @@
                       "emo": "worried"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"back\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Then I'll bring him back.",
                       "name": "Hiruma Natsuko",
                       "uiclose": 2,
                       "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"volunteer\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357748,12 +357894,22 @@
                       "emo": "neutral"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"order\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "And I never gave you that order. Understood?",
                       "name": "Kaiu Takakana",
                       "uiclose": 2,
                       "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"jade\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357763,12 +357919,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"go\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Go.",
                       "name": "Kaiu Takakana",
                       "uiclose": 2,
                       "emo": "determined"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_itemop",
@@ -357785,12 +357951,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"finger\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "One more thing. If you've got the zeni, buy a Jade Finger from the quartermaster. Wear it, and the Taint can't touch you.",
                       "name": "Kaiu Takakana",
                       "uiclose": 2,
                       "emo": "worried"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -357991,11 +358167,21 @@
                       "desc": "RT objective"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"dawn\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Grey dawn at the Wall gate. Hida Sachiko waits, for once not smiling.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"name\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -358005,11 +358191,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"night\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "She went up to the women's shrine last night. She didn't come down.",
                       "name": "Hida Sachiko",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"kage\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -358020,11 +358216,21 @@
                       "emo": "worried"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"priests\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Still up there. He sent the priests down. Nobody's heard him say a word since midnight.",
                       "name": "Hida Sachiko",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallDawn(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -358069,7 +358275,13 @@
                       "remap": true
                     }
                   ],
-                  []
+                  [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::rpgstage.searchpush = 0;",
+                      "desc": "SCRIPT"
+                    }
+                  ]
                 ],
                 "pos": {
                   "left": 430,
@@ -358110,11 +358322,21 @@
             "standani": null,
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallDawn(\"again\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "text": "He's still up at the women's shrine, Hiruma. Go on.",
                 "name": "Hida Sachiko",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallDawn(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_screenfxon",

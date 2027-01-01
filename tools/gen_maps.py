@@ -29570,6 +29570,21 @@ def make(i):
             ], reqs=[flag("G1801")])
     if ev is not None and i in HIDDEN_FINDS:
         hidden_finds(i, ev)
+    if i == "M101":
+        # The shipped G1340 companion trigger moved to #505 when the gate
+        # was rebuilt. Keep both Sachiko pages at the same point on reload.
+        source = ev.ev["#10#"]
+        twin = party_twin(source, "G1340")
+        twin["name"] = "*custom-159"
+        if (source["mdlid"] != EP["sachiko"] or source["pos"] != [43, 3, 43, 2]
+                or ev.ev.get("#159#") != twin or ev.n != 503 or "#505#" in ev.ev):
+            raise ValueError("Review the Kaiu Wall companion trigger")
+        source["pos"] = [46, 3, 44, 2]
+        ev.n = 505
+        twin = ev.ev.pop("#159#")
+        twin["name"] = "*custom-505"
+        twin["pos"] = source["pos"].copy()
+        ev.ev["#505#"] = twin
     return m, ev
 
 

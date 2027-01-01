@@ -1,0 +1,47 @@
+// Watch the original touch event without advancing a message or flag.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtsummons_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local shown=function(b){return int(b && b.visible?1:0);};
+if(!r["letterTest"]){
+    r.letterTest<-{face=null};
+    newthread().start(@(){
+        local seen={},times={road=[652,2195,2864,4172],early=[620],rest=[600],eye=[898],hard=[632],
+             seal=[837,1488,2386],runner=[905],castle=[758],leave=[713],fortune=[838],nobody=[1033],me=[997]};
+        for(local j=0;j<7826;j++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M101" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="wallLetter")continue;
+            foreach(t in times[q.key]){
+                local k=q.key..t;
+                if(q.ms<t || seen[k])continue;
+                seen[k]<-true;
+                local a=q.cast,o=q.props,e=q.owner,d=q.face;
+                local ok=e==st.mainevent && e==st.getEvent(31) && !st.player3d.visible && !r.autosaveFree(st);
+                if(d)r.letterTest.face=d;
+                printf("[WALL31] %S %.2f O%d G%d%d B%d%d%d%d A%d%d T%d C%S\n",
+                      k,q.ms,int(!!ok),int(!!v.G053),int(!!v.G054),shown(a.scout),shown(a.friend),shown(a.rat),
+                      shown(a.kaiu),shown(o.tube),shown(o.letter),int(!!(d && d.take.base==d.tint)),team());
+                if(o.letter.visible){
+                    local c=o.letter.gmat.getTranslation(Vector3D()),n=m.joint(a.kaiu,"handN"),f=m.joint(a.kaiu,"handF");
+                    printf("[SEAL] %S %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f %.6f\n",
+                            k,c.x,c.y,c.z,n.x,n.y,n.z,f.x,f.y,f.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..k..".raw");
+                if((tag.endsWith("_cut") && k=="eye898") || (tag.endsWith("_letter") && k=="runner905"))
+                    r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,count=0,f=r.letterTest.face;
+if(s.rtRoadSets && s.rtRoadSets["wallLetter"]){
+    local z=s.rtRoadSets.wallLetter;
+    foreach(group in [z.cast,z.props])foreach(k,b in group)count+=shown(b);
+}
+local clear=!f || f.take.base==f.neutral;
+local free=s.player3d.visible && !s.mainevent && (!q || (!q.owner && !q.party));
+printf("[GATE31] %S V%d T%d B%d G%d%d C%S\n",s.mapid,int(!!free),int(!!clear),count,int(!!v.G053),int(!!v.G054),team());
