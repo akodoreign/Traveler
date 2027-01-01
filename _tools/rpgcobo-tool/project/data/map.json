@@ -344891,7 +344891,7 @@
       "#13#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP685",
+        "mdlid": "EP462",
         "name": "*custom-13",
         "page": [
           {
@@ -344900,25 +344900,68 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "A knot of frightened pilgrims in the heat. An old woman has fainted on the stones; her daughter is crying, and the crowd is starting to push.",
-                "uiclose": 2
-              },
-              {
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "Pilgrim girl",
-                      "text": "Remedy-girl! Mother's walking! Everyone's calm!",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"walking\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P107\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "Pilgrim girl",
+                            "text": "Remedy-girl! Mother's walking! Everyone's calm!",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "The pilgrim takes a few steps. Her daughter walks beside her.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"faint\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "A knot of frightened pilgrims in the heat. An old woman has fainted on the stones; her daughter is crying, and the crowd is starting to push.",
+                      "uiclose": 2
+                    },
                     {
                       "cmd": "cmd_if",
                       "cmdblocks": [
@@ -344936,25 +344979,65 @@
                                   "op": 1
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Sayo kneels in the dust, loosens the old woman's collar, and tucks a sliver of ginseng under her tongue. In a while the old woman sits up and asks for tea.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"remedy\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "Old pilgrim",
-                                  "text": "The ronin girl! A healer! Make way, make way for her!",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P107\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "The crowd settles. It will remember her. (The pilgrim road will make way.)",
-                                  "uiclose": 2
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Sayo kneels in the dust, loosens the old woman's collar, and tucks a sliver of ginseng under her tongue. In a while the old woman sits up and asks for tea.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "Old pilgrim",
+                                        "text": "The ronin girl! A healer! Make way, make way for her!",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "The crowd settles. It will remember her. (The pilgrim road will make way.)",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "You kneel, loosen the pilgrim's collar and slip a sliver of ginseng under her tongue.",
+                                        "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "She sits up and asks for tea. The crowd makes room for her daughter.",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -344991,6 +345074,11 @@
                           "rvar": 1
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -345001,6 +345089,11 @@
                     "rvar": true
                   }
                 ]
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -345253,7 +345346,7 @@
       "#15#": {
         "col": 0,
         "flags": 1,
-        "mdlid": "EP616",
+        "mdlid": "EP685",
         "name": "*custom-15",
         "page": [
           {
@@ -345262,32 +345355,47 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "An old priest sweeps the lower shrine. The roof above him is mostly sky.",
-                "uiclose": 2
-              },
-              {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "Old priest",
-                "text": "Forty years I've swept here. The new Oracle will never come down to this shrine. Nobody fixes a roof for a broom.",
-                "uiclose": 2
-              },
-              {
                 "cmd": "cmd_if",
                 "cmdblocks": [
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"dry\");",
+                      "desc": "SCRIPT"
+                    },
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Old priest",
                       "text": "...Dry. You know, I'd forgotten what dry sounds like.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   [
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"sweep\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "An old priest sweeps the lower shrine. The roof above him is mostly sky.",
+                      "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "Old priest",
+                      "text": "Forty years I've swept here. The new Oracle will never come down to this shrine. Nobody fixes a roof for a broom.",
+                      "uiclose": 2
+                    },
                     {
                       "backenable": false,
                       "cmd": "cmd_choices",
@@ -345303,12 +345411,45 @@
                                   "op": 1
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "emo": "happy",
-                                  "key": "message_talk",
-                                  "name": "Sayo",
-                                  "text": "For the roof. And a broom with all its bristles.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"roof\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P107\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "emo": "happy",
+                                        "key": "message_talk",
+                                        "name": "Sayo",
+                                        "text": "For the roof. And a broom with all its bristles.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "You pay for the roof and a new broom.",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ]
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -345316,6 +345457,11 @@
                                   "name": "Old priest",
                                   "text": "...Up on the switchback, above the last bend, there's a back gate into the crater shrine. Nobody uses it but me.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"key\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -345373,6 +345519,11 @@
                       },
                       "text0": "Pay for the roof. (800 zeni)",
                       "text1": "Not now."
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineTown(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ]
                 ],
@@ -1510153,6 +1510304,11 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"gate\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
@@ -1510160,11 +1510316,49 @@
                                   "uiclose": 2
                                 },
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "Sayo turns the old priest's key in the lock. The gate swings, and the last switchback goes by underneath them.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"unlock\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P107\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "Sayo turns the old priest's key in the lock. The gate swings, and the last switchback goes by underneath them.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "You turn the priest's key. The gate swings open above the last switchback.",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ]
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shrineTown(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1510952,6 +1511146,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineTown(\"gate\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1510959,11 +1511158,49 @@
                             "uiclose": 2
                           },
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Sayo turns the old priest's key in the lock. The gate swings, and the last switchback goes by underneath them.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineTown(\"unlock\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P107\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Sayo turns the old priest's key in the lock. The gate swings, and the last switchback goes by underneath them.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "You turn the priest's key. The gate swings open above the last switchback.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineTown(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",

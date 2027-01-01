@@ -1,0 +1,112 @@
+// Read-only snapshots of the two optional aids on the shrine road.
+local st=::rpgstage;
+if(st.mapid=="M438"){
+    local d=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+    // A passing townsperson can step between the visitors and the
+    // archer. Let them pass before pressing Check, without moving them.
+    if(d>=1700000 && st.player3d.pos.z<9. && ::rpgvar.G293!=69){
+        printf("[AID-PASSER] D%d\n",d);
+        for(local n=0;n<55 && d!=24;n++){
+            sleep(100);
+            d=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+        }
+    }
+    printf("[PILGRIMS] D%d Z%d H%d K%d R%d P%d V%d C%d\n",d,int(::rpgstat.money),
+        ::rpgstat.countItems("I418",false),::rpgstat.countItems("I442",false),
+        int(!!::rpgvar.G1136),int(!!::rpgvar.G1137),int(!!st.player3d && st.player3d.visible),
+        int(!st.mainevent && !st.battle));
+    if(st.player3d.pos.x<32.)foreach(id in [13,24]){
+        local e=st.getEvent(id),b=e?e["rp3d"]:null,a=st.player3d;
+        if(b && b.alive)printf("[AID-CHECK] D%d X%.3f Z%.3f F%.3f reach%d eligible%d\n",
+            id,b.pos.x,b.pos.z,b.gbnd.getFrontMostDistance(a.pos),int(!!st.reachTest(a,b)),
+            int(!!e.eventTriggerable()));
+    }
+}
+local r=::Rokugan,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rttown_")).slice(3);
+local vis=@(o)int(o && o.visible?1:0);
+if(!r["shrineTownProbe"]){
+    r.shrineTownProbe<-true;
+    newthread().start(@(){
+        local marks={faint=[473],remedy=[578,2217,2980,4693],walking=[1125],
+            sweep=[906,1845],roof=[603,883,1514],key=[822,1108,1823],dry=[723],
+            gate=[710],unlock=[771,1403,2144,2826]};
+        local cam=null,seen={},owner=null,previous=null,locals=null,passers=null;
+        for(local n=0;n<14420;n++){
+            sleep(16);
+            local s=::rpgstage,q=s?s.rtForestRoad:null;
+            if(!q || !q.owner || !q.dir["townAid"] || s.battle){
+                if(owner && previous==s && !s.battle){
+                    local leaks=0,n=0,v=0;
+                    if(locals)foreach(k,b in locals){
+                        local e=s.getEvent(k);
+                        if(!e || e.rp3d!=b || !b || !b.alive || !e.page || e.page!=e.selectPage())continue;
+                        n++;if(!b.visible)leaks++;
+                    }
+                    if(passers)foreach(row in passers){
+                        local p=row[0],b=row[1],item=row[2];
+                        if(!p.awake || p.hidden || !b || !b.alive)continue;
+                        if(item?(p.tool!=item || p.tools[item]!=b):p.rp3d!=b)continue;
+                        v++;if(!b.visible)leaks++;
+                    }
+                    printf("[AID-MASK] D%d N%d F%d L%d\n",owner.evid,n,v,leaks);
+                }
+                owner=null;continue;
+            }
+            previous=s;locals=q.visible;passers=q["passers"];
+            if(!owner){owner=q.owner;cam=null;}
+            local k=q.key;
+            if(cam!=s.camwork){
+                cam=s.camwork;
+                printf("[AID-CAM] %S %.2f\n",k,q.ms);
+            }
+            local a=q.aim,t=cam.to;
+            if(q.ms>232. && (!a || cam!=q.roadCamera || r.closeup.zoomed ||
+                    Math.abs(a[0]-t.x)>.0005 || Math.abs(a[1]-t.y)>.0005 ||
+                    Math.abs(a[2]-t.z)>.0005 || Math.abs(a[3]-cam.zoom)>.0005 ||
+                    Math.abs(a[4]*Math.DTOR-cam.hpb[0])>.0005 ||
+                    Math.abs(a[5]*Math.DTOR-cam.hpb[1])>.0005))
+                printf("[AID-DRIFT] %S %.0f\n",k,q.ms);
+            foreach(ms in marks[k]){
+                local label=k..ms;
+                if(q.ms<ms || seen[label])continue;
+                seen[label]<-true;
+                local p=q.props,c=q.cast;
+                foreach(id in q.dir.cover){
+                    local e=s.getEvent(id);
+                    if(e && e["rp3d"] && e.rp3d.visible)printf("[AID-DUP] %S D%d\n",label,id);
+                }
+                printf("[AID] %S %.1f D%d V%d H%d A%d P%d%d%d R%d\n",
+                    label,q.ms,q.owner.evid,vis(s.player3d),vis(c.hero),q.dir.index,
+                    vis(p["herb"]),vis(p["purse"]),vis(p["key"]),s.rtShrineEaves?vis(s.rtShrineEaves.roof):0);
+                if(label=="unlock1403"){
+                    local a=m.joint(c.hero,"handN"),v=p.key.gmat.getTranslation(Vector3D());
+                    printf("[AID-LOCK] %.6f %.6f %.6f X%.6f\n",v.x-a.x,v.y-a.y,v.z-a.z,
+                        v.x+.134-p.door.pos.x);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..label..".raw");
+                if((tag.endsWith("_cut") && (label=="remedy2217" || label=="key822")) ||
+                   (tag.endsWith("_gatecut") && label=="unlock1403")){
+                    r.forestRoad("end");
+                    printf("[AID-CUT] %S\n",label);
+                }
+                break;
+            }
+        }
+    });
+}
+if(st.mapid=="M438" || st.mapid=="M442"){
+    local leaked=0,who=0;
+    if(st.rtRoadSets)foreach(key,q in st.rtRoadSets){
+        if(!q.dir["townAid"])continue;
+        if(q.owner)leaked++;
+        foreach(n,b in q.cast)leaked+=vis(b);
+        foreach(n,b in q.props)leaked+=vis(b);
+    }
+    foreach(id in (st.mapid=="M438"?[13,14,15,24]:[2])){
+        local e=st.getEvent(id);
+        if(e && e["rp3d"] && e.rp3d.visible)who+=1;
+    }
+    printf("[AID-OUT] %S L%d E%d V%d R%d N%d\n",st.mapid,leaked,
+           int(!!st.mainevent),vis(st.player3d),st.rtShrineEaves?vis(st.rtShrineEaves.roof):0,who);
+}

@@ -1,0 +1,170 @@
+// Optional aid in the Oracle's town. The event owns all purchases,
+// inventory and progression. An interrupted visit cannot install a roof.
+local r=::Rokugan,m=r.roadMotion;
+local town=2.0186;
+local holds={faint=638.,remedy=5010.,walking=1460.,sweep=2076.,roof=1825.,
+             key=2110.,dry=1674.,gate=1113.,unlock=3118.};
+local prefix="shrine_town_";
+// On a tall leader the top Check ray can clip the leader's own body on
+// the way to the bent pilgrim. Keep the field's ordinary contact volume
+// and page checks. Only retry that same ray, retaining every blocker.
+::RPGStage.rtBeforePilgrimReach<-::RPGStage._rt_follow_reach;
+::RPGStage._rt_follow_reach<-function(a,b){
+    if(this.rtBeforePilgrimReach(a,b))return true;
+    if(mapid!="M438" || a!=player3d || !b["event"] || b.event.evid!=13 || !b.visible)return false;
+    local p=a.gbnd,t=b.gbnd,x=t.x-p.x,z=t.z-p.z;
+    local d=Vector3D(0.,0.,1.).rotate(a.dir,0.,0.),n=Math.sqrt(x*x+z*z);
+    if(n<.08 || x*d.x+z*d.z<.94*n)return false;
+    local hits=b3world.rayTest(0,Vector3D(p.x,p.y+p.s*.4,p.z),Vector3D(t.x,t.y+t.s*.4,t.z),
+                               -1,0xF00,b3Result(16));
+    local own=false;
+    foreach(i,hit in hits){
+        if(hit.bodyb==a.b3body)own=true;
+        else if(hit.bodyb!=b.b3body)return false;
+    }
+    return own && hits.len()<16;
+};
+// Processions continue through the town while dialogue is open. Keep
+// passersby outside the camera's narrow view of the travelers' hands.
+local street=function(q,x,z){
+    local t=r["town"];
+    if(!t || t.stage!=::rpgstage || !t.folk)return;
+    if(!q["passers"])q.passers<-[];
+    foreach(a in t.folk){
+        if(!a || !a["rp3d"] || !a["awake"] || a.hidden)continue;
+        local b=a.rp3d,p=b.pos;
+        if(Math.abs(p.x-x)>2.27 || Math.abs(p.z-z)>2.33)continue;
+        if(b.visible){
+            q.passers.append([a,b,null]);b.setVisible(false);
+        }
+        if(a.tool && a.tools[a.tool] && a.tools[a.tool].visible){
+            local o=a.tools[a.tool];q.passers.append([a,o,a.tool]);o.setVisible(false);
+        }
+    }
+};
+local release=function(q){
+    if(q["passers"] && r.town.stage==::rpgstage && ::rpgstage.rtForestRoad==q)
+        foreach(p in q.passers){
+            local a=p[0],b=p[1];
+            if(a.awake && !a.hidden && b && b.alive &&
+               (p[2]?a.tool==p[2] && a.tools[a.tool]==b:a.rp3d==b))b.setVisible(true);
+        }
+    q.passers<-null;
+};
+local pose=function(q,put,b,x,y,z,h,f,lift=0.){
+    put(b,x,y+lift-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.matdirty=true;b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.hands,f);
+};
+local touch=function(a,b,side,x,y,z,h=0.,roll=0.){
+    local p=m.joint(b,side);
+    m.prop(a,p.x+x,p.y+y,p.z+z,h,0.);
+    if(roll!=0.){a.rot.setHPB(h,roll,0.);a.matdirty=true;}
+};
+::RPGStage.rtShrineEaves<-null;
+local eaves=function(st){
+    if(!st.rtShrineEaves){
+        st.rtShrineEaves={};
+        foreach(k in ["frame","roof"]){
+            local o=SK3DObject("/resource/native_environment/"..prefix..k..".pm");
+            o.scale(.03125);st.scn.addObject(o);
+            m.prop(o,52.,town,10.877,.0,.0);
+            st.rtShrineEaves[k]<-o;
+        }
+    }
+    local q=st.rtForestRoad,paid=q && q.owner && q.dir["townAid"] && q.dir.id==15 && q.key=="key";
+    local built=!!::rpgvar["G1137"] || !!paid;
+    local roof=st.rtShrineEaves.roof;
+    if(built!=roof.visible)roof.setVisible(built);
+};
+::RPGStage.beforeShrineEaves<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeShrineEaves(dt);
+    if(mapid=="M438" && scn && player3d && !this["battle"])eaves(this);
+};
+local aid=function(q,put,ease){
+    local p=q.props,c=q.cast,k=q.key,f=k=="remedy"?146.*m.unit(q.ms/4867.):0.;
+    street(q,28.18,10.55);
+    // Both mother and daughter start below the shoulders of the crowd.
+    if(k=="walking"){
+        local u=m.unit(q.ms/1096.);
+        foreach(b in [c.mother,c.child]){
+            local layer=b.animlayers.layers[0];
+            if(u<1. && (!layer || layer.id!="walk"))b.anime2({id="walk"});
+            if(u>=1. && layer && layer.id=="walk")b.anime2({id="stand"});
+        }
+        put(c.mother,28.77-.636*u,town,10.241,-Math.HPI);
+        put(c.child,29.246-.636*u,town,10.686,-Math.HPI);
+        put(c.hero,27.544,town,10.336,Math.HPI);
+        q.aim=[28.316,town+.712,10.505,1.927,7.,13.];
+        return;
+    }
+    pose(q,put,c.hero,27.538,town,10.539,Math.HPI,q.dir.start+f);
+    pose(q,put,c.mother,28.439,town,10.5,-Math.HPI,f,.0038);
+    pose(q,put,c.child,28.702,town,10.995,-2.267,147.+f,.0038);
+    if(k=="remedy" && f<96.)touch(p.herb,c.hero,"handN",.061,.024,.0);
+    q.aim=[28.095,town+.588,10.539,1.617,4.,18.];
+};
+local shrine=function(q,put,ease){
+    local p=q.props,c=q.cast,k=q.key;
+    street(q,52.,11.387);
+    local f=k=="sweep"?59.*m.unit(q.ms/1968.):k=="roof"?60.+48.*m.unit(q.ms/1640.) :
+            k=="key"?108.+59.*m.unit(q.ms/1953.) : 0.;
+    // The sweep and payment both hold the wide shot. The last payment
+    // pose is also the first key pose, even while Sayo is still speaking.
+    local take=k=="key";
+    pose(q,put,c.priest,52.346,town,11.387,-Math.HPI,294.+f,.0044);
+    pose(q,put,c.hero,51.65,town,11.387,Math.HPI,q.dir.start+147.+Math.max(0.,f-60.));
+    // Keep the tips on the paving, including at both ends of each sweep.
+    local hand=m.joint(c.priest,"handN");
+    // In the priest's -X facing the crook is 21 mm in front of his knuckles.
+    m.prop(p.broom,hand.x-.043,town,hand.z-.021,0.,0.);
+    if(k=="roof"){
+        if(f<82.)touch(p.purse,c.hero,"handN",.058,-.012,.0);
+        else touch(p.purse,c.priest,"handF",-.062,-.0164,.0);
+    }
+    if(take){
+        if(f<138.)touch(p.key,c.priest,"handF",-.06,.0316,.0,Math.PI);
+        else touch(p.key,c.hero,"handN",.06,.036,.0,Math.PI);
+    }
+    if(take)q.aim=[52.,town+.866,11.325,1.296,7.,19.];
+    else q.aim=[52.,town+1.062,11.201,2.493,6.,14.];
+};
+local latch=function(q,put,ease){
+    local p=q.props,c=q.cast,k=q.key,f=k=="unlock"?90.*m.unit(q.ms/3000.):0.;
+    local x=q.dir.id==5?28.:50.,y=q.dir.id==5?2.5488:3.5488;
+    local twist=1.22*(ease((f-37.)/6.)-ease((f-47.)/6.));
+    pose(q,put,c.hero,x-.56,y,9.228,Math.HPI,q.dir.start+255.+f);
+    put(c.akari,x-1.054,y,9.811,Math.HPI);
+    m.prop(p.gate,x,y,9.5,Math.HPI,0.);
+    m.prop(p.door,x,y,10.30,Math.HPI-1.493*ease((f-61.)/27.),0.);
+    touch(p.key,c.hero,"handN",.056,.017*(Math.cos(twist)-1.),.017*Math.sin(twist),0.,twist);
+    q.aim=[x-.288,y+.808,9.445,1.922,47.,12.];
+};
+r.shrineTown<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.player3d || st.battle || !st.mainevent)return;
+    local id=st.mapid=="M438"?(st.mainevent==st.getEvent(13)?13:15) :
+             st.mapid=="M442"?(st.mainevent==st.getEvent(5)?5:7) : 0;
+    if(!id || st.mainevent!=st.getEvent(id))return;
+    if(k=="end" || k=="roof" || k=="key" || k=="remedy" || k=="unlock"){
+        local q=st.rtForestRoad;
+        if(q && q.owner && q.dir["townAid"] && q.dir.id==id)r.islandRoad(st,id,q.dir,k,holds,false);
+        return;
+    }
+    local hero=::rpgstat.members.find(@(a)a && a.dataid=="P107") || ::rpgstat.members.find(@(a)a);
+    if(!hero || hero.dataid<"P100" || hero.dataid>"P107")return;
+    local d={townAid=true,id=id,slot="shrineTown"..id..hero.dataid,steadyCuts=true,prefix=prefix,
+             roles={hero=hero.dataid},motion={hands="native_environment/shrine_town_hands"},
+             index=int(hero.dataid.slice(1))-100,start=462.+346.*(int(hero.dataid.slice(1))-100)};
+    if(id==13){
+        d.cover<-[13,14,24];d.roles.mother<-"EP462";d.roles.child<-"EP684";
+        d.props<-["herb"];d.direct<-aid;d.releaseCourt<-release;
+    }else if(id==15){
+        d.cover<-[15];d.roles.priest<-"EP685";d.props<-["broom","key","purse"];d.direct<-shrine;d.releaseCourt<-release;
+    }else{
+        d.cover<-[2];d.roles.akari<-"EP1126";d.props<-["key","gate","door"];d.direct<-latch;
+    }
+    r.islandRoad(st,id,d,k,holds,true);
+};
