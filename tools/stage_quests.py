@@ -141,6 +141,8 @@ import island_find
 import island_return
 import castle_find
 import castle_return
+import wall_shore
+import wall_rites
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -418,6 +420,8 @@ def apply(maps, gvars):
     island_return.stage(maps)
     castle_find.stage(maps)
     castle_return.stage(maps)
+    wall_shore.stage(maps)
+    wall_rites.stage(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

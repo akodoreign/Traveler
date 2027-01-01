@@ -352144,6 +352144,16 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallRites(\"plan\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallRites(\"work\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "LV": 1,
                       "cmd": "cmd_itemop",
                       "itemid": "I124",
@@ -352156,6 +352166,11 @@
                       "name": "",
                       "text": "An hour of hammering. The smith hands back a club still warm from the forge.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallRites(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "LV": 1,
@@ -354211,11 +354226,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallRites(\"bowl\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The Wall shrine to the Kaiu ancestors. A jade bowl of water stands on the offering step.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallRites(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -354232,20 +354257,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -354269,11 +354314,59 @@
                       "val": 100
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko kneels and empties her mind of everything but the sound of the sea against the Wall. (MP restored.)",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( v) v && v[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"crab\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko kneels and empties her mind of everything but the sound of the sea against the Wall. (MP restored.)",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"end\");",
+                            "desc": "SCRIPT"
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"guest\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You kneel and listen to the sea breaking against the Wall. (MP restored.)",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallRites(\"end\");",
+                            "desc": "SCRIPT"
+                          }
+                        ]
+                      ]
                     }
                   ],
                   []
@@ -1231152,6 +1231245,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"ledge\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1231159,16 +1231257,64 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"end\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "backenable": false,
                 "cmd": "cmd_choices",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko swings over the edge, finds a toehold, and drops onto the ledge. A fisherman's bow, wrapped in oilcloth, never collected.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallShore(\"descent\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko swings over the edge, finds a toehold, and drops onto the ledge. A fisherman's bow, wrapped in oilcloth, never collected.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You swing over the edge, find a toehold and drop onto the ledge. A fisherman's bow, wrapped in oilcloth, never collected.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallShore(\"bow\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallShore(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "LV": 1,
@@ -1231216,11 +1231362,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"bare\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The ledge below the rocks. Nothing left on the post.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1231550,6 +1231706,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"tracks\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -1231557,16 +1231718,59 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"end\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "backenable": false,
                 "cmd": "cmd_choices",
                 "cmdblocks": [
                   [
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Natsuko follows the trail into the hollow. The boars were waiting for her.",
-                      "uiclose": 2
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallShore(\"trail\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "W",
+                          "op": "==",
+                          "rvar": true
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Natsuko follows the trail into the hollow. The boars were waiting for her.",
+                            "uiclose": 2
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "You follow the trail into the hollow. The boars were waiting for you.",
+                            "uiclose": 2
+                          }
+                        ]
+                      ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.wallShore(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "bgmid": null,
@@ -1231581,11 +1231785,21 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallShore(\"pack\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "In the back of the hollow, under a fallen pine: a traveller's pack the boars have been rooting through.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallShore(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "amount": 150,
@@ -1231622,11 +1231836,49 @@
                         ],
                         [
                           {
-                            "cmd": "cmd_showmsg",
-                            "key": "message_talk",
-                            "name": "",
-                            "text": "Natsuko backs out of the hollow, bruised. The boars don't follow. Yet.",
-                            "uiclose": 2
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallShore(\"withdraw\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "W = !!::rpgstat.members.find( @( a) a && a[\"dataid\"] == \"P100\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "W",
+                                "op": "==",
+                                "rvar": true
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "Natsuko backs out of the hollow, bruised. The boars don't follow. Yet.",
+                                  "uiclose": 2
+                                }
+                              ],
+                              [
+                                {
+                                  "cmd": "cmd_showmsg",
+                                  "key": "message_talk",
+                                  "name": "",
+                                  "text": "You back out of the hollow, bruised. The boars don't follow. Yet.",
+                                  "uiclose": 2
+                                }
+                              ]
+                            ]
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.wallShore(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1231664,11 +1231916,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"quiet\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Old boar tracks. The hollow under the cliff is quiet now.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.wallShore(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",

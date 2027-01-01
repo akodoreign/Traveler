@@ -1,0 +1,99 @@
+// M102. The ledge projects seawards below the gravel. On the inland side
+// two boars wait in the narrow band between the grass and the rock face.
+local r=::Rokugan,m=r.roadMotion;
+local holds={ledge=2109.,bare=1364.,descent=4410.,bow=3691.,
+             tracks=2056.,trail=3542.,pack=3930.,withdraw=2307.,quiet=1628.};
+local cue=function(b,id){
+    local layer=b.animlayers.layers[0];
+    if(!layer || layer.id!=id)b.anime2({id=id});
+};
+local place=function(b,x,y,z){
+    m.prop(b,x,y,z,0.,0.);
+    b.updateMatrix();b.matdirty=true;
+};
+// Both objects have a broad enough base for the two hands in island_lift.
+local lift=function(q,put,ease,object,x,y,z){
+    local i=q.dir.i,t=q.ms;
+    local f=155.*m.unit((t-113.)/3390.);
+    put(q.cast.lead,x,y-(i==0?.0015:0.),z-.456-(i==6?.116:0.),0.,q.bank.lift,i*188.+f);
+    local u=ease((f-116.)/39.);
+    place(object,x,y+.472+.118*u,z-.113*u);
+    return ease(f/111.);
+};
+local beach=function(q,put,ease){
+    // Put the entire ledge above the stock high-water mesh (1.519).
+    // Its lower skirts still reach below the water plane (1.024).
+    local k=q.key,t=q.ms,p=q.props,y=1.538;
+    place(p.rock,23.38,y,6.66);
+    place(p.post,24.58,y,6.59);
+    if(k=="bow"){
+        local u=lift(q,put,ease,p.bow,24.58,y,6.59);
+        q.aim=[24.58,y+.792-.226*u,6.406,1.511,-139.,14.];
+        return;
+    }
+    if(k!="bare")place(p.bow,24.58,y+.472,6.59);
+    if(k=="descent"){
+        local f=127.*m.unit((t-196.)/3855.);
+        put(q.cast.lead,23.38,y,6.66,0.,q.bank.down,q.dir.i*128.+f);
+        q.aim=[23.46,y+1.354-.732*ease((f-5.)/105.),6.84,2.173,-58.,14.];
+    }else{
+        local u=ease((t-140.)/1721.);
+        q.aim=[24.421+.084*u,y+.455,6.723-.12*u,k=="bare"?1.123:1.864,28.,32.];
+    }
+};
+local hunting=function(q,put,ease){
+    local p=q.props,t=q.ms,k=q.key,c=q.cast,y=2.0918;
+    place(p.tracks,67.27,y,13.51);
+    if(k=="tracks" || k=="quiet"){
+        local u=ease(t/(k=="quiet"?1298.:1941.));
+        q.aim=[65.97+.87*u,y+.036,13.76+.13*u,k=="quiet"?1.838:.886,11.,65.];
+        return;
+    }
+    if(k=="pack"){
+        place(p.pine,68.113,y,14.389);
+        local u=lift(q,put,ease,p.pack,68.113,y,14.389);
+        q.aim=[68.124,y+.744-.233*u,14.277,1.193,-77.,42.];
+        return;
+    }
+    // Each planted forefoot covers about 1.765 rig units per frame.
+    // Reverse that same stride on defeat, keeping both boars in sight.
+    local stride=[.676,.644,.616,.655,.608,.641,.826,.638];
+    local away=k=="withdraw",travel=away?-.995:1.786;
+    local u=ease((t-116.)/(away?1817.:2771.));
+    local phase=travel*u/stride[q.dir.i]+.21875;
+    local x=(away?66.325:64.539)+travel*u;
+    put(c.lead,x,y,13.553,Math.HPI,q.bank.walk,2153.+32.*(phase-Math.floor(phase)));
+    foreach(tag,b in {a=c.near,b=c.far}){
+        local second=tag=="b";
+        cue(b,"fight");
+        put(b,second?67.608:68.692,y,second?14.48:13.443,-Math.HPI+(second?-.264:.081));
+    }
+    q.aim=away?[67.389-.131*u,y+.52,13.93,3.161,13.,28.]:
+               [65.513+1.981*ease(t/3049.),y+.537,13.897,2.949,19.,31.];
+};
+r.wallShore<-function(k){
+    local s=::rpgstage;
+    if(!s || s.mapid!="M102" || !s.mainevent || s.battle)return;
+    local ledge=s.mainevent==s.getEvent(7),id=ledge?7:8;
+    if(s.mainevent!=s.getEvent(id))return;
+    if(k=="end" || k=="bow"){
+        local q=s.rtForestRoad;
+        if(q && q.dir["shore"]==id)r.holdRoadVisit(s,id,q.dir,k,holds,false);
+        return;
+    }
+    local a=::rpgstat.members.find(@(b)b && b.dataid=="P100");
+    if(!a)a=::rpgstat.members.find(@(b)b && b.dataid>="P100" && b.dataid<="P107");
+    if(!a)return;
+    local d={slot="shore"..id..a.dataid,roles={lead=a.dataid},shore=id,
+        motion={lift="native_environment/island_lift"},cover=[],i=int(a.dataid.slice(1))-100,
+        direct=ledge?beach:hunting,prefix="shore_"};
+    if(ledge){
+        d.motion.down<-"native_environment/shore_drop";
+        d.props<-["rock","post","bow"];
+    }else{
+        d.motion.walk<-"native_chara/town";
+        d.roles.near<-"EP439";d.roles.far<-"EP439";
+        d.props<-["tracks","pine","pack"];
+    }
+    r.holdRoadVisit(s,id,d,k,holds,true);
+};

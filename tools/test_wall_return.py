@@ -35,6 +35,15 @@ def commands(obj):
 
 
 class WallReturn(unittest.TestCase):
+    def assertPackedModel(self,folder,model):
+        import human_fit
+        stem=f"resource/{folder}/{model}"
+        _,entries=human_fit.packs()
+        for ext in (".pm",".mdl"):
+            self.assertIn(stem+ext,entries)
+        self.assertIn(f'modeldata = "{model}.mdl"'.encode(),human_fit.read(stem+".pm"))
+        self.assertEqual(human_fit.read(stem+".mdl")[:4],b"SMDL")
+
     @classmethod
     def setUpClass(cls):
         cls.maps=json.loads((PROJECT/"data/map.json").read_bytes())
@@ -92,7 +101,8 @@ class WallReturn(unittest.TestCase):
         heads=json.loads((PROJECT/"resource/native_human/index.json").read_bytes())
         self.assertEqual(heads["side_h_archer"]["base"],"shared_male")
         self.assertEqual(heads["side_craneguard"]["base"],"shared_male")
-        self.assertEqual(heads["side_craneguard"]["face"],"side_craneguard_portrait_face")
+        self.assertEqual(heads["side_craneguard"]["face"],"side_craneguard_modelled_portrait_face")
+        self.assertPackedModel("native_human",heads["side_craneguard"]["face"])
         self.assertEqual(self.road["#85#"]["mdlid"],"EP393")
         self.assertEqual(self.road["#42#"]["mdlid"],"EP387")
 
@@ -140,8 +150,7 @@ class WallReturn(unittest.TestCase):
         door,=json.loads((env/"index.json").read_bytes())["M101"]["portcullises"]
         self.assertEqual((door["event"],door["width"],door["lift"]),(160,7,3.49))
         for model in (door["model"],"kaiu_map_tube","kaiu_fallen_yari","kaiu_scout_cloak"):
-            for ext in (".mdl",".pm"):
-                self.assertTrue((env/(model+ext)).is_file())
+            self.assertPackedModel("native_environment",model)
 
 
 def run(case,steps,choices,flags=FLAGS,x=39,z=43,party="",extra=None,start="M101"):

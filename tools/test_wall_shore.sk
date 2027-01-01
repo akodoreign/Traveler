@@ -1,0 +1,87 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtshore_")).slice(3);
+local team=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local status=function(k){
+    local st=::rpgstage,d=st.searchdst,q=st.rtForestRoad;
+    printf("[SHORE-SITE] %S D%d G%d%d B%d S%d Z%d T%S O%d\n",k,
+       d && d["event"]?d.event.evid:-1,int(!!v.G296),int(!!v.G295),
+       ::rpgstat.countItems("W104",false),::rpgstat.countItems("I101",false),
+       int(::rpgstat.money),team(),int(!!(q && q.owner)));
+};
+if(!r["watchShore"]){
+    r.watchShore<-true;
+    // A button already held at the choice can start the next owner on
+    // the very same tick. Observe disposal at the actual release boundary.
+    r.beforeShoreEnd<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,last=st && st["rtForestRoad"];
+        local owned=k=="end" && last && last.owner && last.dir["shore"];
+        this.beforeShoreEnd(k);
+        if(owned){
+            local n=0;
+            foreach(group in [last.cast,last.props])foreach(id,b in group)if(b.visible)n++;
+            printf("[SHORE-FREE] V%d P%d H%d O%d\n",n,int(!!last.party),
+                   int(st.player3d.visible),int(!!last.owner));
+        }
+    };
+    if(tag.endsWith("_loss")){
+        foreach(p in ::rpgstat.members)if(p)p.HP=1;
+        r.shoreOrder<-r.smartCommand;
+        r.smartCommand=function(b,pc){
+            if(::rpgstage.battle && pc.isCommandable())return SkillCommand(pc,::conf.skill["S001"],[pc]);
+            return this.shoreOrder(b,pc);
+        };
+    }
+    newthread().start(@(){
+        local last=null,seen={},arena=null;
+        while(true){
+            sleep(15);
+            local st=::rpgstage;
+            if(!st)continue;
+            if(last && !last.owner){
+                local n=0;
+                foreach(group in [last.cast,last.props])foreach(k,b in group)if(b.visible)n++;
+                printf("[SHORE-OUT] V%d P%d H%d\n",n,int(!!last.party),int(!!st.player3d && st.player3d.visible));
+                last=null;
+            }
+            if(st.battle){
+                if(!arena && st.battle.enemies && st.battle.enemies.find(@(p)p)){
+                    arena=st;
+                    printf("[SHORE-X] %S T%S E%S O%d\n",st.mapid,team(),
+                        st.battle.enemies.filter(@(p)p).map(@(p)p.dataid).join(","),int(!!last));
+                }
+                continue;
+            }
+            if(st.mapid!="M102")continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["shore"])continue;
+            last=q;
+            local marks={ledge=[637,1712],descent=[492,1067,1635,2146,2534,3062,3628,4130],
+              bow=[960,2536,2903,3535],bare=[955],tracks=[712,1650],trail=[659,2014,3046],
+              pack=[1022,2550,3110,3520],withdraw=[520,1921],quiet=[914]};
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(q.dir.shore)
+                    && !st.player3d.visible && !st.screenfx.color && !r.autosaveFree(st);
+                local actors=0,props=0;
+                foreach(k,a in q.cast)if(a.visible)actors++;
+                foreach(k,a in q.props)if(a.visible)props++;
+                printf("[SHORE] %S O%d A%d P%d C%S T%S\n",name,int(!!ok),actors,props,q.dir.roles.lead,team());
+                if(q.key=="pack" || q.key=="bow"){
+                    local g=q.props[q.key].pos,a=q.cast.lead;
+                    local n=r.roadMotion.joint(a,"handN"),b=r.roadMotion.joint(a,"handF");
+                    printf("[SHORE-PALMS] %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                        name,g.x,g.y,g.z,n.x,n.y,n.z,b.x,b.y,b.z);
+                    if(t==1022 || t==960)status("before");
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && name=="descent2146")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+status("free");
+flushStdOut();
