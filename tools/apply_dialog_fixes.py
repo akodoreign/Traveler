@@ -999,6 +999,14 @@ def _sig(c):
     return json.dumps(_strip_dir(c), sort_keys=True, ensure_ascii=False)
 
 
+def insertion(fx):
+    new = [copy.deepcopy(x) if isinstance(x, dict) else msg(*x) for x in fx[3]]
+    tag = hashlib.md5(_sig([fx[0], fx[2], new]).encode("utf-8")).hexdigest()[:12]
+    for x in new:
+        x["rtfx"] = tag  # Later text rewrites cannot hide an existing insertion.
+    return new, tag
+
+
 def remove_legacy_ashimita_duel(block):
     """Remove the old post-pass duel only when the generated duel follows it."""
     removed = 0
@@ -1091,21 +1099,18 @@ def main():
                         c.update(fx[3])
                         n += 1
                     elif kind in ("before", "after") and fx[2] in c["text"]:
-                        new = [copy.deepcopy(x) if isinstance(x, dict) else msg(*x) for x in fx[3]]
+                        new, tag = insertion(fx)
                         at = i if kind == "before" else i + 1
                         # Already applied (run twice)? Compare the WHOLE block where it would go, ignoring the
                         # direction fields later passes change. (2026-11-23: the old test compared one neighbour
                         # with the first new line - for a multi-line "before" that neighbour is the LAST inserted
                         # line, so every run added another copy: the Crab hearing had 25.)
                         got = b[max(0, at - len(new)):at] if kind == "before" else b[at:at + len(new)]
-                        tag = hashlib.md5(_sig([kind, fx[2], new]).encode("utf-8")).hexdigest()[:12]
                         if any(isinstance(c, dict) and c.get("rtfx") == tag for c in b) or \
                                 [_sig(x) for x in got] == [_sig(x) for x in new]:
                             n += 1
                             i += 1
                             continue
-                        for x in new:                                   # (a hidden id: later text rewrites can't
-                            x["rtfx"] = tag                             #  hide that this block is already in)
                         b[at:at] = new
                         n += 1
                         i += len(new)

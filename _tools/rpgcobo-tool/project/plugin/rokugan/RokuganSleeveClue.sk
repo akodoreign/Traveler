@@ -1,0 +1,98 @@
+// Both witnesses speak in their own rooms. The discovery ends before
+// the original clue counter and any separately owned report it unlocks.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="sleeveClue",roles={shizue="P103",haruki="P104"},
+    props=["linen","cipher"],motion={watch="native_environment/quiet_sleeve",point="native_environment/tide_point"},
+    cover=[],prefix="sleeve_"};
+local holds={scratch=2197.,bind=2058.,practice=1882.,observe=1922.,
+    sleeve=2167.,spatter=1382.,ink=2106.};
+d.releaseCourt<-function(q){
+    if(!q["fill"])return;
+    q.fill.power=0.;
+    q.room.removeLight(q.fill);
+    q.fill=null;q.room=null;
+};
+local silk=function(q){
+    if(q["fill"])return;
+    local l=Light();
+    l.ch=1;l.type=2;l.color=0xfff7eaff;l.k1=2.36;
+    l.spotout=-1.;l.spotsharp=1.;
+    l.setMatrix(Matrix().translate(5.34,1.697,8.704));
+    l.power=.76;
+    q.room<-::rpgstage.scn;
+    q.room.addLight(l);
+    q.fill<-l;
+};
+d.tailor<-function(name,a){
+    if(name!="haruki")return;
+    a.nativeCombatMotion=::getMotionData(::getResource("/resource/native_chara/motion_fist.mot"));
+    a.nativeBody.setMotion(a.nativeCombatMotion);
+};
+local present=function(q,put,cipher,dip){
+    if(::rpgvar.G456){
+        local j=r.lionPortrait(q,"ijako","EP312");
+        if(j){
+            if(cipher)put(j,4.571,1.005,9.301,1.678+.274*dip,q.bank.point,6.*dip);
+            else put(j,7.62,1.005,7.56,.546);
+        }
+    }
+    if(::rpgstat.members.find(@(p)p && p.dataid=="P104")){
+        if(cipher)put(q.cast.haruki,4.141,1.001,7.873,.947);
+        else put(q.cast.haruki,8.834,1.001,6.936,-.14);
+    }
+};
+local wound=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local f=k=="scratch"?42.*m.unit(t/2080.):k=="bind"?42.+39.*m.unit(t/1932.):
+        81.+46.*m.unit(t/1791.);
+    local h=-3.094,x=8.5,z=8.972;
+    local a=r.lionPortrait(q,"lord","EP560");
+    if(!a)return;
+    put(a,x,1.001,z,h,q.bank.watch,f);
+    r.fordProp(q.props.linen,x,a.pos.y,z,h);
+    if(k=="practice"){
+        local point=20.*(ease((t-63.)/563.)-ease((t-1291.)/522.));
+        put(q.cast.shizue,8.445,1.001,7.806,.187,q.bank.point,point);
+    }else put(q.cast.shizue,8.445,1.001,7.806,.04);
+    present(q,put,false,0.);
+    if(k=="scratch")q.aim=[8.49,1.951,8.824,1.193,-35.,9.];
+    else if(k=="bind")q.aim=[8.545,1.803,8.805,.218,-36.,22.];
+    else q.aim=[8.487,1.986,8.349,1.108,-61.,13.];
+};
+local cipher=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local f=k=="observe"?41.*m.unit(t/1830.):k=="sleeve"?41.+40.*m.unit(t/2081.):
+        k=="spatter"?81.:81.+46.*m.unit(t/1950.);
+    local h=-1.696,x=5.896,z=8.986;
+    local a=r.lionPortrait(q,"courtier","EP321");
+    if(!a)return;
+    put(a,x,1.001,z,h,q.bank.watch,f+128.);
+    r.fordProp(q.props.cipher,x,a.pos.y,z,h);
+    local dip=k=="observe"?0.:k=="sleeve"?ease((t-232.)/1236.):
+        k=="spatter"?1.:1.-ease((t-204.)/973.);
+    put(q.cast.shizue,4.482,1.001,8.613,1.29);
+    present(q,put,true,dip);
+    if(k=="observe")q.aim=[5.826,1.943,8.977,.923,61.,10.];
+    else if(k=="sleeve")q.aim=[4.576,2.037,9.119,.817,-84.,11.];
+    else if(k=="spatter"){
+        silk(q);
+        q.aim=[5.714,1.841,8.843,.118,66.,5.];
+    }else{
+        d.releaseCourt(q);
+        q.aim=[4.578,2.033,9.166,.841,-103.,11.];
+    }
+};
+d.direct<-function(q,put,ease){
+    if(q.owner.evid==5)wound(q,put,ease);
+    else cipher(q,put,ease);
+    r.roadSpeaker(q);
+};
+r.sleeveClue<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent)return;
+    local id=st.mainevent.evid;
+    if(!((id==5 && st.mapid=="M245") || (id==3 && st.mapid=="M246")))return;
+    local first=k=="scratch" || k=="observe";
+    if(first)d.cover=[id];
+    r.scoutVisit(st,id,d,k,holds,first);
+};

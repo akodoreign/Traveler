@@ -561432,6 +561432,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"scratch\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Akodo Ryuzoji",
@@ -561439,11 +561444,21 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"bind\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "He keeps his left arm very still. Under the sleeve, a fresh bandage.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"practice\");",
+                "desc": "SCRIPT"
               },
               {
                 "act": "point",
@@ -561454,6 +561469,11 @@
                 "rtfx": "432a825da696",
                 "text": "That's no practice scratch, Ryuzoji. You were meant to ride on that raid.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_if",
@@ -562886,11 +562906,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ozakiRoom(\"order\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "In Ozaki's room: a looted statue of Isawa, from the broken shrine.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ozakiRoom(\"accuse\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "point",
@@ -562902,6 +562932,11 @@
                             "text": "Gusai lit the torch. You gave the order, Ozaki.",
                             "uiclose": 2,
                             "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ozakiRoom(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_if",
@@ -563442,6 +563477,11 @@
                       "time": 1800
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ozakiRoom(\"screen\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -563449,11 +563489,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ozakiRoom(\"chest\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "In a chest: a looted statue of Isawa, from the broken shrine.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ozakiRoom(\"think\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "think",
@@ -563465,6 +563515,11 @@
                       "text": "Gusai lit the torch. Ozaki gave the order.",
                       "uiclose": 2,
                       "zoom": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ozakiRoom(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1382650,11 +1382705,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"observe\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Miya Yachiko",
                 "text": "The Emperor's interest is in peace, Akodo-san. I only observe.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"sleeve\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_showmsg",
@@ -1382664,11 +1382729,26 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"spatter\");",
+                "desc": "SCRIPT"
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"ink\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Akodo Ijako",
                 "text": "Cipher ink, Shizue. She writes to someone every day. And she washes her hands after.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sleeveClue(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_if",

@@ -1,0 +1,48 @@
+// Ozaki's room, after a won challenge or while the barracks is at dinner.
+// The original script owns the transition, the spoken clues and the count.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="ozakiRoom",cover=[7],prefix="ozaki_",roles={lion="P103"},
+    props=["lintel","sliding","travel","arch"],motion={search="native_environment/ozaki_search"}};
+local holds={screen=3578.,chest=4372.,order=4372.,accuse=2050.,think=2012.};
+local prop=function(o,x,y,z,pitch=0.){
+    o.pos(x,y,z);o.rot.setHPB(0.,pitch,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(k=="screen"){
+        local f=Math.min(99.,Math.max(0.,(t-201.)*.03));
+        prop(p.lintel,14.178,1.,7.78);
+        prop(p.sliding,14.178+.515*ease((f-29.)/44.),1.,7.78);
+        put(q.cast.lion,14.348,1.0004,7.418,0.,q.bank.search,f);
+        q.aim=[14.423+.206*ease((f-29.)/44.),1.831,7.633,1.177,-57.,21.];
+    }else{
+        local accuse=k=="accuse",think=k=="think";
+        local turn=accuse?ease((t-84.)/1046.):0.;
+        local f=accuse?213.+Math.min(54.,t*.03):think?268.+Math.min(51.,t*.03):
+            100.+Math.min(112.,t*.03);
+        // The crate is part of the room. The four feet rest between its two bands.
+        prop(p.travel,14.25,1.51,8.75);
+        prop(p.arch,14.25,1.633,8.889,1.806*ease((f-129.)/56.));
+        put(q.cast.lion,14.055,1.0004,8.314,turn*1.062,q.bank.search,f);
+        if(accuse || k=="order"){
+            local a=r.lionPortrait(q,"ozaki","EP559");
+            if(a){
+                r.fordPace(a,"stand");
+                put(a,14.949,1.003,8.87,-2.103);
+            }
+        }
+        if(accuse)q.aim=[14.472,1.928,8.597,1.668,-19.,12.];
+        else if(think)q.aim=[14.115,1.911,8.504,.924,123.,17.];
+        else q.aim=[14.195+.055*ease((t-2008.)/774.),1.723,8.718,.814,-37.,31.];
+    }
+    r.roadSpeaker(q);
+};
+r.ozakiRoom<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M245" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(7))return;
+    // Reveal the room once dinner begins. The later scout reveal checks
+    // this same layer. Do not reapply black over the next clue.
+    if(k=="screen" && st.screenfx.color)st.screenfx.screenEffectOff({sfxbits=1,time=274});
+    r.scoutVisit(st,7,d,k,holds,k=="order" || k=="screen");
+};

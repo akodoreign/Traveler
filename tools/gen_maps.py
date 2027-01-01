@@ -7766,14 +7766,23 @@ def chapel():
         ("candle", 3, 9), ("candle", 21, 9), ("dais", 10, 9, 5, 1)], down=("M242", 2), extra=extra)
 
 
-RYUZOJI = [say("Ryuzoji", "Ask me anything, cousin. I'm - fine. It's nothing. A scratch from the practice yard."),
-           narrate("He keeps his left arm very still. Under the sleeve, a fresh bandage.")] + \
+def shizue_discovery(text):
+    # Sleeve and room actions need the reply before staging. Share the dialogue
+    # definition and marker so the normal dialogue pass won't repeat it.
+    import apply_dialog_fixes as dialogue
+    fix, = (f for f in dialogue.FIXES if f[:3] == ("after", "M245", text))
+    replies, _ = dialogue.insertion(fix)
+    return [narrate(text), *replies]
+
+
+RYUZOJI = [say("Ryuzoji", "Ask me anything, cousin. I'm - fine. It's nothing. A scratch from the practice yard.")] + \
+    shizue_discovery("He keeps his left arm very still. Under the sleeve, a fresh bandage.") + \
     clue(5, "Ryuzoji hides an arm wound. He should have been on the raid, and wasn't.")
-OZAKI_WIN = [say("Ozaki", "A war makes heirs, cousin. Peace makes clerks."), sayd("Shizue", "Then I'll be a clerk.", "determined"),
-             narrate("In Ozaki's room: a looted statue of Isawa, from the broken shrine.")] + \
+OZAKI_WIN = [say("Ozaki", "A war makes heirs, cousin. Peace makes clerks."), sayd("Shizue", "Then I'll be a clerk.", "determined")] + \
+    shizue_discovery("In Ozaki's room: a looted statue of Isawa, from the broken shrine.") + \
     clue(4, "Ozaki's looted statue. He ordered the shrine smashed.")
-OZAKI_DINNER = DARK + [narrate("Dinner. Ozaki's room stands empty, and the screen slides easily."),
-                       narrate("In a chest: a looted statue of Isawa, from the broken shrine.")] + \
+OZAKI_DINNER = DARK + [narrate("Dinner. Ozaki's room stands empty, and the screen slides easily.")] + \
+    shizue_discovery("In a chest: a looted statue of Isawa, from the broken shrine.") + \
     clue(4, "Ozaki's looted statue. He ordered the shrine smashed.")
 GUSAI_DUEL = duel_pa("Akodo Gusai", 51, [say("Gusai", "Fine! Fine. I yield. I didn't order the shrine, cousin. Ozaki "
                                                       "did.")],
@@ -23860,6 +23869,8 @@ def register(specs, events):
     ox_watch.stage(mp)
     import second_report
     second_report.stage(mp)
+    import sleeve_clues
+    sleeve_clues.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

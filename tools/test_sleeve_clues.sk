@@ -1,0 +1,56 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtcloth_")).slice(3);
+local team=@()::rpgstat.members.filter(@(x)x).map(@(x)x.dataid).join(",");
+if(!r["sleeveTesting"]){
+    r.sleeveTesting<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    printf("[CLOTH-START] T%S\n",team());
+    newthread().start(@(){
+        local times={scratch=[372,1781],bind=[530,1517],practice=[839],observe=[701],
+            sleeve=[366,1791],spatter=[825],ink=[616,1852]};
+        local seen={},stored=null;
+        for(local n=0;n<11200;n++){
+            sleep(16);
+            if(stored && !stored.owner){
+                if(stored["fill"] || stored["room"])throw "Sleeve light retained after release";
+                local count=0;
+                foreach(a in [stored.cast,stored.props])foreach(id,b in a)if(b.visible)count++;
+                printf("[CLOTH-END] V%d C%d T%S\n",count,int(!stored.party),team());
+                stored=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="sleeveClue")continue;
+            stored=q;
+            foreach(at in times[q.key]){
+                local key=q.key..at;
+                if(seen[key] || q.ms<at)continue;
+                if((q.key=="spatter")!=!!q["fill"])throw "Sleeve light on wrong shot";
+                seen[key]<-true;
+                local e=q.owner,people=0,marks=0;
+                foreach(id,b in q.cast)if(b.visible)people++;
+                foreach(id,b in q.props)if(b.visible)marks++;
+                local solo=!st.player3d.visible && e==st.mainevent && e==st.getEvent(e.evid)
+                    && (!e.rp3d || !e.rp3d.visible) && !st.screenfx.color;
+                printf("[CLOTH-SHOT] %S D%d A%d P%d H%d L%d C%d G%d%d N%d\n",key,e.evid,
+                    people,marks,int(q.props.linen.visible),int(solo),int(!!q.cast["ijako"] && q.cast.ijako.visible),
+                    int(!!v.G451),int(!!v.G452),int(v.G453));
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if((tag.endsWith("_cut") && key=="spatter825") ||
+                        (tag.endsWith("_stop") && key=="bind530")){
+                    r.forestRoad("end");
+                    printf("[CLOTH-CUT] V%d O%d\n",int(st.player3d.visible),int(!!q.owner));
+                }
+                break;
+            }
+        }
+    });
+}
+local free=!s.rtScoutSlot && s.player3d.visible &&
+    (!s.rtForestRoad || !s.rtForestRoad.owner) && !s.screenfx.color;
+local e=s.getEvent(s.mapid=="M245"?5:3);
+printf("[CLOTH] %S D%d G%d%d N%d F%d%d%d O%d V%d E%d T%S\n",s.mapid,
+    s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1,
+    int(!!v.G451),int(!!v.G452),int(v.G453),int(!!v.G454),int(!!v.G457),int(!!v.G463),
+    int(v.G1227),int(free),int(!!e && !!e.rp3d && e.rp3d.visible),team());

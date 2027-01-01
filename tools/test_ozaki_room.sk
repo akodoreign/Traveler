@@ -1,0 +1,86 @@
+// Watch the real Ozaki encounter across victory, dinner and the existing report.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtoztest_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+if(!r["ozakiWitness"]){
+    r.ozakiWitness<-true;
+    printf("[COFFER-ENTER] T%S\n",team());
+    newthread().start(@(){
+        local open=[546,1176,1624,2117,2661,3811];
+        local marks={screen=[535,1262,1815,2481,3132],chest=open,order=open,
+            accuse=[430,1447],think=[510,1632]};
+        local seen={},old=null,black=false,duel=false,heard=false;
+        for(local i=0;i<11457;i++){
+            sleep(16);
+            if(old && !old.owner){
+                local count=0;
+                foreach(bag in [old.cast,old.props])foreach(k,o in bag)if(o && o.visible)count++;
+                printf("[COFFER-EXIT] V%d P%d T%S\n",count,int(!!old.party),team());
+                old=null;
+            }
+            local st=::rpgstage;
+            if(!st)continue;
+            if(st.battle && !duel){
+                printf("[COFFER-DUEL] %S T%S Y%d\n",st.mapid,team(),int(!!::rpgvar.G609));
+                duel=true;
+            }
+            if(st.mapid!="M245" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(7))continue;
+            if(black!=!!st.screenfx.color){
+                black=!!st.screenfx.color;
+                printf("[COFFER-BLACK] B%d\n",int(black));
+            }
+            local q=st.rtForestRoad;
+            if(!q || !q.owner)continue;
+            if(q.dir["slot"]=="hearScouts"){
+                local wake=q.key=="wake",go=q.key=="steps";
+                if(!(wake && !heard && q.ms>=999. || go && !seen["sill"] && q.ms>=1221.))continue;
+                local key=wake?"wake":"sill",lion=q.cast.shizue,h=q.cast.haruki;
+                if(wake)heard=true;else seen.sill<-true;
+                printf("[COFFER-SCOUTS] %S B%d N%d V%d%d L%.4f,%.4f,%.4f F%.4f,%.4f,%.4f A%.2f\n",
+                    key,int(black),int(::rpgvar.G453),int(!!lion.visible),int(!!h.visible),
+                    lion.pos.x,lion.pos.y,lion.pos.z,h.pos.x,h.pos.y,h.pos.z,q.aim[4]);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+            }
+            if(q.dir["slot"]!="ozakiRoom" || !marks[q.key])continue;
+            old=q;
+            foreach(at in marks[q.key]){
+                local k=q.key..at;
+                if(seen[k] || q.ms<at)continue;
+                seen[k]<-true;
+                local actor=q.cast.lion,o=q.cast["ozaki"],p=q.props;
+                local size=0;
+                foreach(n,b in p)if(b.visible)size++;
+                local point=q.key=="screen" ? Vector3D(1.76,27.04,-1.344).transform(p.sliding.gmat):
+                    Vector3D(-1.792,.416,-10.496).transform(p.arch.gmat);
+                local f=actor.animlayers.layers[0].frametime;
+                local bone=r.roadMotion.joint(actor,"handN"),mat=actor.nativeBody.gmat;
+                local x=Vector3D(20.,0.,0.).transform(mat),z=Vector3D(0.,0.,20.).transform(mat);
+                local y=Vector3D(0.,20.,0.).transform(mat),c=Vector3D(0.,0.,0.).transform(mat);
+                printf("[COFFER-ARM] %S W%.6f,%.6f,%.6f L%.6f,%.6f,%.6f R%.6f,%.6f,%.6f Y%.6f,%.6f,%.6f C%.6f,%.6f,%.6f\n",
+                    k,bone.x,bone.y,bone.z,x.x,x.y,x.z,z.x,z.y,z.z,y.x,y.y,y.z,c.x,c.y,c.z);
+                printf("[COFFER] %S P%d H%d O%d G%d%d%d N%d B%d F%.3f A%.5f,%.5f,%.5f T%S\n",
+                    k,size,int(!st.player3d.visible && actor.visible && q.owner==st.mainevent),
+                    int(!!o && o.visible),int(!!::rpgvar.G450),int(!!::rpgvar.G460),int(!!::rpgvar.G609),
+                    int(::rpgvar.G453),int(black),f,point.x,point.y,point.z,team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..k..".raw");
+                if(k=="chest1624" && tag.endsWith("_cut")){
+                    r.forestRoad("end");
+                    printf("[COFFER-CUT] H%d B%d O%d\n",int(!!st.player3d.visible),int(!!st.screenfx.color),int(!!q.owner));
+                }
+                break;
+            }
+        }
+    });
+}
+// An unassisted level-one Shizue can win. Use an injured challenger for
+// the negative route, leaving initiative, combat and the result untouched.
+if(tag.endsWith("_loss") && s.mapid=="M245" && !v.G460){
+    local p=::rpgstat.members[0];
+    p.setPoint("HP",1);
+    printf("[COFFER-INJURED] %S H%d\n",p.dataid,p.HP);
+}
+local free=!s.rtScoutSlot && !s.mainevent && (!s.rtForestRoad || !s.rtForestRoad.owner);
+printf("[COFFER-STATE] %S D%d G%d%d%d%d N%d F%d B%d T%S\n",s.mapid,
+    s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1,
+    int(!!v.G450),int(!!v.G460),int(!!v.G609),int(!!v.G454),int(v.G453),
+    int(free && s.player3d.visible),int(!!s.screenfx.color),team());

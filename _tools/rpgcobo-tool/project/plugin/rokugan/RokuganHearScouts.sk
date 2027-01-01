@@ -66,7 +66,10 @@ d.direct<-function(q,put,ease){
         rank++;
     }
     local focus=marks[0];
-    if(wake)q.aim=[focus[0]+.176,1.919,focus[1],1.837,mid=="M246"?-22.:25.,14.];
+    // From inside Ozaki's room follow the turn toward the west exit.
+    if(wake && mid=="M245" && q.owner.evid==7)
+        q.aim=[14.977,1.785,6.543,1.927,-132.,34.];
+    else if(wake)q.aim=[focus[0]+.176,1.919,focus[1],1.837,mid=="M246"?-22.:25.,14.];
     else q.aim=[3.939,1.741,6.952-.945*ease(t/1788.),2.297,-13.,22.];
 };
 r.hearScouts<-function(k){
