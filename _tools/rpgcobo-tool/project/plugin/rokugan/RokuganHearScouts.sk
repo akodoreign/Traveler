@@ -1,0 +1,80 @@
+// The second clue can be heard from inside three different rooms.
+// Cross to the real sill. Neither the camera nor the footsteps move the player.
+local r=::Rokugan;
+local d={slot="hearScouts",roles={shizue="P103",haruki="P104"},
+    props=[],motion={},cover=[],prefix=""};
+local holds={wake=1225.,steps=1838.};
+// The narrow door cannot fit a carried staff. The indoor stand-in uses
+// the same relaxed hands on frames 0-7 and steps on 8-15 as the unarmed kit.
+d.tailor<-function(role,a){
+    if(role!="haruki")return;
+    a.nativeCombatMotion=::getMotionData(::getResource("/resource/native_chara/motion_fist.mot"));
+    a.nativeBody.setMotion(a.nativeCombatMotion);
+};
+// Position, bearing, then the direction of the west door from the witness.
+local chapel=[[7.517,7.941,.536,-2.012],[8.356,8.427,.187,-1.945],[8.291,7.445,.403,-1.895]];
+local arm=[[8.445,7.806,.04,-1.957],[9.187,7.633,-.412,-1.885],[8.834,6.936,-.14,-1.78]];
+local statue=[[14.749,6.77,.25,-1.681],[15.478,7.031,-.172,-1.721],[15.413,6.212,-.09,-1.641]];
+local cipher=[[4.482,8.613,1.29,3.484],[4.571,9.301,1.678,3.448],[4.141,7.873,.947,3.212]];
+// The lip of the sloping threshold is at z5.50 in each of the three rooms.
+local atDoor=function(a,put,rank,y,elapsed){
+    local t=elapsed-124.*rank;
+    local u=r.roadMotion.unit(t/1519.);
+    local z=6.938+.632*rank-1.368*u;
+    local x=3.75+(.195+.104*(1.-u))*rank;
+    local moving=t>=0. && u<1.;
+    r.fordPace(a,moving?"walk":"stand",.93);
+    put(a,x,y,z,Math.PI+.076*rank);
+};
+d.releaseCourt<-function(q){
+    q.hooves<-null;q.lastHoof<-0.;
+};
+local listen=function(q){
+    // Contact timing and gain come from the existing canter. No ambient
+    // loop or independent thread survives a cut, interruption or map change.
+    local t=q.ms;
+    if(t<122. || t>=1054.)return;
+    if(!q["hooves"]){
+        q.hooves<-::RTRaceHooves();
+        q.lastHoof<-t-1.;
+    }
+    local elapsed=t-q.lastHoof;
+    q.lastHoof=t;
+    if(elapsed>0. && !::isNoSound() && !::RPGMain["pause"] && !::soundmanager.pause && ::soundmanager.sevol>0.)
+        q.hooves.step(elapsed,5.5,47.-t*.0055,false,8.5-t*.004);
+};
+d.direct<-function(q,put,ease){
+    local mid=::rpgstage.mapid;
+    local marks=mid=="M243"?chapel:mid=="M246"?cipher:q.owner.evid==7?statue:arm;
+    local t=q.ms,wake=q.key=="wake";
+    if(wake)listen(q);
+    local masked=!!::rpgvar.G456;
+    local fire=!!::rpgstat.members.find(@(a)a && a.dataid=="P104");
+    local crew=[q.cast.shizue,masked?r.lionPortrait(q,"ijako","EP312"):null,
+                fire?q.cast.haruki:null];
+    local rank=0;
+    foreach(i,actor in crew){
+        if(!actor)continue;
+        local y=i==1?1.005:1.001;
+        if(wake){
+            local p=marks[i],turn=ease((t-243.-103.*i)/648.);
+            r.fordPace(actor,turn>.001 && turn<.999?"walk":"stand",.67);
+            put(actor,p[0],y,p[1],p[2]+(p[3]-p[2])*turn);
+        }else{
+            atDoor(actor,put,rank,y,t);
+        }
+        rank++;
+    }
+    local focus=marks[0];
+    if(wake)q.aim=[focus[0]+.176,1.919,focus[1],1.837,mid=="M246"?-22.:25.,14.];
+    else q.aim=[3.939,1.741,6.952-.945*ease(t/1788.),2.297,-13.,22.];
+};
+r.hearScouts<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent)return;
+    local mid=st.mapid,id=st.mainevent.evid;
+    if(!((mid=="M243" && id==6) || (mid=="M245" && (id==5 || id==7)) ||
+          (mid=="M246" && id==3)))return;
+    if(k=="wake")d.cover=mid=="M243"?[3]:id==7?[7]:[];
+    r.scoutVisit(st,id,d,k,holds,k=="wake");
+};

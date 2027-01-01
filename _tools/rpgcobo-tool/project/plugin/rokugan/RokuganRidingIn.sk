@@ -1,0 +1,122 @@
+// The first two clues can come from different rooms. The riding party is
+// a view of the same gate every time. No new map transition, hour or flag.
+local r=::Rokugan,m=r.roadMotion;
+local venues={M242=[13,16],M243=[6],M245=[5,7],M246=[3]};
+::RPGStage.rtScoutSlot<-null;
+local restore=function(st,slot){
+    if(st.rtScoutSlot!=slot)return;
+    local q=st.rtForestRoad;
+    if(q && q.dir==slot.director && q.owner==slot.owner && st==::rpgstage)
+        r.forestRoad("end");
+    if(r.forestRoads[slot.room]==slot.director){
+        if(slot.previous)r.forestRoads[slot.room]=slot.previous;
+        else delete r.forestRoads[slot.room];
+    }
+    if(!q || (q.dir==slot.director && !q.owner))st.rtForestRoad=slot.cast;
+    st.rtScoutSlot=null;
+};
+r.scoutVisit<-function(st,id,d,key,holds,first){
+    if(!st || st!=::rpgstage || st.battle || !venues[st.mapid] ||
+        venues[st.mapid].indexOf(id)<0 || !st.mainevent || st.mainevent!=st.getEvent(id))return;
+    if(st.mapid=="M242"){
+        r.embassyVisit(st,id,d,key,holds,first);
+        return;
+    }
+    local slot=st.rtScoutSlot;
+    if(first){
+        if(st.rtForestRoad && st.rtForestRoad.owner)return;
+        if(slot)restore(st,slot);
+        slot={director=d,previous=r.forestRoads[st.mapid],cast=st.rtForestRoad,owner=st.mainevent,room=st.mapid};
+        st.rtScoutSlot=slot;
+        slot.owner._setstopfunc("rt_scout",@()restore(st,slot));
+    }else if(!slot || slot.owner!=st.mainevent || slot.director!=d)return;
+    r.holdRoadVisit(st,id,d,key,holds,first);
+    if(slot!=st.rtScoutSlot)return;
+    if(key=="end" || !st.rtForestRoad || !st.rtForestRoad.owner)restore(st,slot);
+};
+
+local assets={town="m242_rs1_town",ground="m242_rs1_ground",arch="scorp2_lion_gatehouse",
+    westwall="court_plaster_wall",eastwall="court_plaster_wall",road="m242_rs1_ground",
+    west="stone_lantern_granite",east="stone_lantern_granite"};
+local d={slot="ridingIn",roles={lion="P103"},cover=[],prefix="",
+    motion={seat="native_chara/mini2",horse="native_steed/horse"},
+    props=["town","ground","arch","west","east","westwall","eastwall","road"],
+    mesh=@(tag)assets[tag] || "rs1_porchtail_lion"};
+local hold={ride=4715.,report=2771.};
+local court=function(o,x,y,z,u=1.,h=0.){
+    o.scale(u,u,u);
+    m.prop(o,x,18.+y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local approach=function(t){
+    // Trot through, slow to a halt in the courtyard. Shorter strides as the
+    // horses fan out after clearing the two stone piers.
+    local s=m.unit(t);
+    return s<.71?s/.855:1.-(1.-s)*(1.-s)/.4959;
+};
+// Both native coats use the same 18-frame canter. Lift only stance frames
+// where the lowest skinned hoof would pass through the courtyard paving.
+local support=[.019,0.,0.,0.,0.,0.,0.,0.,.014,.026,.024,.0045,0.,0.,.0095,.0375,.0415,.037,.019];
+local rider=function(q,put,ease,t,i){
+    local tag=i?"dun":"bay";
+    if(!q.cast[tag]){
+        local b=r.createNativeSteed(tag);
+        if(!b)return;
+        b.b3body=null;b.setVisible(false);
+        ::rpgstage.scn.addObject(b);
+        q.cast[tag]<-b;
+    }
+    local b=q.cast[tag],a=r.lionPortrait(q,i?"second":"first","EP555");
+    if(!a || !b)return;
+    local s=m.unit((t-111.-363.*i)/3980.),u=approach(s);
+    local z=(i ? .968:2.898)+(i?7.381:6.099)*u;
+    local side=i?1.:-1.;
+    local split=ease((z-5.307)/3.562);
+    local x=30.5+side*(.233+(i?1.317:1.595)*split),h=side*.456*Math.sin(split*Math.PI)-.176*split;
+    local roll=s*116.82;
+    roll-=18.*Math.floor(roll/18.);
+    local rest=(q.clock+182.*i)*.03;
+    rest-=60.*Math.floor(rest/60.);
+    local moving=s>.001 && s<.957;
+    local frame=int(roll),lift=moving?support[frame]+(support[frame+1]-support[frame])*(Math.min(17.,roll)-frame):.002;
+    put(b,x,20.001+lift,z,h,q.bank.horse,moving?90.+Math.min(17.,roll):rest);
+    put(a,x,20.420+lift,z,h,q.bank.seat,moving?60.+Math.min(17.,roll):rest);
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    court(p.ground,0.,0.,0.);
+    court(p.town,0.,0.,0.);
+    court(p.arch,30.5,1.997,4.136,1.,Math.PI);
+    court(p.west,24.25,2.02,6.25,.9);
+    court(p.east,36.25,2.02,6.25,.9);
+    court(p.westwall,21.201,1.993,4.136,2.55);
+    court(p.eastwall,39.799,1.993,4.136,2.55);
+    court(p.road,61.,-.019,1.205,1.,Math.PI);
+    local ride=k=="ride",ms=ride?t:hold.ride+t;
+    for(local i=0;i<2;i++)rider(q,put,ease,ms,i);
+    local u=r.lionPortrait(q,"ukita","EP563"),a=q.cast.lion;
+    if(!u)return;
+    local turn=ride ? 0.:ease((t-82.)/726.);
+    r.fordPace(u,turn>.42?"talk":"stand");
+    put(u,30.285,20.004,9.119,-2.952+1.512*turn);
+    if(u["nativeWeapon"])u.nativeWeapon.setVisible(true);
+    r.fordPace(a,"stand");
+    put(a,29.352,20.001,9.718,2.612-.532*turn);
+    if(ride){
+        local u=approach((t-238.)/4162.);
+        q.aim=[30.5,21.46-.114*u,3.922+4.043*u,4.062,-148.,15.];
+    }else q.aim=[29.793,20.986,9.39,1.750,3.,16.];
+    r.roadSpeaker(q);
+};
+r.ridingIn<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent)return;
+    if(k=="dinner"){
+        // Only the accepted dinner route with this milestone is dark.
+        // The original sfxoff still runs at the end of the actual event.
+        if(st.mapid=="M245" && st.mainevent==st.getEvent(7) && ::rpgvar.G454 && st.screenfx.color)
+            st.screenfx.screenEffectOff({sfxbits=1,time=274});
+        return;
+    }
+    r.scoutVisit(st,st.mainevent.evid,d,k,hold,k=="ride");
+};

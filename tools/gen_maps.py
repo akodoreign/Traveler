@@ -7681,7 +7681,7 @@ IJAKO_MET = [flag("G456")]
 
 def duel_pa(name, gid, win, lose, flag_):
     """Shizue's path action: a Duel (one on one, first blood). Losing costs nothing but the duel."""
-    return [say("Shizue", "%s. I challenge you. First blood." % name.split()[-1]),
+    return [sayd("Shizue", "%s. I challenge you. First blood." % name.split()[-1], "determined"),
             dict(battle("M001", gid), losefunc=1), setf(flag_),
             if_([WON], win, lose)]
 
@@ -7769,7 +7769,7 @@ def chapel():
 RYUZOJI = [say("Ryuzoji", "Ask me anything, cousin. I'm - fine. It's nothing. A scratch from the practice yard."),
            narrate("He keeps his left arm very still. Under the sleeve, a fresh bandage.")] + \
     clue(5, "Ryuzoji hides an arm wound. He should have been on the raid, and wasn't.")
-OZAKI_WIN = [say("Ozaki", "A war makes heirs, cousin. Peace makes clerks."), say("Shizue", "Then I'll be a clerk."),
+OZAKI_WIN = [say("Ozaki", "A war makes heirs, cousin. Peace makes clerks."), sayd("Shizue", "Then I'll be a clerk.", "determined"),
              narrate("In Ozaki's room: a looted statue of Isawa, from the broken shrine.")] + \
     clue(4, "Ozaki's looted statue. He ordered the shrine smashed.")
 OZAKI_DINNER = DARK + [narrate("Dinner. Ozaki's room stands empty, and the screen slides easily."),
@@ -23858,6 +23858,8 @@ def register(specs, events):
     import mask_rite, ox_watch
     mask_rite.stage(mp)
     ox_watch.stage(mp)
+    import second_report
+    second_report.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

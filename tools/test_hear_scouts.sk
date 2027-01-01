@@ -1,0 +1,55 @@
+// Shared native visit with test_second_report.py --indoor. Observe the
+// restored room before the bot leaves for another destination.
+local r=::Rokugan,st=::rpgstage;
+local tag=::arguments.find(@(a)a.startsWith("-rtscouts_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+if(st.mapid=="M903"){
+    local mute=tag.endsWith("_hallmute"),cut=tag.endsWith("_hallcut");
+    // Runtime effects mixer only. Do not change persistent or system settings.
+    local level=::soundmanager.sevol;
+    if(mute)::soundmanager.setSEVolume(0.);
+    printf("[THRESHOLD-START] T%S L%.3f M%d\n",team(),level,int(mute));
+    newthread().start(@(){
+        local marks={wake=[421,1063],steps=[315,990,1713]},seen={},old=null;
+        for(local i=0;i<14320;i++){
+            sleep(16);
+            if(old && !old.owner){
+                local live=0;
+                foreach(k,a in old.cast)if(a && a.visible)live++;
+                if(mute)::soundmanager.setSEVolume(level);
+                printf("[THRESHOLD-EXIT] V%d H%d P%d T%S L%.3f\n",live,
+                    int(!!old["hooves"] || old.lastHoof!=0.),int(!!old.party),team(),::soundmanager.sevol);
+                return;
+            }
+            local s=::rpgstage;
+            if(!s || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || q.dir["slot"]!="hearScouts" || !q.owner || !marks[q.key])continue;
+            old=q;
+            foreach(at in marks[q.key]){
+                local name=q.key..at;
+                if(seen[name] || q.ms<at)continue;
+                seen[name]<-true;
+                local p=s.player3d.pos,lion=q.cast.shizue,j=q.cast["ijako"];
+                local h=q["hooves"];
+                printf("[THRESHOLD] %S %S D%d G%d%d%d X%.3f Z%.3f T%S J%d F%d B%d R%S %.4f %.4f %.4f A%.4f M%d\n",
+                    name,s.mapid,q.owner.evid,int(::rpgvar.G453),int(!!::rpgvar.G454),int(!!::rpgvar.G456),
+                    p.x,p.z,team(),int(!!j && j.visible),int(!!q.cast.haruki.visible),
+                    int(!s.player3d.visible && lion.visible),lion.nativeKey,lion.pos.x,lion.pos.y,lion.pos.z,
+                    h?h.untilBeat:0.,int(!!::isNoSound() || ::soundmanager.sevol<=0.));
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_hall_"..name..".raw");
+                if(cut && name=="wake421"){
+                    r.forestRoad("end");
+                    printf("[THRESHOLD-CUT] H%d O%d V%d\n",int(!!q["hooves"]),int(!!q.owner),int(!!s.player3d.visible));
+                }
+                break;
+            }
+        }
+        if(mute)::soundmanager.setSEVolume(level);
+    });
+}else{
+    local p=st.player3d.pos,v=::rpgvar;
+    printf("[THRESHOLD-END] %S G%d%d%d X%.3f Z%.3f T%S B%d L%.3f\n",
+        st.mapid,int(v.G453),int(!!v.G454),int(!!v.G456),p.x,p.z,team(),
+        int(st.player3d.visible && (!st.rtForestRoad || !st.rtForestRoad.owner)),::soundmanager.sevol);
+}
