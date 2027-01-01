@@ -101,6 +101,22 @@ class ArchiveMonk(unittest.TestCase):
         with patch.dict(gm.DOOR_EV), patch.object(gm, "fill"):
             gm.doji_stacks(m, ev)
         self.assertEqual(ev.ev["#11#"]["page"][2:], self.witness["page"][2:])
+        self.assertFalse(any(c["cmd"] == "cmd_camwork" for row in gm.CENSOR[0][1][1]["cmdblocks"] for c in row))
+        for room in (ev.ev, self.archive):
+            choice = room["#11#"]["page"][0]["cmdblock"][1]
+            charm, falcon, leave = choice["cmdblocks"]
+            self.assertFalse(leave)
+            for branch in (charm, falcon):
+                pan, speech, slide, hold, opened = branch[-5:]
+                self.assertEqual(slide, gm.script("::Rokugan.openNinthShelf();"))
+                self.assertEqual((pan["cmd"], pan["type"], pan["target"], pan["restore"]),
+                                 ("cmd_camwork", 1, 13, 2))
+                self.assertTrue(pan["wait"] and pan["fade"] > 0)
+                self.assertEqual(speech["cmd"], "cmd_showmsg")
+                self.assertEqual(hold["cmd"], "cmd_wait")
+                self.assertEqual(opened, gm.setf("G418"))
+                self.assertEqual(room["#13#"]["pos"][:2], room["#12#"]["pos"][:2])
+                self.assertEqual(room["#13#"]["pos"][2]+1, room["#12#"]["pos"][2])
 
 
 def native(case, check):
@@ -113,8 +129,13 @@ def native(case, check):
             probe = Path(td) / "state.sk"
             probe.write_text('printf("[ARCHIVE] %S %d %d\\n", ::rpgstage.mapid, '
                              '::rpgvar["G418"] ? 1 : 0, ::rpgvar["G419"] ? 1 : 0); flushStdOut();', encoding="utf8")
-            steps = ["wait 3500", "talkto 14 30", "wait 1200", "shot " + shot, "wait 20900",
-                     "evalf " + str(probe)]
+            shelf = Path(td) / "shelf.sk"
+            shelf.write_text('local st=::rpgstage; printf("[PANEL] %.2f %d\\n", '
+                             'st.rtMisfiled.ninth.pos.x, st.camwork.target); flushStdOut();', encoding="utf8")
+            steps = ["wait 3500", "talkto 14 30", "wait 1200", "shot " + shot,
+                     "wait 5500", "shot " + name + "_aisle", "wait 4500",
+                     "shot " + name + "_shelf", "evalf " + str(shelf), "wait 12000",
+                     "evalf " + str(shelf), "evalf " + str(probe)]
             flags = "G403,G417" + (",G418" if case == "return" else "")
             _, late = playbot.launch(name, "M508", 12, 30, steps, lead="P101", lv="41", vars_=flags,
                                      hidden=True, quiet=True, fast=False, choice=answer,
@@ -125,6 +146,10 @@ def native(case, check):
     assert "BOT finished" in log and (out / (shot + ".png")).is_file()
     assert not re.search(r"BOT evalf .* threw |AN ERROR|BOT STUCK|Exception in thread|BOT threw |\[RT\] voice:", log)
     assert "[ARCHIVE] M508 %d 0" % int(case != "leave") in log
+    panel = re.findall(r"\[PANEL\] (\d+\.\d+) (\d+)", log)
+    assert len(panel) == 2 and panel[-1] == ("4.75" if case == "leave" else "6.68", "0"), panel
+    if case == "falcon":
+        assert panel[0] == ("4.75", "13"), panel
     for event in ("SAY", "END", "CUT"):
         heard = [k for k in re.findall("HEAR " + event + r" (-?\d+)", log) if k in ORDER + [CHARM, FALCON]]
         assert heard == ([] if event == "CUT" else expected), (case, event, heard)

@@ -39,8 +39,8 @@ newthread().start(@(){
             local u=m.joint(a,"handN"),w=m.joint(c,"handN");
             printf("[CARRY] %S %.2f O%d A%d I%d G%d %S %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
               name,b.ms,int(!!bound),shown(b),count(),int(!!v["G"..(g+2)]),a.nativeKey,c.nativeKey,
-              x.x-y.x,x.y-y.y,x.z-y.z,x.x,x.y-b.dir.floor,x.z,
-              u.x-29.587,u.y-b.dir.floor,u.z-14.,30.413-w.x,w.y-b.dir.floor,14.-w.z);
+              x.x-y.x,x.y-y.y,x.z-y.z,x.x,x.y,x.z,
+              u.x-29.587,u.y-b.dir.floor,u.z-b.dir.z,30.413-w.x,w.y-b.dir.floor,b.dir.z-w.z);
             r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
             if(name=="take516" && (tag.endsWith("_cut") || tag.endsWith("_towncut")))r.forestRoad("end");
             break;

@@ -23,11 +23,9 @@ local site=function(st){
     local p=st.rtIslandSite;
     if(p)return p;
     local mid=int(st.mapid.slice(1)),n=mid>=750?mid-750+23:mid-630,plinth=!!stands[st.mapid];
+    // On the three voxel islands the floor is y=2. floorAt returns the
+    // player sphere centre (+0.4); only the live player gets seatFieldRig.
     local y=floors[st.mapid];
-    if(!st.rtEnvironmentKit){
-        local floor=r.floorAt(st.player3d,44.5,23.5,4.,-5.);
-        if(floor!=null)y=floor;
-    }
     p={id=mid<750?(mid==642?81:80):(mid<755?81:78),y=y,take="G"..(1508+3*n),found="G"..(1509+3*n),
        k="island_i"..(537+n),on=false,plinth=plinth,props=null,west=!!westWall[st.mapid]};
     st.rtIslandSite=p;

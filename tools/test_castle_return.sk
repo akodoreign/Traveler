@@ -1,0 +1,56 @@
+// Observe a real Check, both held palms, the cloth and the physical item.
+// The bot supplies old-save flags and inventory, never this observer.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtcastle_")).slice(3);
+local courts={
+    M500=[99,0],M503=[102,1],M537=[84,2],M502=[96,3],
+    M505=[81,4],M508=[104,5],M548=[80,6],M507=[96,7],
+    M510=[81,8],M513=[106,9],M559=[80,10],M512=[95,11],
+    M515=[81,12],M518=[99,13],M570=[80,14],M517=[91,15],
+    M520=[87,16],M523=[103,17],M581=[84,18],M522=[95,19],
+    M525=[81,20],M528=[101,21],M592=[80,22],M527=[91,23],
+    M530=[81,24],M533=[99,25],M603=[81,26],M532=[91,27],
+    M623=[81,28],M626=[99,29],M614=[80,30],M625=[91,31]
+};
+local site=courts[s.mapid],n=site[1],id=site[0];
+local e=s.getEvent(id),g=6*int(n/4)+3*(n%2)+(n%4<2?1400:1460);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local count=@()::rpgstat.countItems("I"..(505+n),false);
+local shown=function(q){
+    local k=0;
+    if(q)foreach(group in [q.cast,q.props])foreach(a,b in group)if(b.visible)k++;
+    return k;
+};
+local at=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local q=s.rtForestRoad,empty=!s.mainevent && s.player3d.visible && (!q || !q.owner && !q.party);
+printf("[PARCEL] %S D%d P%d E%d A%d V%d H%d I%d Z%d G%d%d%d C%S\n",s.mapid,at,
+      e && e.page?e.pagelist.indexOf(e.page):-1,int(!!e && !!e.rp3d && e.rp3d.visible),
+      shown(q),int(!!empty),::rpgstat.countItems("I001",false),count(),int(::rpgstat.money),
+      int(!!v["G"..g]),int(!!v["G"..(g+1)]),int(!!v["G"..(g+2)]),team());
+if(r["castleWatch"]==s)return;
+r.castleWatch<-s;
+newthread().start(@(){
+    local seen={};
+    while(s==::rpgstage){
+        sleep(17);
+        local b=s.rtForestRoad;
+        if(!b || !b.owner || !b.dir["castleHandback"])continue;
+        foreach(t in b.key=="offer"?[561,1246,1782]:[516,1178,1522,2267,3018]){
+            local name=b.key..t;
+            if(seen[name] || b.ms<t)continue;
+            seen[name]<-true;
+            local bound=b.owner==e && s.mainevent==e && !s.player3d.visible && (!e.rp3d || !e.rp3d.visible);
+            local a=b.cast.lead,c=b.cast.giver;
+            local x=b.props.item.gmat.getTranslation(Vector3D());
+            local y=b.props.cloth.gmat.getTranslation(Vector3D());
+            local u=m.joint(a,"handN"),w=m.joint(c,"handN");
+            printf("[CARRY] %S %.2f O%d A%d I%d G%d %S %S %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+              name,b.ms,int(!!bound),shown(b),count(),int(!!v["G"..(g+2)]),a.nativeKey,c.nativeKey,
+              x.x-y.x,x.y-y.y,x.z-y.z,x.x,x.y,x.z,
+              u.x-b.dir.x+.413,u.y-b.dir.floor,u.z-b.dir.z,b.dir.x+.413-w.x,w.y-b.dir.floor,b.dir.z-w.z);
+            r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+            if(name=="take516" && tag.endsWith("_cut"))r.forestRoad("end");
+            break;
+        }
+    }
+});

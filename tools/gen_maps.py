@@ -7207,6 +7207,20 @@ def doji_suite(m, ev):
         reqs=inquiry)
 
 
+def frame_shelf_nine(opening, shelf):
+    # Focus on the Check event, which exists even while the passage is locked.
+    # Both routes keep the original speech and only then commit G418.
+    charm, falcon, leave = opening[1]["cmdblocks"]
+    assert not leave and charm[-1] == falcon[-1] == setf("G418")
+    for route in (charm, falcon):
+        assert not any(c["cmd"] == "cmd_camwork" for c in route)
+        route.insert(-2, dict(cmd="cmd_camwork", type=1, target=shelf, viewport=3.85,
+                              pos=[0., .29, 0.], hpb=[0., 36., 0.],
+                              fade=820, easing=2, wait=True, restore=2))
+        route.insert(-1, script("::Rokugan.openNinthShelf();"))
+        route.insert(-1, dict(cmd="cmd_wait", time=1570))
+
+
 def doji_stacks(m, ev):
     """3F, the public stacks: shelf runs down the west aisle, the censor-monk, the box filed under the wrong year, and
     the shelf on no catalogue - the way down (after the monk, G418)."""
@@ -7215,12 +7229,14 @@ def doji_stacks(m, ev):
         for z in range(12, 50):
             if z % 7 != 6:
                 fill(m, x, y, z, 1, 4, 1, DARKWOOD)
-    ev.talk(10, 26, SC["censormonk"], CENSOR + CENSOR_VISITS, d=3)
+    censor = copy.deepcopy(CENSOR)
+    ev.talk(10, 26, SC["censormonk"], censor + CENSOR_VISITS, d=3)
     DOOR_EV[(m.mid, "stacks")] = n = ev.portal(5, 50, "M232", 1, d=0)      # the shelf on no catalogue (d=0: arrive in the room - the Crane squirrel stepped out and fell back down the stair)
     ev.ev["#%d#" % n]["reqs0"] = [flag("G418")]
-    ev.talk(5, 49, "CE000", [(None, [narrate("A shelf at the end of the aisle that is on no catalogue. A draught "
-                                             "behind it.")]),
-                             ([flag("G418")], [])], trigger=1)
+    shelf = ev.talk(5, 49, "CE000", [(None, [narrate(
+        "A shelf at the end of the aisle that is on no catalogue. A draught behind it.")]),
+        ([flag("G418")], [])], trigger=1)
+    frame_shelf_nine(censor[0][1], shelf)
     ev.chest(10, 14, "I131", 2)
     grant, receipt = got("I280", "Old Paper", 3)
     papers = [

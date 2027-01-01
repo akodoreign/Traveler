@@ -1,0 +1,121 @@
+// Castle odd jobs. The adjacent CE000 partner remains the noninteractive
+// placeholder. Only its matching visible stand and item are drawn here.
+local r=::Rokugan,m=r.roadMotion;
+// Check id, item suffix, acceptance flag suffix, x, floor y, z
+local sites={
+    M540=[81,505,1400,28.,2.0186,11.],
+    M542=[83,506,1403,28.,2.0186,11.],
+    M536=[85,507,1460,28.,2.0186,11.],
+    M504=[114,508,1463,22.,5.019,12.],
+    M551=[81,509,1406,28.,2.0186,11.],
+    M553=[81,510,1409,28.,2.0186,11.],
+    M547=[81,511,1466,28.,2.0186,11.],
+    M509=[109,512,1469,22.,5.019,12.],
+    M562=[81,513,1412,28.,2.0186,11.],
+    M564=[81,514,1415,28.,2.0186,11.],
+    M558=[83,515,1472,28.,2.0186,11.],
+    M514=[106,516,1475,22.,5.019,12.],
+    M573=[83,517,1418,28.,2.0186,11.],
+    M575=[82,518,1421,30.,2.0186,11.],
+    M569=[81,519,1478,28.,2.0186,11.],
+    M519=[107,520,1481,22.,5.019,12.],
+    M584=[86,521,1424,28.,2.,10.],
+    M586=[94,522,1427,28.,2.,12.5],
+    M580=[85,523,1484,28.,2.,11.],
+    M524=[104,524,1487,22.,5.,12.],
+    M595=[82,525,1430,30.,2.0186,11.],
+    M597=[81,526,1433,28.,2.0186,11.],
+    M591=[81,527,1490,28.,2.0186,11.],
+    M529=[106,528,1493,22.,5.019,12.],
+    M606=[81,529,1436,28.,2.,11.],
+    M608=[81,530,1439,28.,2.,11.],
+    M602=[81,531,1496,28.,2.,11.],
+    M534=[100,532,1499,22.,5.,12.],
+    M617=[81,533,1442,28.,2.,11.],
+    M619=[82,534,1445,30.,2.,11.],
+    M613=[81,535,1502,28.,2.,11.],
+    M627=[100,536,1505,22.,5.,12.]
+};
+local holds={reach=3763.,lift=2290.};
+local bases=["island_stand","castle_step","castle_supply","island_stand"];
+local visible=function(a,want){if(a && a.visible!=want)a.setVisible(want);};
+local prop=function(a,x,y,z){
+    m.prop(a,x,y,z,0.,0.);
+    a.updateMatrix();a.matdirty=true;
+};
+local add=function(st,key){
+    local a=SK3DObject("/resource/native_environment/"..key..".pm");
+    a.scale(.03125);a.setVisible(false);
+    st.scn.addObject(a);return a;
+};
+local active=@(p)::rpgvar[p.take] && !::rpgvar[p.found];
+local site=function(st){
+    if(st.rtCastleSite)return st.rtCastleSite;
+    local a=sites[st.mapid];
+    local p={id=a[0],item=a[1],x=a[3],y=a[4],z=a[5],take="G"..a[2],found="G"..(a[2]+1),
+             k="castle_i"..a[1],on=false,props=null,base=bases[(a[1]-505)%4]};
+    st.rtCastleSite=p;
+    return p;
+};
+local parcel=function(p,u){
+    local x=p.x,z=p.z-.366-.113*u,y=p.y+.472+.118*u;
+    prop(p.props.cloth,x,y,z);
+    prop(p.props.find,x,y,z);
+};
+local field=function(st,p){
+    if(st.rtEnvironmentKit && st.rtEnvironmentKit.storyPlacements){
+        // An older placement may already contain an item. Do not
+        // duplicate it underneath the working stand and the loose item.
+        foreach(row in st.rtEnvironmentKit.storyPlacements)
+            if(row[1] && row[1][0].lvar==p.take)visible(row[0],false);
+    }
+    if(st.rtForestRoad && st.rtForestRoad.owner && st.rtForestRoad.dir["islandPickup"])return;
+    if(!active(p)){
+        if(p.props && p.on)foreach(k,b in p.props)visible(b,false);
+        p.on=false;
+        return;
+    }
+    if(!p.props)p.props={find=add(st,p.k),cloth=add(st,"island_cloth"),
+                        base=add(st,p.base)};
+    if(!p.on || !p.props.find.visible){
+        prop(p.props.base,p.x,p.y,p.z);parcel(p,0.);p.on=true;
+    }
+};
+local direct=function(q,put,ease){
+    local d=q.dir,p=d.site,i=d.index;
+    local reach=q.key=="reach";
+    local f=reach?115.*m.unit((q.ms-128.)/3506.):115.+72.*m.unit(q.ms/2171.);
+    local u=ease((f-116.)/39.),down=ease((f-12.)/75.);
+    put(q.cast.lead,p.x,p.y-(i==0?.0015:0.),p.z-.822-(i==6?.116:0.),0.,q.bank.lift,188.*i+f);
+    prop(p.props.base,p.x,p.y,p.z);parcel(p,u);
+    // Keep the lens on the open side of the two Bayushi hedges.
+    local deep=p.item==521 || p.item==522;
+    if(reach)q.aim=[p.x,p.y+.811-.25*down,p.z-.538,
+                    (deep?1.34:1.55)-.53*down,p.x==30.?-109.:102.,deep?19.:30.];
+    else q.aim=[p.x,p.y+.51+.12*u,p.z-.368-.113*u,.678,deep?-121.:-139.,deep?43.:52.];
+};
+
+r.castleFind<-function(k){
+    local st=::rpgstage;
+    if(!st || !(st.mapid in sites) || !st.player3d || !st.mainevent || st.battle)return;
+    local p=site(st);
+    if(k!="reach"){
+        local q=st.rtForestRoad;
+        if(q && q.dir["islandPickup"])r.islandRoad(st,p.id,q.dir,k,holds,false);
+        return;
+    }
+    local lead=::rpgstat.members.find(@(a)a);
+    if(!lead || !active(p))return;
+    local i=int(lead.dataid.slice(1))-100;
+    if(i<0 || i>=8)return;
+    field(st,p);
+    local d={slot="castleFind"..lead.dataid,site=p,islandPickup=true,index=i,
+        roles={lead=lead.dataid},motion={lift="native_environment/island_lift"},cover=[],direct=direct};
+    r.islandRoad(st,p.id,d,k,holds,true);
+};
+::RPGStage.rtCastleSite<-null;
+::RPGStage.beforeCastleFind<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeCastleFind(dt);
+    if(mapid in sites && scn && player3d && !this["battle"])field(this,site(this));
+};

@@ -92,6 +92,12 @@ class IslandDelivery(unittest.TestCase):
             else:self.assertLess(abs(points[:,1].min()),.0002,name)
             self.assertTrue(np.all(np.max(abs(points[:,::2]),axis=0)<half),name)
 
+    def test_ground(self):
+        for n in range(len(scene.JOBS)):
+            mid=scene.site(n)[0]
+            target=surface(mid)
+            np.testing.assert_allclose(supporting_heights(mid,target),target[1],atol=.00063,err_msg=mid)
+
     def test_fitted_bank(self):
         # Runtime hand joints precede the model's separate X/Z width pass.
         for i in range(len(art.ROLES)):
@@ -110,7 +116,7 @@ class IslandDelivery(unittest.TestCase):
             weights=body.weights()
             for k in "NF":
                 sel=weights[:,[n=="hand"+k or n.startswith(art.FINGERS) and n[-2]==k for n in body.bones]].sum(axis=1)>.55
-                for f in ((0,16,30,43,52) if i<8 else (43,63,78,94,119)):
+                for f in (range(55) if i<8 else range(43,art.N)):
                     v=h.skin(body.points[sel],weights[sel],body.bones,h.frame(art.BANK,i*art.N+f),art.WIDTH[i])
                     x,y,z=(v*art.SCALE[i]+art.Y*art.LIFT[i]).T
                     hx,hy,_=art.parcel(f)
@@ -164,6 +170,40 @@ def launch(tag,case):
     assert not late
 
 
+def supporting_heights(mid,centre):
+    # Cast a vertical ray through each actor's footprint on the installed
+    # visible surface. A collision sweep also intersects people and props.
+    x,y,z=centre
+    floor=float(round(y))
+    name=h.table("native_environment/index.json").get(mid,{}).get("terrain")
+    if not name:
+        # M750..752 retain their original voxel floor.
+        assert mid in ("M750","M751","M752")
+        return np.array([floor])
+    mesh=h.mesh("native_environment/"+name)[0]
+    a,b,c=mesh.points[np.concatenate(mesh.faces).astype(int)].transpose(1,0,2)
+    u,v=b-a,c-a
+    det=u[:,0]*v[:,2]-v[:,0]*u[:,2]
+    flat=abs(det)>1e-6
+    det[~flat]=1
+    tops=[]
+    for off in (-.505,-.413,-.3,.3,.413,.505):
+        for dz in (-.125,.125):
+            dx=x+off-a[:,0]
+            depth=z+dz-a[:,2]
+            s=(dx*v[:,2]-depth*v[:,0])/det
+            t=(depth*u[:,0]-dx*u[:,2])/det
+            heights=a[:,1]+s*u[:,1]+t*v[:,1]
+            hit=flat&(s>=-.0001)&(t>=-.0001)&(s+t<=1.0001)&(abs(heights-floor)<.55)
+            tops.append(max(heights[hit],default=floor))
+    return np.array(tops)
+
+
+def surface(mid):
+    heights={"M630":2.01465,"M753":2.07031,"M754":2.01855,"M757":2.00977,"M760":2.05014}
+    return [30.,heights.get(mid,2.),13. if mid=="M760" else 14.]
+
+
 def verify(tag,case):
     folder=OUT/tag
     t=(folder/"log.txt").read_text(errors="replace")
@@ -209,7 +249,7 @@ def verify(tag,case):
         f=43.*np.clip((float(ms)-114.)/1610.,0,1) if name.startswith("offer") else 43.+76.*np.clip((float(ms)-346.)/2440.,0,1)
         delta,where,u,w=np.array(coords,float).reshape(4,3)
         np.testing.assert_allclose(delta,0.,atol=.00004)
-        np.testing.assert_allclose(where,art.parcel(f)+[30.,0.,14.],atol=.00008)
+        np.testing.assert_allclose(where,art.parcel(f)+surface(mid),atol=.00008)
         for i,got in ((index,u),(to,w)):
             # joint() reports the raw anchor before skin width is applied.
             np.testing.assert_allclose(got*[art.WIDTH[i],1.,art.WIDTH[i]],art.wrist(i,f,-1)[0],atol=.00132,err_msg=name)

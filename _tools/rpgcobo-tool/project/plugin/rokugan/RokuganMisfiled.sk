@@ -18,6 +18,9 @@ local init=function(st){
         reader=null,paper=[],focus=null};
     local add=@(k)st.rtEnvironmentKit.add("year_"..k,X,Y,Z,.03125,0.);
     add("rack");
+    q.ninth<-st.rtEnvironmentKit.add("shelf_nine",4.75,5.,27.62,.03125,0.);
+    q.sliding<-null;
+    q.travel<-0.;
     q.box<-add("box");
     q.felt<-add("ink");
     for(local j=0;j<3;++j)q.paper.append(add("sheet"));
@@ -68,7 +71,16 @@ local lens=function(st,q,x,y,z,v,p,h){
     else lens(st,q,6.94,5.93,Z,1.87,34.,-24.);
 };
 local curve=@(t).5-.5*Math.cos(Math.PI*m.unit(t));
+::Rokugan.openNinthShelf <- function(){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M508" || !st.mainevent || !st.rtEnvironmentKit)return;
+    local q=st.rtMisfiled || init(st);
+    q.sliding=st.mainevent;q.travel=0.;
+};
 local frame=function(st,q){
+    if(q.sliding && q.sliding!=st.mainevent)q.sliding=null;
+    local open=::rpgvar["G418"]?1.:(q.sliding?curve(q.travel/1230.):0.);
+    q.ninth.pos(4.75+1.93*open,5.,27.62);
     local t=q.ms,sort=q.key=="sort",c=q.reader;
     local done=::rpgvar["G1679"];
     local draw=sort?curve((t-122.)/496.):(done?1.:0.);
@@ -126,5 +138,6 @@ local frame=function(st,q){
             camwork.toloc(a[0],a[1],a[2]);
         }
     }
+    if(q.sliding)q.travel+=Math.min(120.,dt);
     frame(this,q);
 };

@@ -3,9 +3,12 @@
 local r=::Rokugan,m=r.roadMotion;
 local kinds={EP340=8,EP486=9,EP379=10};
 local lift=[-.0016,.00038,.00038,.00038,0.,.00038,0.,.00024,.00527,.00514,.00536];
+// Visible turf and path tops at the two foot marks. The walking
+// sphere used by floorAt is centred .40 above the underlying blocks.
+local floors={M630=2.01465,M753=2.07031,M754=2.01855,M757=2.00977,M760=2.05014};
 local holds={offer=1894.,take=3185.};
 local place=function(q,put,b,x,y,h,role,f){
-    put(b,x,y+lift[role]-(b["fieldSupport"]||0.),14.,h);
+    put(b,x,y+lift[role]-(b["fieldSupport"]||0.),q.dir.z,h);
     b.setDir(h);b.updateMatrix();b.matdirty=true;
     b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
     m.pose(b,q.bank.pass,120.*role+f);
@@ -18,15 +21,15 @@ local direct=function(q,put,ease){
     place(q,put,q.cast.lead,29.587,y,Math.HPI,d.index,f);
     place(q,put,q.cast.giver,30.413,y,-Math.HPI,d.giver,f);
     foreach(k,b in q.props){
-        m.prop(b,x,v,14.,0.,0.);
+        m.prop(b,x,v,d.z,0.,0.);
         b.updateMatrix();b.matdirty=true;
     }
     // See the item and both pairs of hands while the traveler releases it.
     // Widen again with the local's nod, before leaving the scene.
-    local view=offering?[30.,y+.99,14.,1.686,-9.,13.]:
-                  [x,v+.025,14.,d.tiny?.461:.643,5.,52.];
+    local view=offering?[30.,y+.99,d.z,1.686,-9.,13.]:
+                  [x,v+.025,d.z,d.tiny?.461:.643,5.,52.];
     if(!offering && t>1615.){
-        view=[30.226,y+1.043,14.,1.143,24.,14.];
+        view=[30.226,y+1.043,d.z,1.143,24.,14.];
         if(!q["inspecting"]){
             q.inspecting<-true;
             local st=::rpgstage,p=st.player3d.pos;
@@ -52,9 +55,9 @@ r.islandReturn<-function(k){
     local model=st.mainevent.data.mdlid;
     if(!(model in kinds))return;
     local i=int(pc.dataid.slice(1))-100,j=kinds[model];
-    local floor=r.floorAt(st.player3d,29.587,14.,3.,-3.);
+    // One pace towards the visitor on the sloping M760 path.
     local d={slot="islandReturn"..pc.dataid,islandHandback=true,index=i,giver=j,
-        tiny=n==32,floor=floor??2.,roles={lead=pc.dataid,giver=model},
+        tiny=n==32,floor=floors[st.mapid]??2.,z=mid==760?13.:14.,roles={lead=pc.dataid,giver=model},
         motion={pass="native_environment/island_return"},cover=[id],direct=direct,
         prefix="island_",props=["item","cloth"],mesh=@(a)a=="cloth"?a:"i"..(537+n),
         releaseCourt=function(q){q.inspecting<-false;}};

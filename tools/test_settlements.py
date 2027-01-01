@@ -290,6 +290,50 @@ class SettlementExpansionTests(unittest.TestCase):
                                         for dx in range(-2, 3) for dz in range(-2, 3)),
                                     (mid, key, "unreachable portal"))
 
+    def test_phoenix_trial_shares_sign_without_shifting_the_seal(self):
+        import castle_find
+        import kuzushi_seal
+
+        mid = "M573"
+        current = self.maps[mid]
+        events = gm.make(mid)[1].ev
+        sign = events["#9#"]["page"]
+        self.assertEqual(len(sign), 4)
+        self.assertEqual([p["reqs"] for p in sign[2:]],
+                         [p["reqs"] for p in current["event"]["#9#"]["page"][2:]])
+        self.assertIn(gm.setf("G1722"), sign[2]["cmdblock"])
+        self.assertEqual(events["#10#"]["mdlid"], "EP387")
+        kuzushi_seal.retain(mid, events, current)
+        castle_find.stage({mid: {"event": events}})
+        for key in ("#9#", "#82#", "#83#"):
+            self.assertEqual(events[key]["page"], current["event"][key]["page"])
+
+    def test_castle_errands_align_on_ground_and_compass(self):
+        import castle_find
+        import castle_return
+
+        folder = Path(gm.PROJ) / "plugin" / "rokugan"
+        compass = (folder / "RokuganMarkerData.sk").read_text(encoding="utf8").splitlines()
+        floating = (folder / "RokuganQuestData.sk").read_text(encoding="utf8").splitlines()
+        people = gm.quest_marker_records(self.maps)
+        items = gm.quest_item_records(self.maps)
+        for i, (mid, number, _) in enumerate(castle_return.SITES):
+            dest = f"M{castle_find.MAPS[i]}"
+            with self.subTest(job=205+i):
+                giver = self.maps[mid]["event"][f"#{number}#"]
+                find = self.maps[dest]["event"][f"#{castle_find.PICK[i]}#"]
+                route = []
+                for place, spot, records in ((mid, giver, people), (dest, find, items)):
+                    x, _, z, _ = spot["pos"]
+                    route.extend([place, x / 2, z / 2])
+                    self.assertIn(f"\t{place} = {json.dumps(records[place])}", [s.rstrip(",") for s in floating])
+                    if place in {*castle_find.MOVED, "M603"}:
+                        other = self.maps[place]["event"]["#8#"]
+                        self.assertGreaterEqual(abs(x - other["pos"][0]), 4)
+                        self.assertEqual(other["pos"][:3], [56, 4, 22])
+                row, = [r for r in compass if r.startswith(f"\t[{205+i}] = ")]
+                self.assertEqual(json.loads(row.split(" = ")[1].rstrip(",")), route)
+
     def test_island_errands_survive_rebuild_and_item_migration(self):
         from copy import deepcopy
         import island_find

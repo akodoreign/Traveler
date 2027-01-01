@@ -139,6 +139,8 @@ import sanae_recall
 import port_boarding
 import island_find
 import island_return
+import castle_find
+import castle_return
 import garden_toast
 import goroso_hall
 import white_squid_port
@@ -414,6 +416,8 @@ def apply(maps, gvars):
     port_boarding.stage(maps)
     island_find.stage(maps)
     island_return.stage(maps)
+    castle_find.stage(maps)
+    castle_return.stage(maps)
     garden_toast.stage(maps,gvars)
     goroso_hall.stage(maps)
     white_squid_port.stage(maps)

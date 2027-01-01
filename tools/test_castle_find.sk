@@ -1,0 +1,59 @@
+// Observe the existing near Check. Never place a prop or award a Key Item.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtfort_") || a.startsWith("-rtcastle_")).slice(3);
+local p=s.rtCastleSite;
+if(!p)return;
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local count=@()::rpgstat.countItems("I"..p.item,false);
+local props=function(){
+    local n=0;
+    if(p.props)foreach(k,b in p.props)if(b.visible)n++;
+    return n;
+};
+local baked=function(){
+    if(s.rtEnvironmentKit)foreach(row in s.rtEnvironmentKit.storyPlacements)
+        if(row[1] && row[1][0].lvar==p.take && row[0].visible)return true;
+    return false;
+};
+if(r["oddJob"]!=s){
+    r.oddJob<-s;
+    newthread().start(@(){
+        local seen={},last=null;
+        while(s==::rpgstage){
+            sleep(15);
+            if(last && !last.owner){
+                printf("[FIND-OUT] A%d H%d P%d\n",int(!!last.cast.lead.visible),
+                       int(!!s.player3d.visible),int(!!last.party));
+                last=null;
+            }
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || !q.dir["islandPickup"])continue;
+            last=q;
+            foreach(t in q.key=="reach"?[574,1812,2688,3673]:[486,1114,1717,2077]){
+                local name=q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local a=q.cast.lead,g=q.props.find.pos,b=q.props.cloth.pos;
+                local own=q.owner==s.mainevent && q.owner==s.getEvent(p.id) && !s.player3d.visible &&
+                    !s.screenfx.color && !r.autosaveFree(s) && props()==3 && !baked() &&
+                    a.visible && !a.b3body && (!a.nativeWeapon || !a.nativeWeapon.visible) &&
+                    b.x==g.x && b.y==g.y && b.z==g.z;
+                local n=r.roadMotion.joint(a,"handN"),f=r.roadMotion.joint(a,"handF");
+                printf("[FIND] %S O%d C%S I%d F%d T%S\n",name,int(!!own),q.dir.roles.lead,
+                       count(),int(!!v[p.found]),team());
+                printf("[FIND-GRIP] %S %.3f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                       name,a.animlayers.layers[0].frametime,g.x,g.y,g.z,n.x,n.y,n.z,f.x,f.y,f.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if((tag.endsWith("_cut")) && name=="lift486")
+                    r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,d=s.searchdst,pos=s.player3d.pos;
+local ok=!s.mainevent && !s.screenfx.color && s.player3d.visible && (!q || (!q.owner && !q.party));
+printf("[FIND-SITE] %S D%d V%d B%d C%d I%d G%d%d P%.3f,%.3f T%S\n",s.mapid,
+       d && d["event"]?d.event.evid:-1,props(),int(!!baked()),int(!!ok),count(),
+       int(!!v[p.take]),int(!!v[p.found]),pos.x,pos.z,team());
+flushStdOut();

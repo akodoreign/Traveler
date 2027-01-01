@@ -57,6 +57,17 @@ def place(mid, ev, gm):
         pages = [(None, [gm.narrate(p["label"] + ".")]),
                  (open_ + [gm.flag(p["flag"], False)], first),
                  (open_ + [gm.flag(p["flag"])], again)]
+        if mid == "M573" and p["id"] == "consumer":
+            # The inquest examines the existing archive sign. A second Check
+            # would displace the Phoenix seal and the subsequent doors by one ID.
+            sign = ev.ev["#9#"]
+            if (sign.get("mdlid") != "CE000" or sign["pos"] != ev.pos(p["x"], p["z"])
+                    or len(sign["page"]) != 2 or sign["page"][1]["reqs"] != [gm.flag("G671")]):
+                raise ValueError("M573 sealed shelf does not match the archive sign")
+            shelf = gm.Events(ev.m)
+            number = shelf.talk(p["x"], p["z"], "CE000", pages[1:], trigger=1)
+            sign["page"].extend(shelf.ev["#%d#" % number]["page"])
+            continue
         if mid == "M288" and p["id"] == "clerk":
             # The inquest witness is the same clerk who handles petitions. Keep his
             # normal page outside the trial and keep hirelings at event IDs 19 and 20.
