@@ -1,0 +1,63 @@
+// The visitor is tracked across greeting, decline, rite and re-entry.
+// Only the explicit interruption cases ask the stage owner to release.
+local r=::Rokugan,v=::rpgvar,s=::rpgstage;
+local name=::arguments.find(@(a)a.startsWith("-rtclue_")).slice(3);
+local party=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local jade=@()::rpgstat.countItems("I150",false);
+if(!r["clueProbe"]){
+    r.clueProbe<-true;
+    if(name.endsWith("_full"))r.fJoinAll();
+    printf("[CLUE-START] %S\n",party());
+    newthread().start(@(){
+        local marks={kneel=[782,1940],home=[558],stranger=[787],morning=[663],cousin=[852],
+            rise=[447,1776,2997],together=[1184],lower=[409,1164,2192],master=[1211],bound=[1289],quiet=[860],
+            boards=[784,1718,2339,3400,4302],recovered=[642],clean=[968]};
+        local seen={},old=null,prev=-1;
+        for(local i=0;i<8492;i++){
+            sleep(16);
+            if(old && !old.owner){
+                local n=0;
+                foreach(t in [old.cast,old.props])foreach(k,b in t)if(b.visible)n++;
+                printf("[CLUE-RELEASE] V%d L%d M%d T%S\n",n,int(!!old["glow"]),int(!!old["riteStart"]),party());
+                old=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.battle || (st.mapid!="M243" && st.mapid!="M242"))continue;
+            local to=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+            if(st.mapid=="M243" && prev!=to)
+                printf("[CLUE-INPUT] D%d>%d P%d\n",prev,to,int(st.searchpush));
+            prev=to;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !marks[q.key] ||
+                (q.dir["slot"]!="trueJade" && q.dir["slot"]!="maskRite"))continue;
+            old=q;
+            foreach(at in marks[q.key]){
+                local shot=q.key..at;
+                if(q.ms<at || seen[shot])continue;
+                seen[shot]<-true;
+                local a=0,p=0;
+                foreach(id,b in q.cast)if(b.visible)a++;
+                foreach(id,b in q.props)if(b.visible)p++;
+                local j=q.cast["ijako"],mask=j?j["nativeMask"]:null;
+                local lift=mask && q["riteStart"]?mask.pos.y-q.riteStart[1]:0.;
+                local bound=q.owner==st.mainevent && st.getEvent(q.owner.evid)==q.owner && !st.player3d.visible;
+                printf("[CLUE-SHOT] %S D%d A%d P%d L%d I%d N%d M%.3f J%d\n",shot,q.owner.evid,a,p,
+                    int(bound),jade(),int(v.G453),lift,int(!!v.G456));
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..shot..".raw");
+                if((name.endsWith("_cut") && shot=="lower1164") ||
+                    (name.endsWith("_stop") && shot=="boards2339")){
+                    r.forestRoad("end");
+                    printf("[CLUE-CUT] C%d H%d\n",int(!q.owner && !q.party && !q["glow"] && !q["riteStart"]),
+                        int(st.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}
+local board=s.mapid!="M242" || (!!r.forestRoads.M242["opening"] &&
+    (!s.rtForestRoad || s.rtForestRoad.dir==r.forestRoads.M242) && !s.rtEmbassySlot);
+printf("[CLUE] %S D%d G%d%d%d%d R%d I%d N%d C%d T%S\n",s.mapid,
+    s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1,
+    int(!!v.G464),int(!!v.G456),int(!!v.G447),int(!!v.G449),int(v.G232),jade(),int(v.G453),
+    int(board && s.player3d.visible && (!s.rtForestRoad || !s.rtForestRoad.owner)),party());

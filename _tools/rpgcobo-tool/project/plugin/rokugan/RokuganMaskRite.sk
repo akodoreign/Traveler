@@ -1,0 +1,148 @@
+// Akodo Castle and the ancestral hall each keep their own Check owner.
+// No support, inventory or clue bookkeeping is performed by a cutaway.
+local r=::Rokugan,m=r.roadMotion;
+
+// After updateEvents has accepted a shrine Check, the same buffered press
+// can reach the priest when the search changes from touch to talk range.
+// Consume only the press accepted by #6. Leave the next target selectable.
+::RPGStage.rtBeforeRiteSearch<-::RPGStage.updateSearchTarget;
+::RPGStage.updateSearchTarget<-function(){
+    if(mapid=="M243" && searchpush && searchdst){
+        local e=searchdst["event"];
+        if(e && e.evid==6 && (e["trgdisable"] || e["trgcooltime"]))searchpush=0;
+    }
+    rtBeforeRiteSearch();
+};
+
+// The same reed mask stays on Ijako in the courtyard and the hall.
+// Its local origin belongs to that actor, not to her shared costume.
+local moveMask=function(q,id,v){
+    local b=q.cast[id],o=b?b["nativeMask"]:null;
+    if(!o)return;
+    if(!q["riteStart"])q.riteStart<-[o.pos.x,o.pos.y,o.pos.z];
+    o.pos.x=q.riteStart[0]+.471*v;
+    o.pos.y=q.riteStart[1]+6.72*v;
+    o.matdirty=true;
+    o.updateMatrix();
+    o.matdirty=true;
+};
+r.ijakoMask<-function(q,put,id,x,y,z,h,f){
+    put(q.cast[id],x,y,z,h,q.bank.kneel,f);
+    local u=m.unit((f-32.)/40.);
+    moveMask(q,id,u*u*(3.-2.*u));
+};
+r.restoreRite<-function(q,id){
+    if(!q["riteStart"])return;
+    moveMask(q,id,0.);
+    q.riteStart=null;
+};
+
+local bath={slot="trueJade",roles={lion="P103"},cover=[],prefix="",props=["slats","jade","walls"],
+    mesh=@(k)k=="walls"?"m243_rs1_room":"bath_"..k,
+    motion={pick="native_environment/chapel_rite"}};
+local wash={boards=4734.,recovered=1067.,clean=1681.};
+bath.direct<-function(q,put,ease){
+    // An interior cutaway above the Check keeps the courtyard and its
+    // passing travelers out of the bathhouse. No player or portal moves.
+    local k=q.key,x=17.383,z=6.319,y=15.019;
+    local room=q.props.walls;
+    room.scale(.317,.61,.48);
+    m.prop(room,x+7.24*.48,14.388,z-8.5*.317,-Math.HPI,0.);
+    room.updateMatrix();room.matdirty=true;
+    local f=k=="boards"?126.*m.unit((q.ms-237.)/4240.):126.;
+    local take=ease((f-47.)/17.),turn=ease((f-66.)/60.);
+    local jx=x+.169-.135*turn,jy=y+.016+.492*turn,jz=z+.356-.093*take+.019*turn;
+    put(q.cast.lion,x,y,z,0.,q.bank.pick,f+127.);
+    r.fordProp(q.props.slats,x,15.,z);
+    r.fordProp(q.props.jade,jx,jy,jz);
+    if(k=="clean")q.aim=[x+.023,15.569,z+.113,.842,-141.,21.];
+    else if(k=="recovered")q.aim=[jx,jy,jz,.319,-121.,42.];
+    else{
+        // Look under the boards first, then follow the stone into her palm.
+        local lean=ease((f-64.)/42.);
+        q.aim=[jx,jy+.016,jz,.381+.211*lean,-61.-61.*lean,8.+19.*lean];
+    }
+    r.roadSpeaker(q);
+};
+r.trueJade<-function(k){
+    r.embassyVisit(::rpgstage,13,bath,k,wash,k=="boards");
+};
+
+local hall={slot="maskRite",roles={lion="P103"},cover=[3],prefix="",props=[],
+    motion={greeting="native_environment/chapel_rite",kneel="native_environment/sleet_kneel"}};
+local holds={kneel=2516.,home=1025.,stranger=1614.,morning=1345.,cousin=1866.,rise=3204.,
+    together=1420.,lower=2551.,master=2115.,bound=2095.,quiet=1263.};
+hall.retire<-@(id)id==3 && !!::rpgvar.G464;
+hall.releaseCourt<-function(q){
+    r.restoreRite(q,"ijako");
+    if(q["glow"]){
+        q.glow.power=0.;
+        q.altar.removeLight(q.glow);
+        q.glow=null;
+        q.altar=null;
+    }
+};
+local glow=function(q,power){
+    if(!q["glow"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=1.53;l.color=0x99eaffff;
+        l.spotout=-1.;l.spotsharp=1.;
+        l.setMatrix(Matrix().translate(8.864,2.469,9.164));
+        q.altar<-::rpgstage.scn;
+        q.altar.addLight(l);
+        q.glow<-l;
+    }
+    q.glow.power=power*(.911+.054*Math.sin(q.clock*.004));
+};
+local greeting=function(q,put,ease,j){
+    local k=q.key,t=q.ms,a=q.cast.lion;
+    local rise=k=="rise"?m.unit((t-226.)/2661.):k=="together"?1.:0.;
+    local f=k=="cousin"?43.*m.unit((t-173.)/1572.):k=="rise" || k=="together"?43.+83.*rise:0.;
+    local turn=k=="kneel"?0.:k=="home"?ease(t/908.):1.;
+    local join=k=="together"?ease((t-156.)/964.):0.;
+    local x=8.365-.185*join,z=8.446-.536*join;
+    if(k=="together"){
+        r.fordPace(j,join>.001 && join<.999?"walk":"stand");
+        put(j,x,1.005,z,-2.008-.747*Math.sin(join*Math.PI));
+    }else put(j,x,1.005,z,-.201-.797*turn-1.01*ease(rise),q.bank.greeting,f);
+    r.fordPace(a,k=="home" || k=="morning"?"talk":"stand");
+    put(a,7.482,1.001,7.839,.887+.606*join);
+    if(k=="kneel")q.aim=[8.093,1.667,8.545,2.115,-34.,19.];
+    else if(k=="home" || k=="morning")q.aim=[7.58,2.027,7.905,1.133,-68.,23.];
+    else if(k=="stranger" || k=="cousin")q.aim=[8.32,1.536,8.433,.852,91.,16.];
+    else if(k=="rise")q.aim=[8.061,1.644+.228*ease(rise),8.279,1.567,23.,20.];
+    else q.aim=[7.843,1.842,7.943,1.761,4.,15.];
+};
+local rite=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    local lower=k=="lower"?m.unit((t-235.)/1922.):1.;
+    r.ijakoMask(q,put,"ijako",8.356,1.005,8.427,.187,73.*(1.-lower));
+    r.fordPace(q.cast.lion,"stand");
+    put(q.cast.lion,7.517,1.001,7.941,.536);
+    local power=k=="lower"?ease((t-1640.)/862.):k=="quiet"?1.-ease((t-132.)/980.):1.;
+    glow(q,power);
+    if(k=="master" || k=="bound"){
+        local teacher=r.lionPortrait(q,"hoju","EP316");
+        if(teacher){
+            r.fordPace(teacher,"talk");
+            put(teacher,8.986,1.753+.033*Math.sin(.0028*q.clock),9.814,-2.832);
+        }
+        if(k=="master")q.aim=[8.757,2.388,9.37,1.793,-23.,9.];
+        else q.aim=[8.961,2.754,9.742,1.087,21.,8.];
+    }else if(k=="lower")q.aim=[8.365,1.918,8.448,.901,106.,26.];
+    else q.aim=[8.348,1.884,8.854,1.877,-61.,15.];
+};
+hall.direct<-function(q,put,ease){
+    local j=r.lionPortrait(q,"ijako","EP312");
+    if(!j)return;
+    if(q.owner==::rpgstage.getEvent(5))greeting(q,put,ease,j);
+    else rite(q,put,ease);
+    r.roadSpeaker(q);
+};
+r.maskRite<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M243" || !st.mainevent)return;
+    local id=st.mainevent.evid;
+    if(id!=5 && id!=6)return;
+    r.holdRoadVisit(st,id,hall,k,holds,k=="kneel" || k=="lower");
+};

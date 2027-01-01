@@ -7643,17 +7643,23 @@ MAPS_LION = {"M240": magonojo_river, "M833": battle_magonojo, "M242": hiruto_cou
 # ---- Lion Ch1 S03 "Where the Kami Went": the clue board (any 5 of 6) and the escalations at 2 / 3 / 4 clues
 ESC2 = [setf("G454"), narrate("Scouts ride in through the gate."), say("Ukita", "Crane banners. Three ri. Watching, not "
                                                                                "moving.")]
-ESC3 = [setf("G455"), narrate("A cry from the chapel. Kitsu Togawa has been found choked - from the inside."),
+ESC3 = [setf("G455"), narrate("A cry from the chapel. Kitsu Togawa, the priest of the house, has been found choked - from the inside."),
         say("Ijako", "Not a hand. Something inside him.")]
 DUEL_ASHIMITA = [narrate("A duel: first blood, no seconds. (Win or lose, fight it honorably.)"),
                  dict(battle("M001", 52), losefunc=1)]
-ESC4 = [setf("G457"), narrate("A scream from the guest wing. Matsu Nagai has drawn on the Phoenix, his eyes red."),
+ESC4 = [setf("G457"), narrate("A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red."),
         say("Nagai", "Phoenix! You killed my children! You bound me!"),
         narrate("Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)"),
         battle("M001", 49)] + cl1("S04", start_at="(Victory: Nagai", stop_at="(win OR lose",
                                   battles={"b_duel_ashimita": DUEL_ASHIMITA}) + \
     [narrate("Win or lose, Shiba Ashimita grants the day.")] + cl1("S04", start_at="SHIBA ASHIMITA: (after)") + \
     guest_join(9) + [SAVE_CHOICE]
+# Preserve the recorded delivery on all seven copies of the fourth clue.
+for _line in ESC4:
+    if _line.get("text") == "Give me one more day, Isawa-sama.":
+        _line["emo"] = "determined"
+    elif _line.get("text") == "You fight like someone listening for something else entirely.":
+        _line["emo"] = "neutral"
 
 
 def clue(n, text):
@@ -7736,6 +7742,8 @@ def hiruto_town():
 S03A_IJAKO = cl1("S03", start_at="(A young woman in a mask") + guest_join(8) + [
     setf("G464"), narrate("Akodo Ijako's Mask Rite shows a spirit's true form. Use it at the clue spots. "
                           "(Objective: find 5 clues around the castle.)")]
+_greeting, = (c for c in S03A_IJAKO if c.get("text") == "Ijako? You're home.")
+_greeting["emo"] = "surprised"
 C1 = [narrate("Ijako lowers her mask and looks at the ancestor shrine. Something gentle is there.")] + [
     say("Hoju", "Gentle child. Tell my apprentice... the chains. The chains are in my chest. He'll know."),
     say("Hoju", "The one who bound me... no. The one I bound. He has returned. He wears a sleeping man.")] + \
@@ -23847,6 +23855,9 @@ def register(specs, events):
     river_charge.stage(mp)
     import lion_gate
     lion_gate.stage(mp)
+    import mask_rite, ox_watch
+    mask_rite.stage(mp)
+    ox_watch.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

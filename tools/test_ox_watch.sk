@@ -1,0 +1,67 @@
+// Inspect the actual Check target and the running game clock on both sides
+// of Ukita's choice. This observation never changes time or the clue count.
+local s=::rpgstage,v=::rpgvar,c=::Rokugan.clock,p=s.player3d.pos;
+printf("[OX] %S D%d %S H%.3f A%.3f G%d%d%d N%d X%.2f Z%.2f B%d\n",
+    s.mapid,s.searchdst && s.searchdst["event"] ? s.searchdst.event.evid : -1,
+    c.name(),c.hour(),c.total(),int(!!v.G458),int(!!v.G456),int(!!v.G448),
+    int(v.G453),p.x,p.z,int(!!s.rtEmbassySlot));
+foreach(i in [14,15,16,98]){
+    local e=s.getEvent(i),o=e && e["rp3d"] ? e.rp3d : null;
+    if(o)printf("[OX-SPOT] %d %.4f %.4f %.4f V%d\n",i,o.pos.x,o.pos.y,o.pos.z,int(!!o.visible));
+}
+local r=::Rokugan;
+local tag=::arguments.find(@(a)a.startsWith("-rtbarrel_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+if(!r["oxTester"]){
+    r.oxTester<-true;
+    if(tag.endsWith("_full"))r.fJoinAll();
+    printf("[OX-ENTER] T%S\n",team());
+    newthread().start(@(){
+        local samples={watch=[615,1711,2624],voice=[466],rite=[372,1138,1931],
+            water=[740,1503],face=[487,1639]};
+        local seen={},old=null;
+        for(local i=0;i<6993;i++){
+            sleep(16);
+            if(old && !old.owner){
+                local objects=0;
+                foreach(t in [old.cast,old.props])foreach(k,a in t)if(a && a.visible)objects++;
+                printf("[OX-EXIT] V%d L%d T%S\n",objects,int(!!old["lamp"]),team());
+                old=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.mapid!="M242" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || q.dir["slot"]!="barrelWatch" || !q.owner || !samples[q.key])continue;
+            old=q;
+            foreach(at in samples[q.key]){
+                local key=q.key..at;
+                if(seen[key] || q.ms<at)continue;
+                seen[key]<-true;
+                local cast=0,props=0;
+                foreach(k,b in q.cast)if(b.visible)cast++;
+                foreach(k,b in q.props)if(b.visible)props++;
+                local j=q.cast["ijako"];
+                printf("[OX-SHOT] %S D%d C%d P%d U%S I%S B%d N%d A%.3f T%S\n",
+                    key,q.owner.evid,cast,props,q.cast.ukita.nativeKey,j && j.visible?j.nativeKey:"-",
+                    int(!st.player3d.visible),int(!!q["lamp"]),c.total(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(key=="rite1138" && tag.endsWith("_cut")){
+                    r.barrelWatch("end");
+                    printf("[OX-CUT] owner%d light%d hero%d\n",
+                        int(!!q.owner),int(!!q["lamp"]),int(!!st.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}
+printf("[OX-TEAM] T%S\n",team());
+local save=::arguments.indexOf("-rtoxsave");
+if(save>=0 && !r["oxSaved"] && v.G458 && !v.G448 && !s.rtEmbassySlot && !s.mainevent){
+    ::rpgstat.stagemap[s.mapid]<-s.getSnapshot();
+    ::rpgstat.mapid=s.mapid;
+    ::rpgstat.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(::rpgstat));
+    r.oxSaved<-true;
+    printf("[OX-SAVE] %S\n",s.mapid);
+}

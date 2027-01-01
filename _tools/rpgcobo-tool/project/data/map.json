@@ -518788,11 +518788,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.trueJade(\"boards\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The bathhouse. On the wet floor, half under the duckboards: a small green stone. Real jade, cold and clean.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.trueJade(\"recovered\");",
+                "desc": "SCRIPT"
               },
               {
                 "LV": 1,
@@ -518809,6 +518819,11 @@
                 "uiclose": 2
               },
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.trueJade(\"clean\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "act": "think",
                 "cmd": "cmd_showmsg",
                 "emo": "determined",
@@ -518817,6 +518832,11 @@
                 "text": "Real jade. Then the stone Hojiki wrapped round his cut was never jade at all. Someone swapped it.",
                 "uiclose": 2,
                 "zoom": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.trueJade(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_if",
@@ -519414,16 +519434,32 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "if(::Rokugan.clock.name()!=\"Ox\")::Rokugan.waitForSceneHour(2.);",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Night. The courtyard is very still.",
-                      "uiclose": 2
+                      "uiclose": 2,
+                      "rtKeepClock": true
                     },
                     {
                       "cmd": "cmd_screenfxoff",
                       "sfxbits": 7,
                       "time": 900
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.barrelWatch(\"watch\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.barrelWatch(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
@@ -519578,11 +519614,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.barrelWatch(\"voice\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "Peasant ghost",
                 "text": "Hojiki! Hojiki killed me! The Lion killed me!",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.barrelWatch(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "cmd": "cmd_if",
@@ -519594,11 +519640,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.barrelWatch(\"rite\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Akodo Ijako",
                             "text": "Look in the water, Shizue. No face.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.barrelWatch(\"water\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.barrelWatch(\"face\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "think",
@@ -519609,6 +519670,11 @@
                             "text": "A ghost that lies. Then it isn't a peasant.",
                             "uiclose": 2,
                             "zoom": true
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.barrelWatch(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -939310,11 +939376,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A young woman in a mask of reeds and dried mud kneels before the ancestor shrine: Akodo Ijako, Akodo Shizue's cousin.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"home\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -939325,11 +939401,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"stranger\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Ijako",
                       "text": "I came back from the Kitsu a stranger. Nobody here knows what to say to a girl who talks to the dead.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"morning\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "act": "nod",
@@ -939341,6 +939427,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"cousin\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Ijako",
@@ -939348,11 +939439,26 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"rise\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Ijako",
                       "text": "The dead in this house are frightened. The dead are never frightened. Something is eating them.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"together\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_compute",
@@ -939773,11 +939879,21 @@
                 "cmdblocks": [
                   [
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"lower\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Ijako lowers her mask and looks at the ancestor shrine. Something gentle is there.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"master\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -939787,11 +939903,26 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"bound\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Isawa Hoju",
                       "text": "The one who bound me... no. The one I bound. He has returned. He wears a sleeping man.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"quiet\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.maskRite(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",

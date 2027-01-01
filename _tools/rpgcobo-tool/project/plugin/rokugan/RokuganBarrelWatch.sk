@@ -1,0 +1,83 @@
+// Ukita's watch and Ijako's reply at the actual courtyard pail (#98).
+// The reflected lamp and water move together. The apparition has no face
+// in the water. Leave the ghost and the clue entirely to the original pages.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="barrelWatch",roles={shizue="P103",spirit="EP438"},cover=[11,14,15,21,24],
+    props=["barrel_mirror","barrel_ripple","field_andon"],prefix="",
+    motion={look="native_environment/barrel_look",kneel="native_environment/sleet_kneel"}};
+local holds={watch=2812.,voice=763.,rite=2115.,water=1791.,face=1893.};
+d.tailor<-function(k,b){
+    if(k=="spirit"){
+        b.nativeBody.scale.scale(.53);
+        b.nativeBody.matdirty=true;
+    }
+};
+local set=function(a,x,y,z,size){
+    a.scale(size,size,size);
+    m.prop(a,x,y,z,0.,0.);
+    a.updateMatrix();a.matdirty=true;
+};
+local light=function(q){
+    if(!q["lamp"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=1.53;l.color=0xffcf89ff;
+        l.spotout=-1.;l.spotsharp=1.;
+        l.setMatrix(Matrix().translate(29.664,2.77,9.));
+        q.court<-::rpgstage.scn;
+        q.court.addLight(l);
+        q.lamp<-l;
+    }
+    // After the water insert, the pale wisp is the near light on her face.
+    if(q.key=="face"){
+        q.lamp.setMatrix(Matrix().translate(30.144,3.253,8.875));
+        q.lamp.color=0xb9daffff;
+        q.lamp.power=1.071+.028*Math.sin(q.clock*.008);
+    }else q.lamp.power=.698+.021*Math.sin(q.clock*.01);
+};
+d.releaseCourt<-function(q){
+    if(q.cast["ijako"])r.restoreRite(q,"ijako");
+    if(q["lamp"]){
+        q.lamp.power=0.;
+        q.court.removeLight(q.lamp);
+        q.lamp=null;q.court=null;
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms,ritual=k=="rite" || k=="water" || k=="face";
+    local u=r.lionPortrait(q,"ukita","EP563");
+    if(!u)return;
+    local lean=k=="rite"?53.*m.unit((t-412.)/1559.):k=="water"?53.+32.*m.unit(t/1671.):
+        k=="face"?85.+75.*m.unit(t/1750.):0.;
+    local turn=k=="watch"?ease((t-584.)/949.):1.;
+    put(u,31.243,2.0054,8.794,-1.795+.41*turn);
+    if(u["nativeWeapon"])u.nativeWeapon.setVisible(true);
+    put(q.cast.shizue,30.41,2.0004,8.435,-.161-.462*turn,q.bank.look,lean);
+    local rise=k=="watch"?ease((t-802.)/1407.):1.;
+    put(q.cast.spirit,30.032,2.614+.15*rise+.027*Math.sin(.0031*q.clock),
+        9.014-.175*(1.-rise),2.891+.158*Math.sin(.002*q.clock));
+    if(ritual){
+        local j=r.lionPortrait(q,"ijako","EP312");
+        if(!j)return;
+        local f=k=="rite"?73.*(1.-m.unit((t-118.)/1732.)):0.;
+        r.ijakoMask(q,put,"ijako",30.308,2.0054,9.663,-2.706,f);
+    }
+    local p=q.props;
+    set(p.field_andon,29.51,2.0004,9.,1.);
+    set(p.barrel_mirror,30.,2.395,9.,.03125);
+    local wave=Math.mod2(q.clock*.000673,0.,1.);
+    set(p.barrel_ripple,30.,2.399,9.,.03125*(.061+.931*wave));
+    light(q);
+    if(k=="watch")q.aim=[30.342,2.703,8.957,2.489,11.,24.];
+    else if(k=="voice")q.aim=[30.102,3.06,9.006,1.326,12.,19.];
+    else if(k=="rite")q.aim=[30.306,2.94,9.595,.942,-17.,25.];
+    else if(k=="water")q.aim=[30.,2.422,9.,.438,-90.,50.];
+    else q.aim=[30.385,3.064,8.473,.678,211.,9.];
+    r.roadSpeaker(q);
+};
+r.barrelWatch<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M242" || !st.mainevent)return;
+    local id=st.mainevent.evid;
+    if(id!=14 && id!=16)return;
+    r.embassyVisit(st,id,d,k,holds,k=="watch" || k=="voice" || k=="rite");
+};
