@@ -1,0 +1,54 @@
+// The four reopened and roadside shrines. A prayer only observes the result
+// of the event's own cleansing. The meditation follows its original MP grant.
+local r=::Rokugan,m=r.roadMotion;
+local holds={bell=2653.,clear=1793.,cloud=3241.,kneel=4131.};
+local visit=function(o,x,y,z,h=0.,b=0.){
+    m.prop(o,x,y,z,h,b);
+    o.updateMatrix();o.matdirty=true;
+};
+local direct=function(q,put,ease){
+    local d=q.dir,t=q.ms,a=q.props,x=d.x;
+    if(d.evid==18){
+        // Clapper and bronze share one pivot on the existing town eave.
+        local u=q.key=="bell"?ease((t-103.)/476.)*(1.-ease((t-601.)/1967.)):0.;
+        visit(a.pilgrim_bell,x,4.968,11.92,0.,.267*u*Math.sin((t-173.)*.0092));
+        visit(a.pilgrim_cord,x,4.968,11.92,0.,.428*u*Math.sin((t-280.)*.0092));
+    }
+    if(q.key=="bell"){
+        q.aim=[x,4.339,11.92,1.668,14.,-5.];
+        return;
+    }
+    visit(a.pilgrim_salt,x,2.,11.584);
+    if(q.key=="kneel"){
+        local u=m.unit((t-209.)/3374.);
+        put(q.cast.hero,x,2.,10.845,0.,q.bank.rest,(d.evid==24?126.:0.)+125.*u);
+        q.aim=[x,2.653-.221*ease(u),11.106,1.57,117.,29.];
+    }else{
+        if(q.key=="cloud"){
+            local v=ease((t-561.)/748.)*(1.-ease((t-1740.)/915.));
+            if(v>.003){
+                a.pilgrim_cloud.scale(.03125*v,.03125,.03125*v);
+                visit(a.pilgrim_cloud,x,2.38,11.584,t*.00081);
+            }
+        }
+        q.aim=[x,2.352,11.584,.667,11.,51.];
+    }
+};
+local shrine=function(id,x,cover){
+    local d={slot="shrineGate"..id,roles={hero=id==24?"P104":"P103"},
+        motion={rest="native_environment/pilgrim_rest"},evid=id,x=x,
+        props=["pilgrim_salt","pilgrim_cloud"],prefix="",cover=cover,direct=direct};
+    if(id==18){d.props.append("pilgrim_bell");d.props.append("pilgrim_cord");}
+    return d;
+};
+local town=shrine(18,50.75,[20]),lion=shrine(12,42.75,[]);
+local phoenix=shrine(24,42.75,[22]),snow=shrine(3,49.75,[]);
+r.shrineGate<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent)return;
+    local d=null;
+    if(st.mapid=="M241")d=town;
+    if(st.mapid=="M254")d=snow;
+    if(st.mapid=="M252")d=st.mainevent==st.getEvent(24)?phoenix:lion;
+    if(d)r.holdRoadVisit(st,d.evid,d,k,holds,k!="end");
+};

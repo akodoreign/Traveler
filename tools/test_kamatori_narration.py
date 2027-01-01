@@ -42,15 +42,17 @@ class ShrineStates(unittest.TestCase):
             pray, meditate, leave = choice["cmdblocks"]
             self.assertIn("cleanseTaint", pray[0]["code"])
             self.assertEqual(leave, [])
-            grant, said = meditate
+            grant, kneel, said, end = meditate
+            self.assertEqual(kneel["code"], '::Rokugan.shrineGate("kneel");')
+            self.assertEqual(end["code"], '::Rokugan.shrineGate("end");')
             self.assertEqual((grant["cmd"], grant["pid"], grant["val"]), ("cmd_hpmp", "MP", 100))
             self.assertEqual(line(said), meditation)
             self.assertTrue(said["text"].endswith(" (MP restored.)"))
         after, before = still["page"]
         self.assertEqual(line(after["cmdblock"][0]), SILENT)
         self.assertEqual(line(before["cmdblock"][0]), PLACE)
-        self.assertEqual([r["lvar"] for r in before["reqs"]], ["G590", "G1888"])
-        self.assertTrue(all(r["op"] == "==" and r["rvar"] is False for r in before["reqs"]))
+        self.assertEqual(before["reqs"], [dict(lvar=k, op="==", rvar=v) for k, v in
+            (("G585",True), ("G484",False), ("G590",False), ("G1888",False))])
 
 
 def run(case, check):

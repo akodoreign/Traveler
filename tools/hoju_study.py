@@ -71,11 +71,23 @@ def study(maps):
         page([deepcopy(stay)],[*NIGHT,flag("G1889")])])
 
 
+def shrine_access(e):
+    # RPGEvent.selectPage reads only this page's conditions. A later page
+    # cannot inherit reqs0, even at the identical Check on the Lion road.
+    after, before = e["#23#"]["page"]
+    early = [flag("G590",False),flag("G1888",False)]
+    scoped = [flag("G585"),flag("G484",False),*early]
+    if (after.get("reqs") or e["#23#"]["reqs0"]) != scoped[:2] or before["reqs"] not in (early,scoped):
+        raise ValueError("Check the two Kamatori shrine pages")
+    before["reqs"] = scoped
+
+
 def muster(maps):
     e=maps["M252"]["event"]
     gate=e["#18#"]
     if "G1891" in str(gate):
         if "G1891" not in str(e.get("#160#")): raise ValueError("Missing Ashimita handoff")
+        shrine_access(e)
         return
     if "#160#" in e: raise ValueError("M252 #160 occupied")
     lines=gate["page"][1]["cmdblock"][0]["cmdblocks"][0]
@@ -103,6 +115,7 @@ def muster(maps):
     e["#23#"]["pos"]=list(e["#24#"]["pos"])
     e["#23#"]["page"].append(page([msg("Kamatori's shrine.")],
         [flag("G590",False),flag("G1888",False)]))
+    shrine_access(e)
     nun=e["#22#"]["page"][0]["cmdblock"][1]["cmdblocks"][0]
     if "walks with him" not in nun[2]["text"]: raise ValueError("Check the blessing")
     nun[2:2]=[beat("bless"),wait(2040)]

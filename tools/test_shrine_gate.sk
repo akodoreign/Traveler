@@ -1,0 +1,45 @@
+// Inspect the shrine's actual work table and the party before and after a Check.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtrites_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local hp=@()::rpgstat.playermap.P104;
+local dirty=@()int(::rpgstat.members[0].hasCondition(r.TAINT));
+if(!r["watchShrine"]){
+    r.watchShrine<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    if(tag.endsWith("_water"))::rpgstat.members[0].putCondition(r.TAINT);
+    hp().setPoint("MP",0);
+    newthread().start(@(){
+        local shots={bell=[418,791,1785],cloud=[393,1503,2916],
+            clear=[430,1354],kneel=[466,1703,3072,3780]};
+        local seen={};
+        for(local i=0;i<5200;i++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"].startsWith("shrineGate"))continue;
+            foreach(t in shots[q.key]){
+                local key=q.key..t;
+                if(q.ms<t || seen[key])continue;
+                seen[key]<-1;
+                local a=q.props,own=q.owner==st.mainevent && q.owner==st.getEvent(q.dir.evid) &&
+                    !st.player3d.visible && !st.screenfx.color;
+                local w=(q.key=="cloud" || q.key=="clear")?int(q.owner.wvar.W):-1;
+                printf("[RITE] %S D%d O%d K%d B%d C%d W%d M%d T%d P%S\n",key,q.dir.evid,
+                    int(!!own),int(!!q.cast.hero.visible),int(!!a.pilgrim_salt.visible),
+                    int(!!a.pilgrim_cloud.visible),w,hp().MP,dirty(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && key=="kneel1703")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local q=s.rtForestRoad,visible=0;
+if(q && q.dir.slot.startsWith("shrineGate"))
+    foreach(group in [q.props,q.cast])foreach(k,obj in group)if(obj.visible)visible++;
+local free=s.player3d.visible && !s.screenfx.color && (!q || (!q.owner && !q.party));
+printf("[RITE-FIELD] %S D%d F%d A%d T%d M%d/%d G%d%d P%S\n",s.mapid,dst,
+    int(!!free),visible,dirty(),hp().MP,hp().MAXMP,int(!!v.G484),int(!!v.G585),team());

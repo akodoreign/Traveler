@@ -1,0 +1,66 @@
+// Native-field observer. The two permission changes are test histories
+// injected only after the original denied page and its retreat have finished.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtcord_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local state=@()""..int(!!v.G467)..int(!!v.G585);
+if(!r["eastGateProbe"]){
+    r.eastGateProbe<-true;
+    if(s.mapid=="M903" && tag.endsWith("_eight"))r.fJoinAll();
+    // Loading can consume the first several seconds of the script clock
+    // before the field has rendered a second frame. Wait for that field.
+    if(s.mapid=="M241" && tag.endsWith("_reload")){
+        for(local tick=0;tick<760 && s==::rpgstage;tick++){
+            if(s.rtEastCord && s.rtEastCord.frames>=5)break;
+            sleep(17);
+        }
+        printf("[CORD-LOAD] %d\n",s.rtEastCord?s.rtEastCord.frames:0);
+    }
+    newthread().start(@(){
+        local seen={},field=0;
+        for(local i=0;i<3600;i++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M241" || !st.rtEastCord || !st.player3d)continue;
+            local q=st.rtEastCord;
+            if(!q.owner){
+                if(q.guard && q.guard.visible && ++field%30==1 && field<270){
+                    local a=q.guard;
+                    printf("[CORD-GUARD] %d F%d W%d V%d%d%d X%.3f Y%.3f Z%.3f T%d\n",field,q.frames,
+                        int(!!::rootview.findChild("wipe1")),int(a.nativeBody.visible),int(!!(a.nativeHead && a.nativeHead.visible)),
+                        int(!!(a.nativeOutfit && a.nativeOutfit.visible)),a.pos.x,a.pos.y,a.pos.z,int(st.player3d.pos.x*1000.));
+                }
+                continue;
+            }
+            local a=q.guard,p=st.player3d.pos;
+            foreach(t in (q.lower?[240,672]:[473,1101])){
+                local key=(q.lower?"back":"halt")..t;
+                if(seen[key] || q.ms<t)continue;
+                seen[key]<-true;
+                local h=r.roadMotion.joint(a,"handF"),w=a.animlayers.layers[0].frametime;
+                local ok=q.owner==st.getEvent(3) && st.mainevent==q.owner && !st.screenfx.color;
+                printf("[CORD-SHOT] %S G%S D%d V%d%d%d X%.4f Z%.4f F%.4f H%.5f,%.5f,%.5f T%S\n",
+                    key,state(),int(ok),int(q.rail.visible),int(a.visible),int(st.player3d.visible),
+                    p.x,p.z,w,h.x,h.y,h.z,team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                break;
+            }
+        }
+    });
+}
+if(s.mapid=="M241"){
+    local read=function(label){
+        local q=s.rtEastCord;
+        printf("[CORD] %S G%S V%d%d P%d X%.4f Z%.4f T%S\n",label,state(),
+            int(!!(q && q.rail.visible)),int(!!(q && q.guard.visible)),
+            int(s.player3d.visible && !s.mainevent && (!q || !q.owner)),s.player3d.pos.x,s.player3d.pos.z,team());
+    };
+    read("state");
+    if((tag.endsWith("_blocked") || tag.endsWith("_eight")) && !r["eastFlip"]){
+        r.eastFlip<-true;
+        if(tag.endsWith("_blocked"))v.G467=true;
+        else v.G585=true;
+        sleep(478);
+        read("lift");
+    }
+}else printf("[CORD-ROOM] %S G%S T%S\n",s.mapid,state(),team());

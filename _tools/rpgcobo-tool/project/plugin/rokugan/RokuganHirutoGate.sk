@@ -1,0 +1,104 @@
+// A field sentry at M241 #3. The existing entry trigger, original westward
+// step and two permissive pages still govern passage through Hiruto's gate.
+local r=::Rokugan,m=r.roadMotion;
+local closed=@() !::rpgvar.G467 && !::rpgvar.G585;
+local make=function(st){
+    local motion=::getMotionData(::getResource("/resource/native_environment/hiruto_halt.mot"));
+    if(!motion)return null;
+    local b=r.createNativeChara({mdlid="EP1148"});
+    if(!b || !b.nativeBody)return null;
+    b.b3body=null;
+    b.anime2({id="stand"});
+    b.setVisible(false);
+    st.scn.addObject(b);
+    local rail=st.rtEnvironmentKit.add("hiruto_barrier",61.,2.,9.5,.03125,0.);
+    return {guard=b,rail=rail,pose=motion,owner=null,ms=0.,lower=false,frames=0,company=false};
+};
+local release=function(st,q){
+    if(!q || !q.owner)return;
+    q.owner=null;q.ms=0.;q.lower=false;
+    if(st==::rpgstage)st.resetCamerawork({fade=284,easing=2});
+};
+local paint=function(q,f){
+    local b=q.guard;
+    m.place(b,62.21,2.001,9.955,-1.866);
+    b.setDir(-1.866);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    if(!b.visible)b.setVisible(true);
+    if(b["nativeWeapon"])b.nativeWeapon.setVisible(false);
+    m.pose(b,q.pose,f);
+};
+::RPGStage.rtEastCord<-null;
+::RPGStage.beforeEastCord<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    beforeEastCord(dt);
+    if(this!=::rpgstage || mapid!="M241" || !rtEnvironmentKit || !player3d || this["battle"])return;
+    local q=rtEastCord;
+    if(!closed()){
+        if(q){
+            release(this,q);
+            if(q.guard.visible)q.guard.setVisible(false);
+            if(q.rail.visible)q.rail.setVisible(false);
+        }
+        return;
+    }
+    if(!q){
+        if(player3d.pos.x<42.)return;
+        rtEastCord=make(this);
+        q=rtEastCord;
+        if(!q)return;
+    }
+    if(dt>0 && q.frames<5)q.frames++;
+    if(!q.rail.visible)q.rail.setVisible(true);
+    if(q.owner && mainevent!=q.owner)release(this,q);
+    if(q.owner){
+        local early=q.ms<1120.;
+        q.ms+=Math.min(80.,dt);
+        // Leave room for the original two-metre retreat on the west side.
+        if(!q.lower && early && q.ms>=1120.){
+            local p=player3d.pos;
+            setCamerawork({type=1,target=0,viewport=3.318,hpb=q.company?[9.,41.,0.]:[21.,19.,0.],
+                dpos=[60.42-p.x,2.627-p.y-.9,9.714-p.z],fade=421,easing=2});
+        }
+    }
+    if(player3d.pos.x<41. && !q.owner){
+        if(q.guard.visible)q.guard.setVisible(false);
+        return;
+    }
+    local f=q.lower?49.+Math.min(31.,q.ms*.038):Math.min(48.,q.ms*.036);
+    paint(q,q.owner?f:80.);
+};
+r.hirutoGate<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M241" || !st.mainevent || st.mainevent!=st.getEvent(3) || st.battle)return;
+    local owner=st.mainevent;
+    // A position saved inside #3 may enter the page before the first field
+    // update. Keep its gesture behind the arrival wipe on this owner only.
+    if(k=="halt"){
+        for(local i=0;i<760;i++){
+            if(st!=::rpgstage || owner!=st.mainevent || !closed())return;
+            if(st.player3d && st.rtEnvironmentKit && st.rtEastCord && st.rtEastCord.frames>=5 &&
+                !::rootview.findChild("wipe1"))break;
+            sleep(17);
+        }
+        if(st!=::rpgstage || owner!=st.mainevent || !st.player3d || !st.rtEnvironmentKit || !closed())return;
+        if(!st.rtEastCord)st.rtEastCord=make(st);
+    }
+    local q=st.rtEastCord;
+    if(k=="end"){
+        if(!q || q.owner!=owner)return;
+        q.lower=true;q.ms=0.;
+        for(local i=0;i<118 && q.owner==owner && q.ms<818.;i++)sleep(17);
+        release(st,q);
+        return;
+    }
+    if(k!="halt" || !closed() || !q || q.owner)return;
+    q.owner=owner;q.ms=0.;q.lower=false;
+    owner._setstopfunc("rt_east_cord",@()release(st,q));
+    local p=st.player3d.pos;
+    // Look over the approaching companions without moving or hiding them.
+    q.company=::rpgstat.members.filter(@(a)a).len()>1;
+    st.setCamerawork({type=1,target=0,viewport=2.467,hpb=q.company?[7.,41.,0.]:[34.,19.,0.],
+        dpos=[61.28-p.x,2.716-p.y-.9,9.775-p.z],fade=326,easing=2});
+    for(local i=0;i<360 && q.owner==owner && q.ms<1260.;i++)sleep(17);
+};

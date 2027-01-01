@@ -70,13 +70,25 @@ def route(gid):
 def opening(txt):
     """The order preview is rolled before the jobs' first-action effects.
 
-    A Scout or Shinobi can catch the enemy unaware. Even the fastest enemy
-    may lose that action, so check executed commands separately from rank.
+    EXEC records a queued attempt. A surprise round or Shosuro denial
+    can still cancel it. Report actual hits against the party separately.
     """
     first=txt.split("[RT] order now:",2)[1]
     return dict(order=first.splitlines()[0].strip().rstrip(">").split(">"),
                 surprise="[RT] surprise round (" in first,
                 actions=re.findall(r"^EXEC SkillCommand src=(.+?) skill=",first,re.M))
+
+
+def opening_pressure(txt, party):
+    """Count positive damage packets, excluding misses, healing and later rounds."""
+    first=txt.split("[RT] order now:",2)[1]
+    losses=re.findall(r"^\[RT\] (.+?) loses its action \(([^)]+)\)",first,re.M)
+    hits=Counter()
+    for who, target, damage in re.findall(
+            r"^\[RT\] dmg (.*?) -> (.*?) (\d+) \(HP \d+/\d+\)",first,re.M):
+        if int(damage)>0 and who not in party and any(target.startswith(p+" ") for p in party):
+            hits[who]+=1
+    return dict(hits=dict(hits),cancellations=losses)
 
 
 def read(log, count):
@@ -106,7 +118,7 @@ def read(log, count):
     roster={name:int(lv) for name,lv in re.findall(r"\[RT\] stat (.+?) LV(\d+) HP",txt) if name in hp}
     adjusted=re.findall(r"\[RT\] reunion (.*)",txt)
     if count==4:assert not adjusted
-    return dict(rounds=turns, opening=opening(txt), outcome="defeat" if "DEFEATED" in txt else "victory",
+    return dict(rounds=turns, opening=opening(txt), pressure=opening_pressure(txt,hp), outcome="defeat" if "DEFEATED" in txt else "victory",
                 hp=current, initial=capacity, percent=round(100.*current/capacity,1),
                 dead=sum(v[0]==0 for v in hp.values()), party=hp, levels=roster,
                 dealt=dealt, taken=taken, healing=healing, adjustments=adjusted)
@@ -140,7 +152,7 @@ def inspect(log,gid,level,count):
     intro=result["opening"]
     foes=[x for x in intro["actions"] if x not in result["party"]]
     print(log.stem,result["outcome"],result["rounds"],result["percent"],result["dead"],
-          "surprise" if intro["surprise"] else "regular",foes,flush=True)
+          "surprise" if intro["surprise"] else "regular","attempts",foes,result["pressure"],flush=True)
     return result
 
 
@@ -208,6 +220,19 @@ class CompanionSlots(unittest.TestCase):
         for gid in (167,168,169):
             self.assertNotIn(f"G{1192+gid-167}",route(gid))
         self.assertFalse(set(route(176)) & {"G1873","G1874"})
+
+    def test_opening_pressure(self):
+        log=("[RT] order now: Well Guardian>Haruki>\n"
+             "EXEC SkillCommand src=Well Guardian skill=Strike attack\n"
+             "[RT] Well Guardian loses its action (Shosuro denial)\n"
+             "[RT] Well Guardian hit Haruki: HP 692/692\n"
+             "[RT] dmg Oni -> Haruki Lash 0 MISS (HP 692/692)\n"
+             "[RT] dmg Haruki -> Oni Jade Strike 200 (HP 780/780)\n"
+             "[RT] dmg Oni -> Haruki The Stolen Name 97 (HP 692/692)\n"
+             "[RT] order now: Haruki>Oni>\n"
+             "[RT] dmg Oni -> Haruki Lash 85 (HP 595/692)\n")
+        self.assertEqual(opening_pressure(log,["Haruki"]),dict(
+            hits={"Oni":1},cancellations=[("Well Guardian","Shosuro denial")]))
 
     def test_first_action_and_ambush(self):
         text=("[RT] order now: Nest Onikage>Sayo>\n"

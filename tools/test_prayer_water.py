@@ -23,13 +23,22 @@ class Prayer(unittest.TestCase):
         seen = Counter()
         for m, room in maps.items():
             for number, event in room.get("event", {}).items():
-                for page in event.get("page") or []:
+                for index, page in enumerate(event.get("page") or []):
                     keys = [key(c["name"], c["text"]) for c in messages(page)]
                     if not set(WATER).intersection(keys):
                         continue
                     seen[m] += 1
                     self.assertEqual([k for k in keys if k in WATER], WATER)
-                    menu, = [c for c in page["cmdblock"] if c["cmd"] == "cmd_choices"]
+                    commands = page["cmdblock"]
+                    if (m, number, index) == ("M285", "#20#", 0):
+                        # Escorting the guest takes precedence over the altar.
+                        escort, branch = commands
+                        self.assertEqual(escort["code"], "W = ::Rokugan.duskEscort();")
+                        self.assertEqual(branch["cmd"], "cmd_if")
+                        self.assertEqual(branch["reqs"], [dict(lvar="W", op="==", rvar=True)])
+                        _, commands = branch["cmdblocks"]
+                        self.assertEqual([c["cmd"] for c in commands], ["cmd_showmsg", "cmd_choices"])
+                    menu, = [c for c in commands if c["cmd"] == "cmd_choices"]
                     self.assertEqual(menu["text0"], "Pray. (Draw out fresh Taint)")
                     self.assertEqual(menu["text1"], "Meditate. (Restore MP)")
                     self.assertEqual(menu["cmdblocks"][-1], [])

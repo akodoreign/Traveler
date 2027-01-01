@@ -130881,11 +130881,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.shrineGate(\"bell\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The town shrine. The kami are coming back: a bell rings by itself.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.shrineGate(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -130902,20 +130912,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -130939,11 +130969,21 @@
                       "val": 100
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Shizue kneels. For the first time since the raid, something listens. (MP restored.)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
@@ -131604,6 +131644,11 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirutoGate(\"halt\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
@@ -131622,6 +131667,11 @@
                 ],
                 "wait": true,
                 "who": 1
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.hirutoGate(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -501632,20 +501682,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -501669,11 +501739,21 @@
                       "val": 100
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Shizue kneels, and for the first time in a week the air hums. (MP restored.)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
@@ -502645,6 +502725,16 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G585",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G484",
+                "op": "==",
+                "rvar": false
+              },
+              {
                 "lvar": "G590",
                 "op": "==",
                 "rvar": false
@@ -502723,20 +502813,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -502760,11 +502870,21 @@
                       "val": 100
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Haruki kneels. They are all talking at once, mostly about the salt. (MP restored.)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
@@ -1201631,20 +1201751,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shrineGate(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1201668,11 +1201808,21 @@
                       "val": 100
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"kneel\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Shizue kneels in the cold and lays out the day's moves in her head. (MP restored.)",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shrineGate(\"end\");",
+                      "desc": "SCRIPT"
                     }
                   ],
                   []
