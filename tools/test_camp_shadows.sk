@@ -1,0 +1,50 @@
+// Read the native clock, sealed threshold and the party on both
+// sides of the existing companion split. No story state is seeded here.
+local st=::rpgstage,r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtnight_")).slice(3);
+local crew=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local visible=function(s){
+    local sum=0,b=s.rtRoadSets && s.rtRoadSets["campShadows"];
+    if(b)foreach(group in [b.props,b.cast])foreach(k,o in group)if(o.visible)sum++;
+    return sum;
+};
+if(!r["watchCrossing"]){
+    r.watchCrossing<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    newthread().start(@(){
+        local seen={};
+        for(local n=0;n<4050;n++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M214" || s.battle)continue;
+            local q=s.rtForestRoad,c=s.rtCraneCamp;
+            if(c && c.owner && c.key=="part" && !seen["part"] && c.ms>=921.){
+                seen.part<-true;
+                printf("[CANVAS-SPLIT] A%d V%d G%d C%S\n",visible(s),int(!q || !q.owner),int(!!v.G380),crew());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_part.raw");
+            }
+            if(!q || !q.owner || q.dir["slot"]!="campShadows")continue;
+            local i=q.crossing;
+            foreach(ms in [454,919,1225,1478,1672,1972]){
+                local key="step"..(i+1).."_"..ms;
+                if(q.ms<i*2110.+ms || seen[key])continue;
+                seen[key]<-true;
+                local o=q.props,k=q.cast,who=k.silk.visible?k.silk:k.tail.visible?k.tail:null;
+                local pt=who?who.pos:Vector3D(0.,0.,0.);
+                local l=Vector3D(19.2,0.,0.).transform(o.left.gmat);
+                local b=Vector3D(19.2,0.,0.).transform(o.right.gmat);
+                local ok=q.owner==s.mainevent && q.owner==s.getEvent(4) && !s.player3d.visible;
+                printf("[CANVAS] %S %.1f O%d V%d G%d C%S A%d P%S H%.3f %.4f %.4f %.4f %.4f\n",
+                    key,q.ms,int(!!ok),int(o["tally"..(i+1)].visible && (i==3?o.iron.visible:o.blue.visible)),
+                    int(!!v.G380),crew(),visible(s),who?who.nativeKey:"-",r.clock.hour(),pt.x,pt.y,pt.z,b.x-l.x);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && i==1 && ms==1225)r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=st.rtForestRoad,part=st.rtCraneCamp,away=::rpgstat.etc["craneCamp"];
+local clean=st.player3d.visible && !st.mainevent && (!q || !q.owner && !q.party) && (!part || !part.owner);
+printf("[CANVAS-IDLE] %S V%d A%d G%d%d%d S%d C%S P%S\n",st.mapid,int(!!clean),visible(st),
+    int(!!v.G380),int(!!v.G354),int(!!v.G355),int(v.G353||0),crew(),away && away.away?away.pid:"-");

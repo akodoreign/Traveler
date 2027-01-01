@@ -94,8 +94,25 @@ def ridge(room):
                 claim, code("::Rokugan.craneDone();"), *rest[i+1:]]
 
 
+def departure_party(tents):
+    # A Hiruma can leave without being the captain's last companion.
+    # Check the actual slots before craneDepart, including a borrowed Goro.
+    split = touch(tents, 4)[-2]["cmdblocks"][0]
+    assert split[0] == PARTNER and split[-1] == DROPPED
+    for arm, pid in zip(split[1]["cmdblocks"], ("P100", "P123")):
+        check = code('W = !!::rpgstat.members.find(@(p) p && p["dataid"] != "P101" && p["dataid"] != "' + pid + '");')
+        line, = arm if len(arm) == 1 else arm[1]["cmdblocks"][1]
+        suffix = " Rensei goes on alone."
+        assert line["text"].endswith("Crab lines." + suffix)
+        short = dict(line, text=line["text"][:-len(suffix)])
+        staged = [check, either([flag("W")], [short], [line])]
+        assert arm in ([line], staged)
+        arm[:] = staged
+
+
 def stage(maps):
     if "M214" in maps:
         night(maps["M214"]["event"])
+        departure_party(maps["M214"]["event"])
     if "M215" in maps:
         ridge(maps["M215"]["event"])

@@ -172663,11 +172663,26 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"ride\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Dawn. Three Daidoji generals ride out ahead of their lines, eyes glassy, swords drawn. Behind them on the ridge, in white: Doji Miyako, watching.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"watch\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"plea\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -172677,12 +172692,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"answer\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "emo": "neutral",
                       "key": "message_talk",
                       "name": "Kakita Rensei",
                       "text": "She says that to everyone, general. I heard her say it twice last night.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -172754,6 +172779,11 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"free\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
@@ -172784,11 +172814,21 @@
                       ]
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"gone\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "On the ridge, the woman in white is gone.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.ridgeRiders(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_screenfxon",
@@ -1468015,11 +1468055,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.campShadows(\"draw\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Night. Shadows move between the tents. A figure in white silk slips into one Crane general's tent - then another - then a third. Later, a black ponytail ducks into a Crab tent.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.campShadows(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_if",
@@ -1468035,20 +1468085,76 @@
                             "cmdblocks": [
                               [
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "At the camp's edge, Hiruma Natsuko peels away toward the Crab lines. Rensei goes on alone.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find(@(p) p && p[\"dataid\"] != \"P101\" && p[\"dataid\"] != \"P100\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "At the camp's edge, Hiruma Natsuko peels away toward the Crab lines.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "At the camp's edge, Hiruma Natsuko peels away toward the Crab lines. Rensei goes on alone.",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ]
                                 }
                               ],
                               [
                                 {
-                                  "cmd": "cmd_showmsg",
-                                  "key": "message_talk",
-                                  "name": "",
-                                  "text": "At the camp's edge, Hiruma Goro peels away toward the Crab lines. Rensei goes on alone.",
-                                  "uiclose": 2
+                                  "cmd": "cmd_script",
+                                  "code": "W = !!::rpgstat.members.find(@(p) p && p[\"dataid\"] != \"P101\" && p[\"dataid\"] != \"P123\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_if",
+                                  "reqs": [
+                                    {
+                                      "lvar": "W",
+                                      "op": "==",
+                                      "rvar": true
+                                    }
+                                  ],
+                                  "cmdblocks": [
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "At the camp's edge, Hiruma Goro peels away toward the Crab lines.",
+                                        "uiclose": 2
+                                      }
+                                    ],
+                                    [
+                                      {
+                                        "cmd": "cmd_showmsg",
+                                        "key": "message_talk",
+                                        "name": "",
+                                        "text": "At the camp's edge, Hiruma Goro peels away toward the Crab lines. Rensei goes on alone.",
+                                        "uiclose": 2
+                                      }
+                                    ]
+                                  ]
                                 }
                               ]
                             ],

@@ -1,0 +1,62 @@
+// A figure crossing each pool of light. Keep the story's night cue in the
+// event, and return the camera before the companion chooses the Crab lines.
+local r=::Rokugan,m=r.roadMotion;
+local tents=[[18.5,14.75,-.674,15.],[24.5,17.25,.692,-15.],
+             [48.5,17.25,-.617,-7.],[62.5,7.25,.671,-12.]];
+local d={slot="campShadows",cover=[],roles={},motion={walk="native_environment/meadow_night"},
+    props=["blue","iron","tally1","tally2","tally3","tally4","left","right","lantern"],
+    prefix="meadow_",mesh=@(k)k=="left" || k=="right"?"flap":k};
+local set=function(o,x,y,z,h=0.,stretch=1.){
+    o.scale(.03125*stretch,.03125,.03125);
+    o.pos(x,y,z);o.rot.setHPB(h,0.,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+d.releaseCourt<-function(q){
+    if(q["pale"])foreach(entry in q.pale)entry[0].m=entry[1];
+    q.pale<-null;
+};
+d.direct<-function(q,put,ease){
+    local silk=r.lionPortrait(q,"silk","EP474"),tail=r.lionPortrait(q,"tail","EP479");
+    if(!silk || !tail)return;
+    // Keep the unmarked rear view in the same pale silk as the ridge.
+    if(!q["pale"] && silk.nativeOutfit){
+        q.pale<-[];
+        foreach(face in silk.nativeOutfit.mesh.face){
+            local old=face.m,white=clone old;
+            white.colormat=Matrix.fromHSV(0.,.082,1.92);
+            q.pale.append([face,old]);face.m=white;
+        }
+    }
+    local i=Math.min(3,int(q.ms/2110.)),t=q.ms-i*2110.,site=tents[i];
+    local x=site[0],z=site[1]-2.855,o=q.props;
+    local pass=ease((t-298.)/434.)-ease((t-1516.)/243.);
+    local open=1.-.856*pass;
+    local side=(i%2)==1?-1.:1.;
+    set(i==3?o.iron:o.blue,x,2.,z);
+    set(o["tally"..(i+1)],x+.913*side,2.,z-.067);
+    set(o.lantern,x-.976*side,2.,z-.099);
+    set(o.left,x-.594,2.,z+.009,0.,open);
+    set(o.right,x+.594,2.,z+.013,Math.PI,open);
+    local f=72.*m.unit((t-122.)/1670.),pace=f/12.,u=Math.max(0.,1.-pace/3.6);
+    local dx=site[2]*u*u,dz=pace*.375-1.48;
+    // Close behind the train only after it clears the threshold. Retire
+    // fully inside the extension, short of the original canvas and post.
+    if(t<1860.)put(i==3?tail:silk,x+dx,2.00473,z+dz,Math.atan2(-site[2]*u/1.8,.375),q.bank.walk,73.*i+f);
+    local focus=ease((t-96.)/1410.);
+    local a=[x+dx*.54,2.686,z-.739+.721*focus,2.18-.232*focus,site[3],13.];
+    if(q.aim && q["crossing"]!=i){
+        local st=::rpgstage,b=st.player3d.pos;
+        st.setCamerawork({type=1,target=0,viewport=a[3],hpb=[a[4],a[5],0.],
+            dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=1,easing=2});
+    }
+    q.crossing<-i;q.aim=a;
+};
+r.campShadows<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M214" || !st.mainevent || st.mainevent!=st.getEvent(4) || st.battle)return;
+    if(k=="end"){
+        local q=st.rtForestRoad;
+        if(!q || q.owner!=st.mainevent || q.dir["slot"]!="campShadows")return;
+    }
+    r.holdRoadVisit(st,4,d,k,{draw=8440.},k=="draw");
+};

@@ -1,0 +1,144 @@
+// The dawn approach and the two views after victory share no combat actors.
+// X035 owns the charm, the individual releases and the watcher's departure.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="ridgeRiders",prefix="",roles={crane="P101"},cover=[2,3,4,5],
+    motion={seat="native_environment/ridge_iron",horse="native_steed/horse"},
+    props=["blade0","blade1","blade2"],mesh=@(k)k.startsWith("blade")?"ridge_katana":"moto_rein"};
+for(local i=0;i<21;i++)d.props.append("rein"..i);
+for(local i=0;i<6;i++)d.roles["guard"..i]<-"EP430";
+local holds={ride=3584.,watch=1852.,plea=2258.,answer=2191.,free=3348.,gone=2071.};
+local coats=["bay","dun","gold"];
+local lift=[.019,0.,0.,0.,0.,0.,0.,0.,.014,.026,.024,.0045,0.,0.,.0095,.0375,.0415,.037,.019];
+local anchor=function(a,part,x,y,z){
+    local b=a.nativeBody,v=Vector3D(x,y,z).transform(b.findBone(part).mat),s=b.scale;
+    local t=Math.sin(a.dir),u=Math.cos(a.dir);
+    return Vector3D(a.pos.x+t*v.x*s.x-u*v.z*s.z,
+        a.pos.y-(a["fieldSupport"]||0.)+v.y*s.y,a.pos.z+u*v.x*s.x+t*v.z*s.z);
+};
+local span=function(o,a,b,sword=false){
+    local x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,l=Math.sqrt(x*x+z*z);
+    if(!sword)o.scale(.03125*(.004+Math.sqrt(l*l+y*y)),.03125,.03125);
+    m.prop(o,a.x+.5*x,a.y+.5*y,a.z+.5*z,Math.atan2(-z,x),Math.atan2(y,l));
+    o.updateMatrix();o.matdirty=true;
+};
+// Both reins run from the bit around the horse's neck and into one fist.
+// The other fist holds the weapon on the very same frame of the canter.
+local tack=function(q,i,b,a,h){
+    local p=q.props,idx=7*i;
+    local lo=anchor(a,"handF",1.21,3.74,-2.26);
+    local hi=anchor(a,"handF",1.21,3.74,2.36);
+    foreach(sign in [-1.,1.]){
+        local bit=anchor(b,"head",sign*5.37,-9.,9.);
+        local bend=anchor(b,"root",sign*10.1,19.,50.);
+        local hand=sign>0.?hi:lo;
+        bend.y=.46*hand.y+.54*bit.y-.043;
+        local pull=Vector3D(hand.x-sign*.082*Math.cos(h),hand.y-.018,hand.z+sign*.082*Math.sin(h));
+        span(p["rein"..idx++],bit,bend);
+        span(p["rein"..idx++],bend,pull);
+        span(p["rein"..idx++],pull,hand);
+    }
+    span(p["rein"..idx],lo,hi);
+    span(p["blade"..i],anchor(a,"handN",-1.21,3.74,-2.26),anchor(a,"handN",-1.21,3.74,2.36),true);
+};
+local rider=function(q,put,i,t){
+    local tag=coats[i];
+    if(!q.cast[tag]){
+        local b=r.createNativeSteed(tag);
+        if(!b)return;
+        b.b3body=null;b.setVisible(false);::rpgstage.scn.addObject(b);
+        q.cast[tag]<-b;
+    }
+    local b=q.cast[tag],a=r.lionPortrait(q,"general"..i,"EP478");
+    if(!a || !b)return;
+    local side=i==0?0.:i==1?-1.:1.,s=m.unit((t-139.-117.*i)/2838.);
+    local u=s<.68?s/.84:1.-(1.-s)*(1.-s)/.5376;
+    local x=35.5+side*(1.738+.489*u);
+    local z=13.832-(3.979-.842*Math.abs(side))*u;
+    local h=Math.PI-.126*side+.174*u;
+    local moving=s>.001 && s<.953;
+    local f=moving?s*84.:q.clock*.03+13.*i,period=moving?18.:60.;
+    f-=period*Math.floor(f/period);
+    local j=int(f),step=moving?Math.min(17.,f):f;
+    local y=2.+(moving?lift[j]+(lift[j+1]-lift[j])*(step-j):.002);
+    put(b,x,y,z,h,q.bank.horse,moving?90.+step:step);
+    put(a,x,y+.409,z,h,q.bank.seat,moving?60.+step:step);
+    tack(q,i,b,a,h);
+};
+local ridge=[35.5,4.252,17.,1.621,-16.,9.];
+local line=function(q,put){
+    foreach(i,x in [31.84,32.69,34.29,36.71,38.31,39.16]){
+        local b=q.cast["guard"..i];
+        if(!b)continue;
+        put(b,x,2.005,14.431,Math.PI+.109);
+        if(b.nativeWeapon)b.nativeWeapon.setVisible(true);
+    }
+    local a=r.lionPortrait(q,"miyako","EP474");
+    if(!a)return;
+    if(!q["silk"] && a.nativeOutfit){
+        q.silk<-[];
+        foreach(face in a.nativeOutfit.mesh.face){
+            local old=face.m,white=clone old;
+            white.colormat=Matrix.fromHSV(0.,.082,1.92);
+            q.silk.append([face,old]);
+            face.m=white;
+        }
+    }
+    r.fordPace(a,"stand");
+    put(a,35.5,3.505,17.,Math.PI+.116);
+};
+local survivors=function(q,put,ease){
+    local count=Math.max(0,Math.min(3,int(::rpgvar.G360)));
+    for(local i=0;i<3;i++){
+        local x=35.5+(i==0?0.:i==1?-.988:.988),z=i?10.794:10.343;
+        if(i>=count){
+            local p=q.props["blade"..i];
+            m.prop(p,x-.26,2.036,z-.141,.471-.525*i,0.);
+            p.updateMatrix();p.matdirty=true;
+            continue;
+        }
+        local b=r.lionPortrait(q,"awake"..i,"EP478");
+        if(!b)continue;
+        local f=92.*m.unit((q.ms-215.*i)/2682.);
+        local l=b.animlayers.layers[0];
+        if(l && l.id=="sleep")l.id="rt_magonojo";
+        put(b,x,2.005,z,Math.PI+.213*(i==1?-1.:1.),q.bank.seat,78.+f);
+        if((f>14. && f<20.) || (f>26. && f<32.))
+            b.animlayers.layers[0].id="sleep";
+    }
+    q.aim=count?[35.5,2.735,10.528,2.083,-7.,18.]:[35.5,2.104,10.574,1.837,-7.,41.];
+};
+d.retire<-@(id)!!::rpgvar.G358;
+d.releaseCourt<-function(q){
+    if(q["silk"])foreach(row in q.silk)row[0].m=row[1];
+    q.silk<-null;
+    foreach(tag,a in q.cast){
+        if(!tag.startsWith("awake"))continue;
+        local layer=a.animlayers.layers[0];
+        if(layer && layer.id=="sleep")layer.id="rt_magonojo";
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="gone"){q.aim=ridge;return;}
+    if(k=="free"){survivors(q,put,ease);return;}
+    line(q,put);
+    local ms=k=="ride"?t:holds.ride;
+    for(local i=0;i<3;i++)rider(q,put,i,ms);
+    if(k=="ride"){
+        local u=m.unit((t-186.)/2820.);
+        q.aim=[35.5,3.219,13.891-3.746*u,4.265,-7.,9.];
+    }else if(k=="watch")q.aim=ridge;
+    else if(k=="plea")q.aim=[35.481,3.479,9.76,1.372,-27.,6.];
+    else{
+        local a=q.cast.crane;
+        r.fordPace(a,t>1826.?"stand":"talk");
+        put(a,34.128,2.,7.543,.534);
+        q.aim=[34.115,2.982,7.586,1.049,-129.,8.];
+    }
+    r.roadSpeaker(q);
+};
+r.ridgeRiders<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M215")return;
+    r.holdRoadVisit(st,7,d,key,holds,key=="ride" || key=="free");
+};

@@ -78,6 +78,8 @@ import tide_toast
 import village_sake
 import granary_gift
 import ebisu_trail
+import ridge_riders
+import camp_shadows
 import falcon_read
 import miya_ford
 import broken_order
@@ -349,6 +351,8 @@ def apply(maps, gvars):
     village_sake.stage(maps)
     granary_gift.stage(maps)
     ebisu_trail.stage(maps)
+    ridge_riders.stage(maps)
+    camp_shadows.stage(maps)
     falcon_read.stage(maps)
     miya_ford.stage(maps)
     broken_order.stage(maps)

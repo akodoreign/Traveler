@@ -1,0 +1,111 @@
+// Drive X035 through the original gate. Only the requested branch fixtures
+// simulate a Suki break. The ordinary eight-person case is unmodified.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtriders_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local status=function(k){
+    printf("[RIDGE] %S %S G%d%d%d%d%d%d T%S\n",k,::rpgstage.mapid,
+        int(!!v.G380),int(!!v.G608),int(!!v.G381),int(!!v.G358),int(!!v.G359),int(v.G360),team());
+};
+if(!r["watchRiders"]){
+    r.watchRiders<-true;
+    local count=tag.endsWith("_all")?3:tag.endsWith("_two")?2:tag.endsWith("_one")?1:0;
+    if(count || tag.endsWith("_loss")){
+        local control={done=false};
+        r.ridgeOrders<-r.smartCommand;
+        r.smartCommand=function(b,pc){
+            if(control.done || ::rpgstage.mapid!="M825" || !pc.isCommandable())
+                return this.ridgeOrders(b,pc);
+            return SkillCommand(pc,::conf.skill["S001"],[pc]);
+        };
+        // At postcommand the actor has already resolved a real action.
+        // Never invalidate targets collected during a command selection.
+        r.ridgeAfter<-r.onPostCommand;
+        r.onPostCommand=function(cmd){
+            local b=::rpgstage["battle"];
+            if(count && !control.done && b && ::rpgstage.mapid=="M825"){
+                control.done=true;
+                local n=0;
+                foreach(a in b.enemies){
+                    if(a && a.data["rt_charmed"]==2 && n<count && !a.escaped && !a.isDead()){
+                        this.breakEnemy(a);n++;
+                    }
+                }
+                printf("[RIDGE-BREAKS] %d\n",n);
+            }
+            this.ridgeAfter(cmd);
+        };
+    }
+    newthread().start(@(){
+        local seen={},last=null,arena=null,fallen=false,rounds=0,restored=false;
+        for(local j=0;j<16400;j++){
+            sleep(16);
+            local st=::rpgstage;
+            if(!st)continue;
+            if(last && !last.owner){
+                local n=0;
+                foreach(group in [last.cast,last.props])foreach(id,a in group)if(a.visible)n++;
+                printf("[RIDGE-OUT] V%d P%d H%d M%S\n",n,int(!!last.party),int(st.player3d.visible),st.mapid);
+                last=null;
+            }
+            if(st.mapid=="M825" && arena!=st && st.battle){
+                arena=st;rounds++;
+                status("fight");
+                printf("[RIDGE-LOCK] E%d\n",int(!!st.battle.battledata.escape));
+                if(tag.endsWith("_retry") && rounds==1 && !st.battle.battledata.escape){
+                    st.battle.forceend=0;
+                    printf("[RIDGE-INTERRUPT] 0\n");
+                }
+            }
+            if(arena==st && !fallen && !::rpgstat.members.find(@(p)p && !p.isDead())){
+                fallen=true;status("fallen");
+            }
+            if(st.mapid!="M215" || st.battle)continue;
+            local a=::rpgstat.etc["craneCamp"];
+            if(a && a.returned && !restored && tag.endsWith("_loss")){
+                restored=true;
+                foreach(p in ::rpgstat.members)if(p)p.HP=1;
+            }
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="ridgeRiders")continue;
+            last=q;
+            local marks={ride=[535,1598,2854,3350],watch=[807,1582],plea=[504,1552],
+                answer=[722,1744],free=[604,1118,2276,3013],gone=[589,1518]};
+            foreach(t in marks[q.key]){
+                local prefix=(rounds==1 && tag.endsWith("_retry"))?"again_":"";
+                local name=prefix..q.key..t;
+                if(seen[name] || q.ms<t)continue;
+                seen[name]<-true;
+                local people=0,horses=0,guard=0,swords=0,awake=0,straps=0;
+                foreach(k,b in q.cast)if(b.visible){
+                    if(k.startsWith("general"))people++;
+                    if(k=="bay" || k=="dun" || k=="gold")horses++;
+                    if(k.startsWith("guard"))guard++;
+                    if(k.startsWith("awake"))awake++;
+                }
+                foreach(k,b in q.props)if(b.visible){
+                    if(k.startsWith("blade"))swords++;
+                    if(k.startsWith("rein"))straps++;
+                }
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(7) && !st.player3d.visible &&
+                    !st.screenfx.color && !r.autosaveFree(st);
+                for(local idx=2;idx<=5;idx++){
+                    local e=st.getEvent(idx);
+                    if(e && e["rp3d"] && e.rp3d.visible)ok=false;
+                }
+                local lady=q.cast["miyako"];
+                printf("[RIDE] %S O%d R%d H%d S%d T%d L%d M%d A%d G%d P%S\n",name,
+                    int(!!ok),people,horses,swords,straps,guard,int(!!(lady && lady.visible)),awake,int(v.G360),team());
+                if(horses)for(local i=0;i<3;i++){
+                    local p=q.props["blade"..i].pos,b=q.cast["general"..i],a=b.pos;
+                    printf("[RIDE-GRIP] %S %d %.4f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",name,
+                        i,b.animlayers.layers[0].frametime,a.x,a.y,a.z,b.dir,p.x,p.y,p.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(tag.endsWith("_cut") && name=="ride1598")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+status("check");
