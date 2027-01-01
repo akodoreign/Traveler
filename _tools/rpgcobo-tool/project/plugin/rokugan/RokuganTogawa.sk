@@ -1,0 +1,16 @@
+// Reconstruct the inspection at the altar from any third clue.
+// Only the beads remain when someone checks the place again.
+::Rokugan.examineTogawa<-function(q,put,ease){
+    local t=q.ms;
+    if(q.key=="beads"){
+        q.aim=[9.632,19.011,9.647,.395,155.,48.];
+        return;
+    }
+    if(q.key!="examine")return;
+    local descent=ease(t/1198.),reach=Math.min(70.,Math.max(0.,(t-1198.)*.036));
+    local seated=t>=1198.;
+    put(q.cast.ijako,10.795,19.005,9.302,-Math.HPI,
+        seated?q.bank.pulse:q.bank.kneel,seated?reach:126.-83.*descent);
+    local lean=ease(reach/29.)-.42*ease((reach-50.)/19.);
+    q.aim=[10.365-.04*lean,19.608-.245*descent-.107*lean,9.316,1.271,-148.,57.];
+};

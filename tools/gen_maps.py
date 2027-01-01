@@ -23871,6 +23871,8 @@ def register(specs, events):
     second_report.stage(mp)
     import sleeve_clues
     sleeve_clues.stage(mp)
+    import chapel_cry
+    chapel_cry.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

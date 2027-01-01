@@ -17,7 +17,9 @@ local restore=function(st,slot){
 };
 r.scoutVisit<-function(st,id,d,key,holds,first){
     if(!st || st!=::rpgstage || st.battle || !venues[st.mapid] ||
-        venues[st.mapid].indexOf(id)<0 || !st.mainevent || st.mainevent!=st.getEvent(id))return;
+        !st.mainevent || st.mainevent!=st.getEvent(id))return;
+    if(venues[st.mapid].indexOf(id)<0 &&
+        !(d.slot=="chapelCry" && st.mapid=="M243" && id==7))return;
     if(st.mapid=="M242"){
         r.embassyVisit(st,id,d,key,holds,first);
         return;

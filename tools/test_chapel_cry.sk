@@ -1,0 +1,57 @@
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtbeads_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(!r["watchBeads"]){
+    r.watchBeads<-true;
+    printf("[BEAD-START] T%S\n",team());
+    newthread().start(@(){
+        local seen={},last=null,beads=null,scene=null;
+        local times={found=[422,1013,1239,1685,2372,3155],
+            examine=[417,1661,2296,2511,3001],beads=[726,1435]};
+        for(local n=0;n<14000;n++){
+            sleep(16);
+            if(last && !last.owner){
+                local visible=0;
+                foreach(a in [last.props,last.cast])foreach(k,b in a)if(b.visible)visible++;
+                printf("[BEAD-RELEASE] V%d P%d T%S\n",visible,int(!!last.party),team());
+                last=null;
+            }
+            local st=::rpgstage;
+            if(!st || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="chapelCry")continue;
+            if(q!=last && q.key=="beads"){
+                printf("[BEAD-CACHE] F%d R%d\n",int(!beads),int(beads==q && scene==st));
+                beads=q;scene=st;
+            }
+            last=q;
+            foreach(at in times[q.key]){
+                local shot=q.key..at;
+                if(seen[shot] || q.ms<at)continue;
+                seen[shot]<-true;
+                local e=q.owner,held=e==st.mainevent && e==st.getEvent(e.evid) &&
+                    !st.player3d.visible && !st.screenfx.color;
+                local a=q.cast,o=q.props.beads;
+                local j=a["ijako"],p=a["priest"];
+                printf("[BEAD-SHOT] %S %S D%d P%d J%d R%d B%d H%d G%d N%d X%.4f Y%.4f Z%.4f\n",
+                    shot,st.mapid,e.evid,int(!!p && p.visible),int(!!j && j.visible),
+                    int(!!q.props.room.visible),int(!!o.visible),int(held),int(!!v.G455),int(v.G453),
+                    o.pos.x,o.pos.y,o.pos.z);
+                if(q.key=="examine" && r["watchPulse"])r.watchPulse(q,tag);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..shot..".raw");
+                if(shot=="examine2511" && tag.endsWith("_cut")){
+                    r.forestRoad("end");
+                    printf("[BEAD-CUT] P%d H%d\n",int(!!q.owner),int(st.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}
+local dst=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local free=!s.rtScoutSlot && !s.rtEmbassySlot && s.player3d.visible && !s.screenfx.color &&
+    (!s.rtForestRoad || !s.rtForestRoad.owner);
+local e=s.mapid=="M243"?s.getEvent(4):null;
+printf("[BEADS] %S D%d G%d%d%d%d N%d I%d C%d E%d T%S\n",s.mapid,dst,
+    int(!!v.G454),int(!!v.G455),int(!!v.G456),int(!!v.G457),
+    int(v.G453),::rpgstat.countItems("I150",false),int(free),int(!!e && !!e.rp3d && e.rp3d.visible),team());

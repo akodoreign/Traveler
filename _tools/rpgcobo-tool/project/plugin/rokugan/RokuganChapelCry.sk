@@ -1,0 +1,48 @@
+// One chapel, seen from the same boards even when a clue came from
+// another room. Keep the player's event and return position in place.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="chapelCry",roles={},cover=[],prefix="",
+    props=["room","beads"],mesh=@(id)id=="room"?"m243_rs1_room":"togawa_beads",
+    motion={prayer="native_environment/togawa_prayer",kneel="native_environment/chapel_rite",
+        pulse="native_environment/togawa_check"}};
+local holds={found=3398.,examine=3174.,beads=1798.};
+local rosary=function(q,f,ease){
+    local o=q.props.beads;
+    local slip=ease((f-18.)/16.);
+    local start=Math.min(.3164,Math.max(0.,(f-24.)/30.));
+    local travel=1.-(1.-start/.3164)*(1.-start/.3164);
+    // The loop tips flat as the bottom touches down, then slides to rest.
+    local tilt=1.39*(1.-ease((f-27.2)/5.87));
+    local x=9.879-.042*Math.min(1.,slip/.3164)-.202*travel;
+    local z=9.244+.041*Math.min(1.,slip/.3164)+.34*travel;
+    local h=Math.max(.00665+.059*Math.sin(tilt),
+        .2119-.017*Math.min(1.,slip/.3164)-.393*start-4.905*start*start);
+    o.pos(x,19.+h,z);o.rot.setHPB(.29*travel,tilt,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+d.direct<-function(q,put,ease){
+    local f=q.key=="found"?83.*m.unit((q.ms-227.)/2791.):83.;
+    local room=q.props.room;
+    room.scale(1.,1.,1.);r.fordProp(room,0.,18.,0.);
+    rosary(q,f,ease);
+    if(q.key!="beads"){
+        local priest=r.lionPortrait(q,"priest","EP561");
+        if(!priest)return;
+        put(priest,10.,19.,8.964,0.,q.bank.prayer,f);
+    }
+    if(q.key=="found"){
+        local fall=ease((f-30.)/53.);
+        q.aim=[9.998-.061*fall,19.389-.255*fall,9.093+.226*fall,1.03,-122.,34.];
+    }else{
+        if(q.key=="examine" && !r.lionPortrait(q,"ijako","EP312"))return;
+        r.examineTogawa(q,put,ease);
+    }
+    r.roadSpeaker(q);
+};
+r.chapelCry<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !::rpgvar.G455)return;
+    local id=st.mainevent.evid;
+    if(k=="beads" && (st.mapid!="M243" || id!=7))return;
+    r.scoutVisit(st,id,d,k,holds,k=="found" || k=="beads");
+};

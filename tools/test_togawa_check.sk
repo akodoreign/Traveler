@@ -1,0 +1,11 @@
+// Shared observation during test_chapel_cry visits. No gameplay changes.
+::Rokugan.watchPulse<-function(q,tag){
+    if(!q || !q.owner || q.key!="examine")return;
+    local a=q.cast.ijako,b=q.cast.priest;
+    local joint=::Rokugan.roadMotion.joint;
+    local wrist=joint(a,"handN"),rest=joint(b,"handN"),head=joint(a,"head");
+    local p=a.pos;
+    printf("[PULSE] %S T%.1f F%.3f V%d%d O%.5f,%.5f,%.5f H%.5f,%.5f,%.5f I%.5f,%.5f,%.5f K%.5f,%.5f,%.5f\n",
+        tag,q.ms,a.animlayers.layers[0].frametime,int(!!a.visible),int(!!b.visible),
+        p.x,p.y,p.z,head.x,head.y,head.z,wrist.x,wrist.y,wrist.z,rest.x,rest.y,rest.z);
+};
