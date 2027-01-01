@@ -131,10 +131,10 @@ def extra_bouts(maps):
 
     # Keep the original paid hire choice intact. A returning duelist can practise
     # for the Hard reward without paying or changing hireling ownership.
-    pages = maps["M424"]["event"]["#25#"]["page"]
+    sparrow = maps["M424"]["event"]["#25#"]
+    pages = sparrow["page"]
     if not any(present(p["cmdblock"],180) for p in pages):
         special = deepcopy(pages[0])
-        special["reqs"] = [dict(lvar="G1039",op="==",rvar=2)]
         rows = special["cmdblock"]
         spar = choice("Ask about hiring.", [], "Practise for one touch.", [
             line("Sparrow Ronin", "You know the river step. Show me how you stop."),
@@ -145,3 +145,8 @@ def extra_bouts(maps):
             dict(cmd="cmd_ret")])
         rows[1:1] = [who("P107"), check("W",True,[spar])]
         pages.append(special)
+    # RPGEvent selects a single page. The practice page must also require
+    # the ordinary Sparrow to be at the village and available for hire.
+    practice, = [p for p in pages if present(p["cmdblock"], 180)]
+    available = pages[0].get("reqs") or sparrow["reqs0"]
+    practice["reqs"] = deepcopy(available) + [dict(lvar="G1039",op="==",rvar=2)]

@@ -54,8 +54,21 @@ class Advice(unittest.TestCase):
         def bouts(rows):
             return [c["gid"] for c in a._walk(rows) if c["cmd"]=="cmd_battle1" and c.get("gid") in range(177,181)]
         self.assertEqual([bouts(b) for b in school["cmdblocks"]], [[], [177], []])
-        page = staged["M424"]["event"]["#25#"]["page"][-1]
-        self.assertEqual(page["reqs"], [dict(lvar="G1039",op="==",rvar=2)])
+        actor = staged["M424"]["event"]["#25#"]
+        page = actor["page"][-1]
+        self.assertEqual(page["reqs"], actor["reqs0"]+[dict(lvar="G1039",op="==",rvar=2)])
+        self.assertEqual(actor["reqs0"], [dict(lvar="G293",op="!=",rvar=65),
+                                          dict(lvar="G1066",op="==",rvar=True)])
+        # Project the earlier shipped one-condition page and a clean page zero.
+        for clean in (True, False):
+            projected = deepcopy(staged)
+            pages = projected["M424"]["event"]["#25#"]["page"]
+            if clean:
+                pages.pop()
+            else:
+                pages[-1]["reqs"] = pages[-1]["reqs"][-1:]
+            a.extra_bouts(projected)
+            self.assertEqual(projected, staged)
         self.assertEqual(bouts(page["cmdblock"]), [180])
         for mid, n, gid in (("M214",9,178),("M201",85,179)):
             self.assertEqual(bouts(staged[mid]["event"][f"#{n}#"]["page"][0]["cmdblock"]), [gid])

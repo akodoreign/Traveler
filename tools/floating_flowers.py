@@ -51,6 +51,20 @@ def rise():
     return code('::Rokugan.sceneAction(0, "stand");')
 
 
+def clue_pages(town):
+    # A later page replaces reqs0. Knowing a rumour keeps the repeat dialogue,
+    # but cannot summon an absent harbourmaster or the departed spy.
+    for key, clue, base in (
+        ("#8#", "G1085", [flag("G1965", False)]),
+        ("#19#", "G1083", [flag("G1067"), flag("G1068", False)]),
+    ):
+        actor = town[key]
+        repeat = actor["page"][1]
+        if actor["reqs0"] != base or repeat["reqs"] not in ([flag(clue)], [flag(clue)] + base):
+            raise ValueError(f"Check the Floating Flowers repeat conditions for {key}")
+        repeat["reqs"] = [flag(clue)] + base
+
+
 def town_and_rooms(maps):
     town = maps["M424"]["event"]
     inn, door, tokubei = [town[f"#{n}#"] for n in (7, 9, 8)]
@@ -60,6 +74,7 @@ def town_and_rooms(maps):
     if "G1960" in str(inn):
         if not ROOMS.keys() <= maps.keys() or "M496" not in str(door):
             raise ValueError("Rebuild M424 to restore the missing guest room or office")
+        clue_pages(town)
         return
 
     first, second, ordinary = inn["page"]
@@ -81,6 +96,7 @@ def town_and_rooms(maps):
     resume = page([choice("Return to the guest room.", [go("M479", 4.0, 7.5)])], [flag("G1960")])
     inn["page"] = [first, second, resume, ordinary]
     tokubei["reqs0"] = [flag("G1965", False)]
+    clue_pages(town)
 
     def room(mid, events):
         m = {k: deepcopy(v) for k, v in maps["M354"].items() if k != "event"}

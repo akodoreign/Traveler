@@ -211,6 +211,19 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
+    // Once the evidence is in, the optional cottage and unfinished camp
+    // can be closer than the current lead. Keep the dinner and pursuit in
+    // story order, including for existing saves with an old board reminder.
+    if(pid=="P106" && ::rpgvar["G967"] && !::rpgvar["G982"]){
+        local v=::rpgvar,goal=null;
+        if(v["G981"]) goal=["M388",10.,6.5];
+        else if(v["G980"]) goal=["M398",30.5,11.];
+        else if(v["G979"]) goal=["M397",28.,10.5];
+        else if(v["G978"]) goal=["M396",18.,9.5];
+        else if(v["G975"]>=3) goal=["M388",8.,6.5];
+        else if(v["G975"]==2 && !v["G977"]) goal=["M395",28.,6.5];
+        if(goal && (goal[0] in road.dist)) return goal;
+    }
     if(pid=="P100" && ::rpgvar["G1227"]==231){
         local trail=this.donjonDirection(cur);
         if(trail && (trail[0] in road.dist)) return [trail[0],trail[1],trail[2]];

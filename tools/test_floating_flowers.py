@@ -65,6 +65,26 @@ class FloatingFlowers(unittest.TestCase):
         self.assertIn(ff.flag("G1093", False), den["#190#"]["page"][0]["reqs"])
         self.assertIn("sceneWalk(190,", str(den["#3#"]))
 
+    def test_repeat_lines_follow_the_same_availability_as_the_first_line(self):
+        from itertools import product
+        town = self.maps["M424"]["event"]
+        for key, clue, flags, visible in (
+            ("#8#", "G1085", ("G1965",), lambda away: not away),
+            ("#19#", "G1083", ("G1067", "G1068"), lambda met, night: met and not night),
+        ):
+            e = town[key]
+            for bits in product((False, True), repeat=1+len(flags)):
+                state = dict(zip((clue,)+flags,bits))
+                picked = next((i for i in (1, 0) if all(
+                    q["op"] == "==" and state[q["lvar"]] == q["rvar"]
+                    for q in e["page"][i]["reqs"] or e["reqs0"])), None)
+                self.assertEqual(picked, int(bits[0]) if visible(*bits[1:]) else None)
+        legacy = deepcopy(self.maps)
+        for key in ("#8#", "#19#"):
+            legacy["M424"]["event"][key]["page"][1]["reqs"] = town[key]["page"][1]["reqs"][:1]
+        ff.town_and_rooms(legacy)
+        self.assertEqual(legacy, self.maps)
+
     def test_rooms_and_markers(self):
         import cave_mouths
         env, bw = PROJECT / "resource/native_environment", PROJECT / "data/mapdata"
@@ -74,7 +94,7 @@ class FloatingFlowers(unittest.TestCase):
                 self.assertTrue(cave_mouths.read(name + ".pm"), name)
             self.assertEqual((bw / (mid + ".bw")).read_bytes(), (bw / "M354.bw").read_bytes())
         for key in ("guest", "street"):
-            self.assertTrue((env / f"flowers_{key}_prints.mdl").read_bytes().startswith(b"SMDL"))
+            self.assertTrue(cave_mouths.read(f"flowers_{key}_prints.mdl").startswith(b"SMDL"))
         plugin = PROJECT / "plugin/rokugan"
         self.assertIn(ff.MARKER, (plugin / "RokuganMarker.sk").read_text(encoding="utf8"))
         data = (plugin / "RokuganMarkerData.sk").read_text(encoding="utf8")

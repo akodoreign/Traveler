@@ -1,0 +1,38 @@
+// Capture the serialized state at the actual save command, before the bot closes the menu.
+local r=::Rokugan, st=::rpgstage, slot=::arguments.indexOf("-rtroninsave");
+if(slot>=0 && !r["roadSaveTap"]){
+    r.roadSaveTap<-true;
+    local file=::arguments[slot+1];
+    ::RPGStageEventRunner._rtRoninMenu <- ::RPGStageEventRunner.showUI;
+    ::RPGStageEventRunner.showUI <- function(cmd){
+        if(cmd["key"]=="menu_save"){
+            local s=::rpgstage;
+            ::rpgstat.stagemap[s.mapid] <- s.getSnapshot();
+            ::rpgstat.mapid=s.mapid;
+            ::rpgstat.savetime=Date.currentTime();
+            FileRef(file).save(ObjectOutput.encode(::rpgstat));
+            printf("[RONIN-SAVED] %S %d\n",s.mapid,int(::rpgvar["G1398"]||0));
+        }
+        return this._rtRoninMenu(cmd);
+    };
+}
+local team=[];
+foreach(p in ::rpgstat.members)if(p)team.append(p.dataid);
+printf("[RONIN] %S V%d E%d P%S herbs%d wine%d\n",st.mapid,int(!!st.player3d && st.player3d.visible),int(!!st.mainevent),
+       team.join(","),::rpgstat.countItems("I418",false),::rpgstat.countItems("I421",false));
+foreach(mid,id in {M417=7,M418=500,M424=25,M438=102}){
+    if(st.mapid!=mid)continue;
+    local e=st.getEvent(id),p=e?e.selectPage():null;
+    local d=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+    printf("[RONIN-NPC] %S #%d P%d V%d D%d H%d S%d\n",mid,id,p?e.pagelist.indexOf(p):-1,
+           int(!!e && !!e.rp3d && e.rp3d.visible),d,int(::rpgvar["G293"]||0),int(::rpgvar["G1039"]||0));
+    printf("[RONIN-BAG] Z%d K%d R%d\n",int(::rpgstat.money),::rpgstat.countItems("A220",false),
+           int(!!::rpgstat.etc["riverWindWon"]));
+}
+if(st.mapid=="M424"){
+    foreach(id in [8,19]){
+        local e=st.getEvent(id),p=e?e.selectPage():null;
+        printf("[FLOWERS] #%d P%d V%d\n",id,p?e.pagelist.indexOf(p):-1,
+               int(!!e && !!e.rp3d && e.rp3d.visible));
+    }
+}

@@ -597894,7 +597894,7 @@
                     {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
-                      "text": "(Sayo's road is walked. Hiro's \"The Tiger in the Blood\" waits for her in Cakon. And at Rank 4, Lv 51: her fourth ronin technique.)",
+                      "text": "(Sayo earns Rank 4 at level 45 and Rank 5 at level 60. After the reunion, find Hiro in the eta village outside Cakon for \"The Tiger in the Blood\".)",
                       "name": "",
                       "uiclose": 2
                     },
@@ -688420,6 +688420,16 @@
                 "lvar": "G1083",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1067",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G1068",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -689284,6 +689294,16 @@
             "pararun": false,
             "reqs": [
               {
+                "lvar": "G293",
+                "op": "!=",
+                "rvar": 65
+              },
+              {
+                "lvar": "G1066",
+                "op": "==",
+                "rvar": true
+              },
+              {
                 "lvar": "G1039",
                 "op": "==",
                 "rvar": 2
@@ -689693,6 +689713,13 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "These studies shape Sayo's story. She gains combat ranks automatically at levels 15, 30, 45 and 60. Which lesson will she take up the mountain?",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
@@ -689726,13 +689753,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 93,
-                              "right": 93,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior, Rank 2): her next blow on whoever wounds her hits harder.",
-                            "text1": "The Wind Technique (Ronin Duelist): faster in every battle.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "The Wind Technique (Duelist). Draw before the river turns.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -689778,13 +689805,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 40,
-                              "right": 40,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Taking the Measure (Ronin Duelist, Rank 2): every blow on the same foe studies it - the next one hits harder.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -689830,13 +689857,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 121,
-                              "right": 121,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Will Not Flesh (Ronin Yojimbo, Rank 2): once a round she takes a blow meant for an ally.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Wind Technique (Ronin Duelist): faster in every battle."
+                            "text0": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Wind Technique (Duelist). Draw before the river turns."
                           }
                         ]
                       ],
@@ -692298,6 +692325,11 @@
                 "lvar": "G1085",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G1965",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -1267213,18 +1267245,55 @@
                       "rvar": true
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the case board in the Welcome Road inn. Three grievances are open.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 136
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G975",
+                          "op": "<",
+                          "rvar": 1
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: the case board in the Welcome Road inn. Three grievances are open.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 136
+                          }
+                        ],
+                        [
+                          {
+                            "cmd": "cmd_if",
+                            "reqs": [
+                              {
+                                "lvar": "G975",
+                                "op": "==",
+                                "rvar": 1
+                              }
+                            ],
+                            "cmdblocks": [
+                              [
+                                {
+                                  "cmd": "cmd_compute",
+                                  "lvar": "G1227",
+                                  "op": "=",
+                                  "rvar": 136
+                                }
+                              ],
+                              []
+                            ]
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ],
@@ -1519878,6 +1519947,13 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "text": "These studies shape Sayo's story. She gains combat ranks automatically at levels 15, 30, 45 and 60. Which lesson will she study on the road to Akari?",
+                      "name": "",
+                      "uiclose": 2
+                    },
+                    {
                       "cmd": "cmd_if",
                       "cmdblocks": [
                         [
@@ -1519911,13 +1519987,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 110,
-                              "right": 110,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-                            "text1": "The Wind Technique (Ronin Duelist): faster in every battle.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "The Wind Technique (Duelist). Draw before the river turns.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1519968,13 +1520044,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 49,
-                              "right": 49,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-                            "text1": "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1520025,13 +1520101,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 137,
-                              "right": 137,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-                            "text1": "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-                            "text2": "The Wind Technique (Ronin Duelist): faster in every battle."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text2": "The Wind Technique (Duelist). Draw before the river turns."
                           }
                         ]
                       ],
@@ -1520082,13 +1520158,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 110,
-                              "right": 110,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Desperate Speed (Ronin Warrior, Rank 3): her plain strikes land one more blow, and harder.",
-                            "text1": "The Wind Technique (Ronin Duelist): faster in every battle.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Desperate Speed (Warrior). Press the attack when hard pressed.",
+                            "text1": "The Wind Technique (Duelist). Draw before the river turns.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1520139,13 +1520215,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 49,
-                              "right": 49,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1520196,13 +1520272,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 49,
-                              "right": 49,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-                            "text1": "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1520253,13 +1520329,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 49,
-                              "right": 49,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-                            "text1": "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-                            "text2": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her."
+                            "text0": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text1": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text2": "The Wolf's Technique (Warrior). Face the one who singled you out."
                           }
                         ]
                       ],
@@ -1520310,13 +1520386,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 82,
-                              "right": 82,
+                              "left": 242,
+                              "right": 242,
                               "y": 380
                             },
-                            "text0": "Strike Like Wind (Ronin Duelist, Rank 3): her plain strikes land one more blow, and never miss.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard."
+                            "text0": "Strike Like Wind (Duelist). Let the second cut follow the first.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Way of Sacrifice (Yojimbo). Stand between danger and a friend."
                           }
                         ]
                       ],
@@ -1520367,13 +1520443,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 148,
-                              "right": 148,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Wind Technique (Ronin Duelist): faster in every battle."
+                            "text0": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Wind Technique (Duelist). Draw before the river turns."
                           }
                         ]
                       ],
@@ -1520424,13 +1520500,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 137,
-                              "right": 137,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-                            "text1": "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-                            "text2": "The Wind Technique (Ronin Duelist): faster in every battle."
+                            "text0": "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+                            "text1": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text2": "The Wind Technique (Duelist). Draw before the river turns."
                           }
                         ]
                       ],
@@ -1520481,13 +1520557,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 49,
-                              "right": 49,
+                              "left": 236,
+                              "right": 236,
                               "y": 380
                             },
-                            "text0": "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-                            "text1": "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-                            "text2": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her."
+                            "text0": "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+                            "text1": "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+                            "text2": "The Wolf's Technique (Warrior). Face the one who singled you out."
                           }
                         ]
                       ],
@@ -1520538,13 +1520614,13 @@
                               ]
                             ],
                             "pos": {
-                              "left": 148,
-                              "right": 148,
+                              "left": 247,
+                              "right": 247,
                               "y": 380
                             },
-                            "text0": "Hasten the Blade (Ronin Yojimbo, Rank 3): after she Defends, she moves first.",
-                            "text1": "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-                            "text2": "The Wind Technique (Ronin Duelist): faster in every battle."
+                            "text0": "Hasten the Blade (Yojimbo). Turn a parry into a draw.",
+                            "text1": "The Wolf's Technique (Warrior). Face the one who singled you out.",
+                            "text2": "The Wind Technique (Duelist). Draw before the river turns."
                           }
                         ]
                       ],

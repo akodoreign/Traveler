@@ -17700,6 +17700,21 @@ FISHERMAN = [say("Fisherman", "Lord Sadanobu's men will come. They always do."),
                                                                        got("I102", "Salt Herring", 2),
                                                                        "Oi! I counted those!")),
                      ("Leave it.", []))]
+# The later picks record Sayo's studies. P107's lvoption grants S728-S731 independently.
+RONIN_STUDIES = {
+    1: "The Wolf's Technique (Warrior). Face the one who singled you out.",
+    2: "The Wind Technique (Duelist). Draw before the river turns.",
+    3: "The Way of Sacrifice (Yojimbo). Stand between danger and a friend.",
+    4: "Punish the Arrogant (Warrior). Look for an opening after a wound.",
+    5: "Taking the Measure (Duelist). Learn an opponent's rhythm.",
+    6: "Will Not Flesh (Yojimbo). Take another's place in the blade's path.",
+    7: "Desperate Speed (Warrior). Press the attack when hard pressed.",
+    8: "Strike Like Wind (Duelist). Let the second cut follow the first.",
+    9: "Hasten the Blade (Yojimbo). Turn a parry into a draw.",
+}
+RONIN_RANKS = ("These studies shape Sayo's story. She gains combat ranks automatically "
+               "at levels 15, 30, 45 and 60.")
+
 S09_RON2 = [narrate("Dawn on the jetty. Jinnai sits heavily on a mooring post, his old wound opened again."),
             say("Jinnai", "My family guarded a secret on the Mountain of the White Snow. For three hundred years."),
             say("Jinnai", "I'm the last of them. And this wound won't let me climb."),
@@ -17715,23 +17730,9 @@ S09_RON2 = [narrate("Dawn on the jetty. Jinnai sits heavily on a mooring post, h
     setf("G232", 0),
     narrate("Jinnai walks up the river road with a limp, and doesn't look back. Then he does, once, and lifts a hand."),
     narrate("Rank 2. A ronin may take her next technique from any ronin school."),
-    if_([flag("G1039", 1)], [choices(
-        ("Punish the Arrogant (Ronin Warrior, Rank 2): her next blow on whoever wounds her hits harder.",
-         [setf("G1092", 4)]),
-        ("The Wind Technique (Ronin Duelist): faster in every battle.", [setf("G1092", 2)]),
-        ("The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard.",
-         [setf("G1092", 3)]))]),
-    if_([flag("G1039", 2)], [choices(
-        ("Taking the Measure (Ronin Duelist, Rank 2): every blow on the same foe studies it - the next one hits harder.",
-         [setf("G1092", 5)]),
-        ("The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.", [setf("G1092", 1)]),
-        ("The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard.",
-         [setf("G1092", 3)]))]),
-    if_([flag("G1039", 3)], [choices(
-        ("Will Not Flesh (Ronin Yojimbo, Rank 2): once a round she takes a blow meant for an ally.",
-         [setf("G1092", 6)]),
-        ("The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.", [setf("G1092", 1)]),
-        ("The Wind Technique (Ronin Duelist): faster in every battle.", [setf("G1092", 2)]))]),
+    narrate(RONIN_RANKS + " Which lesson will she take up the mountain?"),
+    *[if_([flag("G1039", school)], [choices(*[(RONIN_STUDIES[t], [setf("G1092", t)]) for t in lessons])])
+      for school, lessons in ((1, (4, 2, 3)), (2, (5, 1, 3)), (3, (6, 1, 2)))],
     narrate("\"The Noble and the Ronin\" - complete."),
     narrate("Branded a bandit for helping a stranger, Sayo crawled through a snake-cult's sand on her belly and was told "
             "she belongs to no one - which, it turns out, is exactly why the mountain needs her."),
@@ -18583,15 +18584,6 @@ MAPS_LION.update({"M429": wounded_lion_road, "M430": wounded_lion_village, "M431
 # shrine M443; backdrops M894-M896. Only Sayo travels here, so the other travelers' path actions in the production's
 # table are Sayo's own: the pilgrims are calmed with a Remedy (Bless), the old priest's back-gate key is bought for
 # his roof (Barter), and the snake scout and the agents only talk.
-RON4_TECH = {1: "The Wolf's Technique (Ronin Warrior): she hits harder against whoever targeted her.",
-             2: "The Wind Technique (Ronin Duelist): faster in every battle.",
-             3: "The Way of Sacrifice (Ronin Yojimbo): when she Defends, the weakest ally shares her guard.",
-             4: "Punish the Arrogant (Ronin Warrior): her next blow on whoever wounds her hits harder.",
-             5: "Taking the Measure (Ronin Duelist): every blow on the same foe studies it - the next one hits harder.",
-             6: "Will Not Flesh (Ronin Yojimbo): once a round she takes a blow meant for an ally.",
-             7: "Desperate Speed (Ronin Warrior, Rank 3): her plain strikes land one more blow, and harder.",
-             8: "Strike Like Wind (Ronin Duelist, Rank 3): her plain strikes land one more blow, and never miss.",
-             9: "Hasten the Blade (Ronin Yojimbo, Rank 3): after she Defends, she moves first.",}
 RON4_NEEDS = {4: {1}, 5: {2}, 6: {3}, 7: {1, 4}, 8: {2, 5}, 9: {3, 6}}
 
 
@@ -18606,7 +18598,7 @@ def rank3_pick():
             held = {a, b} - {0}
             open_ = [t for t in (7, 8, 9, 4, 5, 6, 1, 2, 3) if t not in held and RON4_NEEDS.get(t, set()) <= held]
             out.append(if_([flag("G1039", a), flag("G1092", b)],
-                           [choices(*[(RON4_TECH[t], [setf("G1133", t)]) for t in open_[:4]])]))
+                           [choices(*[(RONIN_STUDIES[t], [setf("G1133", t)]) for t in open_[:4]])]))
     return out
 
 
@@ -18616,7 +18608,8 @@ ROAD4 = [narrate("CHAPTER 4 - The Oracle's Choice."),
                  "Pilgrims in their thousands, prayer flags, heat-shimmer on the black stone."),
          narrate("A letter in Sayo's sleeve, in a hand she taught to write: \"Sayo. The fire says my name. Please "
                  "come. - Akari.\""),
-         narrate("Rank 3. A ronin may take her next technique from any ronin school whose earlier ones she holds.")] + \
+         narrate("Rank 3. A ronin may take her next technique from any ronin school whose earlier ones she holds."),
+         narrate(RONIN_RANKS + " Which lesson will she study on the road to Akari?")] + \
     rank3_pick() + [
     narrate("Objective: the Oracle's shrine town, up the pilgrim road.")]
 LAVA_TUBE = [narrate("A crack in the black rock above the road, breathing warm air: an old lava tube. Down at the "
@@ -19103,8 +19096,8 @@ S08_RON4 = [narrate("The crater shrine, at the lip of the fire. The old Oracle o
     narrate("An eta woman the fire called by name, a poisoned well, a race up a burning mountain, and a serpent that "
             "lowered its spear. Sayo didn't become the Oracle. She got her friend there alive - and finally chose a "
             "family."),
-    narrate("(Sayo's road is walked. Hiro's \"The Tiger in the Blood\" waits for her in Cakon. And at Rank 4, Lv 51: her "
-            "fourth ronin technique.)")] + DARK + [go("M438", 8, 15)]
+    narrate("(Sayo earns Rank 4 at level 45 and Rank 5 at level 60. After the reunion, find Hiro in the eta village "
+            "outside Cakon for \"The Tiger in the Blood\".)")] + DARK + [go("M438", 8, 15)]
 
 
 def crater_shrine():
@@ -24433,6 +24426,10 @@ def objective_pass(mp):
         i = t.find("Objective:")
         if i >= 0:
             s = t[i + len("Objective:"):].strip()
+            # The camp's spoken reminder is only for the zero-case visit.
+            # Save ID 136 stays active when one grievance has been proved.
+            if mid == "M389" and s == "the case board in the Welcome Road inn. Three grievances are open.":
+                return "Review the grievances on the case board in the Welcome Road inn.", lv
             if s.endswith(")") and s.count("(") < s.count(")"):     # "(Objective: ...)" inside a line
                 s = s[:-1].rstrip()
             return (s[:1].upper() + s[1:]) or None, lv

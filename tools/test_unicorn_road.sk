@@ -1,0 +1,50 @@
+// Observe the same objective resolver and roster that drive the field HUD.
+local r=::Rokugan,v=::rpgvar,s=::rpgstage,t=::rpgstat;
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+local crew=t.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local d=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local flags=[];
+foreach(n in [967,968,969,970,971,972,973,974,976,977,978,979,980,981,982,983,984,985,986,987,988,989,
+              990,993,994,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1020,1021,
+              1022,1023,1025,1026,1027,1028,1029,1030,1031,1036,1037,1177,1230,1240,1669]){
+    if(v["G"..n])flags.append(""..n);
+}
+printf("[IDE] %S %.3f %.3f D%d V%d O%d M%S %.2f %.2f T%S Z%d H%d C%d R%d F%S\n",
+    s.mapid,s.player3d.pos.x,s.player3d.pos.z,d,
+    int(!!s.player3d.visible && !s.mainevent && !s.battle),int(v.G1227||0),
+    g?g[0]:"-",g?g[1]:0.,g?g[2]:0.,crew,int(t.money),int(v.G060||0),
+    int(v.G975||0),t.countItems("I100",false),flags.join(","));
+if(v.G1227==136)printf("[IDE-O136] %S | %S\n",r.OBJECTIVES[135],r.journalTabs()[0][0].text);
+if(v.G1244==249 && v.G1544){
+    local story=r.mkGoal(s.mapid,r.mkRoad(s.mapid),true);
+    printf("[IDE-TRACK] %S %S\n",g?g[0]:"-",story?story[0]:"-");
+}
+local save=::arguments.indexOf("-rtideprofile");
+if(save>=0 && !r["ideProfile"] && s.mapid==::arguments[save+2] && v[::arguments[save+3]]){
+    if(!r.autosaveFree(s))throw "Story or battle still active at test save";
+    local copy=ObjectInput.decode(ObjectOutput.encode(t));
+    copy.stagemap[s.mapid]<-s.getSnapshot();
+    copy.mapid=s.mapid;copy.savetime=Date.currentTime();
+    FileRef(::arguments[save+1]).save(ObjectOutput.encode(copy));
+    r.ideProfile<-true;
+    printf("[IDE-SAVE] %S O%d\n",s.mapid,int(v.G1227||0));
+}
+// Probe inherited markers on a loaded fixture only, after capturing the
+// actual saved state. Never resave the synthetic progression or formation.
+if(::arguments.indexOf("-rtloadsave")>=0 && !r["ideGoals"] && v.G975==3 && v.G978){
+    r.ideGoals<-true;
+    local prior=[v.G979,v.G980,v.G981,v.G982],captain=t.members[0];
+    local mark=function(label){
+        local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+        printf("[IDE-GOAL] %S %S %S\n",label,r.journalLead(),goal?goal[0]:"-");
+    };
+    mark("village");
+    v.G979=true;mark("cave");
+    v.G980=true;mark("tower");
+    v.G981=true;mark("ruling");
+    t.members[0]=t.playermap.P105;mark("leave");t.members[0]=captain;
+    v.G982=true;mark("ended");
+    v.G979=prior[0];v.G980=prior[1];v.G981=prior[2];v.G982=prior[3];
+    mark("restored");
+}
+flushStdOut();
