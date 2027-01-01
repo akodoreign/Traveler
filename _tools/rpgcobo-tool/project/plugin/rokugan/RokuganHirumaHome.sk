@@ -14,8 +14,8 @@ local show=function(o,x,y,z,h=0.,a=0.,b=0.,u=1.,w=1.){
 local view=function(q,k,v){
     if(q.aim && q["cut"]!=k){
         local st=::rpgstage,p=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=0});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=0});
     }
     q.cut<-k;q.aim=v;
 };

@@ -31,8 +31,8 @@ hearth.direct<-function(q,put,ease){
         else if(q.aim && q.aim[3]>1.){
             local st=::rpgstage,p=st.player3d.pos;
             q.aim=[38.83,2.201,11.024,.511,-6.,7.];
-            st.setCamerawork({type=1,target=0,viewport=.511,hpb=[-6.,7.,0.],
-                dpos=[38.83-p.x,2.201-p.y-.9,11.024-p.z],fade=222,easing=2});
+            st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=.511,hpb=[-6.,7.,0.],
+                dpos=[38.83-p.x,2.201-p.y-(st.map.camwork["yoffs"]||0.),11.024-p.z],fade=222,easing=2});
         }
     }
     else if(k=="sift")q.aim=[37.934,2.422,11.22,1.078,13.,28.];

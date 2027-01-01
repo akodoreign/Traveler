@@ -42,7 +42,8 @@ local finish=function(st,q){
     if(q.key=="") return;
     foreach(a in q.cast) m.release(a);
     q.key=""; q.hero=null; q.party=[]; q.cast=[]; q.lord=null;
-    st.resetCamerawork({fade=410,easing=2});
+    // Guests of hall.cast with a dedicated camera release it by identity.
+    if(!q["ownsCourtLens"])st.resetCamerawork({fade=410,easing=2});
 };
 local join=function(st,q,b){
     if(!b) return;

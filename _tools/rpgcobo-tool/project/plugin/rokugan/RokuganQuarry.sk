@@ -32,7 +32,20 @@ local stand=function(a){
 };
 
 ::Rokugan.quarryBeat <- function(key){
-    local st=::rpgstage,s=st.rtQuarry;
+    local st=::rpgstage;
+    if(!st || st.mapid!="M104")return;
+    if(key=="gather"){
+        // This arrival can start before the quarry's first update. Let the two
+        // guards load before sending them to the ridge, within this visit only.
+        local runner=st.mainevent;
+        for(local i=0;i<120;i++){
+            if(!runner || st!=::rpgstage || st.mainevent!=runner || st.battle || st.mapid!="M104")return;
+            if(st.rtQuarry && actor(st,9) && actor(st,10))break;
+            sleep(16);
+        }
+        if(st!=::rpgstage || st.mainevent!=runner || st.battle || st.mapid!="M104")return;
+    }
+    local s=st.rtQuarry;
     if(!s) return;
     local p=st.player3d, n=::rpgvar["G015"] ? 15 : 4, g=actor(st,n);
     s.beat=key;

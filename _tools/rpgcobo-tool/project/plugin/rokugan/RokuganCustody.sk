@@ -76,8 +76,8 @@ local reframe=function(q,t,view){
     if(q.reframed)return;
     q.reframed=true;
     local st=::rpgstage,at=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
-        dpos=[view[0]-at.x,view[1]-at.y-.9,view[2]-at.z],fade=406,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=view[3],hpb=[view[4],view[5],0.],
+        dpos=[view[0]-at.x,view[1]-at.y-(st.map.camwork["yoffs"]||0.),view[2]-at.z],fade=406,easing=2});
 };
 local bound=function(q,put,ease){
     local prince=r.lionPortrait(q,"prince","EP557");

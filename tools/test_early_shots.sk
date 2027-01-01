@@ -1,0 +1,26 @@
+// Read the actual lens, its scripted target and elapsed wall time. No edits
+// to the scene, player, dialogue controller or active camera.
+if(!::Rokugan["earlyShotTrace"]){
+    ::Rokugan.earlyShotTrace<-true;
+    newthread().start(@(){
+        local camera=null,n=0,last="",ms=-1.;
+        while(true){
+            sleep(9);
+            local st=::rpgstage;
+            if(!st || !st["rtForestRoad"] || !st.rtForestRoad.owner){
+                if(camera)printf("[EARLY-OUT] %d\n",n);
+                camera=null;last="";ms=-1.;continue;
+            }
+            local q=st.rtForestRoad,c=st.camwork;
+            if(!c || !q.aim || q.ms<1. || (ms==q.ms && last==q.key && c==camera))continue;
+            if(c!=camera){
+                n++;
+                printf("[EARLY-OPEN] %d %S %d\n",n,q.key,int(!!st.camfade));
+            }
+            camera=c;ms=q.ms;last=q.key;
+            local a=q.aim,v=c.to;
+            printf("[EARLY] %d %S %S %S %.1f %d %.5f %.5f %.5f %.5f %.6f %.6f %.5f %.5f %.5f %.5f %.5f %.5f\n",
+                skGetTime(),st.mapid,q.dir.slot,last,ms,n,v.x,v.y,v.z,c.zoom,c.hpb[0],c.hpb[1],a[0],a[1],a[2],a[3],a[4],a[5]);
+        }
+    });
+}

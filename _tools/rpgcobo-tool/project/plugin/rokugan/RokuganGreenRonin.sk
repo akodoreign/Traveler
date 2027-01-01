@@ -255,8 +255,8 @@ local act=function(q){
     q.key=k;q.ms=0.;act(q);
     local p=st.player3d.pos,d=q.aim;
     if(!d)return;
-    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=195,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=195,easing=2});
     // Let the party's field models finish their first update before
     // the recognition scene moves to the villagers.
     if(k=="gate")for(local i=0;i<119 && q.owner && q.key==k && q.ms<517.;i++)sleep(16);

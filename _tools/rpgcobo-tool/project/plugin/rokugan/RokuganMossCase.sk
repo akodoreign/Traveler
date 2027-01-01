@@ -27,8 +27,8 @@ r.roadSpeaker<-function(q){
     if(r.closeup.zoomed==null || !q.owner || q.owner!=::rpgstage.mainevent)return;
     r.closeupRelease(q.owner);
     local st=::rpgstage,p=st.player3d.pos,v=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=246,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=246,easing=2});
 };
 local d={motion={read="native_environment/moss_read"},cover=[],prefix="moss_",
     props=["shale","stone","inro","cap","first","last"]};
@@ -92,8 +92,8 @@ d.direct<-function(q,put,ease){
     if(k=="letter" && t>1040. && !q["middle"]){
         q.middle<-true;
         local st=::rpgstage,u=st.player3d.pos,v=q.aim;
-        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-            dpos=[v[0]-u.x,v[1]-u.y-.9,v[2]-u.z],fade=312,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-u.x,v[1]-u.y-(st.map.camwork["yoffs"]||0.),v[2]-u.z],fade=312,easing=2});
     }
     if(k=="unsent"){
         local h=m.joint(a,"head");

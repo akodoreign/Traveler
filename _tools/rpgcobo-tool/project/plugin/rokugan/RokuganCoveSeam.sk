@@ -10,8 +10,8 @@ d.releaseCourt<-r.returnHarbourResident;
 local shot=function(q,key,v){
     if(q.aim && q["take"]!=key){
         local st=::rpgstage,p=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-            dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=192,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+            dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=192,easing=2});
     }
     q.take<-key;q.aim=v;
 };

@@ -210,8 +210,8 @@ local faceCamp=function(q){
     }
     faceCamp(q);
     local a=q.focus,p=hero.pos;
-    st.setCamerawork({type=1,target=0,viewport=4.22,hpb=[k=="part"?-12.:28.,12.,0.],
-        dpos=[a[0]-p.x,a[1]-p.y-.9,a[2]-p.z],fade=300,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=4.22,hpb=[k=="part"?-12.:28.,12.,0.],
+        dpos=[a[0]-p.x,a[1]-p.y-(st.map.camwork["yoffs"]||0.),a[2]-p.z],fade=300,easing=2});
 };
 ::RPGStage.rtBeforeCraneCamp <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){

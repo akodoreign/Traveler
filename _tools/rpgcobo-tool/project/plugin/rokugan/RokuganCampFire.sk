@@ -131,10 +131,10 @@ local frame=function(q){
     q.key=k;q.ms=0.;
     frame(q);
     local a=q.focus,b=st.player3d.pos,read=k=="read",offer=k=="message",wide=k=="bank";
-    st.setCamerawork({type=1,target=0,viewport=read?1.12:offer?1.68:wide?3.79:direct()&&k!="buckle"&&k!="debate"?2.94:2.44,
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=read?1.12:offer?1.68:wide?3.79:direct()&&k!="buckle"&&k!="debate"?2.94:2.44,
         hpb=[read?49.:wide?(direct()?21.:-28.):k=="yakamo" || k=="answer"?19.:k=="buckle" || k=="debate"?17.:-7.,
             read?53.:wide?19.:offer?24.:11.,0.],
-        dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=340,easing=2});
+        dpos=[a[0]-b.x,a[1]-b.y-(st.map.camwork["yoffs"]||0.),a[2]-b.z],fade=340,easing=2});
 };
 ::RPGStage.rtBeforeCampFire <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){

@@ -39,8 +39,8 @@ d.releaseCourt<-function(q){
 local frameShot=function(q,which,p){
     if(q.aim && q["shot"]!=which){
         local st=::rpgstage,a=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
-            dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=146,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=p[3],hpb=[p[4],p[5],0.],
+            dpos=[p[0]-a.x,p[1]-a.y-(st.map.camwork["yoffs"]||0.),p[2]-a.z],fade=146,easing=2});
     }
     q.shot<-which;q.aim=p;
 };

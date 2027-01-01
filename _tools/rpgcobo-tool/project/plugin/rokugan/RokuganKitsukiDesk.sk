@@ -8,8 +8,8 @@ local holds={murmur=868.,saying=818.,count=1932.,plus=1632.,frown=1872.,akuro=90
              saviour=1329.,burn=2334.,turn=2312.,paper=1827.,capital=2208.,orchard=1437.};
 local view=function(st,p,ms){
     local a=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
-        dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=ms,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=p[3],hpb=[p[4],p[5],0.],
+        dpos=[p[0]-a.x,p[1]-a.y-(st.map.camwork["yoffs"]||0.),p[2]-a.z],fade=ms,easing=2});
 };
 local reset=function(b){
     local layer=b.animlayers.layers[0];

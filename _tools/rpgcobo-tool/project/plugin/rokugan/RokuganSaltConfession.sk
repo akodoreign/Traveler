@@ -20,8 +20,8 @@ local clip=function(a,k){
 local direction=function(q,tag,p){
     if(q.aim && q["take"]!=tag){
         local st=::rpgstage,v=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
-             dpos=[p[0]-v.x,p[1]-v.y-.9,p[2]-v.z],fade=144,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=p[3],hpb=[p[4],p[5],0.],
+             dpos=[p[0]-v.x,p[1]-v.y-(st.map.camwork["yoffs"]||0.),p[2]-v.z],fade=144,easing=2});
     }
     q.take<-tag;q.aim=p;
 };

@@ -8,8 +8,8 @@ r.forestRoads.M413<-d;
 local holds={crest=0.,valleys=2230.,sleeve=4920.,laugh=2396.,first=4824.,cake=2921.};
 local view=function(st,p,ms){
     local a=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
-        dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=ms,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=p[3],hpb=[p[4],p[5],0.],
+        dpos=[p[0]-a.x,p[1]-a.y-(st.map.camwork["yoffs"]||0.),p[2]-a.z],fade=ms,easing=2});
 };
 local clear=function(b){
     local l=b.animlayers.layers[0];

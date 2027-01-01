@@ -47,9 +47,7 @@ local position=function(b,x,z,d){
 };
 local look=function(st,q,x,y,z,range,h,p){
     q.focus=[x,y,z];
-    local a=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=range,hpb=[h,p,0.],
-        dpos=[x-a.x,y-a.y-.9,z-a.z],fade=530,easing=2});
+    ::Rokugan.courtLens(st,q,x,y,z,range,h,p,530);
 };
 local zone=function(q){
     return q.key=="path" || q.key=="wash" || q.key=="robe" || q.key=="return";
@@ -122,7 +120,7 @@ local reset=function(st,q){
     q.owner=null;
     q.key="";
     q.team=null;
-    st.resetCamerawork({fade=470,easing=2});
+    ::Rokugan.courtRelease(st,q,470);
 };
 local cast=function(st,q){
     local a={hero=null,cast=[],party=[],key="treaty",lord=null};
@@ -396,5 +394,5 @@ local guide=function(st,q,dt){
         street(this,q,Math.min(dt,80.)*.001);
         march(this,q);
     }
-    if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+    ::Rokugan.courtFocus(this,q,q.focus);
 };

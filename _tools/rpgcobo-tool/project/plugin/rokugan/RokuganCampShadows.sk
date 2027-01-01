@@ -46,8 +46,8 @@ d.direct<-function(q,put,ease){
     local a=[x+dx*.54,2.686,z-.739+.721*focus,2.18-.232*focus,site[3],13.];
     if(q.aim && q["crossing"]!=i){
         local st=::rpgstage,b=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=a[3],hpb=[a[4],a[5],0.],
-            dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=1,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=a[3],hpb=[a[4],a[5],0.],
+            dpos=[a[0]-b.x,a[1]-b.y-(st.map.camwork["yoffs"]||0.),a[2]-b.z],fade=1,easing=2});
     }
     q.crossing<-i;q.aim=a;
 };

@@ -193,8 +193,8 @@ local act=function(st,q){
     if(k=="fleet" && q.magistrate)q.magistrate.anime2({id="walk"});
     act(st,q);
     local p=st.player3d.pos,d=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=242,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=242,easing=2});
     if(k=="fleet"){
         // Let the camera acquire the arriving party before the event timer.
         for(local n=0;n<100 && q.owner && q.ms<96.;n++)sleep(16);

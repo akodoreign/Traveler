@@ -190,8 +190,8 @@ local act=function(st,q){
     q.key=k;q.ms=0.;
     act(st,q);
     local p=st.player3d.pos,d=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=221,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=221,easing=2});
     if(k=="watch" || k=="scatter"){
         for(local i=0;i<100 && q.owner && q.ms<348.;i++)sleep(16);
     }

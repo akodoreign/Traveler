@@ -54,8 +54,8 @@ d.direct<-function(q,put,ease){
     if(close && !q["onDeck"]){
         q.onDeck<-true;
         local st=::rpgstage,p=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
-             dpos=[view[0]-p.x,view[1]-p.y-.9,view[2]-p.z],fade=94,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=view[3],hpb=[view[4],view[5],0.],
+             dpos=[view[0]-p.x,view[1]-p.y-(st.map.camwork["yoffs"]||0.),view[2]-p.z],fade=94,easing=2});
     }
     q.aim=view;
 };

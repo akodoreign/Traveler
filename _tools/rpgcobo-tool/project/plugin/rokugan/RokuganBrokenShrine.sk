@@ -58,8 +58,8 @@ local change=function(q,section){
     q.relicShot<-section;
     if(q.ms==0.)return;
     local st=::rpgstage,p=st.player3d.pos,v=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=38,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=38,easing=2});
 };
 local panels=function(q,put,t,ease){
     for(local i=0;i<2;i++){

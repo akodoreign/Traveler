@@ -2,7 +2,7 @@
 local r=::Rokugan,m=r.roadMotion,grade=1.51904;
 local holds={road=4679.,early=875.,rest=911.,eye=1187.,hard=840.,seal=2980.,runner=1532.,
     castle=986.,leave=866.,fortune=1054.,nobody=1325.,me=1295.};
-local d={slot="wallLetter",roles={scout="P100",friend="EP303",rat="EP351",kaiu="EP389"},
+local d={slot="wallLetter",steadyCuts=true,roles={scout="P100",friend="EP303",rat="EP351",kaiu="EP389"},
     cover=[3,8,9,10,11,38,39],motion={reply="native_environment/summons_reply",walk="native_chara/town"},
     prefix="summons_",props=["tube","letter"]};
 
@@ -58,15 +58,6 @@ local release=function(q){
     }
 };
 
-local view=function(q,k,x,y,z,lens,h,pitch){
-    local v=[x,y,z,lens,h,pitch];
-    if(q.aim && q["take"]!=k){
-        local st=::rpgstage,b=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
-            dpos=[x-b.x,y-b.y-.9,z-b.z],fade=60,easing=2});
-    }
-    q.take<-k;q.aim=v;
-};
 local prop=function(a,x,y,z,h){
     a.pos(x,y,z);a.rot.setHPB(h-Math.HPI,0.,0.);
     a.matdirty=true;a.updateMatrix();a.matdirty=true;a.setVisible(true);
@@ -109,13 +100,10 @@ local road=function(q,put,ease){
     }
     local turn=walk?ease((t-3199.)/733.):1.;
     if(walk)put(b,50.101+2.34*(1.-a),grade,3.455,-Math.HPI+2.227*turn);
-    if(walk){
-        if(t<2568.)view(q,"road",x-.367,grade+1.053,3.72,2.435,-28.,12.);
-        else view(q,"verge",49.13,grade+.864,3.518,2.982,38.,11.);
-    }else if(k=="early")view(q,k,45.865,grade+1.133,3.793,1.488,-28.,12.);
-    else if(k=="rest")view(q,k,46.373,grade+1.274,3.702,.983,46.,9.);
-    else if(k=="eye")view(q,k,45.968,grade+1.143,3.728,1.33,4.,14.);
-    else view(q,k,46.451,grade+1.342,3.704,.539,58.,7.);
+    // Frame the road and the verge together. The nezumi falls behind
+    // as she walks over to Sachiko. Only the exchange gets a closer angle.
+    if(walk)q.aim=[48.97,grade+.944,3.754,4.612,-13.,13.];
+    else q.aim=[46.012,grade+1.206,3.733,1.292,17.,12.];
 };
 local gate=function(q,put,ease){
     local k=q.key,t=q.ms;
@@ -130,14 +118,11 @@ local gate=function(q,put,ease){
     actor(q,put,"friend",18.65+1.09*(1.-u),21.43,-Math.HPI+1.51*ease((u-.71)/.29)+1.52*look,
         hf,u<1.?u*1.09:0.);
     present(q,put,19.115,22.48,2.571,first?95.*ease((t-994.)/1013.):95.,ease);
-    if(first){
-        if(t<1690.)view(q,k,19.401,grade+.904,21.933,2.36,-3.,15.);
-        else view(q,"wax",19.296,grade+1.004,22.191,.487,2.,59.);
-    }else if(k=="runner")view(q,k,19.161,grade+1.088,22.372,.85,-13.,14.);
-    else if(k=="castle" || k=="fortune")view(q,k,18.737,grade+1.173,21.449,.849,-34.,16.);
-    else if(k=="leave")view(q,k,19.572,grade+1.251,21.769,1.271,59.,12.);
-    else if(k=="nobody")view(q,k,19.607,grade+1.207,21.737,.913,24.,14.);
-    else view(q,k,19.647,grade+1.299,21.685,.677,81.,17.);
+    // The gate is across the map. Give the seal to the runner's own
+    // line, then hold all three faces together for the rest of the scene.
+    if(first)q.aim=[19.51,grade+.962,21.933,2.238,-3.,15.];
+    else if(k=="runner")q.aim=[19.161,grade+1.088,22.372,.85,-13.,14.];
+    else q.aim=[19.212,grade+1.137,21.741,1.484,1.,14.];
 };
 d.releaseCourt<-release;
 d.direct<-function(q,put,ease){

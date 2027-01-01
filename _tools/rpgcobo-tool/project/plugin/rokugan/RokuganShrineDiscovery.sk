@@ -17,8 +17,8 @@ local pose=function(put,a,x,y,z,d,bank,f){
 local frame=function(q,key,x,y,z,lens,yaw,pitch){
     if(q.aim && q["angle"]!=key){
         local st=::rpgstage,p=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
-            dpos=[x-p.x,y-p.y-.9,z-p.z],fade=86,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-p.x,y-p.y-(st.map.camwork["yoffs"]||0.),z-p.z],fade=86,easing=2});
     }
     q.angle<-key;q.aim=[x,y,z,lens,yaw,pitch];
 };

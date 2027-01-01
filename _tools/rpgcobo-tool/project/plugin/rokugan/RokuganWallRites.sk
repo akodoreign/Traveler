@@ -8,15 +8,6 @@ local set=function(o,x,y,z,h=0.,p=0.,b=0.,s=.03125){
     o.pos(x,y,z);o.rot.setHPB(h,p,b);
     o.setVisible(true);o.matdirty=true;o.updateMatrix();o.matdirty=true;
 };
-local view=function(q,id,x,y,z,lens,h,pitch){
-    local d=[x,y,z,lens,h,pitch];
-    if(q.aim && q["shot"]!=id){
-        local st=::rpgstage,a=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
-            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=72,easing=2});
-    }
-    q.shot<-id;q.aim=d;
-};
 local pose=function(put,b,x,z,h,offset,bank,f){
     put(b,x,grade+offset-(b["fieldSupport"]||0.),z,h);
     b.setDir(h);b.updateMatrix();b.matdirty=true;
@@ -31,9 +22,6 @@ local pass=function(q,put,f,ease,club){
     local cx=x-.079*(1.-u)+.077*w,y=grade+.882+.052*u+.030*w;
     if(!club){
         set(q.props.plan,cx,y,z);
-        if(f<26.)view(q,"request",x,grade+1.062,z,1.64,-6.,16.);
-        else if(f<79.)view(q,"drawing",cx,y,z,.525,9.,53.);
-        else view(q,"study",x+.234,grade+1.047,z,1.117,22.,17.);
     }else{
         if(!q.props["club"]){
             local a=SK3DObject("/resource/native_weapons/W120.pm");
@@ -41,9 +29,6 @@ local pass=function(q,put,f,ease,club){
         }
         set(q.props.rest,cx,y,z);
         set(q.props.club,cx,y+.074,z-.435,0.,Math.HPI,0.,.01125);
-        if(f>86.)view(q,"iron",cx,y+.039,z,1.624,68.,41.);
-        else if(f>26.)view(q,"clubs",x,grade+1.032,z,1.905,-31.,23.);
-        else view(q,"given",x-.183,grade+1.005,z,1.576,-52.,22.);
     }
 };
 local strike=function(q,put,ease){
@@ -73,9 +58,6 @@ local strike=function(q,put,ease){
                 z-.136+Math.cos(a)*drift,a,.78+dt*4.6,0.,.03125*(1.-dt*2.11));
         }
     }
-    if(t<1417.)view(q,"swing",x+.28,grade+1.088,z,1.788,-24.,14.);
-    else if(t<2734.)view(q,"ironface",x+.489,grade+.877,z-.075,.697,53.,27.);
-    else view(q,"last",x+.245,grade+1.06,z,1.405,44.,17.);
 };
 // Spending the last I124 selects the invitation page before its owner
 // releases the trade page. Both pages are the same standing Kaiu smith.
@@ -89,6 +71,10 @@ local forge=function(q,put,ease){
     if(q.key=="plan")pass(q,put,119.*m.unit((q.ms-78.)/3127.),ease,false);
     else if(q.ms<3600.)strike(q,put,ease);
     else pass(q,put,119.*(1.-m.unit((q.ms-3796.)/3294.)),ease,true);
+    // See the drawing throughout the exchange. Keep the hammer, anvil
+    // and then the finished club in the same view during the hour of work.
+    q.aim=q.key=="plan"?[9.45,grade+1.051,6.936,1.243,-8.,39.]:
+                         [9.462,grade+1.072,6.958,1.793,-25.,22.];
 };
 local shrine=function(q,put,ease){
     // The offering sits on the upper tread, clear of the door and the
@@ -129,7 +115,7 @@ r.wallRites<-function(k){
         who=actor.dataid;i=int(who.slice(1))-100;
         if(i<0 || i>7)return;
     }
-    local d={slot="wallRites"..(id==12?"Forge":"Bowl")..(who||"Still"),lead=i,
+    local d={steadyCuts=true,slot="wallRites"..(id==12?"Forge":"Bowl")..(who||"Still"),lead=i,
         wallRites=true,cover=[],roles={},motion={},props=[],prefix=""};
     if(i>=0)d.roles.hero<-who;
     if(id==12){

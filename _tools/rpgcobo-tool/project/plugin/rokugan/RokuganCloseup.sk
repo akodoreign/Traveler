@@ -65,13 +65,24 @@ local sameName = function( speaker, model){
 	return best;
 };
 
+// Follow the active camera, not a list of map IDs. A scene can take the
+// lens between lines, while the previous speaker still has a stop callback.
+local directedShot = function(){
+	local st = ::rpgstage;
+	if( !st || st["battle"] || !st.mainevent) return false;
+	local scene = st["rtForestRoad"];
+	if( scene && scene.owner == st.mainevent && scene.aim) return true;
+	local cam = st.camwork;
+	return cam && cam["data"] && cam.data["rtSceneShot"];
+};
+
 ::Rokugan.closeupRelease <- function( runner, fade = ZOOM_OUT_MS){
 	local c = this.closeup;
 	if( c.actor && (c.held)) this.closeupPlay( c.actor, "stand");
 	c.actor = null; c.held = false;
 	if( c.zoomed != null){
 		c.zoomed = null;
-		try{ ::rpgstage.resetCamerawork( { fade = fade, easing = 2 }); }catch( ex){ printexception( ex); }
+		if( !directedShot()) try{ ::rpgstage.resetCamerawork( { fade = fade, easing = 2 }); }catch( ex){ printexception( ex); }
 	}
 	if( runner) try{ runner._removestopfunc( "rt_closeup"); }catch( ex){}
 };
@@ -81,11 +92,8 @@ local sameName = function( speaker, model){
 	local act = cmd["act"], zoom = cmd["zoom"];
 	if( act && !zoom && typeof( zoom) != SS_BOOL) zoom = true;	//	(a missing field reads as undefined)			//	an emote is too small to read from the wide shot: it closes in too
 	if( !zoom) zoom = null;					//	(zoom = false on the line keeps the wide shot)
-	// Staged scenes hide the map actors. Let the scene frame its cast
-	// without a one-frame zoom to the hidden speaker and back.
-	local scene = ::rpgstage ? ::rpgstage["rtForestRoad"] : null;
-	if( scene && scene.owner && scene.owner == ::rpgstage.mainevent && scene.aim && !::rpgstage.battle)
-		zoom = null;
+	// Emotes and speech still run while the scene frames its own cast.
+	if( directedShot()) zoom = null;
 	if( !act && !zoom){
 		if( c.zoomed != null || c.held) this.closeupRelease( runner);
 		return;

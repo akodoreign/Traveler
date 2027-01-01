@@ -84,7 +84,7 @@ local close=function(st,q){
         if(same)f.trail=q.trail;
     }
     q.team=null;q.owner=null;q.focus=null;q.key="";
-    st.resetCamerawork({fade=372,easing=2});
+    ::Rokugan.courtRelease(st,q,372);
 };
 local cast=function(st,q){
     local team={key="ice",hero=null,party=[],cast=[],lord=null};
@@ -100,10 +100,8 @@ local cast=function(st,q){
 };
 
 local lens=function(st,q,x,y,z,v,p){
-    local b=st.player3d.pos;
     q.focus=[x,y,z];
-    st.setCamerawork({type=1,target=0,viewport=v,hpb=[0.,p,0.],
-        dpos=[x-b.x,y-b.y-.9,z-b.z],fade=492,easing=2});
+    ::Rokugan.courtLens(st,q,x,y,z,v,0.,p,492);
 };
 ::Rokugan.iceBeat <- function(k){
     local st=::rpgstage;
@@ -330,7 +328,7 @@ local clean=function(b,moving){
     }else{
         q.ms+=Math.min(dt,80.);
         play(this,q);
-        if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+        ::Rokugan.courtFocus(this,q);
     }
 };
 

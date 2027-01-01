@@ -192,8 +192,8 @@ local plan=function(q){
     local wide=k=="teacher" || k=="fall";
     local zoom=talk?2.68:close?1.86:wide?3.12:k=="begin"?2.6:k=="rise"?3.18:2.96;
     local h=close?(k=="quiet"?-58.:1.):talk?-61.:wide?-11.:k=="begin" || k=="rise"?-6.:14.;
-    st.setCamerawork({type=1,target=0,viewport=zoom,hpb=[h,wide?14.:close?3.:talk?8.:12.,0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=295,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=zoom,hpb=[h,wide?14.:close?3.:talk?8.:12.,0.],
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=295,easing=2});
 };
 ::RPGStage.rtBeforeKata <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){

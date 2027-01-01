@@ -22,10 +22,8 @@ local gate=function(q,put,ease){
     seat(q,put,c.friend,18.65,.0055,21.43,1.39+.105*turn,384.+36.*bend);
     seat(q,put,c.scout,19.68,-.0016,21.62,-1.756+3.327*turn,264.+hand);
     if(greet){
-        if(visit)q.aim=[19.244,grade+.992,21.538,2.116-.231*bend,6.,12.];
-        else if(k=="kage")q.aim=[19.596,grade+1.231,21.631,.855,55.,9.];
-        else if(k=="priests" || k=="sentries")q.aim=[18.839,grade+1.173,21.49,1.199,-44.,11.];
-        else q.aim=[18.976,grade+1.138,21.532,1.361,-27.,13.];
+        // Keep the two faces together while Sachiko gives her account.
+        q.aim=[19.152,grade+1.119,21.54,1.578,-12.,13.];
         return;
     }
     // He runs four strides with the shaft over his right shoulder, then
@@ -38,11 +36,9 @@ local gate=function(q,put,ease){
     m.prop(p,x-.413+.079*(1.-offer)-.077*draw,grade+.882+.052*offer+.030*draw,21.62,0.,0.);
     p.updateMatrix();p.matdirty=true;
     if(run)q.aim=[x-.365-.228*ease(u),grade+1.052,21.631,2.496,11.,14.];
-    else if(k=="jade")q.aim=[20.099,grade+.918,21.632,.654,8.,29.];
-    else if(k=="back")q.aim=[19.773,grade+1.283,21.609,.713,-24.,11.];
-    else if(k=="go")q.aim=[20.145,grade+1.072,21.62,1.491,16.,11.];
-    else if(k=="order" || k=="finger")q.aim=[20.365,grade+1.116,21.641,.986,41.,11.];
-    else q.aim=[20.177,grade+1.154,21.618,1.259,27.,13.];
+    else if(k=="jade" || k=="go")q.aim=[20.099,grade+.918,21.632,.654,8.,29.];
+    else if(k=="finger")q.aim=[20.365,grade+1.116,21.641,.986,41.,11.];
+    else q.aim=[20.145,grade+1.119,21.62,1.491,16.,11.];
 };
 r.wallDawn<-function(k){
     local st=::rpgstage;
@@ -56,7 +52,7 @@ r.wallDawn<-function(k){
     }
     local p=::rpgstat.members.find(@(a)a && a.dataid=="P120");
     local friend=p?"P120":"EP303";
-    local d={slot="dawn"..friend,dawn=true,roles={scout="P100",friend=friend,kaiu="EP302"},
+    local d={slot="dawn"..friend,steadyCuts=true,dawn=true,roles={scout="P100",friend=friend,kaiu="EP302"},
         props=["pouch"],prefix="dawn_",motion={gate="native_environment/dawn_pass"},
         cover=[8,9,10,11,14,194,196,197,198,199],direct=gate};
     r.islandRoad(st,id,d,k,holds,true);

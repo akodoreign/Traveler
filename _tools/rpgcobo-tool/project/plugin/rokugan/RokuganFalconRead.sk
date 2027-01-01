@@ -58,8 +58,8 @@ d.direct<-function(q,put,ease){
             local v=[10.021,2.198,9.292,.405,176.,-11.];
             if(q.aim && q.aim[3]>1.){
                 local st=::rpgstage,p=st.player3d.pos;
-                st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-                    dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=194,easing=2});
+                st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+                    dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=194,easing=2});
             }
             q.aim=v;
         }

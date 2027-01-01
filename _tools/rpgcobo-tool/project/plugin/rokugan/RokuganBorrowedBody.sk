@@ -49,8 +49,8 @@ local reframe=function(q,part,view){
     q.angle<-part;
     if(part==0)return;
     local st=::rpgstage,p=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=view[3],hpb=[view[4],view[5],0.],
-        dpos=[view[0]-p.x,view[1]-p.y-.9,view[2]-p.z],fade=238,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=view[3],hpb=[view[4],view[5],0.],
+        dpos=[view[0]-p.x,view[1]-p.y-(st.map.camwork["yoffs"]||0.),view[2]-p.z],fade=238,easing=2});
 };
 local has=@(id)!!::rpgstat.members.find(@(p)p && p.dataid==id);
 // Pose attached pieces against this frame's transform, including while

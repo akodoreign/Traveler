@@ -80,6 +80,7 @@ local crossing=function(st,q){
     for(local i=0;i<117;i++)q.plume.append(puff(st));
 };
 local react=function(st,q){
+    ::Rokugan.courtRelease(st,q);
     q.key=""; q.team=null; q.player=null; q.ash=null;
     if(q.guest) q.guest.setVisible(false);
     q.scene=null; q.leaving=false; q.layout=[]; q.answer=false;
@@ -160,13 +161,10 @@ local retreat=function(st,q){
     if(k=="withdraw" || k=="burn") retreat(st,q);
     local f=frames[k] || frames["claim" .. q.claim] || frames.lower;
     q.frame=f;
-    local p=st.player3d.pos;
     local dir=k=="shout" || k=="spare" ? 101. : k=="claim2" ? -71. :
         k=="claim1" || k=="claim3" || k=="look" || k=="defy" ? 94. : 0.;
     q.yaw <- dir*Math.DTOR;
-    local off=Vector3D(f[0]-p.x,f[2]-.9,f[1]-p.z).rotate(dir*Math.DTOR,0.,0.);
-    st.setCamerawork({type=1,target=0,viewport=f[3],hpb=[dir,dir==0. ? 31. : 35.,0.],
-        dpos=[off.x,off.y,off.z],fade=488,easing=2});
+    ::Rokugan.courtLens(st,q,f[0],2.+f[2],f[1],f[3],dir,dir==0. ? 31. : 35.,488);
 };
 
 local flame=function(g,x,y,z,s,t){
@@ -286,10 +284,7 @@ local burn=function(st,q,t){
     local q=rtTorii || setup(this),k=q.key;
     q.now+=dt; q.time+=dt;
     local t=q.time;
-    if(q.team && camwork && camwork["toloc"]){
-        local f=q.frame;
-        camwork.toloc(f[0],2.+f[2],f[1]);
-    }
+    ::Rokugan.courtFocus(this,q);
     if(!q.leaving && !::rpgvar["G624"]) foreach(n in [85,86]){
         local b=member(this,n);
         if(b)m.turn(b,28.16,9.53);

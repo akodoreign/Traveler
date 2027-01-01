@@ -92,6 +92,7 @@ local endScene=function(q){
     if(layer && q.hero && q.hero.animlayers.layers[0]==layer[0])m.release(q.hero);
     clear(q);
     if(q.quilt)q.quilt.setVisible(false);
+    ::Rokugan.courtRelease(::rpgstage,q);
     q.owner=null;q.key="";q.team=null;q.hero=null;q.march=0.;
 };
 local start=function(st,q){
@@ -128,10 +129,7 @@ local start=function(st,q){
     }
     if(k=="door" || k=="turn")pt=[p.x-.62,p.y+.66,p.z,6.2];
     if(k=="follow")pt=[p.x+1.06,p.y+.66,p.z,6.2];
-    q.pivot=pt;
-    local d=Vector3D(pt[0]-p.x,pt[1]-p.y-.9,pt[2]-p.z);
-    st.setCamerawork({type=1,target=0,viewport=pt[3],hpb=[0.,k=="rest" ? 49. : 30.,0.],
-        dpos=[d.x,d.y,d.z],fade=k=="street" ? 270 : 555,easing=2});
+    ::Rokugan.courtLens(st,q,pt[0],pt[1],pt[2],pt[3],0.,k=="rest" ? 49. : 30.,k=="street" ? 270 : 555);
 };
 local walk=function(st,q){
     local slope=st.mapid=="M795";
@@ -201,8 +199,7 @@ local room=function(st,q){
     if(q.owner!=mainevent){endScene(q);return;}
     dt=Math.min(dt,87.);
     q.ms+=dt;
-    local p=q.pivot;
-    if(camwork && camwork["toloc"])camwork.toloc(p[0],p[1],p[2]);
+    ::Rokugan.courtFocus(this,q);
     if(mapid=="M935"){room(this,q);return;}
     local i=0;
     if(mapid=="M285")foreach(b in q.team.party)if(b && b!=q.hero && b!=player3d){

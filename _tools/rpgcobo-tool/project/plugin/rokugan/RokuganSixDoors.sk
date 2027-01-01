@@ -265,9 +265,9 @@ local view=function(st,q){
     q.key=k;q.ms=0.;
     view(st,q);
     local a=q.focus,b=st.player3d.pos,door=k=="cousins" || k=="wall",joint=k=="both" || k=="blade";
-    st.setCamerawork({type=1,target=0,viewport=door?1.524:k=="open"?10.338:k=="blade"?1.677:joint?2.56:k=="bird"?2.23:2.384,
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=door?1.524:k=="open"?10.338:k=="blade"?1.677:joint?2.56:k=="bird"?2.23:2.384,
         hpb=[k=="blade"?-116.:joint?156.:0.,door?6.:joint?16.:k=="open"?8.:3.,0.],
-        dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=k=="open"?465:315,easing=2});
+        dpos=[a[0]-b.x,a[1]-b.y-(st.map.camwork["yoffs"]||0.),a[2]-b.z],fade=k=="open"?465:315,easing=2});
 };
 ::RPGStage.rtBeforeSill <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){

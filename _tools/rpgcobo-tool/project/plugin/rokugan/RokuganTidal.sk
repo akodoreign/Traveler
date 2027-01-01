@@ -119,8 +119,8 @@ local frame=function(st,q){
     local x=walk?X+1.03:X,y=Y+(pass?1.03:.90),z=Z;
     local p=st.player3d.pos;
     q.focus=[x,y,z];
-    st.setCamerawork({type=1,target=0,viewport=pass?1.49:walk?4.48:2.69,hpb=[pass?-5.:walk?27.:12.,pass?22.:12.,0.],
-        dpos=[x-p.x,y-p.y-.9,z-p.z],fade=339,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=pass?1.49:walk?4.48:2.69,hpb=[pass?-5.:walk?27.:12.,pass?22.:12.,0.],
+        dpos=[x-p.x,y-p.y-(st.map.camwork["yoffs"]||0.),z-p.z],fade=339,easing=2});
 };
 
 // The evening crossing shares the first handoff's wrist poses. The chapter
@@ -215,9 +215,9 @@ local dismiss=function(st,q,w){
     local x=walk?shoreX+.84:shoreX,y=shoreY+(feet?.19:close?.97:.91),z=shoreZ+(pair?.86:0.);
     local p=st.player3d.pos;
     q.focus=[x,y,z];
-    st.setCamerawork({type=1,target=0,viewport=feet?.94:close?1.63:walk?4.76:pair?3.83:2.81,
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=feet?.94:close?1.63:walk?4.76:pair?3.83:2.81,
         hpb=[feet?8.:close?-5.:walk?-12.:pair?-37.:-7.,feet?18.:close?16.:pair?27.:12.,0.],
-        dpos=[x-p.x,y-p.y-.9,z-p.z],fade=334,easing=2});
+        dpos=[x-p.x,y-p.y-(st.map.camwork["yoffs"]||0.),z-p.z],fade=334,easing=2});
 };
 local tideMeetingFrame=function(st){
     local s=::rpgvar["G1659"],w=st.rtLowWater;

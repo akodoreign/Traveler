@@ -26,17 +26,10 @@ local direct=function(q,put,ease){
     local f=rise?50.+35.*m.unit((q.ms-68.)/1094.):50.*m.unit((q.ms-215.)/1731.);
     anchor(put,q.cast.scout,x-.191,y,z,Math.HPI,q.bank.hold,start+f);
     anchor(put,q.cast.other,x+.191,y,z,-Math.HPI,q.bank.hold,start+86.+f);
-    // Follow the landing, retaining the planted feet of the winner.
-    local slide=(won?1.:-1.)*(bounce?.11:.386)*(ease((f-17.)/19.)-ease((f-54.)/26.));
-    local wide=rise || f>18.;
-    local d=[x+slide,y+.778-.295*Math.abs(slide),z,wide?1.916:1.884,won?16.:-16.,wide?18.:12.];
-    if(p[0]==8){d[4]=-16.;d[5]=27.;}
-    if(q.aim && wide && !q["wide"]){
-        local st=::rpgstage,a=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-            dpos=[d[0]-a.x,d[1]-a.y-.9,d[2]-a.z],fade=168,easing=2});
-    }
-    q.wide<-wide;q.aim=d;
+    // Keep the landing and recovery in a single frame. The defeated
+    // wrestler can roll to either side without shifting the horizon.
+    local side=(won?1.:-1.)*(bounce?.045:.162);
+    q.aim=[x+side,y+.708,z,2.019,p[0]==8?-16.:won?16.:-16.,p[0]==8?27.:18.];
 };
 r.quickThrow<-function(key){
     local st=::rpgstage;
@@ -50,7 +43,7 @@ r.quickThrow<-function(key){
     if(!::rpgstat.members.find(@(b)b && b["dataid"]=="P100"))return;
     foreach(p in places[st.mapid]){
         if(st.mainevent!=st.getEvent(p[0]))continue;
-        local d={slot="quickThrow"..p[0],quickPair=true,spot=p,
+        local d={slot="quickThrow"..p[0],quickPair=true,steadyCuts=true,spot=p,
             cover=[st.mapid=="M535"?11:p[0]],props=[],direct=direct,
             motion={hold="native_environment/quick_throw"},roles={scout="P100",other=p[1]}};
         r.islandRoad(st,p[0],d,key,holds,true);

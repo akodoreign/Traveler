@@ -33,8 +33,8 @@ d.direct<-function(q,put,ease){
         if(!q["wide"]){
             q.wide<-true;
             local p=st.player3d.pos;
-            st.setCamerawork({type=1,target=0,viewport=aim[3],hpb=[aim[4],aim[5],0.],
-                dpos=[aim[0]-p.x,aim[1]-p.y-.9,aim[2]-p.z],fade=310,easing=2});
+            st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=aim[3],hpb=[aim[4],aim[5],0.],
+                dpos=[aim[0]-p.x,aim[1]-p.y-(st.map.camwork["yoffs"]||0.),aim[2]-p.z],fade=310,easing=2});
         }
     }else{
         q.aim=[x-.083,y+.314,z,.772,-9.,57.];

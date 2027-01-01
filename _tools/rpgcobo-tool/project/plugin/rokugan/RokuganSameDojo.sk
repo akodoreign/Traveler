@@ -64,7 +64,7 @@ local clear=function(st,q){
     q.guests=[];
     q.restore={people=[q.hida,q.shiba],party=q.follow};
     q.owner=null;q.team=null;q.focus=null;q.key="";
-    st.resetCamerawork({fade=430,easing=2});
+    ::Rokugan.courtRelease(st,q,430);
 };
 local cast=function(st,q,pid){
     local f=::Rokugan.pfol,main=st.player3d;
@@ -95,10 +95,8 @@ local show=function(k,pid){
     local wide=k=="notice" || k=="glance" || k=="pair";
     local range=wide ? 5.32 : k=="read" ? 2.89 : 3.15;
     if(wide){x=59.71;z=13.11;}
-    local b=st.player3d.pos;
     q.focus=[x,k=="read" ? 2.91 : 2.78,z];
-    st.setCamerawork({type=1,target=0,viewport=range,hpb=[wide ? 0. : east ? 10. : -10.,wide || k=="read" ? 23. : 29.,0.],
-        dpos=[x-b.x,q.focus[1]-b.y-.9,z-b.z],fade=501,easing=2});
+    ::Rokugan.courtLens(st,q,x,q.focus[1],z,range,wide ? 0. : east ? 10. : -10.,wide || k=="read" ? 23. : 29.,501);
 };
 ::Rokugan.dojoStart <- function(n){show("offer",n==3 ? "P101" : n==1 ? "P104" : "");};
 ::Rokugan.dojoBeat <- function(k){
@@ -247,5 +245,5 @@ local act=function(st,q){
     q.ms+=Math.min(dt,80.);
     act(this,q);
     aside(this,q,.001*Math.min(dt,80.));
-    if(q.focus && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+    ::Rokugan.courtFocus(this,q);
 };

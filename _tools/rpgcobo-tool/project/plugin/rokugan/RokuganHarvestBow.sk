@@ -16,8 +16,8 @@ local actor=function(q,tag,id){
 local shot=function(q,index,v){
     if(q.aim && q["take"]!=index){
         local st=::rpgstage,b=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-             dpos=[v[0]-b.x,v[1]-b.y-.9,v[2]-b.z],fade=158,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+             dpos=[v[0]-b.x,v[1]-b.y-(st.map.camwork["yoffs"]||0.),v[2]-b.z],fade=158,easing=2});
     }
     q.take<-index;q.aim=v;
 };

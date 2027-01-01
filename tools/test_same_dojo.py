@@ -228,14 +228,13 @@ class SameDojo(unittest.TestCase):
         self.assertTrue(all(">" in leg for _,leg in crossing))
 
     def test_handoffs(self):
-        from motfile import load
-        bank=PROJ/"resource"/"native_environment"
-        tracks=load(bank/"dojo_offer.mot")["parts"]
+        from human_fit import exists, motion
+        tracks=motion("native_environment/dojo_offer")
         self.assertEqual({len(b["keys"]) for b in tracks},{200})
         self.assertTrue({"handF","handN","upperN","spine","pelvis"}<={b["name"] for b in tracks})
         for name in ("rack","kabuto","crab","shiba"):
             for ext in ("pm","mdl"):
-                self.assertTrue((bank/f"dojo_{name}.{ext}").is_file())
+                self.assertTrue(exists(f"resource/native_environment/dojo_{name}.{ext}"))
 
 
 def verify(k):

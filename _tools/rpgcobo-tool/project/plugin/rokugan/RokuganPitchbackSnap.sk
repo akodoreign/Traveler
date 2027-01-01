@@ -25,8 +25,8 @@ d.direct<-function(q,put,ease){
                 [46.007,2.555,24.,2.116,28.,23.];
     if(q.aim && q["near"]!=first){
         local st=::rpgstage,a=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=p[3],hpb=[p[4],p[5],0.],
-            dpos=[p[0]-a.x,p[1]-a.y-.9,p[2]-a.z],fade=171,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=p[3],hpb=[p[4],p[5],0.],
+            dpos=[p[0]-a.x,p[1]-a.y-(st.map.camwork["yoffs"]||0.),p[2]-a.z],fade=171,easing=2});
     }
     q.near<-first;q.aim=p;
 };

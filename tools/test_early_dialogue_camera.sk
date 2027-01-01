@@ -1,0 +1,43 @@
+// Read-only. Sample complete active frames, without screenshots or forced dialogue skips.
+local r=::Rokugan;
+if(!r["earlyCamLive"]){
+    r.earlyCamLive<-true;
+    newthread().start(@(){
+        local last=null,previous="",epoch=skGetTime(),frame=-1.,shots=0;
+        printf("[EARLY-START] %.1f\n",epoch);
+        while(true){
+            sleep(8);
+            local s=::rpgstage;
+            if(!s || s.battle || s.mapid=="M903" || !s.mainevent || !s.camwork)continue;
+            local p=s.player3d,q=s["rtPassEscort"] || s["rtAcademy"] || s["rtQuarry"] || s["rtScholar"];
+            if(!p || !q)continue;
+            local k=q["key"] || q["beat"] || "field",ms=q["ms"] || 0.;
+            if(k=="")k="field";
+            if(s.mapid=="M285" && q["team"] &&
+               (q["heldCamera"]!=s.camwork || q["heldRunner"]!=s.mainevent || !s.camwork.data["rtSceneShot"]))
+                printf("[EARLY-LOST] %S %.1f\n",k,ms);
+            if(frame==ms && previous==k && last==s.camwork)continue;
+            local cam=s.camwork,look=cam.to;
+            if(!look)continue;
+            if(cam!=last){shots++;last=cam;}
+            if(s.mapid=="M104" && (previous!=k || (frame<1200 && ms>=1200))){
+                foreach(id in [9,10]){
+                    local a=::RTU.sceneActor(s,id);
+                    if(a)printf("[EARLY-RIDGE] %S %.0f %d %.4f %.4f\n",k,ms,id,a.pos.x,a.pos.z);
+                }
+            }
+            frame=ms;previous=k;
+            printf("[EARLY-CAM] %.1f %S %S %.1f %d %d %.6f %.6f %.6f %.6f %.6f %.6f %d\n",
+                skGetTime()-epoch,s.mapid,k,ms,shots,int(!!s.camfade),
+                look.x,look.y,look.z,cam.zoom,cam.hpb[0],cam.hpb[1],int(r.closeup.zoomed!=null));
+        }
+    });
+}else{
+    local s=::rpgstage;
+    if(s.mapid=="M285" && s["rtScholar"]){
+        local q=s.rtScholar;
+        printf("[EARLY-CLEAN] %d %d %d\n",int(!q["heldCamera"]),int(!q["heldRunner"]),int(!q.team));
+    }
+    printf("[EARLY-END] %S E%d Z%d V%d %.5f\n",s.mapid,int(!!s.mainevent),
+        int(r.closeup.zoomed!=null),int(!!s.player3d.visible),s.camwork.zoom);
+}

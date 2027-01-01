@@ -84,7 +84,7 @@ r.wallShore<-function(k){
     local a=::rpgstat.members.find(@(b)b && b.dataid=="P100");
     if(!a)a=::rpgstat.members.find(@(b)b && b.dataid>="P100" && b.dataid<="P107");
     if(!a)return;
-    local d={slot="shore"..id..a.dataid,roles={lead=a.dataid},shore=id,
+    local d={slot="shore"..id..a.dataid,steadyCuts=true,roles={lead=a.dataid},shore=id,
         motion={lift="native_environment/island_lift"},cover=[],i=int(a.dataid.slice(1))-100,
         direct=ledge?beach:hunting,prefix="shore_"};
     if(ledge){

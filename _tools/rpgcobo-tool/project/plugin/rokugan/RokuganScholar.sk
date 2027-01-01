@@ -131,6 +131,7 @@ local begin=function(st,q,k){
         if(q.host) q.host.setVisible(false);
         if(q.shot) q.shot.stop();
         q.letter.setVisible(false);
+        ::Rokugan.courtRelease(st,q);
         q.shot=null; q.key=""; q.team=null; q.player=null; q.helper=null; q.ms=0.;
     });
 };
@@ -149,13 +150,12 @@ local begin=function(st,q,k){
         q.host.setVisible(true);
         m.place(q.host,36.57,2.,13.34,2.02);
     }
-    local v=frame[k],p=st.player3d.pos;
+    local v=frame[k];
     local floor=k=="board" || k=="pry" || k=="take" || k=="close";
     local ink=k=="read" || k=="ink" || k=="match";
     local h=floor ? 43. : ink ? -37. : k=="hands" ? 28. : 0.;
     local pitch=floor ? 62. : ink ? 56. : k=="hands" ? 54. : 34.;
-    local off=Vector3D(v[0]-p.x,v[2],v[1]-p.z).rotate(h*Math.DTOR,0.,0.);
-    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[h,pitch,0.],dpos=[off.x,off.y,off.z],fade=508,easing=2});
+    ::Rokugan.courtLens(st,q,v[0],(st.mapid=="M285" ? 2.90 : 1.90)+v[2],v[1],v[3],h,pitch,508);
 };
 local arrange=function(st,q,x,y,z){
     local ix=0;
@@ -274,10 +274,7 @@ local solve=function(st,q,k,t){
     if((mapid!="M285" && mapid!="M629") || !player3d || !rtEnvironmentKit) return;
     local q=rtScholar || setup(this);
     q.ms+=dt;
-    if(q.team && camwork && camwork["toloc"]){
-        local target=frame[q.key];
-        camwork.toloc(target[0],(mapid=="M285" ? 2.90 : 1.90)+target[2],target[1]);
-    }
+    ::Rokugan.courtFocus(this,q);
     if(mapid=="M285"){home(q,q.ms);return;}
     foreach(p in [[5,"P102","Discern with Gendo","Writing desk"],[6,"P105","Eavesdrop with Mitsue","Shelves"]]){
         local e=getEvent(p[0]);

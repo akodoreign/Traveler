@@ -1,3 +1,41 @@
+// These court scenes aim in world space while the leader crosses the shot.
+// Keep the target and its follow offset in sync. A replacement camera belongs
+// to its own event until this director explicitly starts its next shot.
+::Rokugan.courtFocus <- function(st,q,point=null){
+    local cam=q["heldCamera"];
+    if(!cam || !q.team || st!=::rpgstage || st.battle || !st.player3d ||
+       !st.mainevent || st.mainevent!=q.heldRunner || st.camwork!=cam)return;
+    local p=st.player3d.pos,d=point || q.heldPoint;
+    cam.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+    cam.toloc(d[0],d[1],d[2]);
+};
+::Rokugan.courtLens <- function(st,q,x,y,z,zoom,h,pitch,fade){
+    if(st!=::rpgstage || st.battle || !st.player3d || !st.mainevent || !q.team)return;
+    local d=[x,y,z,zoom,h,pitch],last=q["heldPoint"];
+    local same=last && st.camwork && st.camwork==q.heldCamera && st.mainevent==q.heldRunner;
+    if(same)foreach(i,v in d)if(last[i]!=v){same=false;break;}
+    if(!same){
+        // Standard.recover rotates the initial offset back by the heading.
+        local p=st.player3d.pos;
+        local off=Vector3D(x-p.x,y-p.y-(st.map.camwork["yoffs"]||0.),z-p.z).rotate(h*Math.DTOR,0.,0.);
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=zoom,hpb=[h,pitch,0.],
+            dpos=[off.x,off.y,off.z],fade=fade,easing=2});
+        q.heldRunner<-st.mainevent;
+        q.heldCamera<-st.camwork;
+        q.heldPoint<-d;
+        q.team.ownsCourtLens<-true;
+    }
+    this.courtFocus(st,q);
+};
+::Rokugan.courtRelease <- function(st,q,fade=410){
+    local cam=q["heldCamera"];
+    q.heldCamera<-null;
+    q.heldRunner<-null;
+    q.heldPoint<-null;
+    if(cam && st && st==::rpgstage && !st.battle && st.camwork==cam)
+        st.resetCamerawork({fade=fade,easing=2});
+};
+
 // The snow garden before the trial. G1768 is set only at the end of each walk.
 // Guests who accepted the inn's offer first wake at midnight. Dawn follows the choice.
 local hall=::Rokugan.hallActors,m=::Rokugan.roadMotion;
@@ -102,6 +140,7 @@ local bring=function(st,q){
         }
         q.eyes.setVisible(false);
         q.hidden=[]; q.key=""; q.actor=null; q.hero=null;
+        ::Rokugan.courtRelease(st,q);
         q.team=null; q.runner=null; q.ms=0.;
         shutter(q,pending() && ::rpgvar["G1768"] ? 1. : 0.);
     });
@@ -168,10 +207,9 @@ local view={
     }
     if(k=="out") h.anime2({id="walk"});
     local v=view[k];
-    local p=st.player3d.pos,zoom=k=="glass" || k=="toy" || k=="blink";
+    local zoom=k=="glass" || k=="toy" || k=="blink";
     local heading=zoom ? 71. : 0.,pitch=zoom ? 15. : k=="window" ? 10. : 29.;
-    local off=Vector3D(v[0]-p.x,v[2],v[1]-p.z).rotate(heading*Math.DTOR,0.,0.);
-    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[heading,pitch,0.],dpos=[off.x,off.y,off.z],fade=510,easing=2});
+    ::Rokugan.courtLens(st,q,v[0],2.90+v[2],v[1],v[3],heading,pitch,510);
 };
 ::RPGStage.rtBeforeNorthWing <- ::RPGStage.updateStageBody;
 ::RPGStage.updateStageBody <- function(dt){
@@ -194,10 +232,7 @@ local view={
         return;
     }
     q.ms+=dt;
-    if(camwork && camwork["toloc"]){
-        local target=view[k];
-        camwork.toloc(target[0],2.90+target[2],target[1]);
-    }
+    ::Rokugan.courtFocus(this,q);
     local h=q.hero,a=q.actor;
     foreach(b in q.hidden) if(b.visible) b.setVisible(false);
     if(k=="window") shutter(q,ease((t-175.)/890.));

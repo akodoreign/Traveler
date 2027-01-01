@@ -26,8 +26,8 @@ local stance=function(put,b,x,y,z,heading,bank,f){
 local frame=function(q,key,x,y,z,lens,yaw,pitch){
     if(q.aim && q["take"]!=key){
         local s=::rpgstage,b=s.player3d.pos;
-        s.setCamerawork({type=1,target=0,viewport=lens,hpb=[yaw,pitch,0.],
-            dpos=[x-b.x,y-b.y-.9,z-b.z],fade=72,easing=2});
+        s.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=lens,hpb=[yaw,pitch,0.],
+            dpos=[x-b.x,y-b.y-(s.map.camwork["yoffs"]||0.),z-b.z],fade=72,easing=2});
     }
     q.take<-key;q.aim=[x,y,z,lens,yaw,pitch];
 };

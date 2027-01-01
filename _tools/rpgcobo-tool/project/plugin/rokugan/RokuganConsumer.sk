@@ -39,7 +39,8 @@ local setup=function(st){
     }
     st.rtConsumer=q;return q;
 };
-local stop=function(q){
+local stop=function(q,fade=410){
+    ::Rokugan.courtRelease(::rpgstage,q,fade);
     q.host=null;q.key="";q.team=null;q.focus=null;q.hand=null;
 };
 ::Rokugan.endConsumer <- function(){
@@ -47,8 +48,7 @@ local stop=function(q){
     if(!st || !st.rtConsumer)return;
     local q=st.rtConsumer;
     if(q.team)foreach(a in q.team.cast)m.release(a);
-    stop(q);
-    st.resetCamerawork({fade=290,easing=2});
+    stop(q,290);
 };
 local shot={
     show=[28.,3.13,8.35,5.6],boast=[28.,3.16,8.32,2.94],read=[28.,3.21,8.34,2.58],
@@ -78,9 +78,8 @@ local shot={
         if(k=="take")m.walk(st,0,28.457,7.8,710.);
         if(k=="give")m.walk(st,0,24.91,7.31,746.);
     }
-    local a=q.focus,p=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=a[3],hpb=[0.,k=="lock" ? 43. : k=="take" ? 48. : 23.,0.],
-       dpos=[a[0]-p.x,a[1]-p.y-.9,a[2]-p.z],fade=530,easing=2});
+    local a=q.focus;
+    ::Rokugan.courtLens(st,q,a[0],a[1],a[2],a[3],0.,k=="lock" ? 43. : k=="take" ? 48. : 23.,530);
 };
 local fighter=function(st,n){
     local a=m.actor(st,n);
@@ -209,7 +208,7 @@ local storeroom=function(st,q){
     q.ms+=Math.min(dt,84.);q.now+=dt;
     if(q.team && q.host!=mainevent)stop(q);
     if(q.team){
-        if(camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+        ::Rokugan.courtFocus(this,q);
         poseHero(this,q);
     }
     scene(this,q);

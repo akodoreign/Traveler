@@ -28,8 +28,8 @@ local shot=function(q,id,u,v,w,lens,h,pitch){
     local a=[x+u,y+v,z+w,lens,h,pitch];
     if(q.aim && q["view"]!=id){
         local st=::rpgstage,b=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
-            dpos=[a[0]-b.x,a[1]-b.y-.9,a[2]-b.z],fade=218,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[a[0]-b.x,a[1]-b.y-(st.map.camwork["yoffs"]||0.),a[2]-b.z],fade=218,easing=2});
     }
     q.view<-id;q.aim=a;
 };

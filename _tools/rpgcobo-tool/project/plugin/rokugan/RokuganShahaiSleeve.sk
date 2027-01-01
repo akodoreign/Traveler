@@ -139,8 +139,8 @@ local direct=function(k,meal){
     q.key=k;q.ms=0.;
     act(st,q);
     local p=q.player.pos,v=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
-        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=169,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-(st.map.camwork["yoffs"]||0.),v[2]-p.z],fade=169,easing=2});
 };
 r.shahaiSleeve<-function(k){direct(k,true);};
 r.ironFork<-function(k){direct(k,false);};

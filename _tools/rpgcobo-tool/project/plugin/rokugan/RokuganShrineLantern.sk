@@ -13,8 +13,8 @@ local view=function(q,id,x,y,z,lens,h,pitch){
     local d=[x,y,z,lens,h,pitch];
     if(q.aim && q["shot"]!=id){
         local st=::rpgstage,a=st.player3d.pos;
-        st.setCamerawork({type=1,target=0,viewport=lens,hpb=[h,pitch,0.],
-            dpos=[x-a.x,y-a.y-.9,z-a.z],fade=72,easing=2});
+        st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=lens,hpb=[h,pitch,0.],
+            dpos=[x-a.x,y-a.y-(st.map.camwork["yoffs"]||0.),z-a.z],fade=72,easing=2});
     }
     q.shot<-id;q.aim=d;
 };

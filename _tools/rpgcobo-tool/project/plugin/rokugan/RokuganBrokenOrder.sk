@@ -78,8 +78,8 @@ d.direct<-function(q,put,ease){
                 if(!q["kneeling"]){
                     q.kneeling<-true;
                     local st=::rpgstage,a=st.player3d.pos,o=q.aim;
-                    st.setCamerawork({type=1,target=0,viewport=o[3],hpb=[o[4],o[5],0.],
-                        dpos=[o[0]-a.x,o[1]-a.y-.9,o[2]-a.z],fade=201,easing=2});
+                    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=o[3],hpb=[o[4],o[5],0.],
+                        dpos=[o[0]-a.x,o[1]-a.y-(st.map.camwork["yoffs"]||0.),o[2]-a.z],fade=201,easing=2});
                 }
             }
         }else q.aim=[36.46,2.497,10.301,1.522,57.,24.];

@@ -199,13 +199,13 @@ class IceDuel(unittest.TestCase):
 
 
     def test_props(self):
-        from motfile import load
-        bank=PROJ/"resource/native_environment"
-        tracks=load(bank/"ice_duel_grip.mot")["parts"]
+        from human_fit import exists, motion
+        tracks=motion("native_environment/ice_duel_grip")
         self.assertEqual({len(b["keys"]) for b in tracks},{128})
         self.assertTrue({"handF","handN","upperN","spine","pelvis"}<={b["name"] for b in tracks})
         for name in ("shelf","west","east","mark","bow"):
-            for ext in ("pm","mdl"):self.assertTrue((bank/f"ice_duel_{name}.{ext}").is_file())
+            for ext in ("pm","mdl"):
+                self.assertTrue(exists(f"resource/native_environment/ice_duel_{name}.{ext}"))
 
 
 def verify(k):

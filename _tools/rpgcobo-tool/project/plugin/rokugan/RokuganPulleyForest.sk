@@ -276,8 +276,8 @@ local act=function(st,q){
     q.key=k;q.ms=0.;
     wood(q);act(st,q);
     local p=st.player3d.pos,d=q.aim;
-    st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=232,easing=2});
+    st.setCamerawork({type=1,target=0,rtSceneShot=true,viewport=d[3],hpb=[d[4],d[5],0.],
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=232,easing=2});
     // A borrowed actor can take several frames to acquire its first pose.
     // Count visible updates for the first pan and keep a bounded fallback.
     if(k=="lamps" || k=="blade" || k=="twins")for(local i=0;i<116 && q.owner && q.key==k && q.ms<(k=="lamps"?710.:236.);i++)sleep(16);

@@ -69,6 +69,7 @@ local setup=function(st){
     st.rtLanternMemorial=q;return q;
 };
 local clear=function(q){
+    ::Rokugan.courtRelease(::rpgstage,q);
     q.key="";q.owner=null;q.team=null;q.hero=null;q.focus=null;
     if(q.roll)q.roll.setVisible(false);
 };
@@ -130,9 +131,8 @@ local camera={
         if(k=="question")m.walk(st,0,33.7,10.,644.);
         if(k=="part")m.walk(st,0,19.38,21.98,718.);
     }
-    local a=q.focus,p=st.player3d.pos;
-    st.setCamerawork({type=1,target=0,viewport=a[3],hpb=[k=="offer" ? 29. : 0.,a[4],0.],
-        dpos=[a[0]-p.x,a[1]-p.y-.9,a[2]-p.z],fade=528,easing=2});
+    local a=q.focus;
+    ::Rokugan.courtLens(st,q,a[0],a[1],a[2],a[3],k=="offer" ? 29. : 0.,a[4],528);
 };
 local figure=function(st,n){
     local b=m.actor(st,n);
@@ -316,7 +316,7 @@ local wing=function(st,q,n){
     q.ms+=Math.min(dt,86.);q.now+=dt;
     if(!active && !q.team && mapid=="M285")q.almanac.setVisible(false);
     if(q.team && q.owner!=mainevent)clear(q);
-    if(q.team && camwork && camwork["toloc"])camwork.toloc(q.focus[0],q.focus[1],q.focus[2]);
+    ::Rokugan.courtFocus(this,q);
     if(mapid=="M285")town(this,q,n);
     else wing(this,q,n);
 };
