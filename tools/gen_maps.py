@@ -16907,7 +16907,9 @@ HOME = [narrate("The valley road. Tamotsu walks a refugee caravan home through t
                                              "song nobody should hear.\"")] + got("I416", "Karasu's Tuning Fork")),
         narrate("(Ide Tamotsu's road is walked. Naohida will answer the Guest call when the roads meet. And one day, "
                 "at Rank 5: the Immovable Hand of Peace.)"),
-        setf("G1031")]
+        # Regret already named the road-marker. Leave the generic arrival
+        # reminder on M413 for older saves that never heard those directions.
+        setf("G1230"), setf("G1031")]
 
 
 def valley_road_home():

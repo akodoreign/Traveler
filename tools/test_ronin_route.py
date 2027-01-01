@@ -139,6 +139,43 @@ class Sayo(unittest.TestCase):
         self.assertEqual(self.event(439,5)["page"][1]["reqs"],
                          [dict(lvar="G1143",op="==",rvar=True),dict(lvar="G1154",op="==",rvar=False)])
 
+    def test_separate_jar_and_monk_checks(self):
+        import gen_maps as gm
+        import cakon_monk as monk
+        room=self.world["M417"]
+        self.assertEqual(monk.CLEAR,self.event(417,114)["page"][1]["cmdblock"][-1])
+        self.assertEqual(monk.CLEAR,self.event(417,7)["page"][0]["cmdblock"][-1])
+        self.assertEqual(monk.CLEAR,self.event(417,7)["page"][2]["cmdblock"][-1])
+        self.assertNotIn(monk.CLEAR,list(walk(self.event(417,7)["page"][3]["cmdblock"])))
+        for old in (monk.original(room,"M417"),{"event":gm.make("M417")[1].ev}):
+            before=json.dumps(old)
+            monk.stage({"M417":old})
+            once=json.dumps(old)
+            monk.stage({"M417":old})
+            self.assertEqual(once,json.dumps(old))
+            self.assertEqual(before,json.dumps(monk.original(old,"M417")))
+
+    def test_monk_survives_standalone_quest_rebuild(self):
+        import gen_maps as gm
+        import cakon_monk as monk
+        import people_quests
+        from copy import deepcopy
+        for fresh in (False,True):
+            data=deepcopy(self.world)
+            if fresh:
+                data["M417"]={"event":gm.make("M417")[1].ev}
+                monk.stage(data)
+            for _ in range(2):
+                people_quests.apply(data,gm)
+                for n in (7,114):
+                    prior=deepcopy(self.event(417,n)["page"])
+                    if fresh:
+                        # The separate dialogue pass supplies Sayo's expressions.
+                        for page in prior:
+                            for row in walk(page["cmdblock"]):
+                                row.pop("emo",None)
+                    self.assertEqual(data["M417"]["event"][f"#{n}#"]["page"],prior)
+
     def test_both_routes_reach_the_lantern_and_the_crater(self):
         from itertools import product
         def script(seq,flags,fights):
@@ -246,15 +283,25 @@ def engine(label,case):
                     f"face {x} {z}","wait 702","pos",TRACE,"hold z 152","wait 1287",
                     "untilmap M424 17524","wait 748",TRACE]
         steps+=["vars G1083 G1085 G1068 G1965"]
-    elif case in ("dog","late","walk","hiro","before"):
+    elif case in ("dog","late","walk","accept","jar","both","hiro","before"):
         flags="G1038,G1062,G1039=1,G1040,G1041,G1042"
-        if case in ("late","walk"):flags+=",G1054,G1055,G2574"
+        if case in ("late","walk","both"):flags+=",G1054,G1055,G2574"
+        if case=="accept":flags+=",G1054,G1055"
         if case in ("hiro","before"):flags+=",G1054,G1055,G1154"
         if case=="hiro":flags+=","+ALL
-        choice="1" if case=="walk" else "0"
+        choice="1" if case=="walk" else "0,0"
         mid,x,z=(418,69,21) if case in ("hiro","before") else (417,104,16)
-        steps += [f"warp M{mid} {x+.23} {z-4}","wait 7350","hold up 239","wait 650",
-                  f"face {x} {z}","wait 610","pos",TRACE]
+        if case in ("jar","both"):
+            # This spot is within reach of both residents. The prompt is the jar.
+            steps+=["warp M417 104.23 12","wait 7350","hold up 239","wait 650","face 104 16","wait 610","pos",TRACE]
+            for _ in range(2):
+                steps+=["hold z 142","wait 1173","untilmap M417 23000","wait 847",TRACE,"vars G2462 G1061"]
+            steps+=["hold up 565","wait 661"]
+        elif mid==417:
+            steps+=["warp M417 104.1 20","wait 7425","hold down 211","wait 561"]
+        else:
+            steps+=[f"warp M{mid} {x+.23} {z-4}","wait 7350","hold up 239","wait 650"]
+        steps+=[f"face {x} {z}","wait 610","pos",TRACE]
         for _ in range(2):
             steps+=["hold z 142","wait 1173",f"untilmap M{mid} 23000","wait 847",TRACE]
         steps+=["vars G1044 G1061 G2574 G2575 G1802 G1227"]
@@ -358,13 +405,23 @@ def verify(label,case):
         for n,visible,line in ((8,case!="search","I sleep at midnight."),(19,case=="day","Ribbons... combs...")):
             assert f"[FLOWERS] #{n} P{1 if visible else -1} V{int(visible)}" in log
             assert (line in log)==visible and (f"D{n} " in log)==visible
-    elif case in ("dog","late","walk"):
+    elif case in ("dog","late","walk","accept","jar","both"):
         assert "D7 " in log and "BOT var G1061 = true" in log
+        calls=re.split(r"^\[RT\] BOT step \d+: hold,z,\d+",log,flags=re.M)[1:]
+        if case in ("jar","both"):
+            jar,empty,*calls=calls
+            assert all("BOT var G2462 = true" in c and "BOT var G1061 = false" in c for c in (jar,empty))
+            assert log.count("Got a Panacea.")==1 and "Nothing else in an old jar." in empty
+            assert "D114 " in log and "MSG Beggar-monk:" not in jar+empty
+        first,again=calls
         assert log.count("a stray dog snaps")==1
+        assert ("a stray dog snaps" in again)==(case=="accept")
         assert ("BOT var G1044 = true" in log)==(case!="walk")
-        if case!="dog":
+        reminder="Strong cedar. What else is strong?"
+        assert reminder not in first and ((reminder in again)==(case!="accept"))
+        if case in ("late","walk","accept","both"):
             assert "BOT var G2574 = true" in log and "BOT var G2575 = false" in log
-            assert log.count("The fat crows are the guilty ones.")==2
+            assert log.count("The fat crows are the guilty ones.")==(1 if case=="accept" else 2)
     elif case in ("hiro","before"):
         assert ("D500 " in log)==(case=="hiro")
         assert ("BOT var G1802 = true" in log)==(case=="hiro")

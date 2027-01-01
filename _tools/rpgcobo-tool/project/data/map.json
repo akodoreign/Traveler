@@ -674866,6 +674866,12 @@
                     },
                     {
                       "cmd": "cmd_compute",
+                      "lvar": "G1230",
+                      "op": "=",
+                      "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_compute",
                       "lvar": "G1031",
                       "op": "=",
                       "rvar": true
@@ -1590331,6 +1590337,11 @@
                 "text": "Nothing else in an old jar.",
                 "name": "",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ]
           }
@@ -1592614,6 +1592625,11 @@
                 "lvar": "G1061",
                 "op": "=",
                 "rvar": true
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1592711,6 +1592727,11 @@
                 },
                 "text0": "\"I'll go.\"",
                 "text1": "\"Not yet.\""
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "people",

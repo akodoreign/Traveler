@@ -178,6 +178,10 @@ def apply(mp, g=None):
     if staged_hens:
         import forty_hens
         forty_hens.stage(mp)
+    # This rebuild copies the monk's original conversation into the canal
+    # reminder. Consume a Check once on the top-level visit that owns it.
+    import cakon_monk
+    cakon_monk.stage(mp)
     print("people: %d roads, %d quests" % (len(ROADS), sum(len(r["quests"]) for r in ROADS)))
 
 

@@ -1,0 +1,11 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,r=::Rokugan,d=s.searchdst;
+local flags="";
+foreach(i in [1000,1027,1028,1029,1030,1031,1037,1230,1240,1669])flags=flags..(v["G"..i]?"1":"0");
+local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+local crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+printf("[HOMEWARD] %S X%.2f Z%.2f D%d G%S V%d O%d I%d H%d N%d M%S T%S\n",s.mapid,
+       s.player3d.pos.x,s.player3d.pos.z,d && d["event"]?d.event.evid:-1,flags,
+       int(s.player3d.visible && !s.mainevent && !s.battle &&
+           (!s["rtForestRoad"] || !s.rtForestRoad.owner)),int(v.G1227||0),
+       t.countItems("I416",false),int(v.G060||0),int(v.G232||0),goal?goal[0]:"-",crew);
+flushStdOut();
