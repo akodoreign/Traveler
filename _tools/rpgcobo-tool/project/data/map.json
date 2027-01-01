@@ -52881,11 +52881,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shahaiSteps(\"down\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Shahai goes back down the stair with a Mirumoto runner. Very quietly, she is still humming.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shahaiSteps(\"end\");",
+                                  "desc": "SCRIPT"
                                 }
                               ],
                               [
@@ -52918,11 +52928,26 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ironFork(\"show\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ironFork(\"take\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Karasu presses an iron tuning fork into Tamotsu's hand.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.ironFork(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "LV": 1,
@@ -52986,11 +53011,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shahaiSteps(\"down\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Shahai goes back down the stair with a Mirumoto runner. Very quietly, she is still humming.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.shahaiSteps(\"end\");",
+                                  "desc": "SCRIPT"
                                 }
                               ]
                             ],
@@ -670443,6 +670478,16 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"tug\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"palm\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -670450,11 +670495,26 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"promise\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Iuchi Shahai",
                             "text": "You promised a rice cake.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"flourish\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"share\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -670479,6 +670539,11 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.shahaiSleeve(\"bite\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -670494,6 +670559,11 @@
                           "rvar": true
                         }
                       ]
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.shahaiSleeve(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -670528,11 +670598,26 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ironFork(\"show\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ironFork(\"take\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Karasu presses an iron tuning fork into Tamotsu's hand. \"For the next song nobody should hear.\"",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.ironFork(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "LV": 1,

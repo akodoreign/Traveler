@@ -1,0 +1,51 @@
+// Read the actual event, the animated pair and the fork before the award.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local arg=::arguments.find(@(s)s.startsWith("-rtstair_"));
+if(!arg)throw "Missing stair tag";
+local name=arg.slice(3);
+local count=function(q){
+    local n=0;
+    if(q)foreach(id,b in q.cast)if(b.visible)n++;
+    return n;
+};
+if(st.mapid=="M903"){
+    if(name.endsWith("_stop"))r.fJoinAll();
+    newthread().start(@(){
+        local marks=[402.,978.,1540.,2330.,3830.,4728.],seen={},idx=0;
+        for(local i=0;i<4800;i++){
+            sleep(17);
+            local field=::rpgstage;
+            if(!field || field.mapid!="M411" || field.battle)continue;
+            local q=field.rtForestRoad;
+            if(q && q.owner && q.owner==field.getEvent(9) && q.key=="down" &&
+               idx<length(marks) && q.ms>=marks[idx]){
+                local g=q.cast.girl,b=q.cast.runner;
+                printf("[STEPS] %d ms%d %S %S V%d L%d H%d I%d\n",idx,int(q.ms),g.nativeKey,b.nativeKey,
+                    count(q),int(st!=field && field.mainevent==q.owner),int(field.player3d.visible),
+                    ::rpgstat.countItems("I416",false));
+                r.rtshot("tmp/rt_shot/bot_"..name.."_step"..idx..".raw");
+                idx++;
+                if(name.endsWith("_stop") && idx==3){
+                    local held=q.party;
+                    r.forestRoad("end");
+                    printf("[STEPS-STOP] release%d actors%d party%d hero%d\n",int(!q.owner),count(q),
+                        int(!q.party && !length(held.hidden)),int(field.player3d.visible));
+                }
+            }
+            local k=field["rtShahaiMeal"];
+            if(k && k.owner && k.owner==field.getEvent(9) && !seen[k.key] &&
+               ((k.key=="show" && k.ms>=1390.) || (k.key=="take" && k.ms>=580.))){
+                seen[k.key]<-true;
+                printf("[STAIR-FORK] %S F%d I%d G%d\n",k.key,int(k.props.fork.visible),
+                    ::rpgstat.countItems("I416",false),int(!!v.G1028));
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k.key..".raw");
+            }
+        }
+    });
+}else{
+    local q=st.rtForestRoad,k=st["rtShahaiMeal"];
+    printf("[STEPS-END] %S free%d actors%d hero%d team%d G%d%d%d I%d R%d O%d\n",st.mapid,
+        int(!st.mainevent && (!q || (!q.owner && !q.party)) && (!k || !k.owner)),count(q),
+        int(st.player3d.visible),r.partyCount(),int(!!v.G1000),int(!!v.G1027),int(!!v.G1028),
+        ::rpgstat.countItems("I416",false),int(v.G1398),int(v.G1227));
+}

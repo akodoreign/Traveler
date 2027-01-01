@@ -48,14 +48,43 @@ class Promise(unittest.TestCase):
                 if not keep:
                     self.assertEqual([key(c["name"], c["text"]) for c in choice[:3]],
                                      ["326325568", "-734652343", "1179378331"])
+                # Scene cues between branches must not move the award to the
+                # wrong playthrough. Check the actual branch flags in order.
+                flags = {"G1000": met, "G1028": keep}
+                branches = [c for c in home if c["cmd"] == "cmd_if"
+                            and any(q["lvar"] in flags for q in c["reqs"])]
+                self.assertEqual([c["reqs"] for c in branches], [
+                    [{"lvar": "G1000", "op": "==", "rvar": True}],
+                    [{"lvar": "G1028", "op": "==", "rvar": True}],
+                    [{"lvar": "G1028", "op": "==", "rvar": False}],
+                ])
                 follow = []
-                for i in (7, 8, 13):
-                    check, = home[i]["reqs"]
-                    self.assertEqual(check["op"], "==")
-                    if {"G1000": met, "G1028": keep}[check["lvar"]] == check["rvar"]:
-                        follow.extend(home[i]["cmdblocks"][0])
+                for branch in branches:
+                    check, = branch["reqs"]
+                    arms = branch["cmdblocks"]
+                    if flags[check["lvar"]] == check["rvar"]:
+                        follow.extend(arms[0])
+                    elif len(arms) > 1:
+                        follow.extend(arms[1])
+                self.assertFalse(any(c.get("itemid") == "I416" for c in stair + home))
+                grants = [c for c in choice + follow if c.get("itemid") == "I416"]
+                self.assertEqual([(c["cmd"], c["op"], c["num"]) for c in grants],
+                                 [("cmd_itemop", 0, 1)])
                 for block, award in ((choice, keep), (follow, not keep)):
                     self.assertEqual([c["num"] for c in block if c.get("itemid")=="I416"], [1] if award else [])
+                for block in (choice, follow):
+                    actions = [c["code"] for c in block
+                               if c.get("code", "").startswith("::Rokugan.ironFork(")]
+                    if grants[0] in block:
+                        self.assertEqual(actions, [
+                            f'::Rokugan.ironFork("{cue}");' for cue in ("show", "take", "end")
+                        ])
+                        # The original inventory command must follow the release.
+                        grant_at = block.index(grants[0])
+                        self.assertGreater(grant_at, 0)
+                        self.assertEqual(block[grant_at - 1].get("code"), actions[-1])
+                    else:
+                        self.assertFalse(actions)
                 callback = [key(c["name"], c["text"]) for c in follow if "rice" in c.get("text","").lower()]
                 self.assertEqual(callback, ["384043597", "-1336611443"] if met else [])
                 self.assertTrue(all(h in self.index for h in callback))

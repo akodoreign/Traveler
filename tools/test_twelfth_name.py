@@ -271,12 +271,14 @@ class NameTests(unittest.TestCase):
                         actual.add((c.get("name")or "",c["text"],c.get("emo")))
         self.assertEqual(actual,expected)
         self.assertEqual(len(actual),37)
-        kit=PROJ/"resource/native_environment"
+        # Read the active pack first, with the same loose-file fallback as the game.
+        from human_fit import read
+        kit="resource/native_environment/"
         for k in "counter step tools deskbook hull slip flap pasted part0 part1 part2".split():
             for ext in [".mdl",".pm"]:
-                self.assertTrue((kit/("pay_"+k+ext)).is_file())
+                self.assertTrue(read(kit+"pay_"+k+ext), k+ext)
         for k in ("pay_sign.mot","fallen_brush.mdl","dojo_offer.mot"):
-            self.assertTrue((kit/k).is_file())
+            self.assertTrue(read(kit+k), k)
 
     def test_journal(self):
         forms=PROJ/"plugin/rokugan"

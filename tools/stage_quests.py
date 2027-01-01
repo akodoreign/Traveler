@@ -108,6 +108,8 @@ import shrine_routes
 import hiruma_home
 import hiruma_return
 import shahai_promise
+import shahai_steps
+import shahai_sleeve
 import well_and_petal
 import camp_fire
 import stockade_dusk
@@ -371,6 +373,8 @@ def apply(maps, gvars):
     hiruma_home.stage(maps)
     hiruma_return.stage(maps)
     shahai_promise.stage(maps)
+    shahai_steps.stage(maps)
+    shahai_sleeve.stage(maps)
     well_and_petal.stage(maps)
     camp_fire.stage(maps)
     roads_together.stage(maps)

@@ -1,0 +1,146 @@
+// A promise kept on the valley road. The fork can arrive here or on
+// the stair. Only the original event branches decide which day that is.
+local r=::Rokugan,m=r.roadMotion;
+::RPGStage.rtShahaiMeal <- null;
+local beats={tug=[0.,47.,1853.],palm=[47.,73.,1030.],promise=[73.,90.,864.],
+    flourish=[90.,149.,2216.],share=[149.,177.,1260.],bite=[177.,235.,2490.],
+    show=[0.,47.,1720.],take=[47.,95.,1820.]};
+local ease=function(a,t,b){
+    local u=m.unit((t-a)/(b-a));
+    return u*u*(3.-2.*u);
+};
+local release=function(st,q){
+    if(!q || !q.owner)return;
+    q.owner=null;q.aim=null;
+    foreach(k,a in q.cast){
+        a.setVisible(false);
+        if(a.alive)m.release(a);
+    }
+    foreach(k,p in q.props)p.setVisible(false);
+    if(st==::rpgstage && st.rtShahaiMeal==q){
+        if(st.player3d && st.player3d==q.player)q.player.setVisible(q.was);
+        r.resumeStageFollowers(q.party);
+        st.resetCamerawork({fade=194,easing=2});
+    }
+    q.party=null;q.player=null;
+};
+local prepare=function(st){
+    local player=::rpgstat.playermap.P106;
+    if(!player)return null;
+    local q={owner=null,player=null,frames=0,was=true,party=null,key="",ms=0.,aim=null,feeding=false,
+        bank=::getMotionData(::getResource("/resource/native_environment/shahai_sleeve.mot")),
+        props={},cast={host=r.createNativeChara(player.data,player),
+                       karasu=r.createNativeChara({mdlid="EP322"})}};
+    if(st.mapid=="M413")q.cast.shahai<-r.createNativeChara({mdlid="EP1102"});
+    if(!q.bank)return null;
+    foreach(k,a in q.cast)if(!a || !a["nativeBody"])return null;
+    foreach(k,a in q.cast){
+        a.b3body=null;
+        a.anime2({id="stand"});
+        a.setVisible(false);
+        st.scn.addObject(a);
+    }
+    foreach(k,n in {cake="valley_welcome_leaf",leaf="shahai_leaf",fork="shahai_fork"}){
+        if(k!="fork" && st.mapid!="M413")continue;
+        local o=st.rtEnvironmentKit.add(n,0.,0.,0.,.03125,0.);
+        o.setVisible(false);
+        q.props[k]<-o;
+    }
+    st.rtShahaiMeal=q;
+    return q;
+};
+local put=function(a,bank,x,y,z,h,f){
+    m.place(a,x,y+(a["fieldSupport"]||0.),z,h);
+    if(!a.visible)a.setVisible(true);
+    m.pose(a,bank,f);
+    if(a.nativeWeapon && a.nativeWeapon.visible)a.nativeWeapon.setVisible(false);
+};
+local show=function(o,x,y,z){
+    o.pos(x,y,z);o.rot.setHPB(0.,0.,0.);
+    o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local act=function(st,q){
+    if(st.player3d.visible)st.player3d.setVisible(false);
+    local k=q.key,c=beats[k],f=Math.lerp(c[0],c[1],m.unit(q.ms/c[2]));
+    local valley=st.mapid=="M413",x=valley?25.:10.,y=valley?2.:1.,z=valley?8.36:6.15;
+    put(q.cast.host,q.bank,x,y,z,0.,q.feeding?f:472.+f);
+    if(q.feeding){
+        put(q.cast.shahai,q.bank,x+.129,y+.004,z+.638,Math.PI,236.+f);
+        if(f>=116.){
+            local t=ease(116.,f,149.),arc=4.*t*(1.-t),u=ease(177.,f,199.),d=ease(205.,f,227.);
+            local a=Math.lerp(-.047+.313*t+.057*arc,.135,u)+.047*d;
+            local b=Math.lerp(.984-.161*t+.209*arc,.914,u)-.183*d;
+            local h=Math.lerp(.307+.011*t+.058*arc,.514,u)-.081*d;
+            if(f>=203.)q.props.cake.setVisible(false);
+            show(f>=203.?q.props.leaf:q.props.cake,x+a,y+b,z+h);
+        }
+        if(k=="tug")q.aim=[x+.229,y+.934,z+.352,.84,-81.,9.];
+        else if(k=="palm")q.aim=[x+.14,y+.908,z+.437,.868,-58.,19.];
+        else if(k=="promise")q.aim=[x+.169,y+.918,z+.567,.657,-48.,11.];
+        else if(k=="flourish")q.aim=[x+.12,y+1.01,z+.259,1.016,-111.,26.];
+        else if(k=="share")q.aim=[x+.153,y+1.058,z+.298,1.26,-104.,12.];
+        else q.aim=[x+.173,y+.932,z+.549,.584,-52.,14.];
+    }else{
+        put(q.cast.karasu,q.bank,x,y+.004,z+.70,Math.PI,568.+f);
+        local u=ease(8.,f,43.),t=ease(56.,f,88.);
+        show(q.props.fork,x,y+.898+.088*u-.084*t,z+.494-.144*u-.131*t);
+        // Look back west along the road. Karasu's ordinary #6 at x30 and
+        // the nearby marker stay behind the lens, untouched by the close-up.
+        if(k=="show")q.aim=[x,y+1.094,z+.349,1.124,valley?-97.:86.,23.];
+        else q.aim=[x,y+.971,z+.332,.678,valley?-126.:126.,61.];
+    }
+    r.roadSpeaker(q);
+};
+::RPGStage.rtBeforeShahaiMeal <- ::RPGStage.updateStageBody;
+::RPGStage.updateStageBody <- function(dt){
+    rtBeforeShahaiMeal(dt);
+    local q=rtShahaiMeal;
+    if(!q)return;
+    if(dt>0 && q.frames<6)q.frames++;
+    if(!q.owner)return;
+    if(q.owner!=mainevent || !player3d || this["battle"]){release(this,q);return;}
+    q.ms+=Math.min(dt,80.);
+    act(this,q);
+    if(q.aim && camwork && camwork["toloc"]){
+        local d=q.aim,p=player3d.pos;
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y-.9,d[2]-p.z);
+        camwork.toloc(d[0],d[1],d[2]);
+    }
+};
+local direct=function(k,meal){
+    local st=::rpgstage;
+    if(!st || st.battle || !st.mainevent)return;
+    local valley=st.mapid=="M413",owner=st.mainevent;
+    if((!valley && (meal || st.mapid!="M411")) || st.getEvent(valley?2:9)!=owner)return;
+    local q=st.rtShahaiMeal;
+    if(k=="tug" || k=="show"){
+        if(q && q.owner)return;
+        // Touch events can fire on a new room before the actor and scenery exist.
+        for(local i=0;i<600;i++){
+            if(st!=::rpgstage || st.mainevent!=owner || st.battle)return;
+            if(st.rtEnvironmentKit && st.player3d && !::rootview.findChild("wipe1"))break;
+            sleep(17);
+        }
+        if(!st.rtEnvironmentKit || !st.player3d)return;
+        if(!q)q=prepare(st);
+        if(!q){printf("[RT] Rice cake cast unavailable on %S\n",st.mapid);return;}
+        for(local i=0;i<300 && st==::rpgstage && st.mainevent==owner && q.frames<5;i++)sleep(17);
+        if(st!=::rpgstage || st.mainevent!=owner || st.battle || q.frames<5 || !st.player3d)return;
+        foreach(tag,a in q.cast)if(!a.alive)return;
+        q.owner=owner;q.player=st.player3d;q.was=q.player.visible;q.feeding=meal;
+        q.party=r.pauseStageFollowers(st);
+        owner._setstopfunc("rt_shahai_meal",@()release(st,q));
+    }else{
+        if(!q || q.owner!=owner || q.feeding!=meal)return;
+        for(local i=0;i<354 && q.owner==owner && q.ms<beats[q.key][2];i++)sleep(17);
+        if(q.owner!=owner || st!=::rpgstage || st.mainevent!=owner || st.battle)return;
+        if(k=="end"){release(st,q);return;}
+    }
+    q.key=k;q.ms=0.;
+    act(st,q);
+    local p=q.player.pos,v=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=169,easing=2});
+};
+r.shahaiSleeve<-function(k){direct(k,true);};
+r.ironFork<-function(k){direct(k,false);};

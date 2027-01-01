@@ -1,0 +1,34 @@
+// Both send-back answers use the same passage between the six kneeling servants.
+// The Keep answer has its own cast and gives the fork instead.
+local r=::Rokugan;
+local down={slot="shahai_steps",roles={},props=[],cover=[],prefix="",
+    motion={steps="native_environment/shahai_steps"}};
+local escort=function(q){
+    local girl=r.createNativeChara({mdlid="EP1102"});
+    local runner=r.createNativeChara({mdlid="EP686"});
+    if(!girl || !runner)return false;
+    q.cast.girl<-girl;q.cast.runner<-runner;
+    foreach(k,b in q.cast){
+        b.b3body=null;
+        b.anime2({id="stand"});
+        b.setVisible(false);
+        ::rpgstage.scn.addObject(b);
+    }
+    return true;
+};
+down.direct<-function(q,put,ease){
+    if(!q.cast["girl"] && !escort(q))return;
+    // The feet and helping hands share one timeline, with the contacts
+    // computed at the actual height of each of the three half-metre drops.
+    local u=Math.clamp((q.ms-414.)/1438.,0.,3.);
+    local y=2.5-.5*u,z=9.63-u,f=u*48.;
+    put(q.cast.girl,9.715,y,z,Math.PI,q.bank.steps,f);
+    put(q.cast.runner,10.285,y,z,Math.PI,q.bank.steps,145.+f);
+    q.aim=[10.,y+.582,z+.079,2.115,3.,17.];
+};
+local holds={down=4900.};
+r.shahaiSteps<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M411" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(9))return;
+    r.holdRoadVisit(st,9,down,k,holds,k=="down");
+};

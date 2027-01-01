@@ -1,0 +1,41 @@
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local arg=::arguments.find(@(s)s.startsWith("-rtmeal_"));
+if(!arg)throw "Missing meal selector";
+local name=arg.slice(3);
+if(st.mapid=="M903"){
+    if(name.endsWith("_whole"))r.fJoinAll();
+    newthread().start(@(){
+        local sight={tug=[831,1554],palm=[839],promise=[542],flourish=[1283,1806],
+                     share=[394,1039],bite=[1017,1966],show=[1390],take=[580,1606]};
+        local seen={};
+        while(true){
+            sleep(16);
+            local stage=::rpgstage;
+            if(!stage || stage.battle || stage.mapid!="M413")continue;
+            local q=stage.rtShahaiMeal;
+            if(!q || !q.owner || !sight[q.key])continue;
+            foreach(at in sight[q.key]){
+                local k=q.key..at;
+                if(seen[k] || q.ms<at)continue;
+                seen[k]<-true;
+                local a=0,p=0,o="";
+                foreach(id,b in q.cast)if(b.visible)a++;
+                foreach(id,b in q.props)if(b.visible){p++;o=id;}
+                printf("[MEAL] %S A%d P%d O%S B%d I%d\n",k,a,p,o,
+                    int(q.owner==stage.getEvent(2) && q.owner==stage.mainevent),::rpgstat.countItems("I416",false));
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+                if(name.endsWith("_stop") && k=="flourish1806"){
+                    r.shahaiSleeve("end");
+                    printf("[MEAL-STOP] clear%d\n",int(!q.owner && stage.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}else{
+    local n=0,q=st.rtShahaiMeal;
+    if(q)foreach(parts in [q.cast,q.props])foreach(id,b in parts)if(b.visible)n++;
+    printf("[MEAL-END] %S clear%d objects%d hero%d team%d G%d%d%d%d I%d\n",
+        st.mapid,int(!q || !q.owner),n,int(!!st.player3d.visible),r.partyCount(),
+        int(!!v.G1000),int(!!v.G1028),int(!!v.G1031),int(!!v.G1227),::rpgstat.countItems("I416",false));
+}
