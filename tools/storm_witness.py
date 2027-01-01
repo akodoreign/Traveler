@@ -1,7 +1,7 @@
 """The Crane sailor's account at Osano-Wo and the water off the coast.
 
-Apply after orochi_return and shrine_routes. Keep their entire calm branch
-and preserve each event's wrappers, notice, decline and original voyage.
+Apply after orochi_return and shrine_routes. Both outward menus charge the
+advertised two days, leaving declines and the sea gate's clock untouched.
 """
 from copy import deepcopy
 
@@ -40,6 +40,18 @@ def project(room, mid, undo):
         assert calm == dict(choice, text0=returning)
         sail, decline = choice["cmdblocks"]
         assert not decline and sail[-1]["dest"]["mapid"] == target
+        if mid == "M445":
+            # Only the accepted crossing from Osano-Wo takes two days.
+            # Both openings can share a menu or an entire page on cold builds.
+            crossing = cue("passage")
+            prior = [c for c in sail if c != crossing]
+            assert [c["cmd"] for c in prior] == [
+                "cmd_screenfxon", "cmd_wait", "cmd_screenfxon", "cmd_wait", "cmd_mapmove"]
+            booked = [*prior[:-1], crossing, prior[-1]]
+            if sail != prior and sail != booked:
+                raise ValueError(f"Check voyage timing on {mid} #{eid} p{ix}")
+            for menu in (choice, calm):
+                replacements.append((menu["cmdblocks"][0], prior if undo else booked))
         assert all(c["cmd"] == "cmd_showmsg" for c in lines)
         if mid == "M445":
             assert [c["name"] for c in lines] == ["", "Sailor", "Ship's master", ""]

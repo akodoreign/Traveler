@@ -10,6 +10,10 @@ local field=function(st,id){
 local ours=@(q)q && (q.dir.slot=="stormWitness" || q.dir.slot=="stormTurn");
 if(!r["stormObserver"]){
     r.stormObserver<-true;
+    r.clock.onHour(function(hour,c){
+        if(::rpgstage && ::rpgstage.mapid=="M445" && c.total()>48.)
+            printf("[STORM-DAY] %d %.5f\n",c.day(),c.hour());
+    });
     newthread().start(@(){
         local times={jade=[619,1310],eyes=[572,1178,1721,2411],
             master=[476,1721,2868],turn=[482,1374,2300,3310,3872]};
@@ -46,6 +50,9 @@ if(!r["stormObserver"]){
                         p.coil.pos.y,p.hull.pos.x,p.hull.pos.y,p.hull.pos.z);
                 }else{
                     local joint=m.joint(c.master,"handN"),item=p.jade.gmat.getTranslation(Vector3D());
+                    local loc=p.jade.pos;
+                    if(Math.abs(item.y-loc.y)>.0001 || Math.abs(item.x-loc.x)>.0001 || Math.abs(item.z-loc.z)>.0001)
+                        printf("[STORM-MATRIX] %S %.6f %.6f %.6f\n",mark,item.x-loc.x,item.y-loc.y,item.z-loc.z);
                     printf("[STORM-JADE] %S %.6f %.6f %.6f V%d%d%d T%S %S\n",mark,
                         item.x-joint.x,item.y-joint.y,item.z-joint.z,show(st.player3d),
                         field(st,21),field(st,501),c.master.nativeKey,c.sailor.nativeKey);

@@ -7,7 +7,7 @@ local ashore={slot="stormWitness",steadyCuts=true,cover=[21,501],
     motion={tell="native_environment/storm_witness_ashore"}};
 local prop=function(o,x,y,z,h,p=0.,b=0.){
     o.pos(x,y,z);o.rot.setHPB(h,p,b);
-    o.updateMatrix();o.matdirty=true;
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;
     if(!o.visible)o.setVisible(true);
 };
 local actor=function(q,put,b,x,z,h,lift,f){
@@ -22,11 +22,10 @@ ashore.direct<-function(q,put,ease){
     local a=q.cast.master,h=.393;
     actor(q,put,a,53.074,8.491,h,.00462,frame);
     actor(q,put,q.cast.sailor,53.953,8.52,-.483,.00466,frame+195.);
-    // Joint matrices still carry the prior frame during the draw callback.
-    // Match the fitted palm's own curve in storm_witness_assets.wrist.
-    local lift=ease((frame-1.)/25.)-ease((frame-44.)/24.);
-    local sn=Math.sin(h),cs=Math.cos(h),x=.275-.027*lift,z=-.139+.044*lift;
-    prop(q.props.jade,53.074+x*sn-z*cs,2.018555+.86351+.098*lift,8.491+x*cs+z*sn,h-Math.HPI);
+    // The palm stays level as the wrist rises. Sample the integrated pose
+    // and offset the jade from handN by the fitted palm contact.
+    local wrist=m.joint(a,"handN"),sn=Math.sin(h),cs=Math.cos(h);
+    prop(q.props.jade,wrist.x+.060*sn+.010*cs,wrist.y+.02051,wrist.z+.060*cs-.010*sn,h-Math.HPI);
     q.aim=[53.52,2.775,8.576,1.54,178.,16.];
 };
 
@@ -61,13 +60,23 @@ sea.direct<-function(q,put,ease){
 
 r.stormWitness<-function(k){
     local st=::rpgstage;
-    if(!st || st.battle || !st.mainevent || !st.player3d)return;
+    if(!st || st.battle || !st.mainevent)return;
     if(st.mapid=="M445"){
         local id=st.mainevent==st.getEvent(21)?21:501;
         if(st.mainevent!=st.getEvent(id))return;
+        if(k=="passage"){
+            // Under the existing blackout, just before leaving the shrine.
+            // The hour is unchanged, but the calendar and schedules move on.
+            local c=r.clock;
+            c.setTotal(c.total()+48.);
+            r.dn.snap=true;
+            c.seen=null;c.check();
+            return;
+        }
+        if(!st.player3d)return;
         if(k=="jade" && ::rpgvar.G1221)return;
         r.islandRoad(st,id,ashore,k,holds,k=="jade");
-    }else if(st.mapid=="M491" && st.mainevent==st.getEvent(6)){
+    }else if(st.mapid=="M491" && st.player3d && st.mainevent==st.getEvent(6)){
         if(k=="turn" && (::rpgvar.G1221 || !st.player3d["nativeJunk"]))return;
         r.holdRoadVisit(st,6,sea,k,holds,k=="turn");
     }

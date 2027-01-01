@@ -77,7 +77,7 @@ class StormWitness(unittest.TestCase):
             data["M464"]={"event":{}}
             copy=deepcopy(data)
             sw.stage(copy)
-            self.assertEqual(encode(copy).count(sw.CALL.encode()),12)
+            self.assertEqual(encode(copy).count(sw.CALL.encode()),16)
             before=encode(copy)
             sw.stage(copy)
             self.assertEqual(encode(copy),before)
@@ -104,7 +104,14 @@ class StormWitness(unittest.TestCase):
                                   ("M491",6,cleared or journey)):
                 earlier=active(pristine[mid],n,flags)
                 here=active(data[mid],n,flags)
-                if calm or not allowed:
+                if not allowed:
+                    self.assertEqual(here,earlier)
+                    continue
+                if mid=="M445":
+                    before=deepcopy(earlier)
+                    before[-1]["cmdblocks"][0].insert(-1,sw.cue("passage"))
+                    earlier=before
+                if calm:
                     self.assertEqual(here,earlier)
                     continue
                 self.assertEqual([c for c in here if c["cmd"]=="cmd_showmsg"],earlier[:-1])
@@ -112,6 +119,18 @@ class StormWitness(unittest.TestCase):
                 self.assertEqual(here[-1],earlier[-1])
                 self.assertEqual(here[-1]["cmdblocks"][1],[])
                 self.assertEqual(here[-1]["cmdblocks"][0][-1]["dest"]["mapid"],sw.STOPS[mid][-1])
+
+    def test_unpriced_upgrade_and_repeated_install(self):
+        copy=deepcopy(rooms()["M445"])
+        for n in (21,501):
+            for branch in copy["event"][f"#{n}#"]["page"][0]["cmdblock"][0]["cmdblocks"]:
+                self.assertEqual(branch[-1]["cmdblocks"][0].pop(-2),sw.cue("passage"))
+        for _ in range(2):
+            sw.stage({"M445":copy})
+            self.assertEqual(copy,rooms()["M445"])
+        for branch in copy["event"]["#21#"]["page"][0]["cmdblock"][0]["cmdblocks"]:
+            branch[-1]["cmdblocks"][0].insert(-1,sw.cue("passage"))
+        with self.assertRaises(ValueError):sw.stage({"M445":copy})
 
     def test_spoken_lines(self):
         clips=json.loads((PROJ/"resource/voice_en/index.json").read_bytes())["lines"]
@@ -184,11 +203,11 @@ def launch(label,case):
     if case in ("calm","legacy"):flags+=",G1220"
     if case=="calm":flags+=",G1221,G1222"
     if case=="eight":flags+=",G1363,"+",".join(f"G{i}" for i in range(1234,1242))
-    extra=[tag,"clock 12","clockspeed 0","encinc 0"]
+    extra=[tag,"clock 12.375","clockspeed 0","encinc 0"]
     if case=="heard":extra.append("hear")
-    face=["face 107 17","wait 710",TRACE]
+    face=["face 107 17","wait 1137",TRACE]
     talk=["hold z 138","wait 2015"]
-    steps=["wait 4029",TRACE,"warp M445 107 19","wait 4836",*face,"shot "+tag+"_field"]
+    steps=["wait 4029",TRACE,"warp M445 107 19","wait 7926",*face,"shot "+tag+"_field"]
     if case=="solo":
         for i in range(2):
             if i:steps+=face
@@ -215,7 +234,7 @@ def verify(label,case):
     base=OUT/tag
     log=(base/"log.txt").read_text(errors="replace")
     assert "BOT finished" in log and not re.search(
-        r"NOT reached|NOT set|STUCK|EventRunner ERROR|AN ERROR|Exception in thread| threw |STORM-DRIFT",log)
+        r"NOT reached|NOT set|STUCK|EventRunner ERROR|AN ERROR|Exception in thread| threw |STORM-(DRIFT|MATRIX)",log)
     clear=case in ("legacy","eight","cut","solo")
     journey=case not in ("legacy","solo","before")
     calm=case=="calm"
@@ -269,6 +288,15 @@ def verify(label,case):
             assert got==([] if action=="CUT" else clips),(action,got,clips)
     assert re.findall(r"^\[RT\] MSG (.*)$",log,re.M)==msgs,msgs
     delta=float(states[1][5][1:])-float(states[0][5][1:])
+    booked=not solo and case!="before"
+    assert delta==(48. if booked else 0.),states
+    if target=="M491" or solo:
+        assert float(states[-1][5][1:])==float(states[1][5][1:]),states
+    else:
+        # M464 has always set the deck to ten o'clock on the arrival night.
+        assert float(states[-1][5][1:])==70.,states
+    ticks=re.findall(r"^\[STORM-DAY\] (.*)$",log,re.M)
+    assert ticks==(["2 12.37500"] if booked else []),ticks
     print(tag,len(seen),states[-1],"hours",delta,flush=True)
 
 
