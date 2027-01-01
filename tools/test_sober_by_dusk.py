@@ -201,10 +201,9 @@ class TreatyShrine(unittest.TestCase):
         self.assertRaises(ValueError,dusk_props.clear_lamp,stale)
 
     def test_motion(self):
-        from motfile import load
+        from human_fit import motion
         for name,n in (("wash",141),("offer",200)):
-            path=PROJ / "resource" / "native_environment" / f"dusk_{name}.mot"
-            tracks=load(path)["parts"]
+            tracks=motion(f"native_environment/dusk_{name}")
             self.assertEqual({len(b["keys"]) for b in tracks},{n})
             self.assertTrue({"handF","handN","upperN","spine","pelvis"}<={b["name"] for b in tracks})
 

@@ -1,0 +1,54 @@
+// The offering in the middle of the port shrine is distinct from the
+// clerk's marked paper boat by the left lantern. No payroll actor is moved.
+local r=::Rokugan,m=r.roadMotion;
+local holds={offer=1596.,cloud=3110.,clear=1538.,rensei=3620.,guest=3620.};
+local d={cover=[31],motion={kneel="native_environment/suitengu_kneel"},
+    props=["suitengu_offerings","pilgrim_cloud"],prefix=""};
+local set=function(o,x,y,z,h){
+    m.prop(o,x,y,z,h,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;
+};
+d.direct<-function(q,put,ease){
+    // The live door sits in front of the older masonry lip. Use its
+    // granite tread that runs 16.603 to 16.882, clear of the door leaf.
+    local t=q.ms,x=52.5,y=2.49872,z=16.710,a=q.props;
+    a.suitengu_offerings.scale(.015,.015,.015);
+    set(a.suitengu_offerings,x,y,z,0.);
+    if(q.key=="offer"){
+        q.aim=[x,2.518,z,.511,3.,37.];
+    }else if(q.key=="cloud" || q.key=="clear"){
+        if(q.key=="cloud"){
+            local u=ease((t-365.)/832.)*(1.-ease((t-1681.)/936.));
+            if(u>.003){
+                a.pilgrim_cloud.scale(.015*u,.015,.015*u);
+                set(a.pilgrim_cloud,x,y+.0645,z,t*.00079);
+            }
+        }
+        q.aim=[x,2.559,z,.343,-8.,47.];
+    }else{
+        local who=q.dir.roles.hero;
+        local start=who=="P101"?0.:who=="P106"?252.:126.;
+        local u=m.unit((t-167.)/3000.);
+        put(q.cast.hero,x,who=="P100"?1.9985:2.,15.853,0.,q.bank.kneel,start+125.*u);
+        q.aim=[x,2.694-.174*ease(u),16.202,1.632,82.,23.];
+    }
+};
+r.suitenguStep<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M220" || !st.mainevent || st.mainevent!=st.getEvent(26) || st.battle)return;
+    local route=clone d;
+    if(k=="end"){
+        local q=st.rtForestRoad;
+        if(!q || !q.owner || !q.dir.slot.startsWith("suitengu_"))return;
+        route=q.dir;
+    }else{
+        local lead=::rpgstat.members[0];
+        if(!lead)return;
+        // Meditate has already tested the active roster. Follow that exact
+        // branch, including a visiting party led by a different Traveler.
+        local name=k=="rensei"?"P101":k=="guest"?lead.dataid:null;
+        route.slot<-"suitengu_"..(name||"offer");
+        route.roles<-name?{hero=name}:{};
+    }
+    r.holdRoadVisit(st,26,route,k,holds,k!="end");
+};

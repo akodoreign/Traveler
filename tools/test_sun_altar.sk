@@ -1,0 +1,47 @@
+// Snapshot the actual event, W and party, including the original MP effect.
+local r=::Rokugan,s=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtsuncheck_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local hp=@()::rpgstat.playermap.P104;
+local taint=@()int(::rpgstat.members[0].hasCondition(r.TAINT));
+if(!r["sunChecked"]){
+    r.sunChecked<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    if(tag.endsWith("_pray"))::rpgstat.members[0].putCondition(r.TAINT);
+    hp().setPoint("MP",0);
+    newthread().start(@(){
+        local seen={},marks={mirror=[453,1108,1998],seal=[431,2089],clear=[430,1354],
+            cloud=[393,1503,2916],rensei=[481,1686,3012,3774],guest=[481,1686,3012,3774]};
+        for(local i=0;i<6200;i++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M223")continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"].startsWith("sunAltar"))continue;
+            foreach(t in marks[q.key]){
+                local key=q.key..t;
+                if(q.ms<t || seen[key])continue;
+                seen[key]<-1;
+                local p=q.props,n=q.key=="seal"?6:5;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(n) && !st.player3d.visible &&
+                    p.sun_altar.visible && p.sun_ward_box.visible && p.pilgrim_salt.visible && !st.screenfx.color;
+                local who=q.cast["hero"] && q.cast.hero.visible?q.dir.roles.hero:"none";
+                local w=q.key=="mirror" || n==6?-1:int(q.owner.wvar.W);
+                printf("[SUN-ALTAR] %S D%d O%d A%S C%d B%d W%d M%d T%d P%S\n",key,n,int(!!ok),
+                    who,int(!!p.pilgrim_cloud.visible),int(!!p.sun_glint.visible),w,hp().MP,taint(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && key=="guest1686")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local target=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local free=s.player3d.visible && !s.screenfx.color && !s.mainevent,live=0;
+if(s.rtRoadSets)foreach(slot,q in s.rtRoadSets)if(slot.startsWith("sunAltar")){
+    if(q.owner || q.party)free=false;
+    foreach(group in [q.props,q.cast])foreach(k,o in group)if(o.visible)live++;
+}
+printf("[SUN-CHECK] %S D%d F%d A%d T%d M%d/%d G%d%d%d Z%d I%d P%S\n",s.mapid,target,
+    int(!!free),live,taint(),hp().MP,hp().MAXMP,int(!!v.G391),int(!!v.G392),int(!!v.G393),
+    int(::rpgstat.money),::rpgstat.countItems("I144",false),team());

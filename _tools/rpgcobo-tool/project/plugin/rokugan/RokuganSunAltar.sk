@@ -1,0 +1,64 @@
+// M223. The doors open toward -Z. The offering stand is between the cedar
+// gate and the altar. The box to the right has its own Check and stays shut.
+local r=::Rokugan,m=r.roadMotion;
+local x=21.75,floor=2.015625,altar=15.557,water=15.043;
+local holds={mirror=2317.,seal=2435.,cloud=3268.,clear=1815.,rensei=4158.,guest=4158.};
+local place=function(o,x,y,z,h=0.,b=0.){
+    m.prop(o,x,y,z,h,b);
+    o.updateMatrix();o.matdirty=true;
+};
+local direct=function(q,put,ease){
+    local p=q.props,d=q.dir,t=q.ms;
+    place(p.sun_altar,x,floor,altar);
+    // The box plinth straddles the shallow curb at x22.60.
+    place(p.sun_ward_box,22.728,2.,15.126);
+    place(p.pilgrim_salt,x,floor,water);
+    if(q.key=="mirror"){
+        // A single reflection sweeps the face. No screen-wide flash.
+        local a=ease((t-184.)/1869.);
+        local s=.03125*(.077+1.03*Math.sin(Math.PI*a));
+        p.sun_glint.scale(s,s,s);
+        place(p.sun_glint,x-.156+.304*a,floor+1.056+.069*a,altar-.057,0.,a*.487);
+        q.aim=[x,floor+.951,altar,1.583-.477*a,12.-19.*a,9.];
+    }else if(q.key=="seal"){
+        local a=ease((t-290.)/1702.);
+        q.aim=[22.728,floor+.333,15.018-.069*a,.784-.227*a,-57.+9.*a,38.-8.*a];
+    }else if(q.key=="cloud" || q.key=="clear"){
+        if(q.key=="cloud"){
+            local v=ease((t-561.)/748.)*(1.-ease((t-1740.)/915.));
+            if(v>.003){
+                p.pilgrim_cloud.scale(.03125*v,.03125,.03125*v);
+                place(p.pilgrim_cloud,x,floor+.38,water,t*.00081);
+            }
+        }
+        q.aim=[x,floor+.352,water,.667,11.,51.];
+    }else{
+        local u=m.unit((t-209.)/3374.),id=d.roles.hero;
+        local start=id=="P101"?0.:id=="P106"?252.:126.;
+        put(q.cast.hero,x-.172,floor-(id=="P100"?.0015:0.),14.364,.143,q.bank.rest,start+125.*u);
+        q.aim=[x-.107,floor+.816-.034*ease(u),14.616,1.714,-11.,30.];
+    }
+};
+r.sunAltar<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M223" || !st.mainevent)return;
+    local id=st.mainevent==st.getEvent(6)?6:5;
+    if(k=="end"){
+        local q=st.rtForestRoad;
+        if(q && q.dir["slot"] && q.dir.slot.startsWith("sunAltar"))
+            r.holdRoadVisit(st,id,q.dir,k,holds,false);
+        return;
+    }
+    if((k=="seal")!=(id==6))return;
+    // The event already checked membership. Never substitute the current
+    // leader when Rensei is present in another position in the party.
+    local who=k=="rensei"?"P101":k=="guest"?::rpgstat.members[0].dataid:null;
+    local d={slot="sunAltar"..(who||"props"),cover=[],roles={},motion={},prefix="",
+        props=["sun_altar","sun_glint","sun_ward_box","pilgrim_salt","pilgrim_cloud"],
+        direct=direct};
+    if(who){
+        d.roles.hero<-who;
+        d.motion.rest<-"native_environment/suitengu_kneel";
+    }
+    r.holdRoadVisit(st,id,d,k,holds,true);
+};

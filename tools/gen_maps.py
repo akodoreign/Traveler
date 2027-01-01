@@ -23939,6 +23939,9 @@ def register(specs, events):
     import sea_squall, squid_pool
     sea_squall.stage(mp)
     squid_pool.stage(mp)
+    import sun_altar, suitengu_step
+    sun_altar.stage(mp)
+    suitengu_step.stage(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
     seamstresses.apply(mp, sys.modules[__name__])                           # people in shops, not the shrines
     seamstresses.write_plugin_data()
@@ -24436,10 +24439,16 @@ def objective_pass(mp):
                 if lv:
                     sets.append({"cmd": "cmd_compute", "lvar": CH_LV_VAR, "op": "=", "rvar": int(lv.group(1)),
                                  "desc": "RT objective"})
-                j = i + 1
+                # The port releases the chart camera before updating the objective.
+                # Regeneration must replace the setter on that side of the release.
+                start = i + 1
+                if (mid == "M220" and start < len(x) and isinstance(x[start], dict)
+                        and x[start].get("code") == '::Rokugan.boardingBeat("end");' and t):
+                    start += 1
+                j = start
                 while j < len(x) and isinstance(x[j], dict) and x[j].get("desc") == "RT objective":
                     j += 1
-                x[i + 1:j] = sets                                     # (re-runs replace the old setters)
+                x[start:j] = sets                                     # (re-runs replace the old setters)
                 i += len(sets)
                 # The specific letter direction supersedes the one-time generic reminder.
                 # Old arrivals with G434 alone still need the latter.

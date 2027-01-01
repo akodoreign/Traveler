@@ -15,7 +15,9 @@ class Suitengu(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         entry = json.loads((PROJECT / "data/map.json").read_bytes())["M220"]["event"]["#26#"]
-        cls.intro, cls.options = entry["page"][0]["cmdblock"]
+        import suitengu_step
+        room = suitengu_step.original({"event": {"#26#": entry}}, "M220")
+        cls.intro, cls.options = room["event"]["#26#"]["page"][0]["cmdblock"]
         cls.pray, cls.meditate, cls.leave = cls.options["cmdblocks"]
 
     def test_generator(self):

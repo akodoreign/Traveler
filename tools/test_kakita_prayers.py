@@ -33,6 +33,8 @@ class Prayers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.maps = json.loads((PROJECT / "data/map.json").read_bytes())
+        import sun_altar
+        cls.maps["M223"] = sun_altar.original(cls.maps["M223"], "M223")
         cls.idx = json.loads((PROJECT / "resource/voice_en/index.json").read_bytes())["lines"]
 
     def test_all_rites(self):

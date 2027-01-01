@@ -641864,11 +641864,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.suitenguStep(\"offer\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "Suitengu's shrine. Rope, shells and a paper boat on the offering step.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.suitenguStep(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -641885,20 +641895,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -641938,20 +641968,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"rensei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Rensei kneels and asks the sea to stay underneath, where it belongs. (MP restored.)",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"guest\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You kneel and listen to the waves lap against the quay. (MP restored.)",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.suitenguStep(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ]
@@ -1151348,11 +1151398,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sunAltar(\"mirror\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "The sun shrine. A mirror on the altar, polished until it hurts to look at.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sunAltar(\"end\");",
+                "desc": "SCRIPT"
               },
               {
                 "backenable": false,
@@ -1151369,20 +1151429,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"cloud\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The offering water clouds over, then clears. The fresh Taint is drawn out before it can root.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"clear\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "The water stays clear. There is nothing in you for it to take.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ],
@@ -1151422,20 +1151502,40 @@
                       "cmdblocks": [
                         [
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"rensei\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Rensei kneels in the light and lets it warm the salt out of his bones. (MP restored.)",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ],
                         [
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"guest\");",
+                            "desc": "SCRIPT"
+                          },
                           {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You kneel in the sunlight and feel the salt dry on your skin. (MP restored.)",
                             "name": "",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.sunAltar(\"end\");",
+                            "desc": "SCRIPT"
                           }
                         ]
                       ]
@@ -1151774,11 +1151874,21 @@
             },
             "cmdblock": [
               {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sunAltar(\"seal\");",
+                "desc": "SCRIPT"
+              },
+              {
                 "cmd": "cmd_showmsg",
                 "key": "message_talk",
                 "name": "",
                 "text": "An offering box sealed with a sun-ward. Only a blessing would open it.",
                 "uiclose": 2
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::Rokugan.sunAltar(\"end\");",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",

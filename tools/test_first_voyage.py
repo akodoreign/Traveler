@@ -199,6 +199,28 @@ def verify(k):
                     assert .012<y-top<.049 and 13.041<z<13.076,(tag,x,y,z,top)
 
 class Boarding(unittest.TestCase):
+    def test_chart_objective_survives_port_regeneration(self):
+        import gen_maps as g
+        from io import StringIO
+        from unittest.mock import patch
+
+        port = json.loads((PROJ / "data/map.json").read_bytes())["M220"]
+        event = port["event"]["#8#"]
+        before = deepcopy(event)
+        output = {"M220": {"event": {"#8#": event}}}
+
+        def scratch(path, mode="r", **options):
+            if "w" in mode:
+                return StringIO()
+            return StringIO(Path(path).read_text(encoding="utf-8"))
+
+        with patch.object(g, "open", scratch, create=True):
+            for _ in range(2):
+                g.objective_pass(output)
+                self.assertEqual(event, before)
+                body = event["page"][0]["cmdblock"]
+                self.assertEqual([c["rvar"] for c in body if c.get("lvar") == "G1227"], [30])
+
     def test_rooms(self):
         import white_squid_port as q
         maps=json.loads((PROJ/"data/map.json").read_bytes())
