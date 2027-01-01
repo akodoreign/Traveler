@@ -666,6 +666,13 @@
 };
 ::Rokugan.mkRestGoal <- function( cur, g, road){
 	if( !this.mkIsRest() || !("MK_INNS" in this)){ this.mkRestBeat = null; return null; }
+	// Floating Flowers' first night starts at its own innkeeper. Keep the
+	// original story beat available to innRestQuest at other inns, too.
+	if( ::rpgvar["G1227"] == 153 && ::rpgvar["G1067"] && !::rpgvar["G1068"] &&
+		g && g[0] == "M424" && g[1] == 41.5 && g[2] == 12.5 ){
+		this.mkRestBeat = g;
+		return g;
+	}
 	local C = this.mkRestCache, key = "%s|%s|%.1f|%.1f|%d" % [cur, g[0], g[1], g[2], int( ::rpgvar["G1227"] || 0)];
 	if( C.key == key){ this.mkRestBeat = C.beat; return C.val; }
 	local r = this.mkRoad( g[0]), best = null, bd = 4, br = 9999;

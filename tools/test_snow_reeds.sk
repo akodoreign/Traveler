@@ -1,0 +1,33 @@
+local s=::rpgstage,r=::Rokugan;
+if(s.mapid!="M903")r.botleg=s.mapid;
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+if(s.mapid=="M424" || s.mapid=="M422"){
+    local destination=s.mapid=="M424"?"M422":"M424", route=r.mkRoad(s.mapid);
+    local nav=r.mkPoint(s,[destination,3.,9.],route);
+    local active=g?r.mkPoint(s,g,route):null;
+    if(s.mapid=="M422"){
+        local visible=0;
+        for(local i=3;i<=7;i++){
+            local actor=s.getEvent(i);
+            if(actor && actor["rp3d"] && actor.rp3d.visible)visible++;
+        }
+        printf("[REEDS-CAST] P%d D%d V%d\n",int(!!::rpgvar.G1055),int(!!::rpgvar.G1064),visible);
+    }
+    printf("[REEDS-NAV] %S to %S hop %S X%.2f Z%.2f actual X%.2f Z%.2f\n",
+           s.mapid,destination,destination in route.first?route.first[destination]:"-",
+           nav?nav[0]:-1.,nav?nav[1]:-1.,active?active[0]:-1.,active?active[1]:-1.);
+}
+local direct=function(a,b){
+    local route=r.mkRoad(a);
+    return int(b in route.first && route.first[b]==b);
+};
+local who=s.searchdst && s.searchdst["event"]?s.searchdst.event.evid:-1;
+local count=@(k)::rpgstat.countItems(k,false);
+printf("[REEDS-TEAM] %S\n",::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(","));
+printf("[REEDS-CHECK] %S D%d west%d east%d ferry%d W%d L%d B%d H%d\n",s.mapid,who,
+    direct("M424","M422"),direct("M422","M424"),direct("M422","M423"),
+    count("I432"),count("I429"),count("I423"),int(::rpgvar.G060||0));
+printf("[REEDS] %S X%.2f Z%.2f O%d P%d G%d%d%d%d M%S X%.2f Z%.2f C%d\n",s.mapid,s.player3d.pos.x,s.player3d.pos.z,
+       int(::rpgvar.G1227||0),int(!!::rpgvar.G1303),int(!!::rpgvar.G1055),int(!!::rpgvar.G1063),
+       int(!!::rpgvar.G1064),int(!!::rpgvar.G1066),g?g[0]:"-",g?g[1]:0.,g?g[2]:0.,
+       int(!!s.player3d.visible && !s.mainevent && !s.battle));

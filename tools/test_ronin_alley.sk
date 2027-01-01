@@ -1,0 +1,15 @@
+local s=::rpgstage,r=::Rokugan;
+if((s.mapid=="M417" && r.botleg=="M416") || (s.mapid=="M416" && r.botleg=="M417"))r.botleg=s.mapid;
+local g=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+if(s.mapid=="M417"){
+    local visible=function(i){
+        local e=s.getEvent(i);
+        return int(!!e && !!e["rp3d"] && e.rp3d.visible);
+    };
+    local trigger=s.getEvent(6);
+    printf("[ALLEY-NPCS] G%d%d V%d%d P%d\n",int(!!::rpgvar.G1041),int(!!::rpgvar.G1043),
+           visible(4),visible(5),int(!!trigger && !!trigger.selectPage()));
+}
+printf("[ALLEY] %S X%.2f Z%.2f P%d O%d M%S X%.2f Z%.2f C%d\n",s.mapid,s.player3d.pos.x,s.player3d.pos.z,
+       int(::rpgstat.money),int(::rpgvar.G1227||0),g?g[0]:"-",g?g[1]:0.,g?g[2]:0.,
+       int(!!s.player3d.visible && !s.mainevent && !s.battle));

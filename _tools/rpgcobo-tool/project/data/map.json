@@ -640215,6 +640215,11 @@
             "lvar": "G1064",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1055",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -640531,6 +640536,11 @@
             "lvar": "G1064",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1055",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -640847,6 +640857,11 @@
             "lvar": "G1064",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1055",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -641163,6 +641178,11 @@
             "lvar": "G1064",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1055",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -641479,6 +641499,11 @@
             "lvar": "G1064",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1055",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -642024,6 +642049,11 @@
                     "lvar": "G1063",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G1055",
+                    "op": "==",
+                    "rvar": true
                   }
                 ]
               }
@@ -642032,7 +642062,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1055",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
             "trigger": 5
           }
@@ -642244,6 +642280,11 @@
                     "lvar": "G1063",
                     "op": "==",
                     "rvar": false
+                  },
+                  {
+                    "lvar": "G1055",
+                    "op": "==",
+                    "rvar": true
                   }
                 ]
               }
@@ -642257,6 +642298,11 @@
                 "lvar": "G1063",
                 "op": "==",
                 "rvar": false
+              },
+              {
+                "lvar": "G1055",
+                "op": "==",
+                "rvar": true
               }
             ],
             "standani": null,
@@ -692161,6 +692207,11 @@
                 },
                 "text0": "Rest for the night. (Night one)",
                 "text1": "Not yet."
+              },
+              {
+                "cmd": "cmd_script",
+                "code": "::rpgstage.searchpush = 0;",
+                "desc": "SCRIPT"
               }
             ],
             "memo": "",
@@ -1083534,18 +1083585,32 @@
                       "uiclose": 2
                     },
                     {
-                      "cmd": "cmd_showmsg",
-                      "key": "message_talk",
-                      "name": "",
-                      "text": "Objective: the eta village, outside the walls. The river gate is east, through the alleys.",
-                      "uiclose": 2
-                    },
-                    {
-                      "cmd": "cmd_compute",
-                      "desc": "RT objective",
-                      "lvar": "G1227",
-                      "op": "=",
-                      "rvar": 148
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1043",
+                          "op": "==",
+                          "rvar": false
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_showmsg",
+                            "key": "message_talk",
+                            "name": "",
+                            "text": "Objective: the eta village, outside the walls. The river gate is east, through the alleys.",
+                            "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_compute",
+                            "desc": "RT objective",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 148
+                          }
+                        ]
+                      ]
                     }
                   ]
                 ],
@@ -1592389,11 +1592454,34 @@
             },
             "cmdblock": [
               {
-                "cmd": "cmd_showmsg",
-                "key": "message_talk",
-                "name": "",
-                "text": "The river gate. Somebody in the alley wants a word first.",
-                "uiclose": 2
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G1041",
+                    "op": "==",
+                    "rvar": true
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The river gate. Somebody in the alley wants a word first.",
+                      "uiclose": 2
+                    }
+                  ],
+                  [
+                    {
+                      "cmd": "cmd_showmsg",
+                      "key": "message_talk",
+                      "name": "",
+                      "text": "The river gate is shut. A crowd has gathered in the market to the west.",
+                      "uiclose": 2
+                    }
+                  ]
+                ]
               },
               {
                 "cmd": "cmd_move",
@@ -1592438,7 +1592526,7 @@
           }
         ],
         "pos": [
-          120,
+          110,
           4,
           19,
           2
@@ -1592758,6 +1592846,11 @@
             "lvar": "G1043",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1041",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -1593074,6 +1593167,11 @@
             "lvar": "G1043",
             "op": "==",
             "rvar": false
+          },
+          {
+            "lvar": "G1041",
+            "op": "==",
+            "rvar": true
           }
         ],
         "role": "custom",
@@ -1593501,6 +1593599,11 @@
                     "lvar": "G1043",
                     "op": "==",
                     "rvar": false
+                  },
+                  {
+                    "lvar": "G1041",
+                    "op": "==",
+                    "rvar": true
                   }
                 ]
               }
@@ -1593509,7 +1593612,13 @@
             "moveaction": "stop",
             "movespd": 4,
             "pararun": false,
-            "reqs": null,
+            "reqs": [
+              {
+                "lvar": "G1041",
+                "op": "==",
+                "rvar": true
+              }
+            ],
             "standani": null,
             "trigger": 5
           }

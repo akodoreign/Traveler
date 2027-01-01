@@ -235,6 +235,8 @@ import kumpei_boathouse
 import iaijutsu_advice
 import cakon_dock
 import cakon_monk
+import cakon_alley
+import snow_reeds
 import lion_toll
 import oracle_race
 import shrine_town
@@ -540,6 +542,8 @@ def apply(maps, gvars):
     iaijutsu_advice.stage(maps)
     cakon_dock.stage(maps)
     cakon_monk.stage(maps)
+    cakon_alley.stage(maps)
+    snow_reeds.stage(maps)
     lion_toll.stage(maps)
     oracle_race.stage(maps)
     shrine_town.stage(maps)
