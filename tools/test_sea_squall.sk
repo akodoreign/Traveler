@@ -1,0 +1,48 @@
+// Watch the real landfall event and take a final reading before the warp.
+local r=::Rokugan,s=::rpgstage;
+local tag=::arguments.find(@(a)a.startsWith("-rtsquall_cross_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(r["crossingProof"]){
+    printf("[CROSS-RETURN] %S G%d%d%d F%d V%d T%S\n",s.mapid,int(!!::rpgvar.G394),
+        int(!!::rpgvar.G395),int(!!::rpgvar.G413),int(!s.mainevent),
+        int(!!s.player3d.visible),team());
+    return;
+}
+r.crossingProof<-true;
+local boat=s.player3d,chart=boat.nativeJunk;
+local weather=s.view3d.renderer.weather;
+printf("[CROSS-START] %S G%d%d%d V%d T%S\n",s.mapid,int(!!::rpgvar.G394),
+    int(!!::rpgvar.G395),int(!!::rpgvar.G413),int(!!boat.visible),team());
+r.oldCrossing<-r.seaSquall;
+r.seaSquall=function(k){
+    r.oldCrossing(k);
+    if(k!="end")return;
+    local q=s.rtForestRoad,visible=0;
+    foreach(id,o in q.props)if(o.visible)visible++;
+    printf("[CROSS-END] %S H%d C%d W%d V%d A%d F%d G%d%d T%S\n",s.mapid,
+        int(s.player3d==boat && chart==boat.nativeJunk),int(!q.owner && !q.party),
+        int(weather==s.view3d.renderer.weather),int(!!boat.visible),visible,
+        int(s.mainevent==s.getEvent(4)),int(!!::rpgvar.G395),int(!!::rpgvar.G413),team());
+};
+newthread().start(@(){
+    local taken={};
+    while(s==::rpgstage){
+        sleep(17);
+        local q=s.rtForestRoad;
+        if(!q || !q.owner || q.key!="rise" || q.dir["slot"]!="seaSquall")continue;
+        foreach(at in [433,1392,2227,3181,3977,4479]){
+            local name="swell"..at;
+            if(taken[name] || q.ms<at)continue;
+            taken[name]<-1;
+            local p=q.props,ok=s.mainevent==s.getEvent(4) && q.owner==s.mainevent &&
+                p.hull.visible && p.wake.visible && p.sheet.visible && p.wall.visible && p.sky.visible &&
+                !boat.visible && !::rpgvar.G395 && !::rpgvar.G413;
+            printf("[CROSS-FRAME] %S E%d O%d W%d Y%.4f Z%.4f H%.4f D%.4f R%d\n",name,
+                int(::rpgvar.ERROR||0),int(!!ok),int(weather==s.view3d.renderer.weather),
+                p.hull.pos.y,p.wall.pos.z,p.wall.scale.y,p.sky.pos.y,int(!!p.rain.visible));
+            r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+            if(tag.endsWith("_cut") && at==2227){r.forestRoad("end");return;}
+            break;
+        }
+    }
+});

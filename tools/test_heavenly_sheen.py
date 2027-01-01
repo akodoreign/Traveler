@@ -220,7 +220,10 @@ class ShoreTests(unittest.TestCase):
         for back in (steps[1]["cmdblocks"][0],choice["cmdblocks"][0]):
             self.assertIn("33.55,12.",back[-4]["code"])
             self.assertEqual(back[-3:],[d.wait(1550),d.setv("G414",False),dict(cmd="cmd_ret")])
-        self.assertIn("painting a charm",steps[3]["text"])
+        import white_sash
+        self.assertEqual(steps[3],white_sash.cue("ink"))
+        self.assertIn("painting a charm",steps[4]["text"])
+        self.assertEqual(steps[5],white_sash.cue("end"))
         self.assertEqual(self.boss[8]["reqs"],[d.flag("G397")])
         self.assertEqual(self.s["#6#"]["page"][1]["reqs"],[d.flag("G400"),d.flag("G412",False)])
 

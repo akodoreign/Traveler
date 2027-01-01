@@ -1,0 +1,73 @@
+// The last stretch before the first landfall. This view has its own
+// horizon, hull and wake. Never rotate the playable boat or change weather.
+local r=::Rokugan,m=r.roadMotion;
+local mesh={hull="crane_white_wing_sea",wake="crane_bow_wave",sheet="squall_banks",
+    wall="squall_wall",sky="squall_sky",rain="swell_rain"};
+local d={slot="seaSquall",cover=[],roles={},motion={},prefix="",
+    props=["hull","wake","sheet","wall","sky","rain"],
+    mesh=@(k)k.startsWith("foam")?"squall_spindrift":mesh[k]};
+for(local i=0;i<12;i++)d.props.append("foam"..i);
+local duration={rise=4672.};
+local level=19.,cx=61.,cz=16.;
+local sea=function(x,z){
+    return .193*Math.sin(1.234*z+.394*x)+.148*Math.sin(1.576*z-.38*x+1.4)+.05*Math.sin(.43*x+2.87*z);
+};
+local put=function(o,x,y,z,h=0.,pitch=0.,bank=0.){
+    o.pos(cx+x,level+y,cz+z);
+    o.rot.setHPB(h,pitch,bank);
+    o.updateMatrix();o.matdirty=true;
+    o.setVisible(true);
+};
+d.direct<-function(q,ignored,ease){
+    local p=q.props,t=q.ms*.001,progress=m.unit(t/4.45);
+    local gust=ease((t-.56)/2.61),crash=ease((t-3.427)/.981);
+    local drift=1.18*t+.33*gust;
+    local scale=.64+.47*gust;
+    p.sheet.scale(.03125,.03125*scale,.03125);
+    put(p.sheet,0.,0.,-drift);
+    put(p.sky,1.61*progress,-9.491*ease((t-.18)/2.36),0.);
+    // Average the heave along the keel, then take the slope at each end
+    // and across the beam. The wake has the same pivot and orientation.
+    local heading=1.143+.16*gust;
+    local sa=Math.sin(heading),ca=Math.cos(heading);
+    local x=2.17*(progress-.5),z=(progress-.5)*.481;
+    local water=@(f,b)scale*sea(x+sa*f+ca*b,z+drift+ca*f-sa*b);
+    local front=water(1.81,0.),aft=water(-1.81,0.);
+    local y=.22*(front+aft)+.56*water(0.,0.);
+    local pitch=-Math.atan2(front-aft,3.62);
+    local roll=.58*Math.atan2(water(0.,.71)-water(0.,-.71),1.42);
+    p.hull.scale(1.);p.wake.scale(1.);
+    put(p.hull,x,y,z,heading,pitch,roll);
+    put(p.wake,x,y+.048,z,heading,pitch,roll);
+    // The wall overhangs on the near side as the wave breaks towards us.
+    local swell=ease((t-.64)/3.52);
+    local height=.329+5.32*swell-.576*crash;
+    local face=9.46-6.93*progress-.305*crash;
+    p.wall.scale(.03125,.03125*height,.03125);
+    put(p.wall,0.,0.,face);
+    if(t>1.061){
+        for(local i=0;i<12;i++){
+            local u=Math.mod2(t+.537*i,.731)/.731;
+            local px=(i-5.5)*1.234+.174*Math.cos(i*1.35);
+            local peak=height*(.904+.114*Math.sin(.82*px));
+            local drop=.81*u-1.24*u*u;
+            local s=.03125*gust*(.83+.353*Math.sin(i*2.371))*Math.sin(u*Math.PI);
+            local o=p["foam"..i];
+            o.scale(s,s,s);
+            put(o,px-.44*u,peak+drop,face-1.27-u*1.12,-.257,-.12-u*.64);
+        }
+    }
+    if(t>1.79){
+        local u=Math.mod2(t,.329)/.329;
+        p.rain.scale(.046875);
+        put(p.rain,x-1.184*u,.63-1.718*u,z+.634*u-1.784);
+    }
+    q.aim=[cx+.4*x,level+1.681+.59*swell,cz+.407,6.265,9.,8.];
+};
+r.seaSquall<-function(k){
+    local st=::rpgstage;
+    if(!st || (st.mapid!="M490" && st.mapid!="M491") || !st.player3d ||
+        !st.player3d["nativeJunk"] || st.mainevent!=st.getEvent(4))return;
+    if(k=="rise" && (!::rpgvar.G394 || ::rpgvar.G395))return;
+    r.holdRoadVisit(st,4,d,k,duration,k=="rise");
+};

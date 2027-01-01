@@ -1,0 +1,54 @@
+// Brushes and offerings at the gate. The existing tide keeps its own
+// animation, clock and material. Only these temporary overlays fade.
+local r=::Rokugan;
+local d={slot="squidPool",roles={},cover=[],motion={},prefix="squid_",props=["kit","veil","swell"]};
+local holds={work=1910.,drift=2890.,glow=3460.};
+local decal=function(o,key){
+    local face=o.mesh.face[0],p=face.m=clone face.m;
+    p.tec=skFXFindTechnique("decal.def");
+    p.tex0=::getTexture(::getResource("/resource/native_environment/tex/squid_"..key..".png"));
+    p.blend=SK_MIX;p.visiblemask=SK_VISIBLE_DECAL;
+    p.depthmask=false;p.alphatest=false;p.cullface=SK_OFF;p.Kd=0;
+    o.updateSortOffset();
+};
+local put=function(o,x,y,z,sx=1.,sz=1.,tint=null){
+    o.scale(.03125*sx,.03125,.03125*sz);
+    o.pos(x,y,z);
+    if(tint!=null)o.mesh.face[0].m.Kd=tint;
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+d.direct<-function(q,unused,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(!q["veils"]){
+        decal(p.veil,"veil");
+        decal(p.swell,"swell");
+        q.veils<-true;
+    }
+    if(k=="work"){
+        put(p.kit,25.75,1.8661,11.75,.95,.95);
+        q.aim=[25.681,1.881,11.733,.499,13.,49.];
+    }
+    if(k=="drift"){
+        local v=ease((t-305.)/1590.);
+        put(p.veil,39.5,1.082,8.75,1.,1.,0xa5e1ee00|int(62.+9.*Math.sin(t*.0045)));
+        // A broad shape crosses the eastern water, then holds perfectly still.
+        put(p.swell,41.163+.88*v,1.085,10.254+.038*Math.sin(v*Math.PI),2.17,1.398,
+            0xf6fff700|int(221.*ease((t-128.)/681.)));
+        q.aim=[41.672,1.115,10.218,2.436,7.,57.];
+    }
+    if(k=="glow"){
+        local white=ease((t-387.)/829.)-ease((t-1623.)/603.),dark=ease((t-2190.)/620.);
+        local a=38.+216.*white+195.*dark;
+        put(p.veil,39.5,1.082,8.75,1.,1.,(dark>0.?0x07122300:0xf9ffff00)|int(a));
+        q.aim=[36.881,1.181,7.344,2.942,-13.,52.];
+    }
+};
+r.squidPool<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M226" || !st.mainevent || st.battle)return;
+    local outer=st.mainevent==st.getEvent(3);
+    if(!outer && st.mainevent!=st.getEvent(4))return;
+    local first=k==(outer?"work":"glow");
+    if(!first && k!="end" && !(outer && k=="drift"))return;
+    r.holdRoadVisit(st,outer?3:4,d,k,holds,first);
+};

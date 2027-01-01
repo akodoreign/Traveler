@@ -23936,6 +23936,9 @@ def register(specs, events):
     import moto_home, plain_ashes
     moto_home.stage(mp)
     plain_ashes.stage(mp)
+    import sea_squall, squid_pool
+    sea_squall.stage(mp)
+    squid_pool.stage(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
     seamstresses.apply(mp, sys.modules[__name__])                           # people in shops, not the shrines
     seamstresses.write_plugin_data()
