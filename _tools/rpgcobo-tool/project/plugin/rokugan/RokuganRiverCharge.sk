@@ -1,0 +1,134 @@
+// Magonojo at night. The road flag retires all four field actors before
+// the dialogue. These temporary riders have no party or event membership.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="river_charge",cover=[1,2,3,4],prefix="raid_",props=["torch","flame","ash"],
+    roles={shizue="P103",left="EP504",centre="EP504",right="EP504"},
+    motion={rider="native_chara/mini2",mount="native_steed/horse",captain="native_environment/raid_captain"}};
+local holds={bank=1260.,torch=2130.,burn=1130.,scout=836.,grin=1074.,warn=580.,horses=1060.,rush=3426.};
+local horse=function(q,tag,coat){
+    if(q.cast[tag])return q.cast[tag];
+    local a=r.createNativeSteed(coat);
+    if(!a)return null;
+    a.b3body=null;a.setVisible(false);::rpgstage.scn.addObject(a);
+    q.cast[tag]<-a;
+    return a;
+};
+// The same rider answers Shizue at the damaged shrine. He has put down
+// the burning brand by then, and keeps both hands on the reins.
+r.raidCaptain<-function(q,put,x,y,z,h,ms){
+    local a=r.lionPortrait(q,"gusai","EP554"),b=horse(q,"bay","bay");
+    if(!a || !b)return;
+    local f=ms*.03;f-=60.*Math.floor(f/60.);
+    if(!q.bank["raidRest"]){
+        q.bank.raidRest<-::getMotionData(::getResource("/resource/native_chara/mini2.mot"));
+        q.bank.raidHalt<-::getMotionData(::getResource("/resource/native_steed/horse.mot"));
+    }
+    put(b,x,y+.003,z,h,q.bank.raidHalt,f);
+    put(a,x,y+.422,z,h,q.bank.raidRest,f);
+};
+local ground=function(z){
+    local u=m.unit((z-8.632)/.787);
+    return 2.003-.5*u*u*(3.-2.*u);
+};
+local torch=function(q,a,h,f,t){
+    // The shaft follows the posed wrist, even on the canter cycle.
+    local v=::RTU.sceneJoint(a,"handN"),c=Math.cos(h),s=Math.sin(h);
+    local x=v.x-.052*c+.046*s,y=v.y,z=v.z+.046*c+.052*s;
+    r.fordProp(q.props.torch,x,y,z,h);
+    local o=q.props.flame,u=.03125;
+    o.scale(u,u*(.997+.147*Math.sin(t*.028)),u);
+    r.fordProp(o,x,y+.315,z,h+t*.0051);
+    if(!q["lamp"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.733;l.color=0xffa257ff;l.spotout=-1.;l.spotsharp=1.;
+        q.court<-::rpgstage.scn;q.court.addLight(l);q.lamp<-l;
+    }
+    q.lamp.setMatrix(Matrix().translate(x,y+.43,z));
+    q.lamp.power=.979+.125*Math.sin(t*.034);
+    local p=::RTU.sceneJoint(a,"head"),ash=q.props.ash;
+    local u1=m.unit((f-11.)/32.);
+    local turn=f<75. ? .285*u1*u1*(3.-2.*u1) : 0.;
+    local v2=m.unit((f-46.)/26.);
+    ash.pos(p.x,p.y,p.z);
+    ash.rot.setHPB(h+turn,.082-.105*Math.sin(Math.PI*v2*v2*(3.-2.*v2)),0.);
+    ash.updateMatrix();ash.matdirty=true;ash.setVisible(true);
+};
+local captain=function(q,put,x,z,h,f,gait,grin){
+    local a=r.lionPortrait(q,"gusai","EP554"),b=horse(q,"bay","bay");
+    if(!a || !b)return;
+    local y=ground(z);
+    put(b,x,y,z,h,q.bank.mount,gait);
+    put(a,x,y+.419,z,h);
+    local id=grin?"laugh":"stand",layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id){
+        if(layer)layer.locked=0;
+        layer=a.anime2({id=id});
+    }
+    if(!layer)return;
+    layer.animating=false;layer.partsmap=q.bank.captain.partsmap;layer.frametime=f;layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+    torch(q,a,h,f,q.clock);
+};
+local guard=function(a,put,x,t,i,ease){
+    local v=ease((t-1021.-91.*i)/1430.);
+    local moving=v>0. && v<.987;
+    r.fordPace(a,moving?"run":v>0.?"fight":"stand");
+    put(a,x,2.001,14.119-1.045*v,Math.PI-.11*i);
+    if(a.nativeWeapon)a.nativeWeapon.setVisible(true);
+};
+d.retire<-@(id)!!::rpgvar.G442;
+d.releaseCourt<-function(q){
+    if(q["lamp"]){
+        q.lamp.power=0.;q.court.removeLight(q.lamp);q.lamp=null;q.court=null;
+    }
+};
+d.direct<-function(q,put,ease){
+    local t=q.ms,k=q.key,rush=k=="rush",v=rush?ease((t-144.)/2760.):0.;
+    local turn=rush?ease(t/664.):0.;
+    local trot=rush && t>111. && t<2830.;
+    local cycle=q.clock*.03;
+    cycle-=60.*Math.floor(cycle/60.);
+    local stride=Math.max(t-111.,0.)*.0294;
+    stride-=18.*Math.floor(stride/18.);
+    local f=k=="bank"?0.:k=="torch"?46.*m.unit(t/1830.):k=="grin"?46.+27.*m.unit(t/1040.):46.;
+    if(trot)f=75.+Math.min(17.,stride);
+    local x=34.87+.139*v,z=7.171+4.568*v,h=-.363+.383*turn;
+    captain(q,put,x,z,h,f,trot?90.+Math.min(17.,stride):cycle,k=="burn" || k=="grin" || k=="horses");
+    for(local i=0;i<2;i++){
+        local tag=i?"dun":"gold",b=horse(q,tag,tag);
+        local a=r.lionPortrait(q,i?"east":"west","EP555");
+        if(!a || !b)continue;
+        local side=i?1.:-1.,u=rush?ease((t-419.-125.*i)/2691.):0.;
+        local zz=6.366-.137*i+4.306*u,xx=34.909+side*1.187;
+        local roll=Math.max(t-381.-125.*i,0.)*.03;
+        roll-=18.*Math.floor(roll/18.);
+        local pace=rush && u>.0 && u<.994;
+        local yaw=-side*.115*(1.-turn);
+        put(b,xx,ground(zz),zz,yaw,q.bank.mount,pace?90.+Math.min(17.,roll):cycle);
+        put(a,xx,ground(zz)+.423,zz,yaw,q.bank.rider,pace?60.+Math.min(17.,roll):cycle);
+    }
+    local lion=q.cast.shizue;
+    r.fordPace(lion,k=="warn" && lion.animemap["surprise"]?"surprise":"stand");
+    put(lion,33.241,2.005,7.929,2.015-.996*turn);
+    r.fordMist(q,35.06,2.137,10.393,0.,q.clock,rush?.193:.369);
+    if(rush){
+        guard(q.cast.left,put,33.929,t,-1.,ease);
+        guard(q.cast.centre,put,35.191,t,0.,ease);
+        guard(q.cast.right,put,36.634,t,1.,ease);
+        q.aim=[35.057,2.782,7.756+4.186*v,4.189,-55.,6.];
+    }else if(k=="bank")q.aim=[34.68,2.923,7.31,4.297,34.,18.];
+    else if(k=="torch")q.aim=[34.85,3.632,7.314,1.939,-175.,10.];
+    else if(k=="burn" || k=="grin")q.aim=[34.828,3.753,7.245,.937,168.,6.];
+    else if(k=="scout" || k=="warn")q.aim=[33.284,3.112,7.908,1.206,-143.,8.];
+    else q.aim=[34.073,3.148,7.481,2.513,-162.,12.];
+    r.roadSpeaker(q);
+};
+r.riverCharge<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M240" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(5))return;
+    r.holdRoadVisit(st,5,d,k,holds,k=="bank");
+};

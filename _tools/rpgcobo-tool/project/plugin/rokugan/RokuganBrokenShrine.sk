@@ -1,0 +1,256 @@
+// What Shizue sees across the Magonojo, on the original six lines.
+// Keep the little green stone separate from the snapped links and shard.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="broken_shrine",roles={lion="P103"},cover=[1,2,3,4],prefix="",
+    motion={hands="native_environment/relic_hands"},
+    props=["altar","left","right","nest","bits","shard","gate_left","gate_right",
+           "tie0","tie1","tie2","nick","stone"],
+    mesh=@(k)k.startsWith("fire")?"raid_flame":
+        k=="floor" || k=="wall"?"relic_altar":k.startsWith("rear")?"relic_gate_left":"relic_"..k};
+foreach(k in ["floor","wall","rear1","rear2","rear3","rear4"])d.props .. k;
+for(local j=0;j<15;j++)d.props .. ("fire"..j);
+d.retire<-@(id)!!::rpgvar.G442;
+local holds={warehouses=4992.,shizue=1260.,gusai=1336.,lift=8630.,luck=1720.,notice=6004.};
+local sync=function(o){
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;o.setVisible(true);
+};
+local prop=function(o,x,y,z,h=0.,pitch=0.){
+    o.pos(x,y,z);o.rot.setHPB(h,pitch,0.);sync(o);
+};
+local vapor=function(q,u){
+    if(!q["mist"]){
+        q.mist<-[];
+        local tex=::getTexture(::getResource("/resource/town/smoke.png"));
+        for(local i=0;i<31;i++){
+            local o=SK3DObject(::PrimitiveMeshes.createPlane(1.,-1.,false));
+            local face=o.mesh.face[0],a=face.m=clone face.m;
+            a.tec=skFXFindTechnique("decal.def");a.tex0=tex;
+            a.visiblemask=SK_VISIBLE_DECAL;a.blend=SK_MIX;a.depthmask=false;
+            a.alphatest=false;a.cullface=SK_OFF;a.Kd=0;
+            o.updateSortOffset();o.setVisible(false);
+            q.props["veil"..i]<-o;q.mist .. o;
+            ::rpgstage.scn.addObject(o);
+        }
+    }
+    foreach(i,o in q.mist){
+        local a=Math.sin(i*4.56+q.clock*.0011),b=Math.cos(i*3.15+q.clock*.00042);
+        o.pos(44.27+1.273*(i%10)+u*1.37+.37*a,2.38+u*(i%4)*1.205+b*.338,13.56-.57*(i%5));
+        o.rot.setHPB(0.,.107,.111*a);o.scale(8.4+.74*b,3.56+.54*a,1.);
+        o.mesh.face[0].m.Kd=0xced9df00+int(185.*u);
+        sync(o);
+    }
+};
+local light=function(q,i,x,y,z,w){
+    local o=q.props["fire"..i],v=q.clock*.017+2.43*i;
+    local s=.03125*w*(.937+.092*Math.sin(v));
+    o.scale(s,s*(1.63+.48*Math.cos(.72*v)),s);
+    prop(o,x,y,z,v*.11);
+};
+local burn=function(q){
+    for(local i=0;i<15;i++){
+        local j=i%5;
+        local x=(i<5?25.5:i<10?32.5:41.5)+.833*(j-2);
+        light(q,i,x,5.465,14.475,2.3+.61*(i%3));
+    }
+};
+local change=function(q,section){
+    if(q["relicShot"]==section)return;
+    q.relicShot<-section;
+    if(q.ms==0.)return;
+    local st=::rpgstage,p=st.player3d.pos,v=q.aim;
+    st.setCamerawork({type=1,target=0,viewport=v[3],hpb=[v[4],v[5],0.],
+        dpos=[v[0]-p.x,v[1]-p.y-.9,v[2]-p.z],fade=38,easing=2});
+};
+local panels=function(q,put,t,ease){
+    for(local i=0;i<2;i++){
+        local f=76.*m.unit((t-i*568.)/2070.);
+        local b=r.lionPortrait(q,i?"east":"west","EP555");
+        local x=i?50.74:50.26;
+        if(b)put(b,x+.116,2.248,14.371,0.,q.bank.hands,333.+f);
+        if(f<44.){
+            local tip=ease((f-32.)/12.);
+            prop(i?q.props.gate_right:q.props.gate_left,x,2.5,14.813,0.,-1.43*tip);
+        }
+        light(q,i,49.967+i*1.066,2.45,14.801,1.137);
+    }
+    if(t>=1055.)prop(q.props.bits,50.498,2.004,14.105);
+};
+local animate=function(a,anim){
+    local l=a.animlayers.layers[0];
+    if(!l || !l.id.startsWith(anim) || l.id=="point" && anim=="point_hold"){
+        if(l)l.locked=0;
+        a.anime2({id=anim});
+    }
+};
+local action=function(q,put,ease){
+    local k=q.key,t=q.ms,a=q.cast.lion;
+    if(k=="warehouses" && t<1712.){
+        burn(q);
+        q.aim=[33.55+1.8*ease(t/1720.),4.149,14.64,8.561,-11.,12.];
+        change(q,"warehouses");return;
+    }
+    panels(q,put,k=="warehouses"?t-1712.:3452.,ease);
+    if(k=="warehouses"){
+        q.aim=[50.41,3.365,14.84,3.52,12.,10.];
+        change(q,"lattice");return;
+    }
+    r.raidCaptain(q,put,46.148,2.,12.75,-1.997,q.clock);
+    put(a,44.596,2.015,12.148,2.045);
+    // The message still drives the original point and zoom on the field
+    // leader. Mirror her gesture and keep the close view on this speaker.
+    animate(a,k=="shizue"?(t<626.?"point":"point_hold"):"stand");
+    if(k=="shizue")q.aim=[44.72,3.073,12.166,.982,-29.,9.];
+    else q.aim=[46.10,3.414,12.65,1.255,31.,4.];
+    change(q,k);
+    r.roadSpeaker(q);
+};
+// Match the samples of broken_shrine_assets.py in metres. The hands,
+// the two halves and the wrapping all use the same fractional frame.
+local palm=[
+    [88.,.327,.680,.329],[100.,.319,.680,.259],[109.,.253,.699,.217],
+    [128.,.083,.866,.268],[184.,.069,.877,.263],[222.,.051,.883,.236],
+    [260.,.057,.842,.253],[293.,.042,.857,.252],[332.,.043,.831,.235]
+];
+local hand=function(f,ease){
+    for(local i=1;i<palm.len();i++){
+        local a=palm[i-1],b=palm[i];
+        if(f>b[0] && i+1<palm.len())continue;
+        local v=ease((f-a[0])/(b[0]-a[0]));
+        return [a[1]+v*(b[1]-a[1]),a[2]+v*(b[2]-a[2]),a[3]+v*(b[3]-a[3])];
+    }
+};
+// M240's cutaway removes the building's back wall. Put up lacquered
+// backing and woodwork only during interior views. Keep the field and
+// all of its doors, footsteps, and weather outside this cut intact.
+local panel=function(o,x,y,z,w,h,b,p=0.){
+    o.scale(.03125*w,.03125*h,.03125*b);
+    prop(o,x,y,z,0.,p);
+};
+local room=function(q){
+    local p=q.props;
+    panel(p.floor,50.5,1.918,17.118,4.7,1.,6.7);
+    panel(p.wall,50.5,3.465,18.58,4.9,1.,6.1,-Math.HPI);
+    for(local i=0;i<4;i++){
+        panel(p["rear"..(i+1)],49.52+.663*i,2.5,17.868,1.33,1.4,1.);
+    }
+    if(!q["lamp"]){
+        local l=Light();
+        l.ch=1;l.type=2;l.k1=.833;l.color=0xffce9bff;l.spotout=-1.;l.spotsharp=1.;
+        q.court<-::rpgstage.scn;q.court.addLight(l);q.lamp<-l;
+        l.setMatrix(Matrix().translate(50.284,3.816,16.684));
+    }
+    q.lamp.power=2.087+.041*Math.sin(q.clock*.016);
+};
+local clear=function(q){
+    if(q["lamp"]){
+        q.lamp.power=0.;q.court.removeLight(q.lamp);q.lamp=null;q.court=null;
+    }
+};
+d.releaseCourt<-function(q){
+    clear(q);
+    local w=q["mistLayer"];
+    if(w && w.dens==q.thin)w.dens=q.density;
+    q.mistLayer<-null;
+};
+local screen=function(q,k){
+    local v=::rpgstage.view3d;
+    if(!v || !v.renderer)return;
+    local w=v.renderer.weather;
+    if(!w || !w["mistcol"])return;
+    if(!q["mistLayer"]){
+        q.mistLayer<-w;q.density<-w.dens;q.thin<-w.dens;
+    }
+    if(q.mistLayer==w && w.dens==q.thin){
+        q.thin=k=="lift" || k=="luck"?0:k=="notice" && q.ms>3610.?q.density:6;
+        w.dens=q.thin;
+    }
+};
+local relic=function(q,f,ease){
+    local dx=.143*ease((f-42.)/40.);
+    local lift=.069*(ease((f-5.)/34.)-ease((f-56.)/25.));
+    local p=q.props;
+    prop(p.altar,50.5,2.519,17.039);
+    prop(p.nest,50.5,3.12+lift*(1.-ease((f-42.)/16.)),17.039);
+    prop(p.left,50.5-dx,3.12+lift,17.039);
+    prop(p.right,50.5+dx,3.12+lift,17.039);
+    if(f>65.)prop(p.shard,50.810,3.12,17.188);
+    local v=hand(f,ease),x=50.5+v[0],y=2.519+v[1],z=17.450-v[2];
+    if(f>99. && f<179.)prop(p.nick,x,y+.014,z);
+    if(f<=145.){
+        local a=ease((f-125.)/20.);
+        prop(p.stone,50.413+.035*a,3.13+.227*a,17.222+.012*a);
+    }else{
+        local a=ease((f-145.)/13.),b=ease((f-158.)/11.);
+        prop(p.stone,50.448+(x-50.448)*a,3.357+(y+.045-3.357)*a-.0229*b,17.234+(z-17.234)*a);
+    }
+    for(local j=0;j<3;j++){
+        local at=j==0?174.:j==1?185.:201.;
+        if(f<at)continue;
+        local u=ease((f-at)/5.);
+        local band=p["tie"..j];
+        band.scale(.03125*.935,.03125,.03125);
+        prop(band,x+.003-.019*(1.-u),y+.007*(1.-u),z-.002,0.,.298*(1.-u));
+    }
+};
+local inside=function(q,put,ease){
+    local t=q.ms,k=q.key;
+    local f=k=="lift"?204.*m.unit(t/8460.):k=="luck"?204.+29.*m.unit(t/1610.):
+        233.+99.*m.unit(t/4760.);
+    local b=r.lionPortrait(q,"hojiki","EP556");
+    if(b)put(b,50.5,2.519,17.450,Math.PI,q.bank.hands,f);
+    relic(q,f,ease);
+    if(f<311.)room(q);
+    local section=k;
+    if(f<42.){
+        q.aim=[50.5,3.394+.056*ease(f/35.),17.089,.978,0.,18.];
+    }else if(f<84.){
+        section="links";
+        q.aim=[50.5,3.231,17.019,.356,1.,24.];
+    }else if(f<119.){
+        section="nick";
+        q.aim=[50.805,3.208+.091*ease((f-104.)/15.),17.181,.316,-57.,43.];
+    }else if(f<170.){
+        local u=ease((f-123.)/31.);
+        if(f<145.){
+            section="pebble";
+            q.aim=[50.444+.097*u,3.187+.192*u,17.204,.453,-12.,61.];
+        }else{
+            section="lay";
+            q.aim=[50.452+.104*u,3.215+.207*u,17.204,.382,-26.,27.];
+        }
+    }else if(k=="lift"){
+        section="wrap";
+        q.aim=[50.568,3.434,17.190,.305,8.,28.];
+    }else if(k=="luck"){
+        q.aim=[50.5,3.544,17.290,.739,-1.,13.];
+    }else{
+        local a=q.cast.lion;
+        animate(a,"stand");
+        put(a,50.32,2.015,14.069,.084);
+        prop(q.props.bits,50.498,2.004,14.105);
+        if(f<249.)q.aim=[50.5,3.636,17.290,.592,0.,11.];
+        else if(f<268.){
+            section="shizueWatching";
+            q.aim=[50.372,3.041,14.148,.922,180.,-4.];
+        }else if(f<311.){
+            section="bow";
+            q.aim=[50.5,3.451,17.220,1.04,-1.,16.];
+        }else{
+            section="mist";
+            clear(q);
+            vapor(q,ease((t-3740.)/2180.));
+            q.aim=[50.5,4.016,15.305,5.426,5.,10.];
+        }
+    }
+    change(q,section);
+};
+d.direct<-function(q,put,ease){
+    screen(q,q.key);
+    if(q.key=="lift" || q.key=="luck" || q.key=="notice")inside(q,put,ease);
+    else action(q,put,ease);
+};
+r.brokenShrine<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M240" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(5))return;
+    r.holdRoadVisit(st,5,d,k,holds,k=="warehouses");
+};

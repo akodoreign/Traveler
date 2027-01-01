@@ -9,6 +9,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class RiverWeek(unittest.TestCase):
+    def test_rebuild_and_repeat(self):
+        from unittest.mock import patch
+        import checkpoint_objectives
+        import gen_maps as g
+        import river_charge
+
+        project = ROOT / "_tools/rpgcobo-tool/project"
+        maps = json.loads((project / "data/map.json").read_bytes())
+        expected = maps["M240"]["event"]["#5#"]
+        numbers = (project / "plugin/rokugan/RokuganResumeData.sk").read_text(encoding="utf8")
+        # Start with the raw chapter and repeat with already-staged commands.
+        maps["M240"]["event"]["#5#"] = g.make("M240")[1].ev["#5#"]
+        for _ in range(2):
+            with patch.object(g, "write_text_locked") as writer, patch.object(g, "RESUME", []):
+                g.resume_pass(maps)
+                writer.assert_called_once()
+                self.assertEqual(writer.call_args.args[1], numbers)
+            checkpoint_objectives.apply(maps)
+            river_charge.stage(maps)
+            self.assertEqual(maps["M240"]["event"]["#5#"], expected)
+
     def test_after_checkpoint(self):
         path = ROOT / "_tools/rpgcobo-tool/project/data/map.json"
         seq = json.loads(path.read_bytes())["M240"]["event"]["#5#"]["page"][1]["cmdblock"][0]["cmdblocks"][0]

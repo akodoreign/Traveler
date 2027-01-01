@@ -1,0 +1,63 @@
+// Observe the original joins in M833 and both removals before any new shot.
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(s)s.startsWith("-rtrelic_")).slice(3);
+local party=function(label){
+    local ids=::rpgstat.members.filter(@(p)p).map(@(p)p.dataid);
+    printf("[RELIC-TEAM] %S %S G%d%d\n",label,ids.join(","),int(!!v.G442),int(!!v.G443));
+};
+if(::rpgstage.mapid=="M903"){
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    party("enter");
+    newthread().start(@(){
+        local battle=false,after=false,held=null,done=false,weather=null;
+        local times={warehouses=[815],lattice=[2388,3596],shizue=[917],gusai=[789],
+            lift=[370,1461],links=[3200],nick=[4141],pebble=[5501],lay=[6660],wrap=[8393],
+            luck=[1160],notice=[490],shizueWatching=[1197],bow=[2931],mist=[5678]};
+        local seen={};
+        for(local i=0;i<12000;i++){
+            sleep(16);
+            local s=::rpgstage;
+            if(!s)continue;
+            if(s.mapid=="M833" && !battle){
+                battle=true;party("fight");
+            }
+            if(held && !held.owner && !done){
+                done=true;
+                local n=0;
+                foreach(set in [held.cast,held.props])foreach(id,obj in set)if(obj && obj.visible)n++;
+                printf("[RELIC-CLEAR] visible%d party%d leader%d mist%d lamp%d\n",n,int(!!held.party),int(s.player3d.visible),
+                    int(weather && weather.dens==held["density"]),int(!!held["lamp"]));
+            }
+            if(s.mapid=="M242")return;
+            if(s.mapid!="M240" || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="broken_shrine" || q.owner!=s.getEvent(5))continue;
+            if(!after){
+                after=true;party("aftermath");held=q;weather=q["mistLayer"];
+            }
+            local shot=q["relicShot"];
+            if(!shot || !times[shot])continue;
+            foreach(ms in times[shot]){
+                local key=(shot=="lay"?"pebble":shot)..ms;
+                if(seen[key] || q.ms<ms)continue;
+                seen[key]<-true;
+                local live=0,props=0,ties=0;
+                foreach(id,obj in q.cast)if(obj.visible)live++;
+                foreach(id,obj in q.props)if(obj.visible){
+                    props++;
+                    if(id.startsWith("tie"))ties++;
+                }
+                local lion=q.cast.lion,l=lion.animlayers.layers[0];
+                printf("[RELIC] %S C%d P%d T%d A%S G%d%d\n",key,live,props,ties,
+                    lion.visible && l?l.id:"hidden",int(!!v.G442),int(!!v.G443));
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_stop") && key=="pebble5501")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}else{
+    local c=r.clock;
+    printf("[RELIC-END] %S %d %.2f W%d\n",::rpgstage.mapid,c.day(),c.hour(),int(v.G1398 || 0));
+    party("after");
+}

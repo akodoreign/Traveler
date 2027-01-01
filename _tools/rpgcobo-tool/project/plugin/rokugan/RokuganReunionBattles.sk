@@ -7,6 +7,13 @@ local fights = {
     M886 = {gid=175, foes={E960={hp=41000, speed=188}}},
     M814 = {gid=176, foes={E588={hp=8400, speed=275}, E589={hp=10560,n=2}}}
 };
+// The fourth assault is either the captain or Ryozo plus a single ogre.
+// Give the leader an earlier place in the ordinary initiative roll. A
+// Scout ambush, broken shields and lost turns still work normally.
+local fourthWave = {
+    [157]={gid=157,foes={E570={speed=320},E569={}}},
+    [158]={gid=158,foes={E571={speed=320},E569={}}}
+};
 local roster = function(members) {
     if(!::rpgvar.G1363 || ::Rokugan.fBits() || length(members)!=8)return false;
     local seen={};
@@ -22,6 +29,7 @@ local roster = function(members) {
     if(rtReunionChecked)return;
     rtReunionChecked=true;
     local row=fights[stage.mapid];
+    if(stage.mapid=="M898" && ::rpgvar.G1173 && battledata)row=fourthWave[battledata["gid"]];
     if(!row || !battledata || battledata["gid"]!=row.gid || !roster(members) || ::Rokugan.arenaActive())return;
     local actual={};
     foreach(e in enemies){
@@ -33,10 +41,11 @@ local roster = function(members) {
         // RPGEnemy creates this private base score table in setDataID.
         // updateScoreMap reuses it when effects change or a traveler falls.
         local k=row.foes[e.dataid], base=e.basescoremap;
-        base.MAXHP=k.hp;
+        if(!k["hp"] && !k["speed"])continue;
+        if(k["hp"])base.MAXHP=k.hp;
         if(k["speed"])base.AGI=k.speed;
         e.updateScoreMap();
-        e.HP=e.MAXHP;
+        if(k["hp"])e.HP=e.MAXHP;
         printf("[RT] reunion %S X%d %S HP%d AGI%d\n",stage.mapid,row.gid,e.dataid,e.MAXHP,e.AGI);
     }
 };

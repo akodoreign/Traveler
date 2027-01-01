@@ -115,6 +115,12 @@ def read(log, count):
 def inspect(log,gid,level,count):
     result=read(log,count)
     assert set(result["levels"].values())=={level},result["levels"]
+    if 154<=gid<=163:
+        if gid in (157,158) and count==8:
+            leader="E570 HP9380" if gid==157 else "E571 HP21067"
+            assert result["adjustments"]==[f"M898 X{gid} {leader} AGI320"],result["adjustments"]
+        else:
+            assert not result["adjustments"],"Only the fourth assault's leader can change."
     if gid==176:
         enemy=Counter(result["adjustments"])
         expected=Counter({"M814 X176 E588 HP8400 AGI275":1,"M814 X176 E589 HP10560 AGI141":2})
@@ -156,6 +162,21 @@ def run(label, case, review=False):
 
 
 class CompanionSlots(unittest.TestCase):
+    def test_fourth_assault(self):
+        maps=json.loads((TOOL/"project/data/map.json").read_bytes())
+        waves=maps["M445"]["event"]["#17#"]["page"]
+        def branch(i):
+            return waves[i]["cmdblock"][1]["cmdblocks"][0]
+        start,end=branch(1)[0],branch(7)[39]
+        self.assertEqual([(op["lvar"],op["rvar"]) for op in (start,end)],
+                         [("G1173",True),("G1173",False)])
+        special,normal=branch(4)[3]["cmdblocks"]
+        self.assertEqual((special[16]["gid"],normal[4]["gid"]),(158,157))
+        for gid,lead in ((157,"E570"),(158,"E571")):
+            fight=maps["M001"]["encount"][gid]
+            self.assertEqual((fight["gid"],fight["mapid"]),(gid,"M898"))
+            self.assertEqual([e["id"] for e in fight["enemies"]],[lead,"E569"])
+
     def test_wave_flags(self):
         self.assertEqual({i for i in range(154,177) if "G1173" in route(i)},set(range(154,164)))
         self.assertEqual({i for i in range(154,177) if "G1195" in route(i)},{167,168,169})

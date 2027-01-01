@@ -1,0 +1,78 @@
+// Observe each roster while it still belongs to the original M240 commands.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local name=::arguments.find(@(s)s.startsWith("-rtcharge_")).slice(3);
+local status=function(key){
+    local active=::rpgstat.members.filter(@(p)p).map(@(p)p.dataid);
+    printf("[RIDERS-%S] %S G%d%d\n",key,active.join(","),int(!!v.G442),int(!!v.G443));
+};
+if(st.mapid=="M903"){
+    if(name.endsWith("_eight"))r.fJoinAll();
+    status("ENTER");
+    newthread().start(@(){
+        local marks={bank=[661],torch=[520,1890],burn=[718],scout=[607],grin=[517],
+            warn=[344],horses=[714],rush=[757,1612,2622,3198]};
+        local seen={},battle=false,after=false,held=null;
+        for(local i=0;i<11000;i++){
+            sleep(16);
+            local s=::rpgstage;
+            if(!s)continue;
+            if(s.mapid=="M833" && !battle){
+                battle=true;
+                status("X048");
+                continue;
+            }
+            if(s.mapid=="M242")return;
+            if(s.mapid!="M240" || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.owner!=s.getEvent(5))continue;
+            if(q.key=="warehouses" && !after){
+                after=true;status("RETURN");
+                if(held){
+                    local n=0;
+                    foreach(t in [held.cast,held.props])foreach(k,a in t)if(a && a.visible)n++;
+                    printf("[RIDERS-RELEASE] clear%d objects%d lamp%d\n",
+                        int(!held.owner && !held.party),n,int(!!held["lamp"]));
+                }
+            }
+            if(!marks[q.key])continue;
+            held=q;
+            foreach(at in marks[q.key]){
+                local k=q.key..at;
+                if(seen[k] || q.ms<at)continue;
+                seen[k]<-true;
+                local actors=0,guards=0;
+                foreach(id,b in q.cast)if(b.visible){
+                    actors++;
+                    if(id=="left" || id=="centre" || id=="right"){
+                        if(b.nativeFace && b.nativeFace.visible && b.nativeHead && b.nativeHead.visible)
+                            guards++;
+                    }
+                }
+                printf("[RAID] %S A%d C%d T%d G%d%d\n",k,actors,guards,
+                    int(!!q.lamp && q.props.torch.visible && q.props.flame.visible),
+                    int(!!v.G442),int(!!v.G443));
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+                // Optional operator's view below the far guard's kasa. Only
+                // the shot changes. Follow the same body, pose and timetable.
+                if(name.startsWith("charge_guard") && k=="horses714"){
+                    local old=q.dir.direct;
+                    q.dir.direct=function(visit,put,ease){
+                        old(visit,put,ease);
+                        if(visit.key!="rush")return;
+                        local b=visit.cast.right;
+                        visit.aim=[b.pos.x,3.321,b.pos.z,.812,-18.,-2.];
+                    };
+                }
+                if(name.endsWith("_stop") && k=="rush1612"){
+                    r.forestRoad("end");
+                    printf("[RIDERS-STOP] free%d hero%d\n",int(!q.owner && !q["lamp"]),int(s.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}else{
+    local c=r.clock;
+    printf("[RAID-END] %S %.4f %d %.4f G%d%d W%d\n",st.mapid,c.total(),c.day(),c.hour(),
+        int(!!v.G442),int(!!v.G443),int(v.G1398 || 0));
+}

@@ -7501,6 +7501,13 @@ S01_CL1 = cl1("S01", battles={"b_warehouse_raid": RAID}) + [setf("G443"), setf("
                                                             script('::Rokugan.clock.setTotal(::Rokugan.clock.total() + 7. * 24.); ::Rokugan.dn.snap = true; ::Rokugan.clock.check();')] + DARK + [go("M242", 30, 6)]
 
 
+# Preserve the three directed lines when rebuilding the river from the chapter script.
+_scout, _warning, _shrine = (c for c in S01_CL1 if c.get("name") == "Akodo Shizue")
+_scout["emo"] = "worried"
+_warning["emo"] = "angry"
+_shrine.update(emo="angry", act="point", zoom=True)
+
+
 def magonojo_river():
     m = MapSpec("M240", "The Magonojo river", 90, 36, base=GRASS, y=3)
     m.rect(0, 14, 90, 7, WATER, 1)                                          # the river, in fog
@@ -23831,6 +23838,9 @@ def register(specs, events):
     resume_pass(mp)
     import checkpoint_objectives
     checkpoint_objectives.apply(mp)
+    # The river sequence checks the numbered continuation before inserting its shots.
+    import river_charge
+    river_charge.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)
