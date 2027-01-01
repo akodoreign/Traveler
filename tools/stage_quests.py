@@ -232,6 +232,7 @@ import silk_pier
 import muika_dump
 import kumpei_boathouse
 import iaijutsu_advice
+import cakon_dock
 import cakon_monk
 
 HERE = Path(__file__).resolve().parent
@@ -532,6 +533,7 @@ def apply(maps, gvars):
     muika_dump.apply(maps, gvars)
     kumpei_boathouse.apply(maps, gvars)
     iaijutsu_advice.stage(maps)
+    cakon_dock.stage(maps)
     cakon_monk.stage(maps)
 
 

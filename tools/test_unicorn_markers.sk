@@ -1,0 +1,54 @@
+// Route probe only, on the empty M903 test scene. Ask the production graph
+// about the map the player would be on after each step. Do not save.
+local r=::Rokugan,v=::rpgvar;
+if(::rpgstage.mapid!="M903")throw "Use the route probe on the test map";
+local probe=function(key,mid){
+    local cur="M"..mid;
+    foreach(read in [false,true]){
+        v.G977=read;
+        local road=r.mkRoad(cur),g=r.mkGoal(cur,road);
+        printf("[IDE-POINT] %S %S %S %.1f %.1f %d\n",key,cur,g?g[0]:"-",g?g[1]:0.,g?g[2]:0.,int(read));
+    }
+    v.G977=false;
+};
+probe("winter",388);
+v.G990=true;
+probe("free",369);
+probe("free_near",368);
+v.G922=true;v.G924=1;probe("second",369);
+v.G920=true;v.G996=true;v.G924=2;probe("third",371);
+v.G920=false;v.G996=false;v.G921=true;v.G992=true;probe("water",369);
+v.G920=true;v.G996=true;v.G922=false;probe("free_last",369);
+v.G922=true;v.G924=3;probe("report",371);
+v.G926=true;v.G991=true;probe("bell",369);
+v.G927=true;probe("flowers",374);
+v.G929=true;probe("ridge",375);
+v.G932=true;probe("testimony",370);
+v.G933=true;v.G994=true;probe("summer",370);
+v.G998=true;probe("wax",399);
+v.G999=true;probe("tower_entry",400);
+v.G999=true;v.G1021=true;probe("tower",400);
+v.G1001=true;probe("cell",401);
+v.G1000=true;v.G999=false;probe("woods",399);
+v.G1002=true;probe("army",403);
+v.G1004=true;probe("mine",404);
+v.G1006=true;v.G1007=true;probe("miners",405);
+v.G1008=true;probe("shaft",406);
+v.G1009=true;v.G1010=true;probe("march",404);
+v.G1022=true;probe("tunnel",408);
+v.G999=true;probe("inside",409);
+v.G999=true;v.G1025=true;probe("bridge",409);
+v.G1026=true;probe("stair",410);
+v.G1027=true;probe("storm",411);probe("battle",412);
+v.G1029=true;v.G1031=true;v.G1227=226;probe("end",413);
+v.G1240=true;probe("declined",413);
+v.G1244=249;v.G1544=true;probe("tracked",413);
+v.G1244=0;
+foreach(flag in ["G967","G1363","G1801","G1197"]){
+    local was=v[flag];
+    v[flag]=flag!="G967";
+    local g=r.ideRoad(r.mkRoad("M413"));
+    printf("[IDE-OFF] %S %d\n",flag,int(!g));
+    v[flag]=was;
+}
+flushStdOut();

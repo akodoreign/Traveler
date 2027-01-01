@@ -1,0 +1,113 @@
+// Cakon riverfront. Each visit owns one shot until a choice, battle or exit.
+// The wharf, river and moored barge are the actual map, in world metres.
+local r=::Rokugan,m=r.roadMotion;
+local holds={leap=1720.,call=860.,reply=1010.,challenge=1590.,handle=1960.,tie=1960.,
+             shove=3160.,climb=3540.,herb=1960.};
+local d={slot="cakonDock",cover=[5,6,7],steadyCuts=true,prefix="cakon_",
+         props=["herbs","saya","strip","leaf","splash"],motion={wharf="native_environment/cakon_wharf"},
+         roles={sayo="P107",boat="EP1116",bushi="EP667",fish="EP1115",left="EP496",right="EP496"}};
+local floorY=2.0752;
+local root=function(q,put,b,x,y,z,h,lift,f){
+    put(b,x,y+lift-(b["fieldSupport"]||0.),z,h);
+    b.setDir(h);b.matdirty=true;b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.wharf,f);
+};
+local prop=function(o,p,h,x,y,z,angle=0.){
+    local sn=Math.sin(h),cs=Math.cos(h);
+    o.pos(p.x+x*sn-z*cs,p.y+y,p.z+x*cs+z*sn);
+    o.rot.setHPB(h-Math.HPI+angle,0.,0.);
+    o.matdirty=true;o.updateMatrix();o.matdirty=true;
+    o.setVisible(true);
+};
+local carry=function(p,b,h,z=0.,far=false){
+    prop(p.herbs,m.joint(b,far?"handF":"handN"),h,.054,-.026,z);
+};
+local sword=function(p,b,h){
+    prop(p.saya,m.joint(b,"pelvis"),h,-.016,.062,.128);
+};
+// The two sailors wear the same cut of coat. Dye only this actor's outer
+// cloth and put every material back, including on a stop before the fight.
+local coat=function(q){
+    if(q["indigo"])return;
+    local a=q.cast.left.nativeOutfit,b=q.cast.right.nativeOutfit;
+    if(!a || !b || a.mesh==b.mesh)return;
+    q.indigo<-[];
+    foreach(face in a.mesh.face){
+        local saved=face.m,dye=clone saved;
+        dye.colormat=Matrix.fromHSV(2.79,.85,.91);
+        q.indigo.append([face,saved]);face.m=dye;
+    }
+};
+d.releaseCourt<-function(q){
+    if(q["indigo"])foreach(pair in q.indigo)pair[0].m=pair[1];
+    q.indigo<-null;
+};
+d.direct<-function(q,put,ease){
+    local c=q.cast,p=q.props,k=q.key,f=m.unit(q.ms/(holds[k]-112.)),a=c.sayo;
+    if(k=="leap" || k=="call" || k=="reply"){
+        local t=k=="leap"?47.*f:k=="call"?47.+22.*f:69.+27.*f;
+        local u=m.unit((t-19.)/19.),h=-2.755*ease((t-47.)/22.);
+        // 19/30 seconds in the air, with both endpoints fitted to the deck.
+        local y=1.7717+.3035*u+4.905*(19./30.)*(19./30.)*u*(1.-u);
+        root(q,put,a,18.95,y,4.61+1.65*u,h,0.,t);
+        root(q,put,c.boat,18.18,1.76714,4.318,.437,.00494,97.+t);
+        carry(p,a,h);sword(p,a,h);
+        q.aim=[18.723,2.716,5.352,2.365,-68.,16.];
+    }else if(k=="challenge" || k=="handle" || k=="tie"){
+        local duel=k=="challenge",win=k=="handle",t=(duel?41.:53.)*f;
+        local j=duel?194.:win?278.:386.,n=duel?42.:54.;
+        root(q,put,a,19.08,floorY,6.304,Math.HPI,0.,j+t);
+        root(q,put,c.bushi,19.768,floorY,6.304,-Math.HPI,.00474,j+n+t);
+        sword(p,a,Math.HPI);
+        if(duel)carry(p,a,Math.HPI);
+        else if(win){
+            if(t<26.)carry(p,a,Math.HPI,-.046*ease(t/18.));
+            else carry(p,c.bushi,-Math.HPI,-.046*(1.-ease((t-30.)/22.)),true);
+        }else{
+            prop(p.herbs,Vector3D(18.864,floorY+.298,6.072),0.,0.,0.,0.);
+            if(t>17.)prop(p.strip,m.joint(c.bushi,"handF"),-Math.HPI,.0,0.,0.);
+        }
+        q.aim=[19.423,2.805,6.276,1.757,-11.,14.];
+    }else if(k=="shove"){
+        coat(q);
+        local t=f*90.,u=m.unit((t-34.)/14.);
+        local y=floorY-u*u+.049*Math.sin(3.*u)*u;
+        local z=5.812-.633*ease((t-24.)/19.);
+        root(q,put,c.fish,24.38,y,z,0.,.00476,494.+t);
+        root(q,put,c.left,24.08,floorY,6.302,Math.PI,.0048,585.+t);
+        root(q,put,c.right,24.68,floorY,6.302,Math.PI,.0048,676.+t);
+        if(t>43. && t<70.){
+            local v=(t-43.)/27.;
+            p.splash.scale(.03125*(.581+.72*v));
+            prop(p.splash,Vector3D(24.38,1.5791,5.012),.066*t,0.,-.061+.158*Math.sin(Math.PI*v)-.477*v*v,0.);
+        }
+        q.aim=[24.38,2.273,5.762,2.82,-49.,22.];
+    }else{
+        local t=k=="climb"?96.*f:96.+52.*f;
+        local h=-Math.HPI*ease((t-79.)/17.);
+        local y=1.0752+ease((t-4.)/56.),z=5.23+.88*ease((t-46.)/41.);
+        root(q,put,c.fish,24.38,y,z,h,.00476,767.+t);
+        root(q,put,a,23.692,floorY,6.11,Math.HPI,0.,916.+t);
+        sword(p,a,Math.HPI);
+        prop(p.herbs,Vector3D(23.359,floorY+.298,6.028),0.,0.,0.,0.);
+        if(t>=96.){
+            if(t<128.)prop(p.leaf,m.joint(a,"handN"),Math.HPI,.054,-.021,0.);
+            else prop(p.leaf,m.joint(c.fish,"handF"),h,.054,.022,0.);
+        }
+        q.aim=[24.047,2.459,5.707,2.324,-28.,18.];
+    }
+};
+r.cakonDock<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.player3d || st.mapid!="M415" || st.battle ||
+       !st.mainevent || st.mainevent!=st.getEvent(2))return;
+    local sayo=false;
+    foreach(pc in ::rpgstat.members)if(pc && pc.dataid=="P107")sayo=true;
+    if(!sayo)return;
+    local first=k=="leap" || k=="challenge" || k=="handle" || k=="tie" || k=="climb";
+    // The two other schools go directly to the commotion. After first
+    // blood cut once from the exchange to the piling, with no field flash.
+    if(k=="shove")first=!st.rtForestRoad || !st.rtForestRoad.owner;
+    r.islandRoad(st,2,d,k,holds,first);
+};

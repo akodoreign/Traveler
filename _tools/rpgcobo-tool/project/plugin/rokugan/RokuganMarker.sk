@@ -189,6 +189,53 @@
     return goal || costly;
 };
 
+// The two travelers share a tribunal. Follow the current road's events
+// before optional stops left behind in the valley, even on an old save.
+::Rokugan.ideRoad <- function(road){
+    local v=::rpgvar;
+    if(!v.G967 || !v.G982 || v.G1363 || v.G1801 || v.G1197)return null;
+    local target=function(mid,id){
+        if(!(mid in road.dist))return null;
+        local pos=::conf.map[mid].event[id].pos;
+        return [mid,pos[0]*.5,pos[2]*.5];
+    };
+    if(v.G1031)return target("M413",83);
+    if(v.G1029)return target("M413",2);
+    if(v.G1027)return target("M412",4);
+    if(v.G1026)return target("M411",9);
+    if(v.G1025)return target("M410",7);
+    if(v.G1022)return v.G999 ? target("M409",3):target("M408",2);
+    if(v.G1010)return target("M404",10);
+    if(v.G1009)return target("M404",7);
+    if(v.G1008)return target("M407",5);
+    if(v.G1007)return target("M406",7);
+    if(v.G1004)return target("M405",7);
+    if(v.G1002)return target("M404",6);
+    if(v.G1000)return target("M403",8);
+    if(v.G1001)return target("M402",4);
+    if(v.G998){
+        if(!v.G999)return target("M399",4);
+        return v.G1021 ? target("M401",6):target("M400",3);
+    }
+    if(v.G994)return target("M369",19);
+    if(!v.G990)return target("M388",13);
+    if(v.G932)return target("M370",9);
+    if(v.G929)return target("M378",2);
+    if(v.G927)return target("M376",4);
+    if(v.G991)return target("M374",4);
+    if(v.G924>=3)return target("M369",11);
+    // Two different witnesses can prove the broken funeral peace for free.
+    if(!v.G922){
+        local child=target("M372",2),soldier=target("M368",7);
+        if(!child || (soldier && road.dist.M368<road.dist.M372))return soldier;
+        return child;
+    }
+    if(!v.G920)return target("M371",7);
+    if(!v.G921)return target("M369",13);
+    if(!v.G923)return target("M371",6);
+    return null;
+};
+
 ::Rokugan.mkGoal <- function( cur, road, storyOnly = false){
     if(cur=="M106"){
         local n=1;
@@ -253,8 +300,8 @@
 	//	(whose road: the first traveler in the party - Formation can put a companion in slot 1)
 	local pid = ("journalLead" in this) ? this.journalLead() : null;
 	if( !pid){ local lead = ::rpgstat.members.find( @( v) v); pid = lead ? lead.dataid : null; }
-    if(pid=="P106" && ::rpgvar["G967"] && !::rpgvar["G982"]){
-        local lead=this.ideDirection(road);
+    if(pid=="P106" && ::rpgvar["G967"]){
+        local lead=::rpgvar.G982 ? this.ideRoad(road):this.ideDirection(road);
         if(lead && (lead[0] in road.dist))return [lead[0],lead[1],lead[2]];
     }
     if(pid=="P100" && ::rpgvar["G1227"]==231){

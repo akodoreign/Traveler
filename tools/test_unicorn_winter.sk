@@ -1,0 +1,12 @@
+local s=::rpgstage,v=::rpgvar,t=::rpgstat,r=::Rokugan,d=s.searchdst;
+local crew=t.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local goal=r.mkGoal(s.mapid,r.mkRoad(s.mapid));
+local f="";
+foreach(i in [967,919,990,925,920,921,922,923,926,991,927,929,932,933,994,936]){
+    f=f..(v["G"..i]?"1":"0");
+}
+printf("[WINTER] %S X%.2f Z%.2f D%d F%S C%d O%d Z%d I%d V%d M%S T%S\n",s.mapid,
+       s.player3d.pos.x,s.player3d.pos.z,d && d["event"]?d.event.evid:-1,
+       f,int(v.G924||0),int(v.G1227||0),int(t.money),t.countItems("I405",false),
+       int(s.player3d.visible && !s.mainevent && !s.battle),goal?goal[0]:"-",crew);
+flushStdOut();

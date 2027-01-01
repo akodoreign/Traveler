@@ -542163,6 +542163,11 @@
                     "lvar": "G925",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G967",
+                    "op": "==",
+                    "rvar": false
                   }
                 ]
               }
@@ -542181,6 +542186,11 @@
                 "lvar": "G925",
                 "op": "==",
                 "rvar": true
+              },
+              {
+                "lvar": "G967",
+                "op": "==",
+                "rvar": false
               }
             ],
             "standani": null,
@@ -542329,7 +542339,7 @@
                 ],
                 "reqs": [
                   {
-                    "lvar": "G926",
+                    "lvar": "G991",
                     "op": "==",
                     "rvar": false
                   },
@@ -542337,6 +542347,16 @@
                     "lvar": "G967",
                     "op": "==",
                     "rvar": true
+                  },
+                  {
+                    "lvar": "G990",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G927",
+                    "op": "==",
+                    "rvar": false
                   },
                   {
                     "lvar": "G924",
@@ -542352,7 +542372,7 @@
             "pararun": false,
             "reqs": [
               {
-                "lvar": "G926",
+                "lvar": "G991",
                 "op": "==",
                 "rvar": false
               },
@@ -542362,6 +542382,16 @@
                 "rvar": true
               },
               {
+                "lvar": "G990",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G927",
+                "op": "==",
+                "rvar": false
+              },
+              {
                 "lvar": "G924",
                 "op": ">=",
                 "rvar": 3
@@ -542369,6 +542399,126 @@
             ],
             "standani": null,
             "trigger": 6
+          },
+          {
+            "ani": {
+              "id": "stand"
+            },
+            "trigger": 6,
+            "memo": "",
+            "moveaction": "stop",
+            "movespd": 4,
+            "pararun": false,
+            "reqs": [
+              {
+                "lvar": "G967",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G990",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G925",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G926",
+                "op": "==",
+                "rvar": true
+              },
+              {
+                "lvar": "G991",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G927",
+                "op": "==",
+                "rvar": false
+              },
+              {
+                "lvar": "G924",
+                "op": "<",
+                "rvar": 3
+              }
+            ],
+            "standani": null,
+            "cmdblock": [
+              {
+                "cmd": "cmd_if",
+                "reqs": [
+                  {
+                    "lvar": "G967",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G990",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G925",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G926",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
+                    "lvar": "G991",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G927",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
+                    "lvar": "G924",
+                    "op": "<",
+                    "rvar": 3
+                  }
+                ],
+                "cmdblocks": [
+                  [
+                    {
+                      "cmd": "cmd_compute",
+                      "lvar": "G926",
+                      "op": "=",
+                      "rvar": false
+                    },
+                    {
+                      "cmd": "cmd_if",
+                      "reqs": [
+                        {
+                          "lvar": "G1227",
+                          "op": "==",
+                          "rvar": 121
+                        }
+                      ],
+                      "cmdblocks": [
+                        [
+                          {
+                            "cmd": "cmd_compute",
+                            "lvar": "G1227",
+                            "op": "=",
+                            "rvar": 122
+                          }
+                        ]
+                      ]
+                    }
+                  ]
+                ]
+              }
+            ]
           }
         ],
         "pos": [
@@ -542378,7 +542528,7 @@
           2
         ],
         "role": "custom",
-        "spawndist": 1
+        "spawndist": 5
       },
       "#12#": {
         "col": 0,
@@ -542679,6 +542829,11 @@
                 ],
                 "reqs": [
                   {
+                    "lvar": "G967",
+                    "op": "==",
+                    "rvar": true
+                  },
+                  {
                     "lvar": "G990",
                     "op": "==",
                     "rvar": true
@@ -542712,6 +542867,11 @@
             "movespd": 4,
             "pararun": false,
             "reqs": [
+              {
+                "lvar": "G967",
+                "op": "==",
+                "rvar": true
+              },
               {
                 "lvar": "G992",
                 "op": "==",
@@ -608063,6 +608223,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"leap\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -608070,11 +608235,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"call\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Bargeman",
                       "text": "Oi! Wait till we dock!",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"reply\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "ani": {
@@ -608097,6 +608272,11 @@
                       },
                       "cmd": "cmd_anime",
                       "who": 1
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -608139,6 +608319,11 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.cakonDock(\"challenge\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "name": "Quayside bushi",
                             "text": "What makes you think you're worthy of that sword, ronin?",
@@ -608167,6 +608352,11 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.cakonDock(\"end\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "name": "",
                             "text": "Tap Action to build Focus. Attack starts the bar. Press again to strike. Red wins cleanly, yellow wins sloppily, green misses.",
@@ -608193,6 +608383,11 @@
                             "cmdblocks": [
                               [
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.cakonDock(\"handle\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "name": "Sayo",
                                   "text": "By the handle. Mind the eggs.",
@@ -608201,6 +608396,11 @@
                                 }
                               ],
                               [
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.cakonDock(\"tie\");",
+                                  "desc": "SCRIPT"
+                                },
                                 {
                                   "cmd": "cmd_showmsg",
                                   "name": "Sayo",
@@ -608245,6 +608445,11 @@
                       "text2": "\"Nobody. I just stood in front of people who needed it.\" (Ronin Yojimbo: The Way of Sacrifice)"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"shove\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
@@ -608266,12 +608471,22 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "bgmid": null,
                       "cmd": "cmd_battle1",
                       "gid": 132,
                       "keeprset": false,
                       "losefunc": 0,
                       "mapid": "M001"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"climb\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -608288,6 +608503,11 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"herb\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "act": "point",
                       "cmd": "cmd_showmsg",
                       "emo": "happy",
@@ -608295,6 +608515,11 @@
                       "name": "Sayo",
                       "text": "Nobody in particular. Chew this. You swallowed half the river.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.cakonDock(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "LV": 1,
@@ -948407,6 +948632,11 @@
                 ],
                 "reqs": [
                   {
+                    "lvar": "G967",
+                    "op": "==",
+                    "rvar": false
+                  },
+                  {
                     "lvar": "G919",
                     "op": "==",
                     "rvar": true
@@ -948440,6 +948670,11 @@
             "movespd": 4,
             "pararun": false,
             "reqs": [
+              {
+                "lvar": "G967",
+                "op": "==",
+                "rvar": false
+              },
               {
                 "lvar": "G920",
                 "op": "==",
@@ -990291,6 +990526,11 @@
                       ],
                       "reqs": [
                         {
+                          "lvar": "G967",
+                          "op": "==",
+                          "rvar": true
+                        },
+                        {
                           "lvar": "G990",
                           "op": "==",
                           "rvar": true
@@ -990300,6 +990540,11 @@
                   ]
                 ],
                 "reqs": [
+                  {
+                    "lvar": "G967",
+                    "op": "==",
+                    "rvar": false
+                  },
                   {
                     "lvar": "G919",
                     "op": "==",

@@ -1,0 +1,79 @@
+// Native wharf probe. Capture animation contacts and the active lens per shot.
+local r=::Rokugan,st=::rpgstage,m=r.roadMotion;
+local tag=::arguments.find(@(a)a.startsWith("-rtdock_")).slice(3);
+local show=@(a)int(a && a.visible?1:0);
+local ours=@(q)q && q.dir.slot=="cakonDock";
+local team=@()::rpgstat.members.filter(@(pc)pc).map(@(pc)pc.dataid).join(",");
+if(!r["dockProbe"]){
+    r.dockProbe<-{hat=::clientconf.game.showheadwear};
+    ::clientconf.game.showheadwear=tag.endsWith("_guard")?0:1;
+    newthread().start(@(){
+        local marks={leap=[252,998,1464],call=[620],reply=[864],challenge=[1070],
+            handle=[740,931,1750],tie=[1106,1721],shove=[805,1370,1713,2719],
+            climb=[326,1254,2320,3186],herb=[950,1125,1777]};
+        local seen={},owner=null,cam=null;
+        for(local i=0;i<11250;i++){
+            sleep(16);
+            local s=::rpgstage,q=s?s.rtForestRoad:null;
+            if(!s || s.battle || !ours(q) || !q.owner){owner=null;continue;}
+            local k=q.key;
+            if(!owner){owner=q.owner;cam=null;}
+            if(cam!=s.camwork){
+                cam=s.camwork;
+                printf("[DOCK-CAM] %S\n",k);
+            }
+            local a=q.aim,t=cam.to;
+            if(q.ms>220. && (!a || cam!=q.roadCamera || r.closeup.zoomed ||
+                    Math.abs(a[0]-t.x)>.0005 || Math.abs(a[1]-t.y)>.0005 ||
+                    Math.abs(a[2]-t.z)>.0005 || Math.abs(a[3]-cam.zoom)>.0005 ||
+                    Math.abs(a[4]*Math.DTOR-cam.hpb[0])>.0005 ||
+                    Math.abs(a[5]*Math.DTOR-cam.hpb[1])>.0005))
+                printf("[DOCK-DRIFT] %S %.0f\n",k,q.ms);
+            foreach(ms in marks[k]){
+                local label=k..ms;
+                if(q.ms<ms || seen[label])continue;
+                seen[label]<-true;
+                local c=q.cast,p=q.props;
+                foreach(id in [5,6,7]){
+                    local e=s.getEvent(id);
+                    if(e && e["rp3d"] && e.rp3d.visible)
+                        printf("[DOCK-DUP] %S D%d\n",label,id);
+                }
+                if(label=="shove805"){
+                    r.dockProbe.coat<-q["indigo"];
+                    printf("[DOCK-COAT] %d\n",q["indigo"]?q.indigo.len():0);
+                }
+                printf("[DOCK] %S %.1f V%d S%d%d%d%d%d%d P%d%d%d%d%d H%d D%d %S\n",
+                    label,q.ms,show(s.player3d),show(c.sayo),show(c.boat),show(c.bushi),
+                    show(c.fish),show(c.left),show(c.right),show(p.herbs),show(p.saya),
+                    show(p.strip),show(p.leaf),show(p.splash),show(c.sayo.nativeHead),q.owner.evid,team());
+                if(k=="leap" || k=="handle" || k=="herb"){
+                    local other=k=="handle" && q.ms>=1848.*26./53. || k=="herb" && q.ms>=1848.*32./52.;
+                    local b=other?(k=="herb"?c.fish:c.bushi):c.sayo;
+                    local pnt=m.joint(b,other?"handF":"handN");
+                    local item=(k=="herb"?p.leaf:p.herbs).gmat.getTranslation(Vector3D());
+                    printf("[DOCK-WRIST] %S %.6f %.6f %.6f\n",label,item.x-pnt.x,item.y-pnt.y,item.z-pnt.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..label..".raw");
+                if(tag.endsWith("_cut") && (label=="leap998" || label=="shove1370" || label=="climb1254"))
+                    r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+if(st.mapid=="M415"){
+    ::clientconf.game.showheadwear=r.dockProbe.hat;
+    local q=st.rtForestRoad,n=0;
+    if(ours(q))foreach(g in [q.cast,q.props])foreach(k,b in g)n+=show(b);
+    local clear=!st.mainevent && (!ours(q) || (!q.owner && !q.aim && !q.party && !q.roadCamera)) &&
+        show(st.player3d) && !n;
+    if(r.dockProbe["coat"])foreach(pair in r.dockProbe.coat)if(pair[0].m!=pair[1])clear=false;
+    local actor=function(id){
+        local e=st.getEvent(id);
+        return e && e["rp3d"]?show(e.rp3d):0;
+    };
+    printf("[DOCK-OUT] C%d F%d%d%d E%d H%d W%d %S\n",int(!!clear),actor(5),actor(6),actor(7),
+           int(!!::rpgvar.G1040),::rpgstat.countItems("I418",false),
+           ::rpgstat.countItems("I421",false),team());
+}

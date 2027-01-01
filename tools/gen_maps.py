@@ -14286,8 +14286,23 @@ def buried_leaves():
     ev.inn(14, 20, EP_SERVICE["innkeeper"], 80)
     ev.clerk(61, 20, SC["soshiofficer"], "R152")
     ev.clerk(75, 20, SC["iuchisoldier"], "R153")
-    ev.scene(40, 16, "G926", S02_RIN, after=[flag("G925")])
-    ev.scene(42, 16, "G926", NEWS_U2, after=[flag("G967"), {"lvar": "G924", "op": ">=", "rvar": 3}])
+    # G925 is Mitsue's memory of the letter and survives the change of road.
+    # G991 records hearing the news as Tamotsu. An old save can have the east
+    # path (G926) open from the wrong conversation before he heard the news.
+    ev.scene(40, 16, "G926", S02_RIN, after=[flag("G925"), flag("G967", False)])
+    news = ev.scene(42, 16, "G991", [setf("G926")] + NEWS_U2, mark_on_start=False,
+                    after=[flag("G967"), flag("G990"), flag("G927", False),
+                           {"lvar": "G924", "op": ">=", "rvar": 3}])
+    # Repair the mistaken early opening before either the east portal or its
+    # step-back becomes usable. Never close the path on a traveler past Yotomo.
+    stale = [flag("G967"), flag("G990"), flag("G925"), flag("G926"), flag("G991", False),
+             flag("G927", False), {"lvar": "G924", "op": "<", "rvar": 3}]
+    # An old save may resume at the east edge with the tribunal off camera.
+    ev.ev["#%d#" % news]["spawndist"] = 5
+    pages = ev.ev["#%d#" % news]["page"]
+    repair = [setf("G926", False),
+              if_([{"lvar": "G1227", "op": "==", "rvar": 121}], [setf("G1227", 122)])]
+    pages.append(dict(pages[1], reqs=stale, cmdblock=[if_(stale, repair)]))
     ev.talk(20, 20, SC["mayumi"], [
         (None, [say("Mayumi", "Shosuro Mayumi. The troupe was coming from Dragon lands to perform at Shiro Soshi. Iuchi "
                               "riders came out of the dusk. I was under the costume cart."),
@@ -14299,8 +14314,8 @@ def buried_leaves():
         ([flag("G937")], [say("Mayumi", "A play about a fox. We were going to do it twice.")])])
     ev.talk(24, 20, SC["merchant"], [
         (None, [say("Rag-peddler", "Masks! Fans! A trunk! All very theatrical, all very cheap!"),
-                if_([flag("G990")], PROPS)]),
-        ([flag("G992")], [say("Rag-peddler", "Sold you the heavy one, didn't I. No refunds on sticks.")])])
+                if_([flag("G967"), flag("G990")], PROPS)]),
+        ([flag("G967"), flag("G992")], [say("Rag-peddler", "Sold you the heavy one, didn't I. No refunds on sticks.")])])
     ev.npc(46, 13, SC["h_mirumoto"], "Fourteen hundred Dragon between two families. Neither of them likes us. That's "
                                      "how you know it's working.")
     ev.npc(90, 13, SC["servant"], "There was a bomb. Gaijin pepper. A round Unicorn went back into the fire four times. "
@@ -14560,7 +14575,7 @@ def soshi_camp():
     ev.campfire(24, 18)
     ev.talk(22, 19, SC["soshiofficer"], [
         (None, [narrate("Soshi officers round a fire, talking low."),
-                if_([flag("G919")], [choices(
+                if_([flag("G967", False), flag("G919")], [choices(
                     eavesdrop("Soshi officer", 70, "\"The Iuchi kept our men in Jiochi for questioning. Hands of Jurojin "
                               "ready, so nobody could take the easy way. So we took the well. Oleander, from the "
                               "castle gardens.\"", "G938", grievance("G920")),
@@ -14574,7 +14589,7 @@ def soshi_camp():
                           grievance("G920"),
                           [narrate("The servant wants 300 zeni for her apron.")])]),
                     ("Leave them.", []))])]),
-        ([flag("G920")], [say("Soshi officer", "More sake, girl. Have we met?")])])
+        ([flag("G967", False), flag("G920")], [say("Soshi officer", "More sake, girl. Have we met?")])])
     ev.talk(86, 18, SC["clerk"], [
         (None, [narrate("The Soshi quartermaster, counting rice that isn't there."),
                 if_([flag("G919")], [choices(
@@ -14639,8 +14654,8 @@ def shioden():
         m.tree(x, 5 + x % 3, TREE_S)
     ev = Events(m)
     ev.portal(78, 14, "M369", 4, d=3)                                       # event 1: back to Buried Leaves
-    ev.talk(38, 18, SC["ichihito"], [(None, [if_([flag("G919")], ICHIHITO,
-                                                 [if_([flag("G990")], ICHIHITO_U2,
+    ev.talk(38, 18, SC["ichihito"], [(None, [if_([flag("G967", False), flag("G919")], ICHIHITO,
+                                                 [if_([flag("G967"), flag("G990")], ICHIHITO_U2,
                                                       [say("Ichihito", "Go away. I'm busy being a daimyo.")])])]),
                                      ([flag("G922")], [say("Ichihito", "Write it as it happened. Nobody else will.")])])
     ev.npc(42, 18, SC["veteran"], "His sensei. I kept him out of the battle where his father died. I should have kept "
