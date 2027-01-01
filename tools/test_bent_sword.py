@@ -265,9 +265,10 @@ class BentSword(unittest.TestCase):
             self.assertIn(sword.flag("G292",False),finish["reqs"])
         objs=json.loads((ROOT/"tools/_objectives.json").read_bytes())
         self.assertEqual(tuple(objs[293:296]),sword.OBJECTIVES)
+        from human_fit import read
         for name in ("bent","whole","shard","hilt"):
             for suffix in (".pm",".mdl"):
-                self.assertTrue((PROJECT/"resource/native_environment"/("hiruma_"+name+suffix)).is_file())
+                self.assertTrue(read("resource/native_environment/hiruma_"+name+suffix))
 
 
 if __name__=="__main__":

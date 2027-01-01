@@ -1,0 +1,220 @@
+// The plain belongs to the original two Checks. All horse and rider bodies
+// used for the close-ups belong to the first Check, never to the battle.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="motoHome",prefix="",cover=[11],roles={crab="P100",father="EP122"},
+    motion={seat="native_environment/moto_ride",horse="native_steed/horse",grief="native_environment/moto_home"},
+    props=["moto_saddle","moto_cloth"],mesh=@(k) k.startsWith("curl")?"moto_smoke":
+        k.startsWith("strap")?"moto_rein":k};
+for(local i=0;i<17;i++)d.props.append("curl"..i);
+for(local i=0;i<10;i++)d.props.append("strap"..i);
+local holds={watch=2311.,reflection=1766.,white=1779.,pause=1424.,four=2281.,
+    approach=3441.,saddle=2047.,ride=1623.,smoke=4857.,home=2036.,natsuko=1817.,
+    smile=2271.,reason=1928.,wipe=4424.,again=1721.};
+local grade=2.01855;
+
+// A narrow patch of dry pigment follows the actual face bones, including
+// the gap at each eye. The second piece has two exposed lines in the cheeks.
+local face=function(q,a,state){
+    if(!q["pigment"]){
+        local make=function(name){
+            local b=a.addNativePart("/resource/native_environment/moto_"..name);
+            a.bindTravelerWidth(b,true);
+            return b;
+        };
+        q.pigment<-[make("paint"),make("cracked")];
+    }
+    if(a.nativeMask)a.nativeMask.setVisible(false);
+    foreach(i,b in q.pigment){
+        b.setVisible(state==i);b.animating=true;
+    }
+};
+local steed=function(q,name,coat){
+    if(!q.cast[name]){
+        local b=r.createNativeSteed(coat);
+        b.b3body=null;b.setVisible(false);::rpgstage.scn.addObject(b);
+        q.cast[name]<-b;
+    }
+    return q.cast[name];
+};
+local bleach=function(q){
+    if(q["white"])return;
+    q.white<-[];
+    local a=q.cast.father;
+    foreach(piece in [q.cast.pale.nativeBody,a.nativeOutfit,a.nativeMask]){
+        if(!piece)continue;
+        foreach(surface in piece.mesh.face){
+            local old=surface.m,ash=clone old;
+            ash.colormat=Matrix.fromHSV(0.,.087,1.89);
+            q.white.append([surface,old]);
+            surface.m=ash;
+        }
+    }
+};
+d.releaseCourt<-function(q){
+    if(q["pigment"])foreach(b in q.pigment)b.setVisible(false);
+    if(q["white"])foreach(row in q.white)row[0].m=row[1];
+    q.white<-null;
+};
+local lift=[.019,0.,0.,0.,0.,0.,0.,0.,.014,.026,.024,.0045,0.,0.,.0095,.0375,.0415,.037,.019];
+// Resolve the hand and bit on the current pose, even if the actor has
+// advanced since the renderer last integrated its world matrix.
+local anchor=function(a,part,x,y,z){
+    local body=a.nativeBody,v=Vector3D(x,y,z).transform(body.findBone(part).mat),s=body.scale;
+    local t=Math.sin(a.dir),u=Math.cos(a.dir);
+    return Vector3D(a.pos.x+t*v.x*s.x-u*v.z*s.z,
+        a.pos.y-(a["fieldSupport"]||0.)+v.y*s.y,a.pos.z+u*v.x*s.x+t*v.z*s.z);
+};
+local strap=function(o,a,b){
+    local x=b.x-a.x,y=b.y-a.y,z=b.z-a.z,l=Math.sqrt(x*x+z*z);
+    o.scale(.03125*(.004+Math.sqrt(l*l+y*y)),.03125,.03125);
+    m.prop(o,a.x+.5*x,a.y+.5*y,a.z+.5*z,Math.atan2(-z,x),Math.atan2(y,l));
+    o.updateMatrix();o.matdirty=true;
+};
+local tack=function(q,b,a,alive,h){
+    if(!alive){
+        local p=anchor(b,"root",0.,-50.,17.);
+        r.fordProp(q.props.moto_cloth,p.x,p.y,p.z,h-Math.HPI);
+    }
+    local low=null,idx=0;
+    foreach(side in ["N","F"]){
+        local sign=side=="N"?-1.:1.,name="hand"..side;
+        local high=anchor(a,name,sign*1.21,3.74,2.36);
+        local loop=anchor(a,name,sign*1.21,3.74,-2.26);
+        local bit=anchor(b,"head",sign*5.37,-9.,9.);
+        local bend=anchor(b,"root",sign*10.1,19.,50.);
+        bend.y=.52*high.y+.48*bit.y-.042;
+        local clear=Vector3D(high.x-sign*.052*Math.cos(h),high.y+.003,high.z+sign*.052*Math.sin(h));
+        strap(q.props["strap"..idx++],bit,bend);
+        strap(q.props["strap"..idx++],bend,clear);
+        strap(q.props["strap"..idx++],clear,high);
+        strap(q.props["strap"..idx++],high,loop);
+        if(low){
+            local mid=Vector3D((loop.x+low.x)*.5,(loop.y+low.y)*.5-.082,(loop.z+low.z)*.5);
+            strap(q.props["strap"..idx++],loop,mid);
+            strap(q.props["strap"..idx++],mid,low);
+        }
+        low=loop;
+    }
+};
+local mount=function(q,put,alive,x,z,h,t,running){
+    local b=alive?steed(q,"dun","dun"):steed(q,"pale","gold");
+    local a=alive?r.lionPortrait(q,"son","EP314"):q.cast.father;
+    if(!alive){
+        bleach(q);
+        a.nativeBody.scale(.01125,.01125,.01125);
+        a.nativeBody.matdirty=true;
+    }
+    local f=t*.03,period=running?18.:60.;
+    f-=period*Math.floor(f/period);
+    local j=int(f),step=running?Math.min(17.,f):f;
+    local y=grade+(running?lift[j]+(lift[j+1]-lift[j])*(f-j):.002);
+    put(b,x,y,z,h,q.bank.horse,running?90.+step:step);
+    put(a,x,y+.419,z,h,q.bank.seat,running?60.+step:step);
+    tack(q,b,a,alive,h);
+    if(alive)face(q,a,0);
+};
+local saddle=function(q){
+    r.fordProp(q.props.moto_saddle,50.532,grade,10.435,.57);
+};
+local dissolve=function(q,put,ease){
+    local t=q.ms;
+    // The dead mount shies into the rising smoke. Only the saddle remains.
+    if(t<1086.)mount(q,put,false,50.52,10.44,-Math.HPI,t,false);
+    if(t>1012.)saddle(q);
+    for(local i=0;i<17;i++){
+        local u=m.unit((t-202.-(i%4)*77.)/2133.);
+        if(u<=0. || u>=1.)continue;
+        local curl=q.props["curl"..i],wave=Math.sin(Math.PI*u);
+        local x=50.47+.823*Math.sin(i*4.11)+.28*u+.47*u*u;
+        local y=grade+.056+(i%3)*.38+1.63*u*u;
+        local z=10.066+.381*Math.cos(i*2.68)+.133*Math.sin(t*.003+i);
+        local size=.03125*wave*(2.+(i%4)*.17);
+        curl.scale(size,size*(1.-.32*u),size);
+        m.prop(curl,x,y,z,t*.0019+i,-u*.56);
+        curl.updateMatrix();curl.matdirty=true;
+    }
+    local sink=ease((t-1571.)/1826.);
+    q.aim=[50.342-.283*sink,grade+1.07-.496*sink,10.382,2.55,5.,16.];
+};
+// The smile uses the existing actor's expression track with the fitted
+// kneel beneath it. Only the temporary cast receives the changed layer.
+local settle=function(q,put,f,happy,state){
+    local a=r.lionPortrait(q,"son","EP314");
+    put(a,49.984,grade+.0055,10.44,Math.HPI);
+    local id=happy?"laugh":"stand",layer=a.animlayers.layers[0];
+    if(!layer || layer.id!=id){
+        if(layer)layer.locked=0;
+        layer=a.anime2({id=id});
+    }
+    layer.partsmap=q.bank.grief.partsmap;
+    layer.animating=false;layer.frametime=f;layer.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+    face(q,a,state);
+};
+local plain=function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="approach"){
+        local u=m.unit(t/3362.);
+        mount(q,put,false,59.46-6.95*u,10.64-.22*u,-1.603,t,true);
+        q.aim=[59.48-6.95*u,grade+1.025,10.64-.22*u,2.66,21.,9.];
+    }else if(k=="saddle"){
+        mount(q,put,false,52.51,10.42,-1.603,q.clock,false);
+        q.aim=[52.47,grade+.956,10.42,1.202,12.,9.];
+    }else if(k=="ride"){
+        local u=m.unit(t/1618.);
+        mount(q,put,true,47.+3.08*u,10.,Math.HPI,t,true);
+        q.aim=[47.2+3.08*u,grade+.954,10.,2.217,-29.,13.];
+    }else{
+        mount(q,put,true,47.,10.,1.736,q.clock,false);
+        if(k=="watch")q.aim=[47.,grade+.924,10.,2.34,-23.,15.];
+        else if(k=="white" || k=="pause")q.aim=[47.106,grade+1.636,10.,.626,-43.,14.];
+        else if(k=="again")q.aim=[47.113,grade+1.292,10.,1.618,-43.,13.];
+        else q.aim=[47.15,grade+1.4,10.,1.114,-32.,6.];
+    }
+};
+d.direct<-function(q,put,ease){
+    local k=q.key,t=q.ms;
+    if(k=="smoke"){
+        dissolve(q,put,ease);
+        if(t>1312.)settle(q,put,93.*m.unit((t-1471.)/2806.),false,0);
+        return;
+    }
+    if(k!="home" && k!="natsuko" && k!="smile" && k!="reason" && k!="wipe"){
+        plain(q,put,ease);
+        return;
+    }
+    saddle(q);
+    local reveal=k=="wipe",smile=k=="smile";
+    local f=k=="home" || k=="natsuko"?93.:smile?93.+33.*ease(t/1563.):
+        reveal?126.+118.*m.unit((t-258.)/3504.):126.;
+    local changed=reveal && f>=176.;
+    local cracked=reveal || k=="reason" || (smile && t>=939.);
+    settle(q,put,f,cracked,changed?2:cracked?1:0);
+    put(q.cast.crab,50.971,grade+.008,10.983,-2.112);
+    if(k=="home")q.aim=[50.203,grade+.46,10.457,1.223,-16.,22.];
+    if(k=="natsuko")q.aim=[50.824,grade+1.066,10.927,1.214,29.,10.];
+    if(smile || k=="reason")q.aim=[50.119,grade+.691,10.436,.431,-51.,16.];
+    if(reveal)q.aim=[50.121,grade+.593,10.442,.737,-48.,9.];
+};
+r.motoHome<-function(k){
+    local st=::rpgstage;
+    if(st && st.mapid=="M444")
+        r.holdRoadVisit(st,11,d,k,holds,k=="watch" || k=="ride" || k=="smoke" || k=="again");
+};
+
+// The field replacement uses the same EP314 as before the quest. Hide the
+// wardrobe's default mask on that one villager, including on saved returns.
+::RPGStage.rtBeforeMotoHome<-::RPGStage.updateStageBody;
+::RPGStage.updateStageBody<-function(dt){
+    rtBeforeMotoHome(dt);
+    if(mapid!="M444" || !::rpgvar.G1214 || this["battle"])return;
+    local e=getEvent(12);
+    if(!e || e.stage!=this || e.data.mdlid!="EP314" || !e["rp3d"])return;
+    local a=e.rp3d;
+    if(a.alive && a["nativeMask"] && a.nativeMask.visible)a.nativeMask.setVisible(false);
+};

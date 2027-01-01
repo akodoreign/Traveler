@@ -121,7 +121,9 @@ class LastHunt(unittest.TestCase):
         self.assertEqual((terrain/"M498.bw").read_bytes(),(terrain/"M170.bw").read_bytes())
         env=PROJECT/"resource/native_environment"
         self.assertTrue((env/"rows/M498.json").is_file())
-        self.assertTrue(all((env/("hunt_silk_fire"+e)).is_file() for e in (".mdl",".pm")))
+        from human_fit import read
+        for suffix in (".mdl",".pm"):
+            self.assertTrue(read("resource/native_environment/hunt_silk_fire"+suffix))
         obj=json.loads((ROOT/"tools/_objectives.json").read_bytes())
         self.assertEqual(tuple(obj[285:290]),hunt.OBJECTIVES)
 

@@ -19313,8 +19313,8 @@ F01_ROAD = [if_([flag("G1801")],
 RUINS = [narrate("A burned village: black posts, a well, a cat that won't come out."),
          say("Shrine peasant", "(sifting ash for anything left) They came out of the forest a week ago. Goblins first. "
                                "Then ogres with a tree for a ram. Then things I don't have names for."),
-         say("Shrine peasant", "Everyone who could walk went to the shrine. The monks have jade. (beat) The monks "
-                               "have jade, and walls, and they laugh at everything. I hope it helps.")]
+         say("Shrine peasant", "Everyone who could walk went to the shrine. The monks have jade, and walls, "
+                               "and they laugh at everything. I hope it helps.")]
 SPLIT_ROCK = [narrate("A boulder the lightning split clean in two. Something pale is wedged deep in the crack. "
                       "(Athletics)"),
               choices(("Climb in after it. (Athletics)",
@@ -19348,7 +19348,7 @@ BENJIRO_SS2 = [
                      narrate("The dead rider comes apart in the grass like smoke from a snuffed lamp. Benjiro kneels "
                              "beside what's left."),
                      say("Moto Benjiro", "...I think the Fortunes kept me alive to do that. To bring him home."),
-                     say("Natsuko", "Then maybe stop riding in to die. Ride in to bring people home."),
+                     dict(say("Natsuko", "Then maybe stop riding in to die. Ride in to bring people home."), emo="determined"),
                      narrate("A slow smile. The death-paint cracks."),
                      say("Moto Benjiro", "...That's a much better reason."),
                      narrate("He wipes the paint off his face with his sleeve, and doesn't put it back."),
@@ -23932,6 +23932,9 @@ def register(specs, events):
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)
     migrate_journal_quest_acceptance(mp)
+    import moto_home, plain_ashes
+    moto_home.stage(mp)
+    plain_ashes.stage(mp)
     import seamstresses                                                     # Mitsue's disguise upgrades: five
     seamstresses.apply(mp, sys.modules[__name__])                           # people in shops, not the shrines
     seamstresses.write_plugin_data()

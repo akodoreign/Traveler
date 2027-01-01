@@ -130,7 +130,26 @@ class Brood(unittest.TestCase):
         self.assertGreater(np.min(fit[:,1]),.012)
         self.assertLess(np.max(np.abs(fit[44:,2])),.00001)
         self.assertLess(np.max(fit[:,3]),.0007)
-        self.assertEqual(pearl.h.read("resource/native_environment/brood_sayo.mot"),motion_bytes(parts,rows))
+        # The pearl solver authors the neutral track. The grip pass then
+        # fits the elbow while keeping the palm on the same contact path.
+        import scene_arms as arms
+        from tempfile import TemporaryDirectory
+        name="brood_sayo"
+        hashes=json.loads(arms.CATALOG.read_text())[name]
+        source=motion_bytes(parts,rows)
+        self.assertEqual(arms.digest(source),hashes["source"])
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/(name+".mot")
+            path.write_bytes(source)
+            rig=arms.load(path)["parts"]
+            before=arms.world(rig)
+            report={}
+            result=arms.correct(name,rig,before,report)
+            self.assertIsNotNone(result)
+            path.write_bytes(result)
+            arms.validate(name,arms.load(path)["parts"],before,report)
+        self.assertEqual(arms.digest(result),hashes["result"])
+        self.assertEqual(pearl.h.read(arms.PREFIX+name+".mot"),result)
         self.assertIn(pearl.table(center),(PROJ/"plugin/rokugan/RokuganBroodRoots.sk").read_text())
     def test_prizes(self):
         import brood_roots as w

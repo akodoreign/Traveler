@@ -1,0 +1,64 @@
+// Test-only observer. The unmodified Check still selects both X171 results.
+local r=::Rokugan,st=::rpgstage,g=::rpgvar;
+local tag=::arguments.find(@(k)k.startsWith("-rtmoto_")).slice(3);
+local party=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+local flags=@()""..int(!!g.G507)..int(!!g.G1162)..int(!!g.G1618)..int(!!g.G1214);
+if(!r["motoWatch"]){
+    r.motoWatch<-true;
+    if(tag.endsWith("_eight"))r.fJoinAll();
+    // The automatic "Ride" answer may open the next scene before a frame
+    // elapses. Check the original director at its actual release boundary.
+    r.motoOriginalRoad<-r.forestRoad;
+    r.forestRoad=function(k){
+        local s=::rpgstage,q=s?s.rtForestRoad:null;
+        local ours=k=="end" && q && q.owner && q.dir["slot"]=="motoHome";
+        r.motoOriginalRoad(k);
+        if(!ours)return;
+        local v=0;
+        foreach(group in [q.cast,q.props,q["pigment"] || []])
+            foreach(id,a in group)if(a.visible)v++;
+        printf("[MOTO-OUT] V%d P%d W%d T%S\n",v,int(!!q.party || !!q.owner),int(!!q["white"]),party());
+    };
+    newthread().start(@(){
+        local marks={watch=[607,1782],reflection=[833],white=[1171],pause=[621],
+            four=[1033],approach=[412,1503,2980],saddle=[971],ride=[812],
+            smoke=[556,1176,1893,2782,4170],home=[944],natsuko=[795],
+            smile=[412,1437],reason=[795],wipe=[539,1532,1791,2431,3994],again=[746]};
+        local seen={},arena=null;
+        for(local j=0;j<30000;j++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s)continue;
+            if(s.mapid=="M897" && arena!=s){
+                arena=s;
+                printf("[MOTO-X] G%S C%d U%d V%d R%d T%S\n",flags(),int(g.G232),r.guestSkillFor(10).rt_uses,
+                    int(g.G1374||0),int(r.usesLeft(null,r.guestSkillFor(10))),party());
+            }
+            if(s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="motoHome")continue;
+            foreach(at in marks[q.key]){
+                local key=q.key..at;
+                if(seen[key] || q.ms<at)continue;
+                seen[key]<-1;
+                local riders=q.cast,alive=riders["son"],a=0,p=0;
+                foreach(id,b in riders)if(b.visible)a++;
+                foreach(i,o in q["pigment"] || [])if(o.visible && alive && alive.visible)p=i+1;
+                local own=s.mapid=="M444" && q.owner==s.mainevent && q.owner==s.getEvent(11) &&
+                    !s.player3d.visible && !s.screenfx.color;
+                printf("[MOTO-SHOT] %S O%d A%d P%d L%d G%S C%d T%S\n",key,int(!!own),a,p,
+                    int(!!q.props.moto_saddle.visible),flags(),int(g.G232),party());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..key..".raw");
+                if(tag.endsWith("_cut") && key=="approach1503")r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local dst=st.searchdst && st.searchdst["event"]?st.searchdst.event.evid:-1;
+local bare=st.mapid=="M444"?r.roadMotion.actor(st,12):null;
+local mask=bare && bare["nativeMask"] && bare.nativeMask.visible;
+local free=st.player3d.visible && !st.screenfx.color && (!st.rtForestRoad || !st.rtForestRoad.owner);
+printf("[MOTO-FIELD] %S D%d F%d B%d M%d G%S C%d U%d V%d R%d T%S\n",st.mapid,dst,int(!!free),
+    int(!!bare),int(!!mask),flags(),int(g.G232||0),r.guestSkillFor(10).rt_uses,
+    int(g.G1374||0),int(r.usesLeft(null,r.guestSkillFor(10))),party());

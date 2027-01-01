@@ -1,0 +1,52 @@
+// Observe the unchanged story events, their roster, and the grant boundary.
+local st=::rpgstage,v=::rpgvar,r=::Rokugan;
+local tag=::arguments.find(@(a)a.startsWith("-rtashes_")).slice(3);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+local count=@()::rpgstat.countItems("W153",false);
+if(!r["plainWitness"]){
+    r.plainWitness<-true;
+    if(tag.endsWith("_eight") || tag.endsWith("_village"))r.fJoinAll();
+    newthread().start(@(){
+        local marks={well=[754,1809],sift=[833,1115,1574,2134,2521,2944],hope=[1203],split=[978],
+            drop=[347,1170,2364,3418,4207],wedge=[770,1561],take=[410,1536],held=[556],empty=[842]};
+        local seen={};
+        for(local j=0;j<8000;j++){
+            sleep(17);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M444")continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || !q.dir["slot"] || !q.dir.slot.startsWith("plain") || !marks[q.key])continue;
+            local farmer=q.dir.slot=="plainAsh";
+            foreach(t in marks[q.key]){
+                local k=q.key..t;
+                if(seen[k] || q.ms<t)continue;
+                seen[k]<-true;
+                local a=farmer?q.cast.farmer:q.cast.climber,b=q.props["bow"],e=s.getEvent(4);
+                local ok=!s.player3d.visible && s.mainevent==q.owner && q.owner==s.getEvent(farmer?4:9);
+                local villager=e && e.rp3d && e.rp3d.visible;
+                printf("[PLAIN] %S O%d G%d I%d A%d B%d V%d %S T%S\n",k,int(ok),int(!!v.G1171),
+                    count(),int(a.visible),int(!!(b && b.visible)),int(!!villager),a.nativeKey,team());
+                if(a.visible){
+                    local h=r.roadMotion.joint(a,"handN");
+                    local g=Vector3D(0.,0.,0.).transform((farmer?q.props.cinders:b).gmat);
+                    printf("[PLAIN-FIT] %S F%.3f H%.5f,%.5f,%.5f P%.5f,%.5f,%.5f\n",
+                        k,a.animlayers.layers[0].frametime,h.x,h.y,h.z,g.x,g.y,g.z);
+                }
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..k..".raw");
+                if((tag.endsWith("_cut") && k=="drop1170") || (tag.endsWith("_stop") && k=="sift833")){
+                    r.forestRoad("end");
+                    printf("[PLAIN-CUT] P%d O%d B%d\n",int(s.player3d.visible),int(!!q.owner),int(!!(b && b.visible)));
+                }
+                break;
+            }
+        }
+    });
+}
+if(st.mapid=="M444"){
+    local q=st.rtForestRoad,n=0,e=st.getEvent(4);
+    if(q && q.dir["slot"] && q.dir.slot.startsWith("plain"))
+        foreach(group in [q.cast,q.props])foreach(id,a in group)if(a && a.visible)n++;
+    printf("[PLAIN-STATE] G%d I%d P%d V%d L%d T%S\n",int(!!v.G1171),count(),
+        int(st.player3d.visible && !st.mainevent && (!q || (!q.owner && !q.party))),
+        int(!!(e && e.rp3d && e.rp3d.visible)),n,team());
+}

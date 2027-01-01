@@ -1,0 +1,113 @@
+// The peasant remains a witness, not a quest flag. Both halves of the
+// rock belong to the close view only, never to the field collision model.
+local r=::Rokugan,m=r.roadMotion;
+local holds={well=2314.,sift=3138.,hope=1727.,split=1673.,drop=4528.,wedge=1708.,
+    take=1794.,held=894.,empty=1507.};
+local prop=function(o,x,y,z,h=0.,scale=.03125){
+    o.scale(scale);
+    m.prop(o,x,y,z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local hearth={slot="plainAsh",roles={},cover=[4],prefix="",
+    motion={ash="native_environment/plain_sift"},props=["hollow","kitten","cinders","well"],
+    mesh=@(k)k=="well"?"stone_well":"plain_"..k};
+hearth.direct<-function(q,put,ease){
+    local a=r.lionPortrait(q,"farmer","EP1160"),o=q.props,t=q.ms,k=q.key;
+    if(!a)return;
+    local floor=2.018555;
+    local u=k=="well"?ease((t-479.)/863.):1.;
+    local f=k=="well"?6.*ease(t/1784.):k=="sift"?6.+82.*m.unit((t-89.)/2867.):88.+39.*ease(t/1382.);
+    put(a,38.,floor+.00511,11.40,Math.PI,q.bank.ash,f);
+    prop(o.hollow,38.,floor,11.40);
+    prop(o.well,36.767,floor-.00172,11.288,-.219,.791);
+    // The cat pulls back under the sill and stays there.
+    prop(o.kitten,38.83,floor+.002,11.032+.126*u,.22-.28*u);
+    if(f>=54. && f<104.){
+        local h=m.joint(a,"handN"),v=ease((f-79.)/25.);
+        if(h)prop(o.cinders,h.x-.006,h.y+.009-v*v*.166,h.z-.054-v*.091,0.,.03125*ease((f-54.)/6.));
+    }
+    if(k=="well"){
+        if(t<1122.)q.aim=[37.829,2.508,11.315,1.895,6.,15.];
+        else if(q.aim && q.aim[3]>1.){
+            local st=::rpgstage,p=st.player3d.pos;
+            q.aim=[38.83,2.201,11.024,.511,-6.,7.];
+            st.setCamerawork({type=1,target=0,viewport=.511,hpb=[-6.,7.,0.],
+                dpos=[38.83-p.x,2.201-p.y-.9,11.024-p.z],fade=222,easing=2});
+        }
+    }
+    else if(k=="sift")q.aim=[37.934,2.422,11.22,1.078,13.,28.];
+    else q.aim=[38.,2.604,11.315,.681,-15.,8.];
+};
+
+// Width-adjusted body, footwear and armor extents measured through all
+// 169 frames. Keep the supporting sole and the back against their walls.
+local fit={
+    P100=[0,-.1381,.5883,-.404606], P101=[1,-.1107,.5626,-.312917],
+    P102=[2,-.1263,.5377,-.326168], P103=[3,-.1190,.5829,-.256919],
+    P104=[4,-.0848,.5296,-.286882], P105=[5,-.1109,.5598,-.284552],
+    P106=[6,-.1711,.7206,-.369715], P107=[7,-.0961,.5549,-.270569]
+};
+local traveler=function(){
+    local lead=null;
+    foreach(p in ::rpgstat.members){
+        if(!p || !(p.dataid in fit))continue;
+        if(p.dataid=="P106")return p.dataid;
+        if(!lead)lead=p.dataid;
+    }
+    return lead;
+};
+local stone={cover=[],prefix="plain_",props=["left","right","cleft"],
+    motion={braced="native_environment/plain_climb"}};
+stone.direct<-function(q,put,ease){
+    local o=q.props,t=q.ms,k=q.key;
+    local x=70.,y=22.,z=12.,a=q.dir.measure;
+    prop(o.left,x+a[1],y,z);
+    prop(o.right,x+a[2],y,z);
+    prop(o.cleft,x,y,z);
+    if(k=="empty"){
+        q.aim=[x+.265,y+.324,z-.241,.69,-4.,23.];
+        return;
+    }
+    if(!o["bow"]){
+        o.bow<-SK3DObject("/resource/native_weapons/W153.pm");
+        ::rpgstage.scn.addObject(o.bow);
+    }
+    local f=k=="split"?0.:k=="drop"?104.*m.unit((t-157.)/4080.):
+            k=="wedge"?104.+22.*ease((t-210.)/1317.):
+            k=="take"?126.+42.*ease(t/1569.):168.;
+    local v=ease((f-127.)/34.);
+    // The hand closes on the wrapped grip before the lower nock lifts.
+    prop(o.bow,x+.217875-.014*v,y+.567+.087*v,z-.317-.012*v,0.,.01125);
+    if(k=="split"){
+        q.aim=[x+.228,y+.912,z-.092,1.926,3.,18.];
+        return;
+    }
+    local drop=.428-.107*Math.min(f/26.,4.);
+    put(q.cast.climber,x,y+a[3]+drop,z,Math.HPI,q.bank.braced,a[0]*169.+f);
+    if(k=="drop")q.aim=[x+.217,y+.585+drop,z-.07,1.34,-4.,14.];
+    else if(k=="wedge")q.aim=[x+.234,y+.622,z-.209,1.436,7.,13.];
+    else q.aim=[x+.179,y+.629+.058*v,z-.244,1.421,4.,11.];
+};
+r.plainAshes<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M444" || !st.mainevent || st.battle)return;
+    if(st.mainevent==st.getEvent(4)){
+        r.holdRoadVisit(st,4,hearth,k,holds,k=="well");
+        return;
+    }
+    if(st.mainevent!=st.getEvent(9))return;
+    local first=k=="split" || k=="empty",d=null;
+    if(first){
+        local id=traveler();
+        if(!id)return;
+        d=clone stone;
+        d.slot<-"plainYumi"..id;
+        d.roles<-{climber=id};
+        d.measure<-fit[id];
+    }else{
+        local q=st.rtForestRoad;
+        if(!q || q.owner!=st.mainevent || !q.dir["slot"] || !q.dir.slot.startsWith("plainYumi"))return;
+        d=q.dir;
+    }
+    r.holdRoadVisit(st,9,d,k,holds,first);
+};
