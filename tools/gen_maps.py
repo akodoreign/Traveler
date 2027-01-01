@@ -7541,10 +7541,14 @@ def battle_magonojo():
 # (2026-11-28 crossover: the co-owned chapter's partner travels with the lead. Haruki joins Shizue here; on Haruki's
 # road Shizue joins him at the same castle, ARRIVE_PHX1.)
 S02_CL1 = cl1("S02") + [setf("G444"),
-                        narrate("Lord Hiruto assigns the embassy's most junior shugenja to the investigation, mostly to "
+                        narrate("Lord Hiruto assigns the Phoenix party's most junior shugenja to the investigation, mostly to "
                                 "be rid of him. Isawa Haruki bows to Shizue three times, drops a scroll, and bows "
                                 "again.")] + \
     cross_join("P104", note="(Isawa Haruki joins as a guest for this chapter.)") + [SAVE_CHOICE]
+
+# Keep the close-up on Shizue's question in the private council.
+_question, = (c for c in S02_CL1 if c.get("text") == "And if the truth starts a war, uncle?")
+_question.update(emo="worried", zoom=True)
 
 
 def hiruto_courtyard():
@@ -9507,7 +9511,7 @@ ARRIVE_PHX1 = [narrate("Lord Hiruto's castle. Lord Akodo Hiruto receives the Pho
                        "Akodo tactician stands at his side and says nothing at all."),
                say("Ashimita", "My grandfather has gone quiet. He's never quiet."),
                say("Ashimita", "...There's something in the west tower. He doesn't want to go near it."),
-               say("Haruki", "Then I'll go. He can stay with you."),
+               sayd("Haruki", "Then I'll go. He can stay with you.", "determined"),
                # (2026-11-28 crossover: Shizue walks Haruki's half of the chapter with him)
                narrate("The young tactician steps down from her lord's side."),
                sayd("Shizue", "Akodo Shizue. My uncle wants a Lion watching the Phoenix. I want to see the tower.",
@@ -23841,6 +23845,8 @@ def register(specs, events):
     # The river sequence checks the numbered continuation before inserting its shots.
     import river_charge
     river_charge.stage(mp)
+    import lion_gate
+    lion_gate.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

@@ -518430,11 +518430,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"banners\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "A small castle. Lord Akodo Hiruto stands at the gate, calm as a stone. Phoenix banners approach: the arrogant heir Isawa Kamasari, his yojimbo Shiba Ashimita, and an Imperial magistrate in muted silk, Miya Yachiko.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"prince\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518444,11 +518454,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"accuse\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Isawa Kamasari",
                       "text": "We followed the stink of maho west. It ends at your gate.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"invite\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518458,11 +518478,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"magistrate\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Miya Yachiko",
                       "text": "The Emperor's interest is in peace, my lord. And the truth, of course.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"accept\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518472,11 +518502,26 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"family\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Later. Hiruto, alone with his family in the hall: his eldest Akodo Hojato, the sullen Akodo Gusai, and Akodo Shizue.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"casework\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518486,11 +518531,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"refusal\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Hojato",
                       "text": "Father, bushido and honor are all we-",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"interrupt\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518500,11 +518555,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"truth\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Hiruto",
                       "text": "Find the truth. If it's a Lion's truth, it is still the truth.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"uncle\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518516,11 +518581,21 @@
                       "zoom": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"war\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Akodo Hiruto",
                       "text": "Then we will at least know what we are fighting about.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"rare\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518530,10 +518605,20 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionHall(\"end\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_compute",
                       "lvar": "G444",
                       "op": "=",
                       "rvar": true
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"scroll\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -518541,6 +518626,11 @@
                       "text": "Lord Hiruto assigns the Phoenix party's most junior shugenja to the investigation, mostly to be rid of him. Isawa Haruki bows to Shizue three times, drops a scroll, and bows again.",
                       "name": "",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_script",
@@ -520394,11 +520484,21 @@
                       "rvar": true
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"arrival\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "Lord Hiruto's castle. Lord Akodo Hiruto receives the Phoenix embassy without warmth. A young Akodo tactician stands at his side and says nothing at all.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"quiet\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -520408,11 +520508,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"tower\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "Shiba Ashimita",
                       "text": "...There's something in the west tower. He doesn't want to go near it.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"go\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -520423,11 +520533,21 @@
                       "uiclose": 2
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"steps\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "name": "",
                       "text": "The young tactician steps down from her lord's side.",
                       "uiclose": 2
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"introduction\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_showmsg",
@@ -520439,6 +520559,11 @@
                       "act": "rei"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"reason\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "Oh - yes. Good. Thank you. ...Is that the same reason twice?",
@@ -520448,12 +520573,22 @@
                       "act": "scratch"
                     },
                     {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"stone\");",
+                      "desc": "SCRIPT"
+                    },
+                    {
                       "cmd": "cmd_showmsg",
                       "key": "message_talk",
                       "text": "It's one stone on two points.",
                       "name": "Akodo Shizue",
                       "uiclose": 2,
                       "emo": "happy"
+                    },
+                    {
+                      "cmd": "cmd_script",
+                      "code": "::Rokugan.lionGate(\"end\");",
+                      "desc": "SCRIPT"
                     },
                     {
                       "cmd": "cmd_script",

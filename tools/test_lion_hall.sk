@@ -1,0 +1,50 @@
+// Read the joined ceremony in the same run as the external director.
+local r=::Rokugan,st=::rpgstage,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rthall_") || a.startsWith("-rtgate_")).slice(3);
+local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
+if(st.mapid=="M903"){
+    if(tag.startsWith("hall_") && tag.endsWith("_eight"))r.fJoinAll();
+    printf("[FAMILY-ENTER] %S\n",team());
+    newthread().start(@(){
+        local seen={},active=null;
+        local marks={family=[392,1765],casework=[932],refusal=[978],interrupt=[392,1158],
+            truth=[863],uncle=[1170],war=[871],rare=[869]};
+        for(local i=0;i<8012;i++){
+            sleep(18);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M242" || s.battle)continue;
+            if(active && !active.owner){
+                local count=0;
+                foreach(g in [active.props,active.cast])foreach(k,o in g)if(o && o.visible)count++;
+                printf("[FAMILY-EXIT] O%d V%d T%S\n",int(!!active.party),count,team());
+                return;
+            }
+            local q=s.rtForestRoad;
+            if(!q || q.dir["slot"]!="lionHall" || !q.owner || q.owner!=s.getEvent(12) || !marks[q.key])continue;
+            active=q;
+            foreach(at in marks[q.key]){
+                local k=q.key..at;
+                if(seen[k] || q.ms<at)continue;
+                seen[k]<-true;
+                local actors=0,hall=0;
+                foreach(a,b in q.cast)if(b && b.visible)actors++;
+                foreach(a,b in q.props)if(b && b.visible)hall++;
+                local h=q.cast.hiruto,j=q.cast.hojato,g=q.cast.gusai,l=q.cast.niece;
+                printf("[FAMILY] %S C%d H%d G%d%d B%d %S %S %S %S T%S\n",
+                    k,actors,hall,int(!!v.G446),int(!!v.G444),int(!s.player3d.visible),
+                    h.nativeKey,j.nativeKey,g.nativeKey,l.nativeKey,team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_hall_"..k..".raw");
+                if(tag.startsWith("hall_") && tag.endsWith("_cut") && k=="interrupt392"){
+                    r.lionHall("end");
+                    printf("[FAMILY-CUT] V%d B%d\n",int(!!q.owner),int(!!s.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}else{
+    local free=!st.rtEmbassySlot && (!st.rtForestRoad || !st.rtForestRoad.owner);
+    local board=r.forestRoads.M242;
+    printf("[FAMILY-END] %S free%d board%d hero%d G%d%d T%S\n",st.mapid,int(free),
+        int(!!board && board["prefix"]=="lion_go_"),int(!!st.player3d.visible),int(!!v.G446),int(!!v.G444),team());
+}

@@ -1,0 +1,94 @@
+// Hiruto's family alone, between the dismissal of the embassy and Haruki's
+// summons. Borrow the hall above the court without changing rooms or flags.
+local r=::Rokugan,m=r.roadMotion;
+local assets={room="m248_rs1_room",timber="mini_room_m248",
+    screen="m248_rs1_room",paper="mini_room_m248",
+    sign="scorp2_b_lion_hiruto_courtyard_hall",dais="field_hiruto_dais"};
+local d={slot="lionHall",prefix="",roles={niece="P103"},cover=[6,7,8,9,10,11,21,24],
+    motion={talk="native_environment/lion_hall"},props=["room","timber","sign","dais","screen","paper"],
+    mesh=@(k)assets[k] || "field_hiruto_mat"};
+local mats=[5.75,8.75,14.75,17.75];
+foreach(i,x in mats)d.props.append("straw"..i);
+local holds={family=2781.,casework=1660.,refusal=1546.,interrupt=1651.,truth=1560.,
+    uncle=1708.,war=1539.,rare=1490.};
+local start={family=0.,casework=55.,refusal=101.,interrupt=145.,truth=189.,
+    uncle=233.,war=274.,rare=315.};
+local ends={family=55.,casework=101.,refusal=145.,interrupt=189.,truth=233.,
+    uncle=274.,war=315.,rare=354.};
+local X=17.,Y=14.,Z=-2.;
+local prop=function(o,x,y,z,u=1.,h=0.){
+    o.scale(u,u,u);
+    m.prop(o,x+X,y+Y,z+Z,h,0.);
+    o.updateMatrix();o.matdirty=true;
+};
+local chamber=function(q){
+    local p=q.props;
+    prop(p.room,0.,0.,0.);
+    prop(p.timber,0.,0.,0.);
+    // Match the far wall in the reverse shots. The second shell fits
+    // entirely behind the low cutaway rail, clear of the floor and seats.
+    if(q.key=="uncle" || q.key=="refusal"){
+        foreach(o in [p.screen,p.paper]){
+            o.scale(1.,1.,.07);
+            m.prop(o,23.+X,Y-.028,4.58+Z,Math.PI,0.);
+            o.updateMatrix();o.matdirty=true;
+        }
+    }
+    prop(p.sign,11.5,1.02,11.25,.094,Math.PI);
+    foreach(i,x in mats)prop(p["straw"..i],x,1.,7.);
+    prop(p.dais,11.,1.,9.5);
+};
+local dress=function(a,put,q,x,y,z,h,frame,clip){
+    local l=a.animlayers.layers[0];
+    if(!l || l.id!=clip){
+        if(l)l.locked=0;
+        l=a.anime2({id=clip});
+        if(l)l.id=clip;
+    }
+    put(a,X+x,Y+y,Z+z,h);
+    if(!l)return;
+    l.animating=false;l.partsmap=q.bank.talk.partsmap;l.frametime=frame;l.weight=1.;
+    a.animlayers.layers[1]=null;
+    a.animlayers.integrateBonePoses(a.nativeBody.bones,a.nativeBody.gmat,true);
+    a.updateTravelerWidth();
+    a.animating=a.nativeBody.animating=true;
+    if(a.nativeOutfit)a.nativeOutfit.animating=true;
+    if(a.nativeFace)a.nativeFace.animating=true;
+};
+d.releaseCourt<-function(q){
+    foreach(k,a in q.cast){
+        local l=a.animlayers.layers[0];
+        if(l)l.locked=0;
+        a.anime2({id="stand"});
+    }
+};
+local lens=@(x,y,z,span,h,p)[X+x,Y+y,Z+z,span,h,p];
+d.direct<-function(q,put,ease){
+    local lord=r.lionPortrait(q,"hiruto","EP311");
+    local eldest=r.lionPortrait(q,"hojato","EP558");
+    local second=r.lionPortrait(q,"gusai","EP554");
+    if(!lord || !eldest || !second)return;
+    chamber(q);
+    local k=q.key,u=m.unit(q.ms/(holds[k]-110.)),f=start[k]+u*(ends[k]-start[k]);
+    dress(lord,put,q,11.,1.5171,9.463,Math.PI,f,
+        k=="interrupt"?"guard":k=="uncle"?"think":"stand");
+    dress(eldest,put,q,9.43,1.0051,8.308,.931,355.+f,
+        k=="refusal"?"guard":k=="interrupt"?"surprise":"stand");
+    dress(second,put,q,12.436,1.0055,8.28,-.923,710.+f,"guard");
+    dress(q.cast.niece,put,q,10.801,1.0004,7.812,.178,1065.+f,
+        k=="uncle" || k=="war"?"think":"stand");
+    // One continuous turn toward Hojato precedes the raised palm. Keep
+    // father and son together until Hiruto has cut him off.
+    if(k=="family")q.aim=lens(11.07+.096*ease(u),1.825,8.624,2.673,-13.,23.);
+    else if(k=="casework")q.aim=lens(11.1,2.45,9.45,1.141,-18.,8.);
+    else if(k=="refusal")q.aim=lens(9.578,1.932,8.371,1.114,-113.,12.);
+    else if(k=="interrupt")q.aim=lens(10.179,2.269,8.838,1.572,42.,14.);
+    else if(k=="truth")q.aim=lens(11.,2.479,9.438,1.027,32.,6.);
+    else if(k=="uncle")q.aim=lens(10.793,1.912,7.876,.989,-147.,11.);
+    else if(k=="war")q.aim=lens(11.,2.318,9.101,1.376,-19.,9.);
+    else q.aim=lens(10.994,2.588,9.46,.692,-13.,8.);
+    r.roadSpeaker(q);
+};
+r.lionHall<-function(key){
+    r.embassyVisit(::rpgstage,12,d,key,holds,key=="family");
+};

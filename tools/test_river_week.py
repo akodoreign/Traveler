@@ -14,6 +14,8 @@ class RiverWeek(unittest.TestCase):
         import checkpoint_objectives
         import gen_maps as g
         import river_charge
+        import lion_gate
+        from io import StringIO
 
         project = ROOT / "_tools/rpgcobo-tool/project"
         maps = json.loads((project / "data/map.json").read_bytes())
@@ -21,6 +23,16 @@ class RiverWeek(unittest.TestCase):
         numbers = (project / "plugin/rokugan/RokuganResumeData.sk").read_text(encoding="utf8")
         # Start with the raw chapter and repeat with already-staged commands.
         maps["M240"]["event"]["#5#"] = g.make("M240")[1].ev["#5#"]
+        castle = maps["M242"]["event"]
+        entrance = {key: castle[key] for key in ("#12#", "#20#")}
+        raw = g.make("M242")[1].ev
+        castle.update({key: raw[key] for key in entrance})
+        # Rebuild the west tower objective without rewriting the live registry.
+        def scratch(path, mode="r", **kwargs):
+            return StringIO() if "w" in mode else open(path, mode, **kwargs)
+
+        with patch.object(g, "open", scratch, create=True):
+            g.objective_pass({"M242": maps["M242"]})
         for _ in range(2):
             with patch.object(g, "write_text_locked") as writer, patch.object(g, "RESUME", []):
                 g.resume_pass(maps)
@@ -28,6 +40,9 @@ class RiverWeek(unittest.TestCase):
                 self.assertEqual(writer.call_args.args[1], numbers)
             checkpoint_objectives.apply(maps)
             river_charge.stage(maps)
+            lion_gate.stage(maps)
+            for key in entrance:
+                self.assertEqual(castle[key], entrance[key])
             self.assertEqual(maps["M240"]["event"]["#5#"], expected)
 
     def test_after_checkpoint(self):

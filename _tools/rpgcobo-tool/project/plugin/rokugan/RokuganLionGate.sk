@@ -1,0 +1,154 @@
+// Lord Hiruto receives the embassy. The loan itself remains on the original
+// event page after the last bow (Lion) or Shizue's answer (Phoenix).
+local r=::Rokugan,m=r.roadMotion;
+::RPGStage.rtEmbassySlot<-null;
+
+// M242 also has the later Go game. Keep its director and cached cast intact,
+// even if the player leaves during the gate or the private council.
+local restore=function(st,slot){
+    if(st.rtEmbassySlot!=slot)return;
+    if(r.forestRoads.M242==slot.director)r.forestRoads.M242=slot.board;
+    local q=st.rtForestRoad;
+    if(q && q.dir==slot.director && q.owner==slot.owner && st==::rpgstage)
+        r.forestRoad("end");
+    if(!q || (q.dir==slot.director && !q.owner))st.rtForestRoad=slot.previous;
+    st.rtEmbassySlot=null;
+};
+r.embassyVisit<-function(st,id,d,key,holds,first){
+    if(!st || st!=::rpgstage || st.mapid!="M242" || st.battle || !st.mainevent ||
+        st.mainevent!=st.getEvent(id))return;
+    local slot=st.rtEmbassySlot;
+    if(first){
+        if(st.rtForestRoad && st.rtForestRoad.owner)return;
+        if(slot)restore(st,slot);
+        slot={director=d,board=r.forestRoads.M242,previous=st.rtForestRoad,owner=st.mainevent};
+        st.rtEmbassySlot=slot;
+        slot.owner._setstopfunc("rt_embassy",@()restore(st,slot));
+    }else if(!slot || slot.owner!=st.mainevent || slot.director!=d)return;
+    r.holdRoadVisit(st,id,d,key,holds,first);
+    if(slot!=st.rtEmbassySlot)return;
+    if(r.forestRoads.M242==d)r.forestRoads.M242=slot.board;
+    if(key=="end" || !st.rtForestRoad || !st.rtForestRoad.owner)restore(st,slot);
+};
+
+local d={slot="lionGate",cover=[6,7,8,9,10,11,21,24],prefix="",roles={
+        lion="P103",phoenix="P104",west="EP504",east="EP504"},
+    props=["scroll","poleA","poleB","flagA","flagB"],
+    motion={gate="native_environment/embassy_gate"},
+    mesh=@(k)k=="scroll"?"embassy_scroll":k.startsWith("pole")?"embassy_mast":"rs1_porchtail_phoenix"};
+local hold={banners=3540.,prince=1768.,accuse=1316.,invite=1092.,magistrate=1790.,accept=883.,
+    scroll=5580.,arrival=3490.,quiet=1467.,tower=1788.,go=950.,steps=2866.,
+    introduction=1700.,reason=1890.,stone=1519.};
+// On a return from the Lion road the portal is already open. Its door
+// swings across Hiruto's place on the stoop. Present it closed while the
+// lord receives his visitors. Keep the portal and its real hinge angle live.
+local doorway=function(q,closed){
+    local st=::rpgstage;
+    if(!st || st.rtForestRoad!=q || st.mapid!="M242" || !st.rtEnvironmentKit)return;
+    foreach(row in st.rtEnvironmentKit.townDoors){
+        if(row[0]!=5 || row[2]==null)continue;
+        local o=row[1];
+        if(!o)return;
+        o.rot.setHPB(closed?0.:row[2],0.,0.);
+        o.updateMatrix();o.matdirty=true;
+        return;
+    }
+};
+d.releaseCourt<-@(q)doorway(q,false);
+local loc=function(a,put,x,y,z,h,action){
+    if(!a)return;
+    r.fordPace(a,action);
+    put(a,x,y,z,h);
+};
+local banner=function(q,put,i,n,walk){
+    local x=i?32.685:28.248,z=(i?11.578:11.492)-n;
+    local a=i?q.cast.east:q.cast.west;
+    loc(a,put,x,2.002,z,0.,walk?"walk":"stand");
+    local pole=i?q.props.poleB:q.props.poleA,cloth=i?q.props.flagB:q.props.flagA;
+    local p=::RTU.sceneJoint(a,"pelvis");
+    local y=p.y+.062;
+    r.fordProp(pole,x,y,z-.332);
+    cloth.scale(.86,.86,.86);
+    r.fordProp(cloth,x,y+1.517,z-.351);
+};
+// The scroll starts in the right hand. It slips after the third bow,
+// falls under gravity onto its brass end and rolls to rest between them.
+local apprentice=function(q,put,t){
+    local a=q.cast.phoenix,o=q.props.scroll;
+    local f=Math.min(130.,Math.max(0.,(t-153.)*.025));
+    put(a,30.788,2.002,12.194,0.,q.bank.gate,85.+f);
+    local p=::RTU.sceneJoint(a,"handN");
+    local x=p.x-.05,y=p.y,z=p.z+.045,pitch=0.;
+    if(f>65.){
+        local s=(f-65.)/25.;
+        x=30.942;
+        z=12.421+.376*Math.min(.774,s);
+        pitch=Math.HPI*m.unit(s/.469);
+        local rim=.153*Math.cos(pitch)+.016*Math.sin(pitch);
+        local a1=Math.max(0.,s-.399);
+        local bounce=Math.max(0.,.911*a1-4.905*a1*a1);
+        y=2.+Math.max(.803-4.905*s*s,Math.max(.0202,rim)+bounce);
+    }
+    o.pos(x,y,z);o.rot.setHPB(0.,pitch,0.);
+    o.updateMatrix();o.matdirty=true;o.setVisible(true);
+    q.aim=[30.648,2.751,12.891,1.969,-98.,11.];
+};
+d.direct<-function(q,put,ease){
+    doorway(q,true);
+    local t=q.ms,k=q.key,party=q.owner==::rpgstage.getEvent(20);
+    local lord=r.lionPortrait(q,"hiruto","EP311");
+    local lion=q.cast.lion;
+    loc(lord,put,30.136,2.502,14.747,-2.997,k=="invite" || k=="accept"?"talk":"stand");
+    if(k=="scroll"){
+        loc(lion,put,30.821,2.003,13.592,Math.PI,"stand");
+        apprentice(q,put,t);
+        return;
+    }
+    local moving=k=="arrival" || k=="banners";
+    local u=moving?m.unit((t-87.)/2810.):1.;
+    local walk=moving && u<.993;
+    local n=3.655*(1.-u);
+    local prince=r.lionPortrait(q,"prince","EP557");
+    local magistrate=r.lionPortrait(q,"magistrate","EP321");
+    local escort=r.lionPortrait(q,"escort","EP318");
+    local junior=r.lionPortrait(q,"junior","EP564");
+    banner(q,put,0,n,walk);banner(q,put,1,n,walk);
+    loc(prince,put,30.079,2.002,12.727-n,0.,walk?"walk":
+        k=="prince" || k=="accuse"?"talk":"stand");
+    loc(magistrate,put,31.939,2.002,12.237-n,-.435*ease(u),walk?"walk":k=="magistrate"?"talk":"stand");
+    loc(escort,put,28.964,2.002,12.363-n,.254*ease(u),walk?"walk":k=="tower" || k=="quiet"?"talk":"stand");
+    loc(junior,put,29.464,2.002,11.443-n,.175*ease(u),walk?"walk":"stand");
+    loc(q.cast.phoenix,put,30.879,2.002,12.195-n,-.022*ease(u),walk?"walk":
+        k=="reason"?"scratch":k=="go"?"talk":"stand");
+    if(party){
+        // The last answer is marked happy. Give Shizue that expression
+        // over her conversational gestures, keeping her arms at her sides.
+        if(k=="stone" && !lion.animemap["happy"]){
+            local clip=clone lion.animemap.talk;
+            clip.id="happy";
+            lion.animemap=clone lion.animemap;
+            lion.animemap.happy<-clip;
+        }
+        if(k=="steps")
+            put(lion,30.869,2.001,14.745,Math.PI,q.bank.gate,84.*m.unit((t-126.)/2460.));
+        else if(k=="introduction" || k=="reason" || k=="stone")
+            loc(lion,put,30.869,2.002,13.61,Math.PI,k=="introduction"?"rei_full":
+                k=="stone"?"happy":"stand");
+        else loc(lion,put,30.869,2.499,14.745,Math.PI,"stand");
+    }
+    if(moving)q.aim=[30.469,3.067,12.769-1.684*(1.-u),4.371,-49.,19.];
+    else if(k=="prince" || k=="accuse")q.aim=[30.063,2.989,12.748,1.489,-151.,9.];
+    else if(k=="magistrate")q.aim=[31.919,2.971,12.26,1.489,-143.,11.];
+    else if(k=="invite" || k=="accept")q.aim=[30.116,3.439,14.751,1.549,-25.,9.];
+    else if(k=="quiet" || k=="tower")q.aim=[29.005,3.037,12.368,1.476,148.,8.];
+    else if(k=="go" || k=="reason")q.aim=[30.867,2.943,12.243,1.208,-153.,9.];
+    else if(k=="steps")q.aim=[30.867,3.025,14.641-1.116*ease(t/2515.),2.243,-61.,12.];
+    else q.aim=[30.889,3.027,13.598,.972,-65.,12.];
+    r.roadSpeaker(q);
+};
+r.lionGate<-function(key){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M242")return;
+    local id=st.mainevent==st.getEvent(12)?12:20;
+    r.embassyVisit(st,id,d,key,hold,key=="banners" || key=="arrival" || key=="scroll");
+};

@@ -1,0 +1,66 @@
+// Observe the real event owner, guest flag and cleanup before re-entering.
+local r=::Rokugan,v=::rpgvar,st=::rpgstage;
+local name=::arguments.find(@(s)s.startsWith("-rtgate_")).slice(3);
+local door=function(s,label){
+    foreach(row in s.rtEnvironmentKit.townDoors)if(row[0]==5){
+        local o=row[1],a=Vector3D(1.,0.,0.).transform(o.gmat),b=Vector3D(0.,0.,0.).transform(o.gmat);
+        printf("[GATE-DOOR] %S %.4f %.4f\n",label,Math.abs(a.z-b.z),Math.abs(Math.sin(row[2])));
+    }
+};
+if(st.mapid=="M903"){
+    newthread().start(@(){
+        local sight={banners=[747,2538],prince=[611],invite=[516],magistrate=[817],
+            scroll=[707,1614,2508,2866,3086,3579,4597,5321],
+            arrival=[704,2717],quiet=[621],go=[518],steps=[334,848,1558,2169,2634],
+            introduction=[964],reason=[664],stone=[716]};
+        local seen={};
+        for(local i=0;i<8950;i++){
+            sleep(16);
+            local s=::rpgstage;
+            if(!s || s.mapid!="M242" || s.battle)continue;
+            local q=s.rtForestRoad;
+            if(!q || !q.owner || q.dir["slot"]!="lionGate" || !sight[q.key])continue;
+            foreach(at in sight[q.key]){
+                local k=q.key..at;
+                if(seen[k] || q.ms<at)continue;
+                seen[k]<-true;
+                local a=0,p=0;
+                foreach(id,b in q.cast)if(b.visible)a++;
+                foreach(id,b in q.props)if(b.visible)p++;
+                local id=q.owner==s.getEvent(12)?12:q.owner==s.getEvent(20)?20:0;
+                if(k=="scroll707" || k=="steps848")door(s,k);
+                printf("[GATE] %S A%d P%d D%d L%d Y%.5f\n",k,a,p,id,
+                    int(q.owner==s.mainevent && !s.player3d.visible),q.props.scroll.pos.y);
+                if(q.key=="stone"){
+                    local a=q.cast.lion,layer=a.animlayers.layers[0],clip=a.animemap.happy;
+                    printf("[GATE-ANSWER] %S %.3f %.3f\n",layer.id,float(clip.st),float(clip.en));
+                }
+                r.rtshot("tmp/rt_shot/bot_"..name.."_"..k..".raw");
+                if((name.endsWith("_stop") && k=="scroll2866") ||
+                    (name.endsWith("_halt") && k=="steps1558")){
+                    r.forestRoad("end");
+                    printf("[GATE-STOP] clear%d hero%d\n",int(!q.owner && !q.party),int(s.player3d.visible));
+                }
+                break;
+            }
+        }
+    });
+}else{
+    local a=0,clear=!st.rtEmbassySlot;
+    if(st.rtRoadSets)foreach(tag,q in st.rtRoadSets){
+        if(tag!="lionGate" && tag!="lionHall")continue;
+        if(q.owner || q.party)clear=false;
+        foreach(row in [q.cast,q.props])foreach(id,b in row)if(b.visible)a++;
+    }
+    local team=::rpgstat.members.filter(@(p)p).map(@(p)p.dataid);
+    local guest=team[0]=="P103"?"P104":"P103",loans=::rpgstat.etc["crossGuests"];
+    local board=!!r.forestRoads.M242["opening"] && (!st.rtForestRoad || st.rtForestRoad.dir==r.forestRoads.M242);
+    door(st,"release");
+    printf("[GATE-END] clear%d objects%d board%d hero%d G%d%d%d J%d T%S\n",int(clear),a,
+        int(board),int(st.player3d.visible),int(!!v.G446),int(!!v.G444),int(!!v.G600),
+        int(!!loans && !!loans[guest]),team.join(","));
+    // Isolated same-room compatibility test, after all ordinary checks.
+    if(name.endsWith("_board")){
+        v.G1197=true;v.G1200=true;
+    }
+}
