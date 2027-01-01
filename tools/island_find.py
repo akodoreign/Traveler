@@ -1,10 +1,11 @@
-"""Pick up the eleven island odd jobs at the original map triggers."""
+"""Pick up town and island errand items at the original map triggers."""
 from copy import deepcopy
 
 from kudo_staging import code,flag,setv
 
-SITES={f"M{750+n}":("#81#" if n<5 else "#78#",f"I{560+n}",f"G{1577+n*3}",f"G{1578+n*3}")
-       for n in range(11)}
+SITES={f"M{mid}":("#81#" if mid==642 or 750<=mid<=754 else "#80#" if mid<750 else "#78#",
+                  f"I{537+n}",f"G{1508+n*3}",f"G{1509+n*3}")
+       for n,mid in enumerate((*range(630,653),*range(750,761)))}
 HOOKS={0:"reach",1:"lift",4:"end"}
 
 

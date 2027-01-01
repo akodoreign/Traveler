@@ -1,4 +1,4 @@
-"""Trace the real eleven deliveries, the old-save path and the paid repeat."""
+"""Trace the ward and island deliveries, the old-save path and the paid repeat."""
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -12,7 +12,11 @@ import human_fit as h
 import island_return as scene
 import island_return_assets as art
 from pack_voices import key
-from test_island_find import CASES, TRACE as SITE
+SITE="evalf "+str(Path(__file__).with_name("test_island_find.sk").resolve())
+CASES=("salt","lamp","sickle","dispatch","pattern","muster","pilgrim","treaty","candles",
+       "ledger","foxglove","mask","basket","clapper","rose","notebook","bridle","pigment",
+       "bandage","lye","rice","box","lunch","net","incense","chart","seal","bell","notes",
+       "tube","feather","wicks","hook","flute")
 
 OUT=Path(__file__).resolve().parents[1]/"_art/preview/bot"
 TRACE="evalf "+str(Path(__file__).with_suffix(".sk").resolve())
@@ -29,9 +33,9 @@ class IslandDelivery(unittest.TestCase):
         voice=h.PROJECT/"resource/voice_en"
         voices=json.loads((voice/"index.json").read_bytes())["lines"]
         routes=json.loads((voice/"events.json").read_bytes())
-        for n,(name,ep,prep,place,reply) in enumerate(scene.RETURNS):
-            mid=f"M{750+n}"
-            keyid="#79#" if n<5 else "#76#"
+        for n,(name,ep,prep,place,reply) in enumerate(scene.JOBS):
+            mid,giver=scene.site(n)
+            keyid=f"#{giver}#"
             x=self.maps[mid]
             old=scene.original(x,mid)
             y=deepcopy(old)
@@ -61,7 +65,7 @@ class IslandDelivery(unittest.TestCase):
                 self.assertEqual(pages[1]["cmdblock"].pop(),scene.CLEAR)
                 self.assertEqual(len(pages[1]["cmdblock"]),4)
                 self.assertEqual(raw,old,mid)
-        self.assertEqual(len({r[4] for r in scene.RETURNS}),11)
+        self.assertEqual(len({r[4] for r in scene.JOBS}),34)
 
     def test_all_finds_rest_on_the_cloth(self):
         wrap=h.mesh("native_environment/island_cloth")[0].points/32.
@@ -70,10 +74,22 @@ class IslandDelivery(unittest.TestCase):
         # rest on the flat top, including the fishhook and the feather.
         self.assertTrue(np.all(np.max(abs(wrap[:,::2]),axis=0)>half))
         self.assertGreaterEqual(len(wrap[wrap[:,1]==0.]),4)
-        for i in range(len(scene.RETURNS)):
-            name=f"native_environment/island_i{560+i}"
+        for i in range(len(scene.JOBS)):
+            name=f"native_environment/island_i{537+i}"
             points=h.mesh(name)[0].points/32.
-            self.assertLess(abs(points[:,1].min()),.0002,name)
+            # Only the raised ties can sink half a millimetre into
+            # the 10 mm linen. The rigid load still touches the top.
+            ties={
+                539:[(-.120+.006*j,-.049) for j in range(12)],
+                542:[(s*x,z) for s in (-1,1) for x in (.088,.096) for z in (-.034,0.,.034)],
+                548:[(s*x,z) for s in (-1,1) for x,z in ((.077,0.),(.113,-.026))],
+            }.get(537+i)
+            if ties:
+                self.assertGreaterEqual(points[:,1].min(),-.0005,name)
+                self.assertTrue((points[:,1]==0.).any(),name)
+                for x,_,z in points[points[:,1]<0.]:
+                    self.assertTrue((np.max(abs(np.array(ties)-[x,z]),axis=1)<.00013).any(),name)
+            else:self.assertLess(abs(points[:,1].min()),.0002,name)
             self.assertTrue(np.all(np.max(abs(points[:,::2]),axis=0)<half),name)
 
     def test_fitted_bank(self):
@@ -104,22 +120,28 @@ class IslandDelivery(unittest.TestCase):
 
 
 def number(case):
-    return CASES.index(case) if case in CASES else EXTRA[case]
+    if case in CASES:return CASES.index(case),case
+    if case=="market":return 12,"journey"
+    if case.startswith("town"):
+        mode=case[4:]
+        # Use the alternate #79 market position for a full party.
+        return (12 if mode=="eight" else EXTRA[mode]),mode
+    return 23+EXTRA[case],case
 
 
 def launch(tag,case):
     import playbot
     assert re.fullmatch("parcel_[a-z0-9]+_[a-z]+",tag)
-    n=number(case)
-    mid=f"M{750+n}"
-    g=1577+3*n
+    n,case=number(case)
+    mid,giver=scene.site(n)
+    g=1508+3*n
     fresh=case in ("decline","accept","journey")
     flags="G000" if fresh else f"G{g}" if case=="waiting" else f"G{g},G{g+1}"
     if case=="done":flags+=f",G{g+2}"
     extra=[tag,"clock 13.5","encinc 0","money 2200"]
-    if not fresh and case not in ("done","legacy","waiting"):extra.append(f"item I{560+n}x1")
-    lead=f"P{100+n%8}"
-    party="P101,P102,P103,P104,P105,P106,P107" if case=="eight" else ""
+    if not fresh and case not in ("done","legacy","waiting"):extra.append(f"item I{537+n}x1")
+    lead=f"P{100+(n if n<23 else n-23)%8}"
+    party=",".join(f"P{100+i}" for i in range(8) if f"P{100+i}"!=lead) if case=="eight" else ""
     start=(mid,60,25.58)
     steps=["wait 8074"]
     if party:
@@ -148,17 +170,18 @@ def verify(tag,case):
     assert "BOT finished" in t and not re.search(
         r"AN ERROR|EventRunner ERROR|Exception in thread|BOT evalf .* threw|NOT reached|field unavailable|cast unavailable",t)
     rows=[s.split()[1:] for s in t.splitlines() if s.startswith("[PARCEL]")]
-    n=number(case)
-    mid=f"M{750+n}"
-    speaker,model,_,_,note=scene.RETURNS[n]
+    n,case=number(case)
+    mid,giver=scene.site(n)
+    speaker,model,_,_,note=scene.JOBS[n]
     post=case in ("done","waiting","accept","decline")
     count=int(not post and case!="legacy")
     expected=MARKS[:4] if case=="cut" else () if post else MARKS
-    index=n%8
+    index=(n if n<23 else n-23)%8
     to={"EP340":8,"EP486":9,"EP379":10}[model]
-    team="C"+(",".join(f"P{100+i}" for i in range(8)) if case=="eight" else f"P{100+index}")
-    id="79" if n<5 else "76"
-    price=120+10*((n+5)%6)
+    order=[index]+([i for i in range(8) if i!=index] if case=="eight" else [])
+    team="C"+",".join(f"P{100+i}" for i in order)
+    id=str(giver)
+    price=120+10*(n%6)
     reward=2200+price
     new=("P1","T0","I0","Z2200","G000")
     pending=("P2","T3","I0","Z2200","G100")
@@ -175,7 +198,7 @@ def verify(tag,case):
         if case=="journey" and j in (2,3):
             # The distant giver may have despawned after crossing to
             # the shrine. Require P3 again on his actual reappearance.
-            assert row[1]==("D81" if j==2 else "D-1"),row
+            assert row[1]==(f"D{giver+2}" if j==2 else "D-1"),row
             assert row[2:4] in ([state[0],"E1"],["P-1","E0"]),row
         else:assert row[1:4]==["D"+id,state[0],"E1"],row
     seen=[s.split()[1:] for s in t.splitlines() if s.startswith("[CARRY]")]
@@ -214,7 +237,7 @@ def verify(tag,case):
         assert t.index("MSG : Odd job taken: ")<t.index("MSG : Picked up ")<t.index("MSG : Handed over ")
         assert "[FIND-OUT] A0 H1 P0" in t
         marks=list(pickup.MARKS)
-        grips=re.findall(r"^\[FIND\] (\w+) O1 CP100 I(\d) F(\d) TP100$",t,re.M)
+        grips=re.findall(fr"^\[FIND\] (\w+) O1 CP{100+index} I(\d) F(\d) TP{100+index}$",t,re.M)
         assert [k for k,_,_ in grips]==marks,grips
         assert all(a==b=="0" for _,a,b in grips[:4]),grips
         assert all((folder/f"{tag}_{k}.png").stat().st_size>4096 for k in marks)

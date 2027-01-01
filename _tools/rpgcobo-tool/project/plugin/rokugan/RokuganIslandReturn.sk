@@ -1,8 +1,7 @@
 // One parcel carried between hands. The original event owns inventories,
 // zeni, experience, the completion flag and the old-save fallback.
 local r=::Rokugan,m=r.roadMotion;
-local kinds={M750=8,M751=9,M752=8,M753=8,M754=8,M755=8,M756=10,M757=9,M758=10,M759=8,M760=10};
-local people=["EP340","EP486","EP379"];
+local kinds={EP340=8,EP486=9,EP379=10};
 local lift=[-.0016,.00038,.00038,.00038,0.,.00038,0.,.00024,.00527,.00514,.00536];
 local holds={offer=1894.,take=3185.};
 local place=function(q,put,b,x,y,h,role,f){
@@ -39,8 +38,10 @@ local direct=function(q,put,ease){
 };
 r.islandReturn<-function(k){
     local st=::rpgstage;
-    if(!st || !(st.mapid in kinds) || !st.player3d || !st.mainevent || st.battle)return;
-    local n=int(st.mapid.slice(1))-750,id=n<5?79:76;
+    if(!st || !st.player3d || !st.mainevent || st.battle)return;
+    local mid=int(st.mapid.slice(1)),ward=mid<750;
+    if(mid<630 || mid>760 || (mid>652 && mid<750))return;
+    local n=mid-(ward?630:727),id=ward?(mid==642?79:78):(mid<755?79:76);
     if(k!="offer"){
         local q=st.rtForestRoad;
         if(q && q.dir["islandHandback"])r.islandRoad(st,id,q.dir,k,holds,false);
@@ -48,12 +49,14 @@ r.islandReturn<-function(k){
     }
     local pc=::rpgstat.members.find(@(a)a && a.dataid>="P100" && a.dataid<="P107");
     if(!pc || st.mainevent!=st.getEvent(id))return;
-    local i=int(pc.dataid.slice(1))-100,j=kinds[st.mapid];
+    local model=st.mainevent.data.mdlid;
+    if(!(model in kinds))return;
+    local i=int(pc.dataid.slice(1))-100,j=kinds[model];
     local floor=r.floorAt(st.player3d,29.587,14.,3.,-3.);
     local d={slot="islandReturn"..pc.dataid,islandHandback=true,index=i,giver=j,
-        tiny=n==9,floor=floor??2.,roles={lead=pc.dataid,giver=people[j-8]},
+        tiny=n==32,floor=floor??2.,roles={lead=pc.dataid,giver=model},
         motion={pass="native_environment/island_return"},cover=[id],direct=direct,
-        prefix="island_",props=["item","cloth"],mesh=@(a)a=="cloth"?a:"i"..(560+n),
+        prefix="island_",props=["item","cloth"],mesh=@(a)a=="cloth"?a:"i"..(537+n),
         releaseCourt=function(q){q.inspecting<-false;}};
     r.islandRoad(st,id,d,k,holds,true);
 };

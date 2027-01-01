@@ -1,9 +1,9 @@
 // Observe the existing near Check. Never place a prop or award a Key Item.
 local r=::Rokugan,s=::rpgstage,v=::rpgvar;
 local tag=::arguments.find(@(a)a.startsWith("-rtfind_") || a.startsWith("-rtparcel_")).slice(3);
-local p=s.rtIslandSite,i=int(s.mapid.slice(1))-750;
+local p=s.rtIslandSite;
 local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
-local count=@()::rpgstat.countItems("I"..(560+i),false);
+local count=@()::rpgstat.countItems("I"..p.k.slice(8),false);
 local props=function(){
     local n=0;
     if(p.props)foreach(k,b in p.props)if(b.visible)n++;
@@ -43,7 +43,8 @@ if(r["oddJob"]!=s){
                 printf("[FIND-GRIP] %S %.3f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f\n",
                        name,a.animlayers.layers[0].frametime,g.x,g.y,g.z,n.x,n.y,n.z,f.x,f.y,f.z);
                 r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
-                if(tag.endsWith("_cut") && name=="lift486")r.forestRoad("end");
+                if((tag.endsWith("_cut") || tag.endsWith("_towncut")) && name=="lift486")
+                    r.forestRoad("end");
                 break;
             }
         }

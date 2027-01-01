@@ -225,6 +225,321 @@ def flute(g):
 
 FINDS=(net,cedar,chart,seal,bell,notes,tube,feather,wicks,hook,flute)
 
+# Town articles use the same 298 x 158 mm fold of indigo cloth. Keep their
+# bottoms on the cloth and fit even the tall finds beneath the moving chin.
+CLAY=(179,91,52)
+MOSS=(70,111,57)
+ROSE=(194,70,110)
+COBALT=(45,85,164)
+
+
+def disc(g,y,r,h,c,x=0.,z=0.):
+    line(g,(x,y,z),(x,y+h,z),r,c,28)
+
+
+def ring(g,y,r,t,c,x=0.,z=0.):
+    stroke(g,[(x+r*cos(a*pi/14),y,z+r*sin(a*pi/14)) for a in range(29)],t,c)
+
+
+def wheel(g,profile,c,zscale=1.):
+    # A turned wooden or ceramic vessel, with a flat foot and a lip.
+    for (a,r),(b,s) in zip(profile,profile[1:]):
+        for j in range(28):
+            u=j*pi/14;v=(j+1)*pi/14
+            def p(t,h,d):return d*cos(t),h,zscale*d*sin(t)
+            g.quad("ink",[p(u,a,r),p(u,b,s),p(v,b,s),p(v,a,r)],col=c)
+    disc(g,0.,profile[0][1]*min(1.,zscale),.003,c)
+
+
+def salt(g):
+    wheel(g,[(0.,.042),(.013,.047),(.052,.048)],OCHRE)
+    for y in (.007,.045):ring(g,y,.047,.0025,SUN)
+    disc(g,.049,.047,.003,GILT)
+    disc(g,.052,.042,.002,INK)
+    # Central pinch of salt and the square double-riveted grip.
+    orb(g,0.,.054,0.,.031,.009,.035,RICE)
+    box(g,.084,.027,0.,.081,.008,.022,OCHRE)
+    for x in (.059,.108):disc(g,.035,.003,.002,SUN,x)
+    line(g,(-.061,.026,0.),(-.045,.026,0.),.004,GILT)
+
+
+def lantern(g):
+    wheel(g,[(0.,.022),(.011,.033),(.03,.043),(.074,.043),(.092,.033),(.10,.021)],COBALT)
+    for j in range(9):
+        ring(g,.017+.009*j,.044 if 1<j<7 else .038 if j in (0,8) else .042,.0015,BLUE)
+    for y in (0.,.095):disc(g,y,.027,.007,INK)
+    disc(g,.102,.016,.001,GILT)
+    # Moon mon in unpainted paper.
+    for s in (-1,1):orb(g,0.,.053,.044*s,.013,.013,.001,RICE)
+    stroke(g,[(-.021,.10,0.),(-.021,.121,0.),(0.,.133,0.),(.021,.121,0.),(.021,.10,0.)],.002,BARK)
+
+
+def sickle(g):
+    rod(g,-.129,.06,.011,-.049,.011,BARK)
+    for j in range(6):rod(g,-.12+.012*j,-.114+.012*j,.011,-.049,.0115,STRAW)
+    rod(g,.038,.078,.0125,-.049,.012,INK)
+    rod(g,.047,.052,.0125,-.049,.0125,GILT)
+    # Sharpened crescent curving back over the handle.
+    def edge(t,s,y):
+        a=t*2.57
+        return (.019+(.051+s*.015*(1-t))*cos(a),y,-.042+(.094+s*.012*(1-t))*sin(a))
+    for j in range(24):
+        for s,t,c in ((-1,-.6,RICE),(-.6,1,SILVER)):
+            g.quad("ink",[edge(j/24,s,.016),edge((j+1)/24,s,.016),
+                          edge((j+1)/24,t,.016),edge(j/24,t,.016)],col=c)
+    disc(g,.021,.005,.002,GILT,.059,-.049)
+
+
+def packet(g,y=.015):
+    box(g,0.,0.,0.,.199,y,.107,PAPER)
+    box(g,0.,y,0.,.197,.002,.101,RICE)
+
+
+def dispatch(g):
+    packet(g)
+    for s in (-1,1):
+        line(g,(.097*s,.018,.049),(0.,.018,-.012),.0018,STRAW)
+    box(g,0.,.017,0.,.011,.003,.108,CORD)
+    disc(g,.019,.018,.006,BRICK)
+    disc(g,.025,.015,.001,CORD)
+    stroke(g,[(-.009,.026,.005),(.009,.026,.005),(.012,.026,-.002),(-.012,.026,-.002)],.0016,SUN)
+    line(g,(0.,.026,.006),(0.,.026,-.012),.0015,SUN)
+
+
+def pattern(g):
+    # An asymmetric paper sail template, pattern line and tailor's snips.
+    box(g,0.,0.,0.,.22,.005,.125,STRAW)
+    g.quad("ink",[(-.102,.006,-.054),(-.102,.006,.054),(.103,.006,.04),(.035,.006,-.05)],col=RICE)
+    stroke(g,[(-.09+.18*t,.008,.046-.084*t*(2.-t)) for t in np.linspace(0.,1.,18)],.0018,BLUE)
+    for k in range(7):
+        x=-.088+k*.025
+        line(g,(x,.008,.044),(x+.009,.008,.043),.001,BRICK)
+    rod(g,-.112,.112,.008,-.062,.008,PAPER)
+
+
+def muster(g):
+    for j in range(3):
+        rod(g,-.111,.111,.016,.034*(j-1),.016,PAPER)
+        for x in (-.092,.092):rod(g,x-.004,x+.004,.016,.034*(j-1),.0165,OCHRE)
+    box(g,0.,.03,0.,.109,.004,.084,STRAW)
+    for x in (-.062,.062):
+        box(g,x,0.,0.,.011,.037,.106,BRICK)
+        box(g,x,.037,0.,.004,.002,.107,GILT)
+    for j in range(5):
+        box(g,.036-j*.018,.034,-.004,.006,.001,.047-.008*(j%3),INK)
+
+
+def pilgrim(g):
+    wheel(g,[(0.,.046),(.019,.039),(.065,.032),(.077,.027),(.083,.012)],(94,125,101))
+    disc(g,0.,.047,.006,(96,78,37))
+    for y,r in ((.008,.044),(.059,.033),(.075,.028)):
+        ring(g,y,r,.0021,GILT)
+    for j in range(8):
+        t=j*pi/4
+        orb(g,.035*cos(t),.039,.035*sin(t),.004,.004,.004,GILT)
+    loop(g,0.,.096,0.,.013,.013,.003,OCHRE)
+    stroke(g,[(-.034,.104,0.),(0.,.111,0.),(.031,.093,.003),(.035,.083,.003)],.003,CORD)
+
+
+def book(g,cover,binding):
+    box(g,0.,0.,0.,.177,.005,.12,cover)
+    for i in range(4):
+        box(g,0.,.005+.004*i,0.,.172,.004,.115,PAPER if i%2 else RICE)
+    box(g,0.,.021,0.,.177,.004,.12,cover)
+    for i in range(5):
+        box(g,-.081,0.,.021*(i-2),.018,.026,.003,binding)
+    box(g,-.073,.025,0.,.002,.002,.085,binding)
+
+
+def treaty(g):
+    book(g,(98,67,121),SUN)
+    box(g,.007,.025,0.,.125,.002,.086,PAPER)
+    for j in range(7):
+        box(g,-.045+.017*j,.027,-.015,.003,.001,.032+.006*(j%3),INK)
+    for x in (-.024,.031):
+        disc(g,.027,.012,.003,CORD,x,.024)
+        ring(g,.030,.008,.001,SUN,x,.024)
+
+
+def tapers(g):
+    for j in range(5):
+        z=(j-2)*.019
+        rod(g,-.093,.089,.0095,z,.0095,RICE)
+        rod(g,.089,.099,.0095,z,.0013,BARK,7)
+    for s in (-1,1):
+        box(g,.055*s,0.,0.,.009,.021,.098,CORD)
+        box(g,.055*s,.021,0.,.003,.001,.098,GILT)
+
+
+def ledger(g):
+    book(g,BLUE,SILVER)
+    box(g,.004,.025,0.,.141,.002,.102,RICE)
+    for i in range(6):box(g,-.056+.023*i,.027,0.,.001,.001,.089,TEAL)
+    for i in range(4):box(g,.002,.027,-.04+.027*i,.116,.001,.001,TEAL)
+    for j in range(5):
+        for i in range(3):
+            box(g,-.044+.023*j,.028,-.025+i*.026,.007,.001,.007+((i+j)%3)*.004,INK)
+
+
+def foxglove(g):
+    packet(g,.028)
+    for x in (-.08,.08):box(g,x,.030,0.,.018,.003,.107,STRAW)
+    stroke(g,[(-.079,.033,.024),(.014,.033,0.),(.071,.033,-.031)],.0024,MOSS)
+    for i in range(7):
+        x=-.033+i*.014
+        z=-x*.42+(-.011 if i%2 else .011)
+        orb(g,x,.038,z,.009,.008,.012,ROSE if i%3 else (139,60,113))
+        disc(g,.046,.003,.001,PAPER,x,z)
+
+
+def festival(g):
+    # Shallow oval, brow, plain eye openings, raised nose and cord ties.
+    orb(g,0.,.021,0.,.062,.021,.071,RICE)
+    for s in (-1,1):
+        x=.023*s
+        orb(g,x,.038,-.018,.013,.003,.006,INK)
+        stroke(g,[(x-.014,.038,-.026),(x,.040,-.03),(x+.014,.038,-.026)],.002,PAPER)
+        stroke(g,[(.056*s,.02,0.),(.077*s,.002,0.),(.113*s,.002,-.026),(.126*s,.003,-.012)],.0025,CORD)
+    orb(g,0.,.042,.004,.008,.011,.016,PAPER)
+    orb(g,0.,.037,.032,.014,.002,.002,BARK)
+
+
+def persimmons(g):
+    # The small basket is laid broadside, fruit nested below the rim.
+    box(g,0.,0.,0.,.168,.032,.100,OCHRE)
+    for j in range(4):
+        box(g,0.,.003+.008*j,0.,.171,.004,.103,STRAW)
+    for s in (-1,1):
+        for j in range(9):
+            box(g,-.08+.02*j,.001,.052*s,.005,.032,.003,BARK)
+    for x in (-.052,0.,.052):
+        for z in (-.023,.023):
+            orb(g,x,.037,z,.022,.017,.022,(221,79 if x==0 else 107,24))
+            for a in range(4):
+                orb(g,x+.004*cos(a*pi/2),.054,z+.004*sin(a*pi/2),.004,.002,.004,MOSS)
+
+
+def clapper(g):
+    rod(g,-.12,.118,.022,0.,.015,BARK)
+    rod(g,-.115,.004,.022,0.,.022,(167,87,39),24)
+    for x in (-.103,-.016,.099):
+        for i in range(4):
+            a=x+.003*i
+            rod(g,a,a+.0026,.022,0.,.018 if x>0 else .022,STRAW if i%2 else GILT)
+    stroke(g,[(.117,.022,0.),(.131,.018,.008),(.136,.008,.022),
+              (.108,.004,.035),(.112,.024,.004)],.003,BRICK)
+
+
+def rosewater(g):
+    wheel(g,[(0.,.024),(.025,.04),(.061,.036),(.079,.016),(.103,.014)],(107,167,160))
+    disc(g,.098,.017,.007,GILT)
+    disc(g,.105,.012,.016,BARK)
+    orb(g,0.,.123,0.,.017,.011,.017,ROSE)
+    for s in (-1,1):
+        for j in range(5):
+            a=.4*pi*j
+            orb(g,.011*cos(a),.039+.011*sin(a),s*.037,.008,.008,.003,ROSE)
+        orb(g,0.,.039,s*.037,.007,.007,.004,SUN)
+
+
+def mountain(g):
+    book(g,(66,95,65),PAPER)
+    for j in range(3):
+        x=-.022+.037*j
+        stroke(g,[(x-.026,.026,.019),(x,.026,-.032+.012*(j%2)),
+                  (x+.033,.026,.019)],.0027,RICE)
+    rod(g,-.062,.082,.030,.043,.005,OCHRE)
+    rod(g,.069,.097,.030,.043,.003,INK)
+
+
+def bridle(g):
+    for strand,c in enumerate((BRICK,GILT,BARK)):
+        points=[]
+        for j in range(121):
+            t=2*pi*j/120
+            d=.0034*cos(12*t+2*pi*strand/3)
+            h=.007+.0034*sin(12*t+2*pi*strand/3)
+            points.append(((.090+d)*cos(t),h,(.051+d)*sin(t)))
+        stroke(g,points,.0032,c)
+    for s in (-1,1):
+        ring(g,.014,.021,.0037,GILT,.081*s)
+        box(g,.068*s,.009,0.,.039,.011,.014,BRICK)
+        disc(g,.020,.003,.002,SUN,.074*s)
+    rod(g,-.102,.102,.004,.001,.004,SILVER)
+
+
+def pigment(g):
+    wheel(g,[(0.,.034),(.018,.045),(.063,.044),(.078,.035)],COBALT)
+    ring(g,.079,.035,.004,SILVER)
+    disc(g,.075,.034,.004,(19,38,121))
+    for j in range(3):ring(g,.022+j*.009,.045,.0016,FOAM)
+    for s in (-1,1):
+        orb(g,0.,.063,.044*s,.01,.012,.002,BLUE)
+
+
+def gauze(g):
+    rod(g,-.061,.061,.0285,0.,.0285,RICE,24)
+    for x in (-.059,.059):
+        rod(g,x-.003,x+.003,.029,0.,.022,PAPER,24)
+        rod(g,x-.004,x+.004,.029,0.,.012,STRAW,24)
+        rod(g,x-.005,x+.005,.029,0.,.007,INK,24)
+    rod(g,-.019,.019,.0289,0.,.0289,TEAL,24)
+    box(g,0.,.054,0.,.038,.004,.015,TEAL)
+
+
+def lye(g):
+    wheel(g,[(0.,.029),(.023,.042),(.066,.043),(.077,.03)],CLAY)
+    ring(g,.071,.038,.002,INK)
+    disc(g,.077,.041,.012,BARK)
+    disc(g,.089,.038,.003,STRAW)
+    disc(g,.092,.012,.011,BARK)
+    for j in range(4):ring(g,.031+j*.005,.043,.0018,PAPER)
+
+
+def winter(g):
+    # A tied hessian rice bag, laid flat.
+    orb(g,-.014,.028,0.,.084,.028,.059,(185,145,91))
+    for j in range(9):
+        z=.005*(j-4)
+        line(g,(.053,.028,z),(.092,.018,z*.48),.005,STRAW)
+        line(g,(.092,.018,z*.48),(.122,.014,z*1.25),.005,STRAW)
+    rod(g,.079,.096,.018,0.,.014,BARK)
+    for s in (-1,1):
+        box(g,.038*s-.014,.046,0.,.009,.007,.055,GILT)
+
+
+def cedarbox(g):
+    box(g,0.,0.,0.,.165,.042,.097,(145,80,35))
+    box(g,0.,.042,0.,.173,.011,.105,STRAW)
+    box(g,0.,.053,0.,.11,.001,.009,INK)
+    for x in (-.071,.071):
+        box(g,x,0.,0.,.006,.055,.106,BRICK)
+        for z in (-.04,.04):disc(g,.055,.003,.001,GILT,x,z)
+
+
+def lunch(g):
+    wheel(g,[(0.,.039),(.01,.052),(.036,.069),(.046,.071)],(72,101,143))
+    disc(g,.046,.071,.009,BLUE)
+    for k in range(4):
+        a=k*pi/2
+        line(g,(.041*cos(a),.051,.041*sin(a)),(.011*cos(a),.077,.011*sin(a)),.008,TEAL)
+    for s in (-1,1):
+        orb(g,.021*s,.082,0.,.017,.012,.009,FOAM)
+    orb(g,0.,.079,0.,.013,.014,.014,TEAL)
+
+
+TOWN=(salt,lantern,sickle,dispatch,pattern,muster,pilgrim,treaty,tapers,ledger,foxglove,
+      festival,persimmons,clapper,rosewater,mountain,bridle,pigment,gauze,lye,winter,cedarbox,lunch)
+
+
+def towns(folder):
+    folder.mkdir(parents=True,exist_ok=True)
+    for i,fn in enumerate(TOWN):
+        g=Mesh()
+        fn(g)
+        art(folder,"island_i"+str(537+i),g)
+
+
 
 def items(folder):
     folder.mkdir(parents=True,exist_ok=True)
@@ -325,6 +640,7 @@ def pose(parts,named,i,f):
 
 
 def build(folder):
+    towns(folder)
     items(folder)
     for tag,bamboo in (("creel",True),("stand",False)):
         art(folder,"island_"+tag,stand(bamboo))
@@ -335,4 +651,4 @@ def build(folder):
 
 
 if __name__=="__main__":
-    build(Path(sys.argv[1]))
+    (towns if "--towns" in sys.argv[2:] else build)(Path(sys.argv[1]))

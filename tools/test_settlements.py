@@ -295,8 +295,8 @@ class SettlementExpansionTests(unittest.TestCase):
         import island_find
         import island_return
 
-        islands = [f"M{n}" for n in range(750, 761)]
-        fresh = {mid: {"event": deepcopy(self.outdoor[mid][1].ev)} for mid in islands}
+        districts = [f"M{n}" for n in (*range(630, 653), *range(750, 761))]
+        fresh = {mid: {"event": deepcopy(self.outdoor[mid][1].ev)} for mid in districts}
         installed = deepcopy(self.maps)
         gm.migrate_fetch_quest_items(installed)
         for maps in (fresh, installed):
@@ -304,9 +304,10 @@ class SettlementExpansionTests(unittest.TestCase):
             island_return.stage(maps)
             island_return.stage(maps)
             island_find.stage(maps)
-            for mid in islands:
+            for mid in districts:
                 with self.subTest(map=mid, source="generated" if maps is fresh else "migrated"):
-                    giver = 79 if mid < "M755" else 76
+                    giver = (79 if mid == "M642" else 78 if mid < "M750"
+                             else 79 if mid < "M755" else 76)
                     for number in (giver, giver + 2):
                         key = f"#{number}#"
                         event = maps[mid]["event"][key]

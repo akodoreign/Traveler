@@ -3,6 +3,9 @@
 local r=::Rokugan,m=r.roadMotion;
 local floors={M750=2.,M751=2.,M752=2.,M753=2.246,M754=2.01856,
     M755=2.,M756=2.,M757=2.3645,M758=2.,M759=2.,M760=2.0498};
+for(local i=630;i<=652;i++)floors["M"..i]<-i==630?2.0146:2.;
+local westWall={M632=true,M636=true,M643=true,M645=true,M647=true,M648=true,
+                M649=true,M651=true,M652=true,M758=true,M759=true};
 local stands={M753=true,M755=true,M756=true,M757=true,M760=true};
 local holds={reach=3763.,lift=2290.};
 local visible=function(a,want){if(a && a.visible!=want)a.setVisible(want);};
@@ -19,14 +22,14 @@ local active=@(p)::rpgvar[p.take] && !::rpgvar[p.found];
 local site=function(st){
     local p=st.rtIslandSite;
     if(p)return p;
-    local n=int(st.mapid.slice(1))-750,plinth=!!stands[st.mapid];
+    local mid=int(st.mapid.slice(1)),n=mid>=750?mid-750+23:mid-630,plinth=!!stands[st.mapid];
     local y=floors[st.mapid];
     if(!st.rtEnvironmentKit){
         local floor=r.floorAt(st.player3d,44.5,23.5,4.,-5.);
         if(floor!=null)y=floor;
     }
-    p={id=n<5?81:78,y=y,take="G"..(1577+3*n),found="G"..(1578+3*n),
-       k="island_i"..(560+n),on=false,plinth=plinth,props=null};
+    p={id=mid<750?(mid==642?81:80):(mid<755?81:78),y=y,take="G"..(1508+3*n),found="G"..(1509+3*n),
+       k="island_i"..(537+n),on=false,plinth=plinth,props=null,west=!!westWall[st.mapid]};
     st.rtIslandSite=p;
     return p;
 };
@@ -36,7 +39,7 @@ local parcel=function(p,u){
     prop(p.props.find,x,y,z);
 };
 local field=function(st,p){
-    if(p.plinth && st.rtEnvironmentKit){
+    if(st.rtEnvironmentKit && st.rtEnvironmentKit.storyPlacements){
         // The old item and lacquer stand share one baked mesh. Do not
         // duplicate it underneath the working stand and the loose item.
         foreach(row in st.rtEnvironmentKit.storyPlacements)
@@ -65,7 +68,7 @@ local direct=function(q,put,ease){
         q.aim=[44.5,p.y+.829-.277*down,22.851,1.322-.524*down,96.,29.];
     else if(reach && p.k=="island_i564")
         q.aim=[44.5,p.y+.777-.252*down,22.93,1.279-.395*down,-72.,51.];
-    else if(reach && (p.k=="island_i568" || p.k=="island_i569"))
+    else if(reach && p.west)
         q.aim=[44.5,p.y+.829-.277*down,23.01,1.575-.546*down,-111.,30.];
     else if(reach)q.aim=[44.5,p.y+.829-.277*down,23.01,1.575-.546*down,103.,32.];
     else q.aim=[44.5,p.y+.509+.127*u,23.132-.113*u,

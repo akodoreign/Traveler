@@ -1,4 +1,4 @@
-"""All eleven near Checks and the same physical finds that the villagers receive."""
+"""All town and island near Checks, including the items villagers receive."""
 from copy import deepcopy
 from pathlib import Path
 import json
@@ -14,24 +14,37 @@ from test_garden_night import OUT,PROJ
 
 TRACE="evalf "+str(Path(__file__).with_suffix(".sk").resolve())
 CASES=("net","incense","chart","seal","bell","notes","tube","feather","wicks","hook","flute")
+TOWNS=("salt","lantern","sickle","dispatch","pattern","muster","pilgrim","treaty","tapers","ledger",
+       "foxglove","festival","persimmons","clapper","rosewater","mountain","bridle","pigment","gauze",
+       "lye","winter","cedarbox","lunch")
 EXTRA={"cut":3,"eight":5,"prior":6,"closed":7}
 MARKS=("reach574","reach1812","reach2688","reach3673","lift486","lift1114","lift1717","lift2077")
 
 
 def number(case):
-    return CASES.index(case) if case in CASES else EXTRA[case]
+    kind=case.removeprefix("town")
+    if kind in TOWNS:return TOWNS.index(kind)
+    if case.startswith("town"):return EXTRA[kind]
+    return 23+(CASES.index(kind) if kind in CASES else EXTRA[kind])
+
+
+def site(case):
+    n=number(case)
+    return f"M{630+n if n<23 else 750+n-23}"
 
 
 def leader(case):
-    return 7 if case=="eight" else number(case)%8
+    n=number(case)
+    return 7 if case.endswith("eight") else (n if n<23 else n-23)%8
 
 
 def launch(tag,case):
     n=number(case)
-    mid="M"+str(750+n)
+    mid=site(case)
     i=leader(case)
+    case=case.removeprefix("town")
     party="P101,P106,P105,P104,P100,P102,P103" if case=="eight" else ""
-    g=1577+n*3
+    g=1508+n*3
     flags="G000" if case=="closed" else f"G{g}"+(f",G{g+1}" if case=="prior" else "")
     plan=["wait 7301"]
     if party:plan+=["goto 89 44.58 6600"]
@@ -51,7 +64,8 @@ def verify(tag,case):
     n=number(case)
     i=leader(case)
     hero=f"P{100+i}"
-    mid=f"M{750+n}"
+    mid=site(case)
+    case=case.removeprefix("town")
     trace=re.findall(r'^\[FIND-SITE\] '+mid+r' D(-?\d+) V(\d) B0 C1 I(\d+) G(\d\d) P(\S+) T(\S+)$',s,re.M)
     assert len(trace)==3,trace
     team=trace[0][-1]
@@ -61,11 +75,11 @@ def verify(tag,case):
     live=case not in ("prior","closed")
     first,done,back=trace
     if live:
-        assert first[:4]==("81" if n<5 else "78","3","0","10"),first
+        assert first[:4]==(scene.SITES[mid][0].strip("#"),"3","0","10"),first
         assert done[1:4]==back[1:4]==("0","1","11"),trace
         assert done[0]!=first[0] and back[0]!=first[0]
     else:
-        assert all(t[0] not in ("78","81") and t[1:4]==("0","0","11" if case=="prior" else "00") for t in trace)
+        assert all(t[0]!=scene.SITES[mid][0].strip("#") and t[1:4]==("0","0","11" if case=="prior" else "00") for t in trace)
     assert s.count("[FIND-OUT] A0 H1 P0")==int(live)
     rows=re.findall(r'^\[FIND\] (\w+) O1 C(\w+) I(\d+) F(\d) T(\S+)$',s,re.M)
     marks=list(MARKS[:5] if case=="cut" else MARKS if live else ())
@@ -137,7 +151,7 @@ class PickupTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             art.build(Path(folder))
             files=list(Path(folder).iterdir())
-            self.assertEqual(len(files),27)
+            self.assertEqual(len(files),73)
             for file in files:
                 self.assertTrue(file.read_bytes()==read("resource/native_environment/"+file.name),file.name)
         for _,item,_,_ in scene.SITES.values():

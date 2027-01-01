@@ -2,9 +2,11 @@
 // The bot supplies old-save flags and inventory, never this observer.
 local r=::Rokugan,s=::rpgstage,v=::rpgvar,m=r.roadMotion;
 local tag=::arguments.find(@(a)a.startsWith("-rtparcel_")).slice(3);
-local n=int(s.mapid.slice(1))-750,id=n<5?79:76,e=s.getEvent(id),g=1577+3*n;
+local mid=int(s.mapid.slice(1)),ward=mid<750;
+local n=mid-(ward?630:727),id=ward?(mid==642?79:78):(mid<755?79:76);
+local e=s.getEvent(id),g=1508+3*n;
 local team=@()::rpgstat.members.filter(@(p)p).map(@(p)p.dataid).join(",");
-local count=@()::rpgstat.countItems("I"..(560+n),false);
+local count=@()::rpgstat.countItems("I"..(537+n),false);
 local shown=function(q){
     local k=0;
     if(q)foreach(group in [q.cast,q.props])foreach(a,b in group)if(b.visible)k++;
@@ -40,7 +42,7 @@ newthread().start(@(){
               x.x-y.x,x.y-y.y,x.z-y.z,x.x,x.y-b.dir.floor,x.z,
               u.x-29.587,u.y-b.dir.floor,u.z-14.,30.413-w.x,w.y-b.dir.floor,14.-w.z);
             r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
-            if(name=="take516" && tag.endsWith("_cut"))r.forestRoad("end");
+            if(name=="take516" && (tag.endsWith("_cut") || tag.endsWith("_towncut")))r.forestRoad("end");
             break;
         }
     }
