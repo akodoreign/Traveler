@@ -91,6 +91,43 @@ class StagedStoryDataTest(unittest.TestCase):
                     winter_hearing.body(room).insert(-1, objective)
                 self.assertEqual(event, installed)
 
+    def test_wall_watch_through_leave_orders(self):
+        from copy import deepcopy
+        import apply_dialog_fixes
+        import apply_script_edits
+        import gen_maps
+        import tomoe_report
+        import wall_watch
+
+        moods = json.loads(Path(__file__).with_name("bust_emotions.json").read_bytes())
+        changes = json.loads(Path(apply_script_edits.TABLE).read_bytes())
+        for mid, key, module in (("M100", "#5#", wall_watch), ("M110", "#3#", tomoe_report)):
+            with self.subTest(mid=mid):
+                room = {"event": gen_maps.make(mid)[1].ev}
+                event = room["event"][key]
+                maps = {mid: room}
+                raw = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(module.original(room, mid), raw)
+                apply_dialog_fixes.apply_edits(maps, apply_dialog_fixes.FIXES)
+                edits = [r for r in changes if r["map"] == mid and r["ev"] == key]
+                self.assertFalse(apply_script_edits.apply(maps, edits)[2])
+                body = event["page"][1]["cmdblock"][0]["cmdblocks"][0]
+                for c in body:
+                    if c["cmd"] != "cmd_showmsg":
+                        continue
+                    tag = c.get("emo") or moods.get(c["name"] + "\t" + c["text"])
+                    if tag:
+                        c["emo"] = tag
+                        c["text"] = c["text"].removeprefix("[" + tag + "] ")
+                if mid == "M110":
+                    obj, = [i for i, c in enumerate(body) if c.get("text", "").startswith("Objective:")]
+                    body.insert(obj + 1, dict(cmd="cmd_compute", desc="RT objective", lvar="G1227", op="=", rvar=8))
+                first = deepcopy(room)
+                module.stage(maps)
+                self.assertEqual(room, first)
+                self.assertEqual(event["page"][1], self.maps[mid]["event"][key]["page"][1])
+
     def test_hida_lesson_and_hachiman_rites(self):
         from copy import deepcopy
         import apply_dialog_fixes

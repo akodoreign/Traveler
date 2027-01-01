@@ -9,6 +9,14 @@ local status=function(){
 };
 if(!r["vigilProbe"]){
     r.vigilProbe<-true;
+    r.vigilLine<-r.closeupLine;
+    r.closeupLine=function(runner,cmd){
+        local st=::rpgstage,q=st && st["rtForestRoad"],cam=st && st.camwork;
+        local owned=q && q.owner && q.owner==st.mainevent && q.dir.slot=="shrineVigil";
+        this.vigilLine(runner,cmd);
+        if(owned && (cmd["zoom"] || cmd["act"]))
+            printf("[VIGIL-CAMERA] %S held=%d\n",q.key,int(cam==st.camwork && this.closeup.zoomed==null));
+    };
     r.oldVigilProbe<-r.forestRoad;
     r.forestRoad=function(k){
         local st=::rpgstage,q=st && st["rtForestRoad"];

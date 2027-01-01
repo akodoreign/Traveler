@@ -29,7 +29,7 @@ def run(case, steps, choices="0,0", flags=FLAGS, x=51, z=28, start="M101", extra
     name="tower_"+case
     _, late=playbot._launch(name,start,x,z,steps+["wait 720"],choice=choices,vars_=flags,party=party,
                             lead="P100",lv=level,extra=["clock 11"]+(extra or []),
-                            quiet=True,hidden=True,secs=285)
+                            quiet=True,hidden=True,secs=465 if case=="opening" else 285)
     log=(ROOT/"_art/preview/bot"/name/"log.txt").read_text(errors="replace")
     rows=[s.split() for s in re.findall(r"\[BENT\] (.*)", log)]
     print(case,*rows,sep="\n")
@@ -129,12 +129,27 @@ def aftermath():
 
 
 def opening():
-    log,rows=run("opening",["until G010 13000","untilmap M810 32000",CHECK,"untilmap M110 108000","wait 1200",CHECK],
-                 flags="G1227=215",x=40,z=12,start="M100",extra=["tank"])
+    log,rows=run("opening",["until G010 24000","untilmap M810 120000",CHECK,
+                            "until G011 150000","untilmap M110 135000","wait 1200",CHECK,
+                            "vars G010 G011 G1227 G1340 G1341","shot tower_opening_office"],
+                 flags="G1227=215",x=40,z=12,start="M100",extra=["tank"],level="13")
     assert "[ALARM] fixed 23." in log and "#212=EP121" not in log
     assert "[TIME] fixed " in log and "[TIME] in 6." in log
     assert rows[0][0]=="M100" and rows[1][0]=="M110"
-    assert "BOT reached M810" in log
+    assert "BOT reached M810" in log and "BOT reached M110" in log
+    assert rows[-1][2] == "-P100", rows[-1]
+    beats = ("Rain. A war drum, slow.", "One of them has a hat.", "Grappling hooks clatter",
+             "VICTORY!!", "The last goblin topples", "The map shows one road:",
+             "A cramped garrison office.", "One and a half, Tomoe-sama.", "I'll take the cart.",
+             "Objective: escort the supply cart")
+    positions = [log.index(x) for x in beats]
+    assert sorted(positions) == positions and all(log.count(x) == 1 for x in beats)
+    combat = re.findall(r"\[RT\] stat (.+?) LV\d+ HP", log)
+    assert len(combat) == 7 and combat.count("Goblin") == 3 and combat.count("Goblin in a Hat") == 1, combat
+    for actor in ("Hiruma Natsuko", "Hida Sachiko", "Hiruma Ryoichi"):
+        assert combat.count(actor) == 1, combat
+    for k, v in {"G010":"true", "G011":"true", "G1227":"8", "G1340":"false", "G1341":"false"}.items():
+        assert f"BOT var {k} = {v}\n" in log
 
 
 def blocked():

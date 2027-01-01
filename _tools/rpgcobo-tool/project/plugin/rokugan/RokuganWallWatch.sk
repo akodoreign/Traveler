@@ -1,0 +1,187 @@
+// M100. Original messages own their voicing and the hour at dawn. Neither
+// the attacking party nor the watch takes campaign state across M810.
+local r=::Rokugan,m=r.roadMotion,h=8.53418,lip=9.57227;
+local d={slot="wallWatch",steadyCuts=true,cover=[2,3],props=["case","drum","hat","linen","map","rain","wound","yari"],
+    roles={scout="P100",friend="EP303",brother="EP304"},
+    prefix="wallwatch_",mesh=@(k)k.startsWith("rope")?"hooks":k,
+    motion={guard="native_environment/wallwatch_sentry",climb="native_environment/wallwatch_climb"}};
+local holds={drum=1539.,wall=2114.,night=1734.,spear=2282.,friends=1128.,count=894.,thirteen=1497.,
+    hat=852.,straw=1212.,fashion=1559.,hooks=3372.,left=1024.,guard=1330.,safe=1511.,
+    fall=3368.,laugh=1271.,answer=884.,wound=1469.,started=957.,bind=3688.,
+    oiled=981.,worse=1081.,map=1534.,years=2462.,minutes=1657.,eases=1714.,sleep=1461.,
+    watch=1324.,someone=1261.,dawn=2834.};
+holds["case"]<-1363.;
+local line=[34.5,32.5,36.5,30.5,28.5,40.5,42.5,24.5,22.5,20.5,44.5,46.5,48.5];
+for(local i=0;i<length(line);i++)d.props.append("rope"..i);
+local before={drum=true,wall=true,night=true,spear=true,friends=true,count=true,thirteen=true,
+    hat=true,straw=true,fashion=true,hooks=true,left=true,guard=true,safe=true};
+local gear=function(a,x,y,z,yaw=0.,pitch=0.,roll=0.){
+    a.pos(x,y,z);a.rot.setHPB(yaw,pitch,roll);
+    a.updateMatrix();a.matdirty=true;
+    a.setVisible(true);
+};
+local person=function(q,put,b,x,z,yaw,f,offset){
+    put(b,x,h+offset-(b["fieldSupport"]||0.),z,yaw);
+    b.setDir(yaw);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.guard,f);
+};
+local raiders=function(q){
+    if(q.cast["climber0"])return;
+    for(local i=0;i<length(line);i++){
+        local b=r.createNativeFoe({mdlid="EP106"});
+        if(!b || !b["nativeBody"])continue;
+        b.b3body=null;b.fidgetSource=null;b.fidgetChoices=null;
+        if(i==0)foreach(face in b.nativeBody.mesh.face){
+            local red=clone face.m;
+            red.colormat=Matrix.fromHSV(-.021,1.26,1.16);
+            face.m=red;
+        }
+        b.anime2({id="stand"});b.setVisible(false);
+        ::rpgstage.scn.addObject(b);q.cast["climber"..i]<-b;
+    }
+};
+local scale=.03125;
+local storm=function(q,ease){
+    local k=q.key,wet=k=="eases"?1.-ease(q.ms/1633.):1.;
+    if(k=="watch" || k=="someone" || k=="sleep" || k=="dawn" || wet<=0.)return;
+    local u=q.clock/310.;u-=Math.floor(u);
+    q.props.rain.scale(scale*wet);
+    gear(q.props.rain,34.02+.31*u,10.41-1.734*u,10.876-.146*u);
+};
+local scout=function(q,put,x,z,f){
+    person(q,put,q.cast.scout,x,z,0.,f,-.0016);
+    gear(q.props.yari,x+.151,h,z+.298);
+    gear(q.props["case"],x,h+1.016,z-(f<81.?.108:.132),0.,0.,-.58);
+};
+local enemy=function(q,put,i,x,y,z,f){
+    local b=q.cast["climber"..i];
+    if(!b || !b.alive)return;
+    put(b,x,y-(b["fieldSupport"]||0.),z,Math.PI);
+    b.setDir(Math.PI);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.climb,f);
+};
+local alarm=function(q,put,ease){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    local crest=k=="hooks",over=k=="left" || k=="guard" || k=="safe";
+    local see=over || crest || k=="thirteen" || k=="straw" || k=="fashion" || k=="hat";
+    local watch=k=="friends" || k=="count";
+    local walk=over?1.:crest?ease(t/2991.):0.;
+    local nf=watch?37.:k=="spear"?37.*m.unit(t/2031.):see?80.+80.*walk:0.;
+    scout(q,put,34.018,10.286,nf);
+    person(q,put,c.friend,32.987,10.632,.772,watch?344.:see?362.:388.,.00528);
+    person(q,put,c.brother,34.958,9.441,-.48,over?401.+59.*m.unit(t/975.):401.,.00506);
+    local lineShot=k=="wall" || k=="night";
+    if(lineShot || see){
+        foreach(i,x in line){
+            if(i>3 && !lineShot)continue;
+            local rush=crest || over;
+            local v=over?1.:crest?m.unit((t-i*102.)/2917.):0.;
+            local phase=q.clock*.023+18.*i;
+            phase-=60.*Math.floor(phase/60.);
+            local bob=.037*Math.sin(phase*.10472);
+            local y=i==0?7.82:7.29-.304*(i%6),z=13.488;
+            if(rush){
+                y+=(lip-y)*ease(v/.63);
+                y+=.243*Math.sin(Math.PI*m.unit((v-.54)/.46));
+                z-=1.591*ease((v-.53)/.47);
+                if(v>.63)phase=60.+26.*ease((v-.63)/.37);
+            }
+            if(!rush || v<.75)y+=bob;
+            if(i>3)y+=.746*Math.sin(.0004*q.clock+i);
+            enemy(q,put,i,x,y+.001,z,phase);
+            if(i==0){
+                // The battle model wears a permanent cap. This field rig
+                // carries a detachable straw hat on the crown between its ears.
+                local a=m.joint(c.climber0,"head");
+                gear(p.hat,a.x,a.y+.1925,a.z-.121);
+            }
+            local drop=crest && (i==1 || i==2)?1.-m.unit((t-61.*i)/559.):0.;
+            // The two side lines are already under tension. Their hooks
+            // still have to bite on the inner lip when the party sees them.
+            gear(p["rope"..i],x,lip+.001+1.227*Math.sin(drop*Math.HPI),11.456+.938*drop,0.,drop*.43);
+        }
+    }
+    if(k=="drum")q.aim=[32.014,h+.919,8.839,1.41,-19.,17.];
+    else if(lineShot)q.aim=[32.71,8.041,11.38,6.916,-151.,26.];
+    else if(crest || over)q.aim=[34.068,h+1.135,10.896,2.623,-13.,14.];
+    else if(see)q.aim=[34.344,8.394,13.451,1.743,121.,18.];
+    else q.aim=[33.721,h+1.201,10.473,1.744,159.,16.];
+};
+local fall=function(q,put,ease){
+    local t=q.ms*.001;
+    local x=34.5,z=11.967+.978*ease((t-.136)/.554)+.683*m.unit((t-.18)/.381);
+    local down=Math.max(0.,t-.473),jump=.451*Math.sin(Math.PI*m.unit((t-.132)/.621));
+    local y=lip+.014+jump-4.9*down*down;
+    if(t<1.905)enemy(q,put,0,x,y,z,90.+54.*m.unit((t-.136)/1.633));
+    local gust=Math.max(0.,t-.154),tau=gust*4.42;
+    local sail=10.501+.922*Math.sin(2.98*Math.min(.528,gust))-.264*gust-1.034*gust*gust;
+    local drift=11.846+1.778*ease(gust/.68)+.148*Math.sin(tau);
+    gear(q.props.hat,x+.283*Math.sin(3.622*gust),sail,drift,.934*gust,.419*Math.sin(tau),.325*Math.sin(tau));
+    q.aim=[34.51,6.631,13.455,10.964,164.,12.];
+};
+local wrapping=function(q,put,ease){
+    local k=q.key,t=q.ms,c=q.cast,p=q.props;
+    local start=k=="wound" || k=="started",roll=k=="bind",u=roll?m.unit(t/3516.):start?0.:1.;
+    local nf=k=="wound"?161.+79.*m.unit(t/1261.):240.;
+    local x=33.83,z=9.732;
+    person(q,put,c.scout,x,z,Math.HPI,nf,-.0016);
+    person(q,put,c.brother,x+.674,z,-Math.HPI,461.+119.*u,.00506);
+    gear(p["case"],x-.133,h+1.018,z,Math.HPI,0.,-.58);
+    local pull=ease((u-.265)/.381);
+    if(pull<.49)gear(p.wound,x,h,z);
+    if(pull>.001){
+        local width=.106*pull;
+        p.linen.scale(scale,scale,scale*pull);
+        gear(p.linen,x+.332-.495*width,h+1.012+.046*width,z-.212-.04*width,
+            -1.654,-.095,0.);
+    }
+    if(start || roll)q.aim=[34.145,h+1.01,9.531,.596,7.,23.];
+    else q.aim=[33.865,h+1.148,9.671,1.183,47.,16.];
+};
+local after=function(q,put,ease){
+    local k=q.key,t=q.ms,p=q.props;
+    if(k=="fall")foreach(i,x in line)if(i<4)gear(p["rope"..i],x,lip+.001,11.456);
+    if(k=="fall"){fall(q,put,ease);return;}
+    if(k=="laugh" || k=="answer"){
+        scout(q,put,34.018,10.286,35.);
+        person(q,put,q.cast.friend,32.987,10.632,1.056,393.,.00528);
+        q.aim=[33.721,h+1.201,10.473,1.744,159.,16.];
+        return;
+    }
+    if(k=="wound" || k=="started" || k=="bind" || k=="case" || k=="oiled" || k=="worse"){
+        wrapping(q,put,ease);return;
+    }
+    if(k=="map" || k=="years" || k=="minutes"){
+        local u=k=="map"?ease(t/1459.):1.;
+        person(q,put,q.cast.scout,34.018,10.286,0.,241.+79.*u,-.0016);
+        person(q,put,q.cast.brother,34.682,10.338,-.836,452.,.00506);
+        // Keep the near edge just beyond both cuffs. The weight rests
+        // on the palms and fingers, clear of the fresh dressing.
+        p["map"].scale(scale*(.799+.201*u),scale,scale*.68);
+        gear(p["map"],34.018,h+.974,10.63);
+        p.linen.scale(scale);
+        gear(p.linen,34.184+.022*u,h+.951+.004*u,10.455,2.723+.166*u,-.306-.057*u,0.);
+        q.aim=[34.037,h+1.013,10.614,.652,163.,54.];
+        return;
+    }
+    scout(q,put,34.018,10.286,0.);
+    p.linen.scale(scale);
+    gear(p.linen,34.232,h+1.005,10.461,2.834,.099,0.);
+    if(k!="dawn")person(q,put,q.cast.brother,34.958,9.441,-.48,401.,.00506);
+    q.aim=[34.267,h+1.076,10.761,3.176,18.,16.];
+};
+d.direct<-function(q,put,ease){
+    raiders(q);
+    gear(q.props.drum,32.013,h,8.916);
+    storm(q,ease);
+    if(before[q.key])alarm(q,put,ease);
+    else after(q,put,ease);
+    r.roadSpeaker(q);
+};
+r.wallWatch<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M100" || !st.mainevent || st.mainevent!=st.getEvent(5) || st.battle)return;
+    r.islandRoad(st,5,d,k,holds,k=="drum" || k=="fall");
+};

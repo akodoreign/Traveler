@@ -1,0 +1,114 @@
+local r=::Rokugan,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtalarm_")).slice(3);
+local team=@()::rpgstat.members.filter(@(b)b).map(@(b)b.dataid).join(",");
+local free=function(q){
+    foreach(k,b in q.cast)if(b.visible)return false;
+    foreach(k,b in q.props)if(b.visible)return false;
+    return !q.owner && !q.party && ::rpgstage.player3d.visible;
+};
+if(!r["alarmProbe"]){
+    r.alarmProbe<-true;
+    r.beforeAlarmEnd<-r.forestRoad;
+    r.forestRoad=function(k){
+        local st=::rpgstage,q=st && st.rtForestRoad;
+        local end=k=="end" && q && q.owner && q.dir.slot=="wallWatch";
+        this.beforeAlarmEnd(k);
+        if(end)printf("[ALARM-END] %S F%d T%S\n",st.mapid,int(!!free(q)),team());
+    };
+    newthread().start(@(){
+        local seen={},battle=false,cam=null,angle=null,lastKey="",tick=0.,frames=0,slow=0,idle=0.;
+        local focus=null,drift=0.,lens=0;
+        local summarize=function(k,f,s,n,d){
+            printf("[ALARM-TIME] %S F%d S%d\n",k,f,s);
+            printf("[ALARM-DRIFT] %S N%d D%.6f\n",k,n,d);
+        };
+        local marks={drum=[803],wall=[1058],night=[878],spear=[1343],friends=[823],count=[588],
+            thirteen=[994],hat=[583],straw=[845],fashion=[1112],hooks=[623,1540,2455,3198],
+            left=[706],guard=[941],safe=[1103],fall=[358,971,1401,2163,2877],laugh=[897],answer=[503],
+            wound=[452,972],started=[638],bind=[521,1213,1838,2513,3191],oiled=[644],worse=[633],
+            map=[1174],years=[1183],minutes=[1079],eases=[784],sleep=[911],watch=[819],someone=[812],dawn=[2180]};
+        marks["case"]<-[903];
+        while(true){
+            sleep(9);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M100")continue;
+            local q=st.rtForestRoad;
+            if(!q || q.dir.slot!="wallWatch")continue;
+            if(st.battle && !battle){
+                battle=true;
+                printf("[ALARM-FIGHT] O%d T%S\n",int(!!q.owner),team());
+            }
+            if(!q.owner || !marks[q.key]){
+                if(lastKey!="")summarize(lastKey,frames,slow,lens,drift);
+                lastKey="";cam=null;angle=null;focus=null;tick=0.;continue;
+            }
+            // Ignore screenshot encoding while sampling gaps between frames.
+            if(q.ms<1.)continue;
+            if(lastKey!=q.key || tick!=q.ms){
+                local stamp=skGetTime();
+                if(lastKey!=q.key){
+                    if(lastKey!=""){
+                        summarize(lastKey,frames,slow,lens,drift);
+                        if(idle && cam)printf("[ALARM-STEP] %S->%S %.1fms C%d\n",
+                            lastKey,q.key,stamp-idle,int(cam!=st.camwork));
+                    }
+                    frames=0;slow=0;lastKey=q.key;drift=0.;lens=0;
+                }else if(idle){
+                    frames++;
+                    if(stamp-idle>60){
+                        slow++;
+                        printf("[ALARM-GAP] %S %.1fms at %.1f\n",q.key,stamp-idle,q.ms);
+                    }
+                }
+                if(cam!=st.camwork || !angle){
+                    local repeat=!!angle;
+                    if(repeat)for(local i=0;i<6;i++)if(angle[i]!=q.aim[i])repeat=false;
+                    printf("[ALARM-CAMERA] %S R%d\n",q.key,int(repeat));
+                    cam=st.camwork;angle=q.aim;focus=null;
+                }
+                if(cam && (focus || q.ms>310.)){
+                    local at=cam.to,look=[at.x,at.y,at.z,cam.zoom,cam.hpb[0],cam.hpb[1]];
+                    if(!focus)focus=look;
+                    else for(local i=0;i<6;i++)drift=Math.max(drift,Math.abs(look[i]-focus[i]));
+                    lens++;
+                }
+                idle=stamp;tick=q.ms;
+            }
+            foreach(t in marks[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local ok=q.owner==st.mainevent && q.owner==st.getEvent(5) && !st.player3d.visible &&
+                    !r.autosaveFree(st) && !st.battle && v.G010;
+                foreach(i in [2,3]){
+                    local e=st.getEvent(i);
+                    if(e && e["rp3d"] && e.rp3d.visible)ok=false;
+                }
+                local mob=0,human=0;
+                if(q.dir.mesh("linen")!="linen" || q.props.linen==q.props.rope0)ok=false;
+                for(local j=0;j<13;j++)if(q.dir.mesh("rope"..j)!="hooks")ok=false;
+                foreach(k,b in q.cast){
+                    if(!b.visible)continue;
+                    if(k.startsWith("climber"))mob++;
+                    else human++;
+                    if(k.startsWith("climber") && k!="climber0")continue;
+                    foreach(j in (k=="climber0"?["head"]:["handN","handF","head","footF"])){
+                        local w=r.roadMotion.joint(b,j);
+                        printf("[ALARM-JOINT] %S %S %S %.6f %.6f %.6f\n",name,k,j,w.x,w.y,w.z);
+                    }
+                }
+                foreach(k,p in q.props)if(p.visible)
+                    printf("[ALARM-PROP] %S %S %.6f %.6f %.6f\n",name,k,p.pos.x,p.pos.y,p.pos.z);
+                printf("[ALARM] %S O%d C%d G%d H%.3f T%S\n",name,int(!!ok),human,mob,r.clock.hour(),team());
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");idle=0.;
+                if((tag.endsWith("_cut") && name=="hooks1540") ||
+                    (tag.endsWith("_late") && name=="bind2513"))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local s=::rpgstage,q=s.rtForestRoad;
+printf("[ALARM-OUT] %S F%d G%d T%S\n",s.mapid,int(!!(s.player3d.visible && !s.mainevent &&
+    !s.screenfx.color && (!q || !q.owner))),int(!!v.G010),team());
+flushStdOut();

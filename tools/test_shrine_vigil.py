@@ -107,6 +107,9 @@ def verify(tag,case):
     states=re.findall(r"^\[VIGIL-OUT\] (.+)$",s,re.M)
     before=f"G{flags} A{verdict} J0 T{team} O0"
     assert states==["M903 "+before,f"M101 G1111 A{verdict} J5 T{team} O0" if live else "M147 "+before],states
+    assert "[VIGIL-CAMERA]" not in s or "held=0" not in s
+    if case=="named":
+        assert len(re.findall(r"^\[VIGIL-CAMERA\] \w+ held=1$",s,re.M))==6
     assert s.count("MSG : Got Jade Pouch x5.")==int(live)
     assert s.count("skip menu_save (test player)")==int(live)
     assert s.count("CHOICE 0: Talk to Sachiko.")==int(case=="named")

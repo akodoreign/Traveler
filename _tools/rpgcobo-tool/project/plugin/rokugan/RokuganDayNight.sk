@@ -456,6 +456,13 @@ local nextMapSong = ::RPGMain._nextbgmid;
 		local fog = st.view3d.renderer.env["fog"];
 		if( fog) fog.density = 0.0;
 	}
+	// The alarm uses the Wall's night lighting. Only the last shot, once
+	// the narrator advances the hour, should use the daylight renderer.
+	if( mid == "M100" && D.kind == "fixed" && C.hour() == 6.0){
+		local q = st["rtForestRoad"];
+		if( q && q.owner && q.owner == st.mainevent && q.dir.slot == "wallWatch" && q.key == "dawn")
+			D.kind = "at";
+	}
 	if( D.kind == "in" || D.kind == "fixed" || has( "-rtnodaynight")) return;
 	local mini = this["miniNow"];
 	if( mini && mini["game"] != "photo") return;								//	(a mini-game's own stage has its own light)

@@ -81,6 +81,11 @@ local sameName = function( speaker, model){
 	local act = cmd["act"], zoom = cmd["zoom"];
 	if( act && !zoom && typeof( zoom) != SS_BOOL) zoom = true;	//	(a missing field reads as undefined)			//	an emote is too small to read from the wide shot: it closes in too
 	if( !zoom) zoom = null;					//	(zoom = false on the line keeps the wide shot)
+	// Staged scenes hide the map actors. Let the scene frame its cast
+	// without a one-frame zoom to the hidden speaker and back.
+	local scene = ::rpgstage ? ::rpgstage["rtForestRoad"] : null;
+	if( scene && scene.owner && scene.owner == ::rpgstage.mainevent && scene.aim && !::rpgstage.battle)
+		zoom = null;
 	if( !act && !zoom){
 		if( c.zoomed != null || c.held) this.closeupRelease( runner);
 		return;

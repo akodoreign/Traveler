@@ -181,7 +181,7 @@ local act=function(st,q){
     act(this,q);
     if(q.aim && camwork && camwork["toloc"]){
         local p=player3d.pos;
-        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y-.9,q.aim[2]-p.z);
+        if(camwork["poffs"])camwork.poffs(q.aim[0]-p.x,q.aim[1]-p.y,q.aim[2]-p.z);
         camwork.toloc(q.aim[0],q.aim[1],q.aim[2]);
     }
 };

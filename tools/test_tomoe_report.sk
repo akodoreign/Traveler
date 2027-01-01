@@ -1,0 +1,65 @@
+// Observe M110 using the normal automatic page and native actor poses.
+local r=::Rokugan,s=::rpgstage,m=r.roadMotion,v=::rpgvar;
+local tag=::arguments.find(@(a)a.startsWith("-rtbriefing_")).slice(3);
+local shown=@(b)int(b && b.visible?1:0);
+local team=@()::rpgstat.members.filter(@(a)a).map(@(a)a.dataid).join(",");
+if(!r["reportTrial"]){
+    r.reportTrial<-true;
+    newthread().start(@(){
+        local times={report=[520,1955],months=[760],answer=[637],ribs=[499,1490],half=[939],
+            leave=[632],rather=[752],stubborn=[994],coast=[1128],rest=[724],refuse=[766],
+            guard=[911],cart=[734],good=[972],["try"]=[873],go=[343,821,1436,2804]};
+        local seen={},lastView=null;
+        for(local j=0;j<12291;j++){
+            sleep(17);
+            local st=::rpgstage;
+            if(!st || st.mapid!="M110" || st.battle)continue;
+            local q=st.rtForestRoad;
+            if(!q || !q.owner || q.dir.slot!="tomoeReport")continue;
+            if(st.camwork && st.camwork!=lastView){
+                printf("[REPORT-CAM] %S\n",q.key);
+                lastView=st.camwork;
+            }
+            // Compare the engine's true target to the authored target on
+            // every held frame, including the time a voice line is playing.
+            if(q.clock>266. && q.ms>39. && (q.key!="go" || q.ms<930.)){
+                local a=st.camwork.to,w=q.aim;
+                if(Math.abs(a.x-w[0])>.0005 || Math.abs(a.y-w[1])>.0005 ||
+                        Math.abs(a.z-w[2])>.0005 || Math.abs(st.camwork.zoom-w[3])>.0005)
+                    printf("[REPORT-DRIFT] %S %.1f %.6f %.6f %.6f\n",q.key,q.ms,a.x,a.y,a.z);
+            }
+            foreach(t in times[q.key]){
+                local name=q.key..t;
+                if(q.ms<t || seen[name])continue;
+                seen[name]<-true;
+                local b=q.cast.chief,a=q.cast.scout,e=st.getEvent(2);
+                local focus=st.camwork.to;
+                printf("[REPORT-LENS] %S %.5f %.5f %.5f %.5f\n",name,focus.x,focus.y,focus.z,st.camwork.zoom);
+                local wp=st.view3d.renderer.env.worldpos;
+                local active=wp.x==0. && wp.y==0. && wp.z==0. && st.mainevent==q.owner && q.owner==st.getEvent(3) && !r.autosaveFree(st);
+                printf("[REPORT] %S %.2f O%d F%d%d A%d%d%d%d%d C%S\n",
+                    name,q.ms,int(!!active),int(!!v.G010),int(!!v.G011),shown(b),shown(a),
+                    shown(q.props.report),shown(st.player3d),shown(e.rp3d),team());
+                local w=q.props.report.gmat.getTranslation(Vector3D());
+                // The traveler's glove follows the width-adjusted mesh.
+                // The motion bone itself is in unadjusted model space.
+                local hand=m.joint(a,"handN"),scale=a.travelerWidth;
+                hand.x=a.pos.x+(hand.x-a.pos.x)*scale;
+                hand.z=a.pos.z+(hand.z-a.pos.z)*scale;
+                printf("[REPORT-WIDTH] %S %.5f\n",name,scale);
+                foreach(id,p in {paper=w,near=m.joint(b,"handN"),far=m.joint(b,"handF"),
+                        head=m.joint(b,"head"),ribs=hand,base=a.pos,chief=b.pos})
+                    printf("[REPORT-XYZ] %S %S %.6f %.6f %.6f\n",name,id,p.x,p.y,p.z);
+                r.rtshot("tmp/rt_shot/bot_"..tag.."_"..name..".raw");
+                if(name=="ribs1490" && tag.endsWith("_cut"))r.forestRoad("end");
+                break;
+            }
+        }
+    });
+}
+local q=s.rtForestRoad,n=0,e=s.mapid=="M110"?s.getEvent(2):null;
+if(q && q.dir.slot=="tomoeReport")foreach(g in [q.cast,q.props])foreach(k,b in g)n+=shown(b);
+local pupil=s.view3d.renderer.env.worldpos,feet=s.player3d.pos;
+local restored=pupil.x==feet.x && pupil.y==feet.y && pupil.z==feet.z;
+local ok=restored && (!q || !q["sight"]) && s.player3d.visible && !s.mainevent && (!q || (!q.owner && !q.party && !q.aim));
+printf("[REPORT-OUT] %S V%d B%d T%d C%S\n",s.mapid,int(!!ok),n,shown(e?e.rp3d:null),team());

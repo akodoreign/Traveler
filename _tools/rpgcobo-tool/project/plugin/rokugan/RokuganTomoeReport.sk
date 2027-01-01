@@ -1,0 +1,82 @@
+// Dawn in M110. The conversation owns the orders and the next objective.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="tomoeReport",steadyCuts=true,cover=[2],roles={chief="EP327",scout="P100"},
+    motion={orders="native_environment/tomoe_orders"},props=["report"],prefix="tomoe_"};
+local holds={report=2560.,months=1310.,answer=1070.,ribs=1672.,half=1420.,leave=1050.,rather=1070.,
+    stubborn=1514.,coast=1692.,rest=1243.,refuse=1090.,guard=1624.,cart=1320.,good=1215.,
+    ["try"]=1407.,go=3269.};
+// The garrison desk runs from z10.559 to z12.009. The officer and
+// scout stand on the same planks on opposite sides of its map.
+local floor=1.014893,chair=12.65,officer=1.18;
+local pose=function(q,put,b,z,h,offset,f){
+    put(b,10.54,floor+offset-(b["fieldSupport"]||0.),z,h);
+    if(b==q.cast.chief)b.scale(officer);
+    b.setDir(h);b.updateMatrix();b.matdirty=true;
+    b.nativeBody.matdirty=true;b.nativeBody.updateMatrix();b.nativeBody.matdirty=true;
+    m.pose(b,q.bank.orders,f);
+};
+local letter=function(q){
+    // The sheet bows toward the back. Its seal and tallies face Tomoe.
+    local a=q.props.report;
+    a.scale(.03125*officer);a.pos(10.54,floor+.893*officer,chair-.359*officer);
+    a.rot.setHPB(0.,0.,0.);a.setVisible(true);
+    a.matdirty=true;a.updateMatrix();a.matdirty=true;
+};
+local beat=function(q,put,ease){
+    local t=q.ms,k=q.key,u=m.unit(t/(holds[k]-79.));
+    local z=10.05,h=0.,f=98.;
+    if(k=="answer")f=98.+47.*u;
+    if(k=="ribs")f=146.+45.*u;
+    if(k=="half")f=191.;
+    if(k=="leave")f=192.+35.*u;
+    if(k=="rather" || k=="refuse")f=228.+39.*u;
+    if(k=="cart" || k=="try")f=268.+46.*u;
+    if(k=="go"){
+        // Turn toward the south door and take six short steps. Return
+        // to the real transfer position for the coast-road objective.
+        h=Math.PI*ease((t-357.)/579.);
+        local v=m.unit((t-943.)/2111.);
+        if(t>=943.){f=315.+72.*v;z-=1.854*v;}
+    }
+    pose(q,put,q.cast.scout,z,h,-.00254,f);
+};
+local camera=function(q){
+    // Open over the commander's shoulder. Hold both speakers in one
+    // composition for the exchange, then follow the walk to the door.
+    if(q.key=="report" || q.key=="months" || q.key=="answer")
+        return [10.54,2.114,12.334,.856,-125.,24.];
+    local v=q.key=="go"?m.unit((q.ms-941.)/2111.):0.;
+    return [10.54,1.837,11.266-2.256*v,2.24,-73.,11.];
+};
+d.releaseCourt<-function(q){
+    if(q["sight"]){
+        q.sight.env.worldpos=q.sight.value;
+        q.sight=null;
+    }
+};
+d.direct<-function(q,put,ease){
+    // The normal cutaway follows the hidden player on the other side
+    // of the desk. Keep the office solid until play returns to her.
+    local view=::rpgstage.view3d;
+    if(view && view.renderer.env){
+        local e=view.renderer.env;
+        if(!q["sight"])q.sight<-{env=e,value=e.worldpos};
+        e.worldpos=Vector3D(0.,0.,0.);
+    }
+    // Small differences in pitch and gaze trace the report from top
+    // to bottom at reading speed, even with an open dialogue window.
+    pose(q,put,q.cast.chief,chair,Math.PI,.00442*officer,97.*((q.clock%4360.)/4360.));
+    letter(q);
+    beat(q,put,ease);
+    q.aim=camera(q);
+    r.roadSpeaker(q);
+};
+r.tomoeReport<-function(k){
+    local st=::rpgstage;
+    if(!st || st.mapid!="M110" || st.battle || !st.mainevent || st.mainevent!=st.getEvent(3))return;
+    if(k!="report"){
+        local q=st.rtForestRoad;
+        if(!q || !q.owner || q.dir.slot!=d.slot)return;
+    }
+    r.islandRoad(st,3,d,k,holds,k=="report");
+};

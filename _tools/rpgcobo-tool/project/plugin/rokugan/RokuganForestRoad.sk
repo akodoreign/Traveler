@@ -62,7 +62,7 @@ local finish=function(st,q){
     if(st.player3d)st.player3d.setVisible(q.was);
     ::Rokugan.resumeStageFollowers(q.party);
     st.resetCamerawork({fade=242,easing=2});
-    q.visible={};q.party=null;q.aim=null;q.key="";
+    q.visible={};q.party=null;q.aim=null;q.key="";q.roadCamera<-null;
 };
 local put=function(b,x,y,z,h,bank=null,f=0.){
     m.place(b,x,y+(b["fieldSupport"]||0.),z,h);
@@ -111,12 +111,28 @@ local act=function(st,q){
         q.clock=0.;
     }
     if(q.owner!=st.mainevent)return;
+    // The next line can keep the same framing. Recreating even an identical
+    // camera restarts the transition and loads the visible mesh again.
+    local previous=q.aim;
     q.key=key;q.ms=0.;q.aim=null;
     act(st,q);
     local p=st.player3d.pos,d=q.aim;
     if(!d)return;
+    local owned=!fresh && previous && st.camwork && q["roadCamera"]==st.camwork;
+    if(owned){
+        local same=true;
+        for(local i=0;i<6;i++)if(previous[i]!=d[i])same=false;
+        if(same && st.camwork.zoom==d[3])return;
+    }
+    // A reverse angle should cut directly instead of flying through the cast.
+    local cut=owned && q.dir["steadyCuts"];
     st.setCamerawork({type=1,target=0,viewport=d[3],hpb=[d[4],d[5],0.],
-        dpos=[d[0]-p.x,d[1]-p.y-.9,d[2]-p.z],fade=184,easing=2});
+        dpos=[d[0]-p.x,d[1]-p.y-(st.map.camwork["yoffs"]||0.),d[2]-p.z],fade=cut?0:184,easing=2});
+    q.roadCamera<-st.camwork;
+    // getLocation(0) returns the player's origin. Keep its offset and
+    // the absolute focus in agreement even on the very first frame.
+    st.camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
+    st.camwork.toloc(d[0],d[1],d[2]);
     if(fresh)for(local i=0;i<210 && q.owner && q.ms<281.;i++)sleep(17);
 };
 ::RPGStage.rtBeforeForestRoad <- ::RPGStage.updateStageBody;
@@ -131,7 +147,7 @@ local act=function(st,q){
     act(this,q);
     if(q.aim && camwork && camwork["toloc"]){
         local d=q.aim,p=player3d.pos;
-        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y-.9,d[2]-p.z);
+        if(camwork["poffs"])camwork.poffs(d[0]-p.x,d[1]-p.y,d[2]-p.z);
         camwork.toloc(d[0],d[1],d[2]);
     }
 };
