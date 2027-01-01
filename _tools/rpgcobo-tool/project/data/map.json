@@ -518980,11 +518980,21 @@
                             "rvar": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"steel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"red\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -518994,11 +519004,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"jade\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "bgmid": null,
@@ -519009,6 +519029,11 @@
                             "mapid": "M001"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"collapse\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -519016,11 +519041,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"chains\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"day\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -519031,11 +519066,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"honor\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "For what? Lion honor?",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"truth\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "rei",
@@ -519048,6 +519093,11 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"test\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -519055,11 +519105,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "If she can stand against me, she's earned her day.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -519100,12 +519160,22 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloBegin( \"P103\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_battle1",
                             "mapid": "M001",
                             "gid": 52,
                             "losefunc": 1,
                             "bgmid": null,
                             "keeprset": false
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_if",
@@ -519134,6 +519204,11 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"verdict\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -519141,11 +519216,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"listen\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You fight like someone listening for the next move.",
                             "name": "Shiba Ashimita",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"other\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -519156,11 +519241,21 @@
                             "emo": "neutral"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"grandfather\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "My grandfather. He screams. He has since I was born.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"ask\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -519172,6 +519267,11 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"dead\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -519180,11 +519280,21 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"used\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "You get used to it. No. You don't.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -519854,11 +519964,21 @@
                                         "rvar": true
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"steel\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"red\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -519868,11 +519988,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"jade\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "bgmid": null,
@@ -519883,6 +520013,11 @@
                                         "mapid": "M001"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"collapse\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
@@ -519890,11 +520025,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"chains\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Isawa Kamasari",
                                         "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"day\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -519905,11 +520050,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"honor\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Isawa Kamasari",
                                         "text": "For what? Lion honor?",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"truth\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "act": "rei",
@@ -519922,6 +520077,11 @@
                                         "zoom": true
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"test\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
@@ -519929,11 +520089,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"stand\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
                                         "text": "If she can stand against me, she's earned her day.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -519974,12 +520144,22 @@
                                         ]
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.soloBegin( \"P103\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "bgmid": null,
                                         "cmd": "cmd_battle1",
                                         "gid": 52,
                                         "keeprset": false,
                                         "losefunc": 1,
                                         "mapid": "M001"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.soloEnd();",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_if",
@@ -520008,6 +520188,11 @@
                                         ]
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"verdict\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -520015,11 +520200,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"listen\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "You fight like someone listening for the next move.",
                                         "name": "Shiba Ashimita",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"other\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -520030,11 +520225,21 @@
                                         "emo": "neutral"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"grandfather\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "My grandfather. He screams. He has since I was born.",
                                         "name": "Shiba Ashimita",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"ask\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -520046,6 +520251,11 @@
                                         "rtfx": "2fc44ea007e5"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"dead\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
@@ -520054,11 +520264,21 @@
                                         "rtfx": "2fc44ea007e5"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"used\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
                                         "text": "You get used to it. No. You don't.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_compute",
@@ -561662,11 +561882,21 @@
                             "rvar": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"steel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"red\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -561676,11 +561906,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"jade\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "bgmid": null,
@@ -561691,6 +561931,11 @@
                             "mapid": "M001"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"collapse\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -561698,11 +561943,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"chains\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"day\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -561713,11 +561968,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"honor\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "For what? Lion honor?",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"truth\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "rei",
@@ -561730,6 +561995,11 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"test\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -561737,11 +562007,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "If she can stand against me, she's earned her day.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -561782,12 +562062,22 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloBegin( \"P103\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "bgmid": null,
                             "cmd": "cmd_battle1",
                             "gid": 52,
                             "keeprset": false,
                             "losefunc": 1,
                             "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_if",
@@ -561816,6 +562106,11 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"verdict\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -561823,11 +562118,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"listen\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You fight like someone listening for the next move.",
                             "name": "Shiba Ashimita",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"other\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -561838,11 +562143,21 @@
                             "emo": "neutral"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"grandfather\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "My grandfather. He screams. He has since I was born.",
                             "name": "Shiba Ashimita",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"ask\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -561854,6 +562169,11 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"dead\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -561862,11 +562182,21 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"used\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "You get used to it. No. You don't.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",
@@ -563140,11 +563470,21 @@
                                         "rvar": true
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"steel\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"red\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -563154,11 +563494,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"jade\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
                                         "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "bgmid": null,
@@ -563169,6 +563519,11 @@
                                         "mapid": "M001"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"collapse\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "",
@@ -563176,11 +563531,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"chains\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Isawa Kamasari",
                                         "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"day\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -563191,11 +563556,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"honor\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Isawa Kamasari",
                                         "text": "For what? Lion honor?",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"truth\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "act": "rei",
@@ -563208,6 +563583,11 @@
                                         "zoom": true
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"test\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
@@ -563215,11 +563595,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"stand\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
                                         "text": "If she can stand against me, she's earned her day.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -563260,12 +563650,22 @@
                                         ]
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.soloBegin( \"P103\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "bgmid": null,
                                         "cmd": "cmd_battle1",
                                         "gid": 52,
                                         "keeprset": false,
                                         "losefunc": 1,
                                         "mapid": "M001"
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.soloEnd();",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_if",
@@ -563294,6 +563694,11 @@
                                         ]
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"verdict\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -563301,11 +563706,21 @@
                                         "uiclose": 2
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"listen\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "You fight like someone listening for the next move.",
                                         "name": "Shiba Ashimita",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"other\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -563316,11 +563731,21 @@
                                         "emo": "neutral"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"grandfather\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "text": "My grandfather. He screams. He has since I was born.",
                                         "name": "Shiba Ashimita",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"ask\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_showmsg",
@@ -563332,6 +563757,11 @@
                                         "rtfx": "2fc44ea007e5"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"dead\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
@@ -563340,11 +563770,21 @@
                                         "rtfx": "2fc44ea007e5"
                                       },
                                       {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"used\");",
+                                        "desc": "SCRIPT"
+                                      },
+                                      {
                                         "cmd": "cmd_showmsg",
                                         "key": "message_talk",
                                         "name": "Shiba Ashimita",
                                         "text": "You get used to it. No. You don't.",
                                         "uiclose": 2
+                                      },
+                                      {
+                                        "cmd": "cmd_script",
+                                        "code": "::Rokugan.guestWing(\"end\");",
+                                        "desc": "SCRIPT"
                                       },
                                       {
                                         "cmd": "cmd_compute",
@@ -563743,11 +564183,21 @@
                                   "rvar": true
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"steel\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"red\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -563757,11 +564207,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"jade\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "bgmid": null,
@@ -563772,6 +564232,11 @@
                                   "mapid": "M001"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"collapse\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
@@ -563779,11 +564244,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"chains\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Isawa Kamasari",
                                   "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"day\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -563794,11 +564269,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"honor\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Isawa Kamasari",
                                   "text": "For what? Lion honor?",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"truth\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "act": "rei",
@@ -563811,6 +564296,11 @@
                                   "zoom": true
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"test\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
@@ -563818,11 +564308,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"stand\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
                                   "text": "If she can stand against me, she's earned her day.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -563863,12 +564363,22 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloBegin( \"P103\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "bgmid": null,
                                   "cmd": "cmd_battle1",
                                   "gid": 52,
                                   "keeprset": false,
                                   "losefunc": 1,
                                   "mapid": "M001"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloEnd();",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_if",
@@ -563897,6 +564407,11 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"verdict\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -563904,11 +564419,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"listen\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "You fight like someone listening for the next move.",
                                   "name": "Shiba Ashimita",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"other\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -563919,11 +564444,21 @@
                                   "emo": "neutral"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"grandfather\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "My grandfather. He screams. He has since I was born.",
                                   "name": "Shiba Ashimita",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"ask\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -563935,6 +564470,11 @@
                                   "rtfx": "2fc44ea007e5"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"dead\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
@@ -563943,11 +564483,21 @@
                                   "rtfx": "2fc44ea007e5"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"used\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
                                   "text": "You get used to it. No. You don't.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -940336,11 +940886,21 @@
                                   "rvar": true
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"steel\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"red\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -940350,11 +940910,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"jade\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
                                   "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "bgmid": null,
@@ -940365,6 +940935,11 @@
                                   "mapid": "M001"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"collapse\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "",
@@ -940372,11 +940947,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"chains\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Isawa Kamasari",
                                   "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"day\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -940387,11 +940972,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"honor\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Isawa Kamasari",
                                   "text": "For what? Lion honor?",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"truth\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "act": "rei",
@@ -940404,6 +940999,11 @@
                                   "zoom": true
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"test\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
@@ -940411,11 +941011,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"stand\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
                                   "text": "If she can stand against me, she's earned her day.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -940456,12 +941066,22 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloBegin( \"P103\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "bgmid": null,
                                   "cmd": "cmd_battle1",
                                   "gid": 52,
                                   "keeprset": false,
                                   "losefunc": 1,
                                   "mapid": "M001"
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.soloEnd();",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_if",
@@ -940490,6 +941110,11 @@
                                   ]
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"verdict\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -940497,11 +941122,21 @@
                                   "uiclose": 2
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"listen\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "You fight like someone listening for the next move.",
                                   "name": "Shiba Ashimita",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"other\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -940512,11 +941147,21 @@
                                   "emo": "neutral"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"grandfather\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "text": "My grandfather. He screams. He has since I was born.",
                                   "name": "Shiba Ashimita",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"ask\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_showmsg",
@@ -940528,6 +941173,11 @@
                                   "rtfx": "2fc44ea007e5"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"dead\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
@@ -940536,11 +941186,21 @@
                                   "rtfx": "2fc44ea007e5"
                                 },
                                 {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"used\");",
+                                  "desc": "SCRIPT"
+                                },
+                                {
                                   "cmd": "cmd_showmsg",
                                   "key": "message_talk",
                                   "name": "Shiba Ashimita",
                                   "text": "You get used to it. No. You don't.",
                                   "uiclose": 2
+                                },
+                                {
+                                  "cmd": "cmd_script",
+                                  "code": "::Rokugan.guestWing(\"end\");",
+                                  "desc": "SCRIPT"
                                 },
                                 {
                                   "cmd": "cmd_compute",
@@ -1383007,11 +1383667,21 @@
                             "rvar": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"steel\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "A scream from the guest wing. Matsu Nagai, a Lion guest, has drawn steel on the Phoenix, his eyes red.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"red\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1383021,11 +1383691,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"jade\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
                             "text": "Matsu Nagai is possessed. (Weak: Jade - Hojiki's real stone, if you have it - and Water.)",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "bgmid": null,
@@ -1383036,6 +1383716,11 @@
                             "mapid": "M001"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"collapse\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "",
@@ -1383043,11 +1383728,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"chains\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "Enough! Hojiki was named by the dead! I will have him in chains!",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"day\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1383058,11 +1383753,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"honor\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Isawa Kamasari",
                             "text": "For what? Lion honor?",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"truth\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "act": "rei",
@@ -1383075,6 +1383780,11 @@
                             "zoom": true
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"test\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -1383082,11 +1383792,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"stand\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "If she can stand against me, she's earned her day.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1383127,12 +1383847,22 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloBegin( \"P103\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "bgmid": null,
                             "cmd": "cmd_battle1",
                             "gid": 52,
                             "keeprset": false,
                             "losefunc": 1,
                             "mapid": "M001"
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.soloEnd();",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_if",
@@ -1383161,6 +1383891,11 @@
                             ]
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"verdict\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "Win or lose, Shiba Ashimita grants the day.",
@@ -1383168,11 +1383903,21 @@
                             "uiclose": 2
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"listen\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "You fight like someone listening for the next move.",
                             "name": "Shiba Ashimita",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"other\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1383183,11 +1383928,21 @@
                             "emo": "neutral"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"grandfather\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "text": "My grandfather. He screams. He has since I was born.",
                             "name": "Shiba Ashimita",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"ask\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_showmsg",
@@ -1383199,6 +1383954,11 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"dead\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
@@ -1383207,11 +1383967,21 @@
                             "rtfx": "2fc44ea007e5"
                           },
                           {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"used\");",
+                            "desc": "SCRIPT"
+                          },
+                          {
                             "cmd": "cmd_showmsg",
                             "key": "message_talk",
                             "name": "Shiba Ashimita",
                             "text": "You get used to it. No. You don't.",
                             "uiclose": 2
+                          },
+                          {
+                            "cmd": "cmd_script",
+                            "code": "::Rokugan.guestWing(\"end\");",
+                            "desc": "SCRIPT"
                           },
                           {
                             "cmd": "cmd_compute",

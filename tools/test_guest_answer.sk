@@ -1,0 +1,16 @@
+// Additional checks in the existing fourth-clue run. No new inputs.
+::Rokugan.observeFourth<-function(q,tag){
+    if(!q || !q.owner || ["chains","day","honor","truth","test","stand","verdict","listen",
+        "other","grandfather","ask","dead","used"].indexOf(q.key)<0)return;
+    local m=::Rokugan.roadMotion;
+    local g=::rpgvar;
+    foreach(id in ["prince","lion","escort"]){
+        local a=q.cast[id];
+        if(!a || !a.visible)continue;
+        local pos=a.pos,head=m.joint(a,"head"),hand=m.joint(a,"handN");
+        local l=a.animlayers.layers[0];
+        printf("[PLEA] %S %S %S %S T%.1f F%.3f D%.5f G%d%d%d P%.5f,%.5f,%.5f H%.5f,%.5f,%.5f R%.5f,%.5f,%.5f\n",
+            tag,q.key,id,l.id,q.ms,l.frametime,a.dir,int(!!g.G457),int(!!g.G462),int(!!g.G609),
+            pos.x,pos.y,pos.z,head.x,head.y,head.z,hand.x,hand.y,hand.z);
+    }
+};

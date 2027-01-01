@@ -7640,6 +7640,22 @@ BATTLE_SPECS["M833"] = battle_magonojo
 MAPS_LION = {"M240": magonojo_river, "M833": battle_magonojo, "M242": hiruto_courtyard}
 
 
+def lion_replies(mid, text):
+    # These scenes need the reply before staging. Preserve the dialogue pass's
+    # marker so it won't insert another copy after the camera cuts are in place.
+    import apply_dialog_fixes as dialogue
+    fix, = (f for f in dialogue.FIXES if f[0] == "after" and f[2] == text
+            and mid in (f[1] if isinstance(f[1], tuple) else (f[1],)))
+    replies, _ = dialogue.insertion(fix)
+    return replies
+
+
+def ashimita_replies(scene):
+    anchor = "My grandfather. He screams. He has since I was born."
+    after, = (i + 1 for i, line in enumerate(scene) if line.get("text") == anchor)
+    return scene[:after] + lion_replies("M242", anchor) + scene[after:]
+
+
 # ---- Lion Ch1 S03 "Where the Kami Went": the clue board (any 5 of 6) and the escalations at 2 / 3 / 4 clues
 ESC2 = [setf("G454"), narrate("Scouts ride in through the gate."), say("Ukita", "Crane banners. Three ri. Watching, not "
                                                                                "moving.")]
@@ -7654,6 +7670,7 @@ ESC4 = [setf("G457"), narrate("A scream from the guest wing. Matsu Nagai, a Lion
                                   battles={"b_duel_ashimita": DUEL_ASHIMITA}) + \
     [narrate("Win or lose, Shiba Ashimita grants the day.")] + cl1("S04", start_at="SHIBA ASHIMITA: (after)") + \
     guest_join(9) + [SAVE_CHOICE]
+ESC4 = ashimita_replies(ESC4)
 # Preserve the recorded delivery on all seven copies of the fourth clue.
 for _line in ESC4:
     if _line.get("text") == "Give me one more day, Isawa-sama.":
@@ -7767,12 +7784,7 @@ def chapel():
 
 
 def shizue_discovery(text):
-    # Sleeve and room actions need the reply before staging. Share the dialogue
-    # definition and marker so the normal dialogue pass won't repeat it.
-    import apply_dialog_fixes as dialogue
-    fix, = (f for f in dialogue.FIXES if f[:3] == ("after", "M245", text))
-    replies, _ = dialogue.insertion(fix)
-    return [narrate(text), *replies]
+    return [narrate(text), *lion_replies("M245", text)]
 
 
 RYUZOJI = [say("Ryuzoji", "Ask me anything, cousin. I'm - fine. It's nothing. A scratch from the practice yard.")] + \
@@ -23873,6 +23885,8 @@ def register(specs, events):
     sleeve_clues.stage(mp)
     import chapel_cry
     chapel_cry.stage(mp)
+    import guest_wing
+    guest_wing.stage(mp)
     import kisada
     kisada.stage(mp, sys.modules[__name__])
     marker_pass(mp)

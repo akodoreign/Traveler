@@ -1,0 +1,95 @@
+// Seven routes reach the guest wing. Backdrop and cast are private to the
+// clue. Both battles still own their entire lead-in, roster and result.
+local r=::Rokugan,m=r.roadMotion;
+local d={slot="guestWing",prefix="",roles={lion="P103"},cover=[],
+    props=["m246_rs1_room","mini_room_m246","rail","side"],
+    mesh=@(k)k=="rail" || k=="side"?"mini_room_m246":k,motion={blade="native_chara/motion_blade",
+        knees="native_environment/guest_nagai",answer="native_environment/guest_answer"}};
+local holds={steel=2860.,red=2120.,jade=1750.,collapse=3217.,chains=2241.,day=1381.,
+    honor=1286.,truth=2463.,test=2119.,stand=1519.,verdict=1731.,listen=1474.,
+    other=1534.,grandfather=2003.,ask=1172.,dead=2013.,used=2101.};
+
+local steel=function(q,b){
+    // Field Nagai carries a practice sword. Only this figure draws steel.
+    if(!q["blade"]){
+        local blade=b.addNativePart("/resource/native_chara/side_akodorin_weapon");
+        b.bindTravelerWidth(blade,true);
+        q.blade<-blade;
+    }
+    q.blade.setVisible(true);
+    q.blade.animating=true;
+    if(q["eyes"] || !b.nativeFace || b.nativeFace.mesh.face.len()<3)return;
+    local part=b.nativeFace.mesh.face[2];
+    if(part.m.name!="eyes")return;
+    local old=part.m,red=clone old;
+    red.basecol=0xff0a04ff;
+    q.eyes<-{part=part,prior=old,red=red};
+    part.m=red;
+};
+d.releaseCourt<-function(q){
+    r.releasePlea(q);
+    if(q["blade"])q.blade.setVisible(false);
+    local o=q["eyes"];
+    if(o && o.part.m==o.red)o.part.m=o.prior;
+    q.eyes=null;
+};
+local answer={verdict=true,listen=true,other=true,grandfather=true,
+    ask=true,dead=true,used=true};
+local fight={steel=true,red=true,jade=true};
+local stand=function(q,put,v){
+    put(q.cast.prince,10.,19.0054,9.23,-1.609+2.665*v);
+    put(q.cast.escort,13.,19.0054,9.2,-1.593+.212*v);
+    put(q.cast.lion,10.87,19.001,9.72,-1.77-.316*v);
+};
+d.direct<-function(q,put,ease){
+    local room=q.props.m246_rs1_room;
+    room.scale(1.,1.,1.);r.fordProp(room,0.,18.,0.);
+    local k=q.key,t=q.ms;
+    // M246 ships the timbers and screens separately from the floor.
+    // Mirror their rear panel beyond the cutaway rail on reverse views.
+    local wall=q.props.mini_room_m246,rail=q.props.rail;
+    if(k=="chains" || k=="honor"){
+        rail.scale(.985,1.,.081);
+        r.fordProp(rail,19.85,18.,6.48,Math.PI);
+    }
+    // Keep the near panel just inside the timber/plaster join along the
+    // west wall. It is only in frame when aiming down the length of the room.
+    if(k=="chains" || k=="honor" || k=="red"){
+        local side=q.props.side;
+        side.scale(.39,1.,.064);
+        r.fordProp(side,3.35,18.,4.20,-Math.HPI);
+    }
+    if(k!="honor"){
+        wall.scale(1.,1.,1.);
+        r.fordProp(wall,0.,18.,0.);
+    }
+    if(!r.lionPortrait(q,"prince","EP557") || !r.lionPortrait(q,"escort","EP318"))return;
+    if(!answer[k]){
+        local b=r.lionPortrait(q,"nagai","EP562");
+        if(!b)return;
+        if(fight[k]){
+            stand(q,put,0.);
+            local draw=k=="steel"?ease((t-317.)/1560.):1.;
+            local pressure=.43*Math.sin(.005*q.clock);
+            put(b,8.50,19.005,9.36,1.65,q.bank.blade,(311.43+2.54*draw+pressure)/8.);
+            steel(q,b);
+            if(k=="red")q.aim=[8.649,20.029,9.377,.397,-66.,2.];
+            else q.aim=[9.306,19.772,9.292,1.426,-4.,13.];
+        }else{
+            local f=k=="collapse"?87.*m.unit((t-158.)/2874.):87.+34.*(1.-Math.cos(.0029*q.clock));
+            put(b,8.50,19.0045,9.36,1.65,q.bank.knees,f);
+            if(k=="collapse"){
+                local weight=ease((f-8.)/28.);
+                stand(q,put,ease((f-48.)/38.));
+                q.aim=[8.731,19.764-.378*weight,9.331,1.163,-29.,21.+15.*weight];
+            }
+        }
+    }
+    if(fight[k] || k=="collapse")r.roadSpeaker(q);
+    else r.pleadFourth(q,put,ease);
+};
+r.guestWing<-function(k){
+    local st=::rpgstage;
+    if(!st || !st.mainevent || !::rpgvar.G457)return;
+    r.scoutVisit(st,st.mainevent.evid,d,k,holds,k=="steel" || k=="collapse" || k=="verdict");
+};
